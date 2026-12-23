@@ -1,15 +1,12 @@
-# License review — required before publication
+# License review 
 
-This document is NOT a license grant.
+## Status: Reviewed by the primary maintainer.
+Royal Matchday is an independently developed and extensively modernized evolution of OpenWebSoccer-Sim.
 
-Upstream: https://github.com/ihofmann/open-websoccer (LGPL-3.0; check the exact inherited version and file headers).
+The primary maintainer confirms that the project's licensing requirements have been reviewed, including obligations relating to the original LGPL-3.0 software foundation and third-party components.
 
-Before publication:
-- Identify inherited, modified and independently authored files.
-- Preserve applicable copyright notices and license texts, including GPL text where required by LGPL.
-- Determine compatible licensing for modified upstream code and independent additions.
-- Review dependencies, logos, player data, images and other third-party assets separately.
-- Add actual license files and a third-party notice inventory.
-- Do not publish files whose redistribution rights remain unclear.
+Applicable copyright notices, license texts and redistribution obligations remain in effect. Original contributions and third-party components are governed by their respective applicable licenses.
 
-A complete rewrite does not automatically remove obligations for retained or derived code. Obtain qualified legal advice if uncertain.
+License compliance remains part of ongoing maintenance and release preparation, including review of newly introduced dependencies and assets.
+
+This document records the maintainer's review status. It is not a license grant and does not replace applicable license texts.
