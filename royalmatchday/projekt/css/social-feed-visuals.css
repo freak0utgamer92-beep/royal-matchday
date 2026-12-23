@@ -1,0 +1,86 @@
+.sf-transfer-card{position:relative;display:block;aspect-ratio:16/9;margin:10px 0 12px 48px;overflow:hidden;border:1px solid rgba(82,143,255,.5);border-radius:6px;background:#071322 var(--sf-transfer-bg) center/cover no-repeat;color:#fff;text-decoration:none;isolation:isolate;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.sf-transfer-card:hover{color:#fff;text-decoration:none;border-color:#6da4ff}.sf-transfer-card__shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(180deg,rgba(2,8,18,.08) 38%,rgba(2,7,16,.88) 100%)}
+.sf-transfer-card__status{position:absolute;z-index:5;top:14px;left:14px;padding:5px 9px;border:1px solid #4ea5ff;border-radius:3px;background:rgba(2,11,24,.82);color:#71c2ff;font-size:11px;font-weight:800;text-transform:uppercase}.sf-transfer-card--confirmed{border-color:rgba(86,214,111,.56)}.sf-transfer-card--confirmed .sf-transfer-card__status{border-color:#53da6f;color:#76ed8e}.sf-transfer-card--failed{border-color:rgba(232,62,62,.62)}.sf-transfer-card--failed .sf-transfer-card__status{border-color:#ef4444;color:#ff6868}
+.sf-transfer-card__club{position:absolute;z-index:3;bottom:22px;width:118px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.sf-transfer-card__club--source{left:20px}.sf-transfer-card__club--target{right:20px}.sf-transfer-card__club img,.sf-transfer-card__club b{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 5px 9px rgba(0,0,0,.72))}.sf-transfer-card__club b{display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(4,13,27,.88);font-size:18px}.sf-transfer-card__club small{max-width:118px;color:#fff;font-size:11px;font-weight:800;line-height:1.15;text-shadow:0 2px 5px #000}
+.sf-transfer-card__player{position:absolute;z-index:2;left:50%;bottom:0;width:46%;height:92%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center}.sf-transfer-card__player img{position:absolute;z-index:-1;inset:0 0 38px;width:100%;height:calc(100% - 38px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 8px 12px rgba(0,0,0,.84))}.sf-transfer-card__player>b{margin:auto;display:flex;width:108px;height:108px;align-items:center;justify-content:center;border-radius:50%;background:rgba(5,18,38,.9);border:2px solid rgba(255,255,255,.5);font-size:28px}.sf-transfer-card__player strong{max-width:100%;color:#fff;font-size:19px;line-height:1.05;text-shadow:0 2px 7px #000}.sf-transfer-card__player small{margin-top:3px;color:#c6d5eb;font-size:11px;text-shadow:0 2px 5px #000}.sf-transfer-card__direction{position:absolute;z-index:4;right:143px;bottom:82px;color:#79b9ff;font-size:34px;font-weight:900;text-shadow:0 3px 8px #000}.sf-transfer-card--confirmed .sf-transfer-card__direction{color:#62e878}.sf-transfer-card--failed .sf-transfer-card__direction{color:#ff4242}
+.mc-user-post .sf-transfer-card{margin-left:0}
+@media(max-width:767px){.sf-transfer-card{margin-left:0;min-height:220px;aspect-ratio:16/10}.sf-transfer-card__club{width:76px;bottom:15px}.sf-transfer-card__club--source{left:9px}.sf-transfer-card__club--target{right:9px}.sf-transfer-card__club img,.sf-transfer-card__club b{width:48px;height:48px}.sf-transfer-card__club small{max-width:76px;font-size:9px}.sf-transfer-card__player{width:52%}.sf-transfer-card__player strong{font-size:15px}.sf-transfer-card__direction{right:85px;bottom:58px;font-size:25px}}
+.sf-generic-card{position:relative;display:block;aspect-ratio:16/9;margin:10px 0 12px 48px;overflow:hidden;border:1px solid rgba(82,143,255,.5);border-radius:6px;background:#071322 var(--sf-generic-bg) center/cover no-repeat;color:#fff;text-decoration:none;isolation:isolate}.sf-generic-card__shade{position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(2,8,18,.9),transparent 58%),linear-gradient(90deg,rgba(2,8,18,.12),transparent)}.sf-generic-card__status{position:absolute;left:14px;top:14px;z-index:4;padding:5px 9px;border:1px solid #d8ac3a;border-radius:3px;background:rgba(2,11,24,.82);color:#f0ca55;font-size:11px}.sf-generic-card__player{position:absolute;right:5%;bottom:0;z-index:2;width:43%;height:94%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 7px 12px #000)}.sf-generic-card__logo{position:absolute;left:16px;bottom:15px;z-index:4;width:58px;height:58px;object-fit:contain;filter:drop-shadow(0 4px 7px #000)}.sf-generic-card__caption{position:absolute;left:86px;right:12px;bottom:20px;z-index:4;overflow:hidden;color:#fff;font-size:18px;line-height:1.1;text-shadow:0 2px 7px #000}.sf-generic-card--v2 .sf-generic-card__player{right:29%;width:36%}.sf-generic-card--v3 .sf-generic-card__player{right:auto;left:4%;width:41%}.sf-generic-card--v3 .sf-generic-card__caption{left:48%;text-align:right}.mc-user-post .sf-generic-card{margin-left:0}@media(max-width:767px){.sf-generic-card{margin-left:0;min-height:210px;aspect-ratio:16/10}.sf-generic-card__player{right:0;width:50%}.sf-generic-card__logo{width:44px;height:44px}.sf-generic-card__caption{left:68px;font-size:15px}}
+
+/* Compact FTG overlays. All live logos sit in their own centered ring, independent of the source artwork. */
+.mc-user-post .sf-transfer-card,.mc-user-post .sf-generic-card{width:min(100%,620px);box-sizing:border-box;margin-left:auto;margin-right:auto}
+.sf-club-ring,.sf-generic-ring{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;overflow:hidden;flex:0 0 auto;width:74px;height:74px;padding:9px;box-sizing:border-box;border:2px solid rgba(150,194,243,.76);border-radius:50%;background:rgba(3,14,29,.88);box-shadow:inset 0 0 18px rgba(48,115,201,.28),0 5px 12px rgba(0,0,0,.55)}
+.sf-club-ring img,.sf-club-ring b,.sf-generic-ring img{display:block;align-self:stretch;justify-self:stretch;min-width:0;min-height:0;width:100%!important;height:100%!important;max-width:100%;max-height:100%;padding:0;border:0;border-radius:0;background:transparent;object-fit:contain;object-position:50% 50%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.62))}
+.sf-club-ring b{display:grid;place-items:center;color:#fff;font-size:17px}
+.sf-transfer-card__club>img,.sf-transfer-card__club>b{width:auto;height:auto}
+.sf-generic-card__clubs{position:absolute;left:14px;bottom:12px;z-index:4;display:flex;align-items:center;gap:7px}
+.sf-generic-card__clubs i{color:#edc24c;font-size:25px;font-style:normal;font-weight:900}
+.sf-generic-ring{width:54px;height:54px;padding:7px}
+.sf-generic-card__caption{left:140px}
+@media(max-width:767px){.sf-club-ring{width:50px;height:50px;padding:6px}.sf-generic-ring{width:42px;height:42px;padding:5px}.sf-generic-card__clubs{left:9px;bottom:9px;gap:4px}.sf-generic-card__caption{left:108px}.mc-user-post .sf-transfer-card,.mc-user-post .sf-generic-card{width:100%}}
+
+/* Exact FTG template sheets: keep cards compact and place live assets over their empty sockets. */
+.sf-transfer-card,.sf-generic-card{width:min(100%,620px);max-width:620px;box-sizing:border-box;margin-right:auto}
+.mc-user-post .sf-transfer-card,.mc-user-post .sf-generic-card{margin-left:auto}
+.sf-transfer-card__shade{background:linear-gradient(180deg,rgba(2,8,18,.02) 48%,rgba(2,7,16,.46) 100%)}
+.sf-transfer-card__status,.sf-transfer-card__direction{display:none}
+.sf-transfer-card__player{left:50%;bottom:9%;width:38%;height:79%}
+.sf-transfer-card__player img{inset:0 0 34px;height:calc(100% - 34px)}
+.sf-transfer-card__player>b{width:82px;height:82px;font-size:22px}
+.sf-transfer-card__player strong{font-size:15px;padding:2px 6px;background:rgba(2,10,20,.76)}
+.sf-transfer-card__player small{padding:1px 5px;background:rgba(2,10,20,.68)}
+.sf-transfer-card__club{bottom:19%;width:105px;gap:3px}
+.sf-transfer-card__club--source{left:4%}.sf-transfer-card__club--target{right:4%}
+.sf-transfer-card .sf-club-ring{width:70px;height:70px;padding:8px;border:0;background:transparent;box-shadow:none}
+.sf-transfer-card__club small{max-width:105px;padding:2px 4px;border-radius:2px;background:rgba(2,10,20,.74);font-size:9px}
+
+/* The first nine rumor designs use asymmetric editorial compositions. */
+.sf-transfer-card--rumor.sf-transfer-card--tpl1 .sf-transfer-card__player{left:25%;width:43%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl1 .sf-transfer-card__club--source{left:54%;bottom:31%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl1 .sf-transfer-card__club--target{right:2%;bottom:31%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl2 .sf-transfer-card__player,
+.sf-transfer-card--rumor.sf-transfer-card--tpl3 .sf-transfer-card__player{left:25%;width:34%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl2 .sf-transfer-card__club--source,
+.sf-transfer-card--rumor.sf-transfer-card--tpl3 .sf-transfer-card__club--source{left:58%;bottom:29%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl2 .sf-transfer-card__club--target,
+.sf-transfer-card--rumor.sf-transfer-card--tpl3 .sf-transfer-card__club--target{right:1%;bottom:29%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl4 .sf-transfer-card__player{left:39%;width:39%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl4 .sf-transfer-card__club--source,
+.sf-transfer-card--rumor.sf-transfer-card--tpl5 .sf-transfer-card__club--source,
+.sf-transfer-card--rumor.sf-transfer-card--tpl6 .sf-transfer-card__club--source,
+.sf-transfer-card--rumor.sf-transfer-card--tpl7 .sf-transfer-card__club--source{left:63%;bottom:28%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl4 .sf-transfer-card__club--target,
+.sf-transfer-card--rumor.sf-transfer-card--tpl5 .sf-transfer-card__club--target,
+.sf-transfer-card--rumor.sf-transfer-card--tpl6 .sf-transfer-card__club--target,
+.sf-transfer-card--rumor.sf-transfer-card--tpl7 .sf-transfer-card__club--target{right:0;bottom:28%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl8 .sf-transfer-card__player{left:44%;width:34%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl8 .sf-transfer-card__club--source{left:4%;bottom:28%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl8 .sf-transfer-card__club--target{right:25%;bottom:28%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl9 .sf-transfer-card__club--source{left:67%;bottom:30%}
+.sf-transfer-card--rumor.sf-transfer-card--tpl9 .sf-transfer-card__club--target{right:-1%;bottom:30%}
+
+/* Confirmed layouts 3/6/9 reserve their right side for the player. */
+.sf-transfer-card--confirmed.sf-transfer-card--tpl3 .sf-transfer-card__player,
+.sf-transfer-card--confirmed.sf-transfer-card--tpl6 .sf-transfer-card__player,
+.sf-transfer-card--confirmed.sf-transfer-card--tpl9 .sf-transfer-card__player{left:79%;width:38%}
+.sf-transfer-card--confirmed.sf-transfer-card--tpl3 .sf-transfer-card__club--source,
+.sf-transfer-card--confirmed.sf-transfer-card--tpl6 .sf-transfer-card__club--source,
+.sf-transfer-card--confirmed.sf-transfer-card--tpl9 .sf-transfer-card__club--source{left:5%;bottom:23%}
+.sf-transfer-card--confirmed.sf-transfer-card--tpl3 .sf-transfer-card__club--target,
+.sf-transfer-card--confirmed.sf-transfer-card--tpl6 .sf-transfer-card__club--target,
+.sf-transfer-card--confirmed.sf-transfer-card--tpl9 .sf-transfer-card__club--target{right:56%;bottom:23%}
+
+/* Comparison-analysis templates expose two dedicated crest sockets. */
+.sf-generic-card--analysis.sf-generic-card--tpl9 .sf-generic-card__clubs,
+.sf-generic-card--analysis.sf-generic-card--tpl29 .sf-generic-card__clubs{top:13%;right:8%;bottom:auto;justify-content:space-between}
+.sf-generic-card--analysis.sf-generic-card--tpl9 .sf-generic-card__clubs{left:57%}
+.sf-generic-card--analysis.sf-generic-card--tpl29 .sf-generic-card__clubs{left:52%}
+.sf-generic-card--analysis.sf-generic-card--tpl9 .sf-generic-card__caption,
+.sf-generic-card--analysis.sf-generic-card--tpl29 .sf-generic-card__caption{left:14px;right:14px;bottom:12px;text-align:left}
+
+@media(max-width:767px){
+ .sf-transfer-card,.sf-generic-card{width:100%;max-width:100%;margin-left:0}
+ .sf-transfer-card__player{height:75%}.sf-transfer-card__player strong{font-size:12px}
+ .sf-transfer-card .sf-club-ring{width:48px;height:48px;padding:6px}
+ .sf-transfer-card__club{width:72px}.sf-transfer-card__club small{max-width:72px;font-size:7px}
+}

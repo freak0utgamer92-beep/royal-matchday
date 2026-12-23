@@ -1,0 +1,148 @@
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% if teams is defined and teams|length > 0 %}
+	<ul class="nav nav-pills">
+		<li{% if env.getRequestParameter("seasonid") == null %} class="active"{% endif %}>
+			<a href="#currentTable" class="ajaxLink"
+			data-ajaxtarget="leaguetable_block" data-ajaxblock="leaguetable" data-ajaxquerystr="id={{ leagueId }}">{{ i18n.getMessage("leaguetable_block_title") }}</a>
+		</li>
+		{% for season in seasons %}
+		<li{% if env.getRequestParameter("seasonid") == season.id %} class="active"{% endif %}><a href="#season{{ loop.index }}" class="ajaxLink"
+			data-ajaxtarget="leaguetable_block" data-ajaxblock="leaguetable" data-ajaxquerystr="id={{ leagueId }}&seasonid={{ season.id }}">{{ season.name }}</a></li>
+		{% endfor %}
+	</ul>
+
+	<div class="btn-group" style="margin-bottom: 10px;">
+		<a class="btn dropdown-toggle" data-toggle="dropdown" href="#showAll">
+			{{ i18n.getMessage("leaguetable_button_type") }}
+			<span class="caret"></span>
+		</a>
+		<ul class="dropdown-menu">
+			<li{% if env.getRequestParameter("type") == null %} class="active"{% endif %}><a href="#wholeTable" class="ajaxLink"
+				data-ajaxtarget="leaguetable_block" data-ajaxblock="leaguetable" data-ajaxquerystr="id={{ leagueId }}&seasonid={{ env.getRequestParameter("seasonid") }}"><i class="icon-list-alt"></i> {{ i18n.getMessage("leaguetable_button_type_total") }}</a></li>
+			<li{% if env.getRequestParameter("type") == "home" %} class="active"{% endif %}><a href="#homeTable" class="ajaxLink"
+				data-ajaxtarget="leaguetable_block" data-ajaxblock="leaguetable" data-ajaxquerystr="id={{ leagueId }}&seasonid={{ env.getRequestParameter("seasonid") }}&type=home"><i class="icon-arrow-right"></i> {{ i18n.getMessage("leaguetable_button_type_home") }}</a></li>
+			<li{% if env.getRequestParameter("type") == "guest" %} class="active"{% endif %}><a href="#guestTable"class="ajaxLink"
+				data-ajaxtarget="leaguetable_block" data-ajaxblock="leaguetable" data-ajaxquerystr="id={{ leagueId }}&seasonid={{ env.getRequestParameter("seasonid") }}&type=guest"><i class="icon-arrow-left"></i> {{ i18n.getMessage("leaguetable_button_type_guest") }}</a></li>
+		</ul>
+	</div>
+	<a class="btn" style="margin-bottom: 10px;" href="{{ env.getInternalUrl("results", "leagueid=" ~ leagueId ~ "&seasonid=" ~ env.getRequestParameter("seasonid")) }}"><i class="icon-list"></i> {{ i18n.getMessage("results_navlabel") }}</a>
+
+	{% if env.getRequestParameter("seasonid") == null and env.getRequestParameter("type") != null %}
+	<p><i class="icon-info-sign"></i> <em>{{ i18n.getMessage("leaguetable_timedelay_info") }}</em></p>
+	{% endif %}
+
+{% if leagueTableModern|default(false) %}
+{% set meta = leagueTableMeta|default({}) %}
+{% set hl = meta.highlights|default({}) %}
+<div class="ltl-wrap">
+	<div class="ltl-hero">
+		<div class="ltl-hero__main">
+			<h3 class="ltl-hero__title">{{ i18n.getMessage("leaguetable_block_title") }}</h3>
+			<p class="ltl-hero__meta">
+				{% if meta.season_name|default('')|length > 0 %}<span>{{ meta.season_name|e }}</span>{% endif %}
+				{% if meta.matchday|default(0) > 0 %}<span>{{ meta.matchday }}. Spieltag</span>{% endif %}
+			</p>
+			{% if meta.live_count|default(0) > 0 %}
+			<p class="ltl-live"><span class="ltl-live__dot"></span> {{ meta.live_count }} Spiele laufen aktuell</p>
+			{% endif %}
+		</div>
+		<div class="ltl-hero__stats">
+			<div class="ltl-kpi"><b>Titelverteidiger</b><span>{{ hl.leader_name|default('—')|e }}</span></div>
+			<div class="ltl-kpi"><b>Beste Offensive</b><span>{{ hl.best_offense_name|default('—')|e }} ({{ hl.best_offense_goals|default(0) }})</span></div>
+			<div class="ltl-kpi"><b>Beste Defensive</b><span>{{ hl.best_defense_name|default('—')|e }} ({{ hl.best_defense_goals|default(0) }} Gegentore)</span></div>
+		</div>
+	</div>
+
+	<div class="ltl-table-scroll">
+		<table class="ltl-table">
+			<thead class="ltl-thead">
+				<tr>
+					<th class="ltl-th-rank">#</th>
+					<th class="ltl-th-team">Verein</th>
+					<th class="ltl-th-form">Form</th>
+					<th>SP</th>
+					<th>S</th>
+					<th>U</th>
+					<th>N</th>
+					<th>Tore</th>
+					<th>TD</th>
+					<th>Pkt</th>
+				</tr>
+			</thead>
+			<tbody>
+			{% for team in teams %}
+				{% set z = team.row_zone|default('mid') %}
+				<tr class="ltl-row ltl-row--{{ z }}{% if team.is_live|default(false) %} ltl-row--live{% endif %}" style="--ltl-accent: {{ team.zone_accent|default('transparent') }};">
+					<td class="ltl-td-rank">
+						<span class="ltl-rank">{{ team.place|default(loop.index) }}</span>
+						{% if team.zone_tag|default('')|length > 0 %}
+						<span class="ltl-zone-tag ltl-zone-tag--{{ z }}" title="{{ team.marker_label|default('')|e }}">{{ team.zone_tag|e }}</span>
+						{% endif %}
+					</td>
+					<td class="ltl-td-team">
+						<div class="ltl-team">
+							<div class="ltl-team__logo">
+								{% if team.picture|length %}
+								<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ team.picture }}" alt="">
+								{% endif %}
+								{% if team.user_picture|default('')|length > 0 %}
+								<img class="ltl-team__mgr" src="{{ team.user_picture }}" alt="">
+								{% endif %}
+							</div>
+							<div class="ltl-team__text">
+								<a class="ltl-team__name" href="{{ env.getInternalUrl("team", "id=" ~ team.id) }}">{{ team.name|e }}</a>
+								{% if team.user_id|default(0) > 0 %}
+								<a class="ltl-team__mgrname" href="{{ env.getInternalUrl("user", "id=" ~ team.user_id) }}">{{ team.user_name|e }}</a>
+								{% endif %}
+								{% set badges = team.badges|default([]) %}
+								{% if badges|length > 0 %}
+								<div class="ltl-badges">
+									{% if 'leader' in badges %}<span class="ltl-badge ltl-badge--gold">👑 Tabellenführer</span>
+									{% elseif 'streak' in badges %}<span class="ltl-badge ltl-badge--fire">📈 {{ team.win_streak|default(0) }} Siege</span>
+									{% elseif 'form' in badges %}<span class="ltl-badge ltl-badge--fire">🔥 Formstark</span>{% endif %}
+								</div>
+								{% endif %}
+							</div>
+							</div>
+					</td>
+					<td class="ltl-td-form">
+						<div class="ltl-formdots">
+							{% for L in team.form_letters|default([]) %}
+							<span class="ltl-dot {% if L == 'W' %}is-w{% elseif L == 'D' %}is-d{% else %}is-l{% endif %}">{% if L == 'W' %}S{% elseif L == 'D' %}U{% else %}N{% endif %}</span>
+							{% endfor %}
+							{% if team.form_letters|default([])|length == 0 %}<span class="muted">—</span>{% endif %}
+						</div>
+					</td>
+					<td>{{ team.matches }}</td>
+					<td>{{ team.wins }}</td>
+					<td>{{ team.draws }}</td>
+					<td>{{ team.defeats }}</td>
+					<td class="ltl-td-goals">⚽ {{ team.goals }}:{{ team.goals_received }}</td>
+					<td class="ltl-td-diff {% if team.goals_diff > 0 %}is-pos{% elseif team.goals_diff < 0 %}is-neg{% endif %}">{% if team.goals_diff > 0 %}+{% endif %}{{ team.goals_diff }}</td>
+					<td class="ltl-td-pts"><span class="ltl-pts{% if team.is_live|default(false) %} ltl-pts--pulse{% endif %}">{{ team.score }}</span></td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
+
+	{% if leagueTableLegend|default([])|length > 0 %}
+	<div class="ltl-legend">
+		{% for leg in leagueTableLegend %}
+		<span class="ltl-legend__item ltl-legend--{{ leg.zone|default('mid') }}">
+			<span class="ltl-legend__swatch" style="background: {{ leg.color|default('#666') }};"></span>
+			<span class="ltl-legend__text"><strong>{{ leg.label|e }}</strong> <span class="ltl-legend__range">{{ leg.range|default('')|e }}</span></span>
+		</span>
+		{% endfor %}
+	</div>
+	{% endif %}
+</div>
+
+{% else %}
+	{% include "blocks/table_base.twig" with {'teams': teams, 'markers': markers|default([])} only %}
+{% endif %}
+
+{% else %}
+	{{ messagebox.box(i18n.getMessage("leaguetable_block_noteamsavailable"), "", "info") }}
+{% endif %}

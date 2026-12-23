@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.1.0">
+    
+    <dependencies>
+        <dependency module="users" version="1.0.0" />
+    </dependencies>
+    
+    <admin>
+        <adminpage
+            id="league"
+            entity="league"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="liga" >
+
+                <overview
+                    delete="true"
+                    edit="true" >
+
+                    <column
+                        id="entity_league_name"
+                        field="name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+
+                    <column
+                        id="entity_league_kurz"
+                        field="kurz"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_league_land"
+                        field="land"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+
+                    <column
+                        id="entity_league_visibility_mode"
+                        field="visibility_mode"
+                        type="select"
+                        sort="true"
+                        filter="true"
+                        selection="active,background,disabled" />
+
+                    <column
+                        id="entity_league_founded_year"
+                        field="founded_year"
+                        type="number"
+                        sort="true"
+                        filter="false" />
+                </overview>
+
+                <editform>
+
+                    <field
+                        id="name"
+                        type="text"
+                        required="true"  />
+
+                    <field
+                        id="kurz"
+                        type="text"
+                        required="true"  />
+                    
+                    <field
+                        id="land"
+                        type="text"
+                        required="true"  />
+
+                    <field
+                        id="founded_year"
+                        type="number"
+                        required="false" />
+
+                    <field
+                        id="visibility_mode"
+                        type="select"
+                        selection="active,background,disabled"
+                        required="true" />
+
+                    <field
+                        id="league_level"
+                        type="number"
+                        required="true" />
+
+                    <field
+                        id="simulation_depth"
+                        type="select"
+                        selection="full,table_stats_development,table_stats,table_only"
+                        required="true" />
+
+                    <field
+						id="national_cup_eligible"
+						type="boolean"
+						default="1" />
+
+					<field
+						id="international_eligible"
+						type="boolean"
+						default="1" />
+
+					<field
+						id="public_transfer_access"
+						type="boolean"
+						default="1" />
+
+                    <field
+                        id="logo"
+                        type="file" />
+                    
+                    <field
+                        id="p_steh"
+                        type="percent"
+                        required="true"  />
+                    <field
+                        id="p_sitz"
+                        type="percent"
+                        required="true"  />
+                    <field
+                        id="p_haupt_steh"
+                        type="percent"
+                        required="true"  />
+                    <field
+                        id="p_haupt_sitz"
+                        type="percent"
+                        required="true"  />
+                    <field
+                        id="p_vip"
+                        type="percent"
+                        required="true"  />
+                    <field
+                        id="preis_steh"
+                        type="number"
+                        required="true"  />
+                    <field
+                        id="preis_sitz"
+                        type="number"
+                        required="true"  />
+                    <field
+                        id="preis_vip"
+                        type="number"
+                        required="true"  />
+                    
+                    <field
+                        id="league_leader_user_id"
+                        type="foreign_key"
+                        entity="users"
+                        jointable="user"
+                        labelcolumns="nick" />
+
+                    <field
+                        id="promote_target_league_id"
+                        type="foreign_key"
+                        entity="league"
+                        jointable="liga"
+                        labelcolumns="land,name" />
+
+                    <field
+                        id="promote_count"
+                        type="number"
+                        required="true" />
+
+                    <field
+                        id="relegate_target_league_id"
+                        type="foreign_key"
+                        entity="league"
+                        jointable="liga"
+                        labelcolumns="land,name" />
+
+                    <field
+                        id="relegate_count"
+                        type="number"
+                        required="true" />
+                </editform>
+            </entity>
+        </adminpage>
+
+		<adminpage
+			id="league_international_qualification"
+			entity="league_international_qualification"
+			navcategory="league"
+			permissionrole="r_daten">
+			<entity dbtable="league_international_qualification_rule">
+				<overview delete="true" edit="true">
+					<column id="entity_league_international_qualification_league_id" field="league_id" type="number" sort="true" filter="true" />
+					<column id="entity_league_international_qualification_competition_code" field="competition_code" type="select" selection="cl,el,ecl" sort="true" filter="true" />
+					<column id="entity_league_international_qualification_rank_from" field="rank_from" type="number" sort="true" />
+					<column id="entity_league_international_qualification_rank_to" field="rank_to" type="number" sort="true" />
+					<column id="entity_league_international_qualification_active" field="active" type="boolean" sort="true" filter="true" />
+				</overview>
+				<editform>
+					<field id="league_id" type="foreign_key" entity="league" jointable="liga" labelcolumns="land,name" required="true" />
+					<field id="rank_from" type="number" required="true" />
+					<field id="rank_to" type="number" required="true" />
+					<field id="competition_code" type="select" selection="cl,el,ecl" required="true" />
+					<field id="active" type="boolean" default="1" />
+				</editform>
+			</entity>
+		</adminpage>
+
+        <adminpage id="sanctions" permissionrole="r_admin" navcategory="league" filename="sanctions"/>
+
+        <adminpage id="license-fees" permissionrole="r_admin" navcategory="league" filename="license-fees"/>
+        <adminpage id="economy-report" permissionrole="r_admin" navcategory="league" filename="economy-report"/>
+
+        <adminpage
+            id="league_prize_money"
+            permissionrole="r_daten"
+            navcategory="league"
+            filename="league-prize-money-bulk" />
+
+        <adminpage
+            id="league_news_admin"
+            navcategory="league"
+            permissionrole="r_daten"
+            filename="league-news-admin" />
+
+        <adminpage
+            id="league_storyline_admin"
+            navcategory="league"
+            permissionrole="r_daten"
+            filename="league-storyline-admin" />
+        <adminpage
+            id="competition_auto_news_admin"
+            navcategory="league"
+            permissionrole="r_admin"
+            filename="competition-auto-news-admin" />
+    </admin>
+    
+    <pages>
+        <page
+            id="leagues"
+            template="league-details"
+            navitem="true"
+            navweight="3"
+            model="LeagueDetailsModel"
+            role="user,guest">
+            <css file="league_table_live.css?v=3" />
+            <css file="league_central.css?v=7" />
+	        <page
+	            id="results"
+	            template="results-overview"
+	            navitem="true"
+	            model="LeaguesListModel"
+	            navweight="0"
+	            role="user,guest">
+	            <css file="results_hub.css?v=1" />
+	        </page>
+	        
+   
+        </page>
+
+		<page
+			id="nationalcup"
+			template="national-cup"
+			navitem="true"
+			navweight="3.01"
+			model="NationalCupModel"
+			role="user,guest" />
+		<page
+			id="manager-overview"
+			template="manager-overview"
+			navitem="true"
+			navweight="3.02"
+			parentItem="leagues"
+			model="ManagerOverviewModel"
+			role="user,guest" />
+        
+        <!-- Deprecated page. Only have it for backwards compatibility. -->
+        <page
+	            id="league"
+	            template="league-details"
+	            model="LeagueDetailsModel"
+	            role="user,guest"/>	     
+
+    </pages> 
+    
+    <blocks>
+
+        <block
+            id="leaguetable"
+            template="league_table"
+            model="LeagueTableModel"
+            includepages="league"
+            area="content_bottom"
+            weight="2"
+            role="user,guest" />
+        
+    </blocks>
+    
+</module>
+

@@ -1,0 +1,18 @@
+{% set state = post.visual_state|default('') %}
+{% set labels = {'rumor':'Transfergerücht','confirmed':'Transfer bestätigt','failed':'Transfer gescheitert','injury':'Verletzungsupdate','coach':'Trainer','match-report':'Spielbericht','analysis':'Analyse','column':'Kolumne','highlights':'Highlights'} %}
+{% if labels[state] is defined and (post.player_asset.id or post.target_club_asset.id or post.source_club_asset.id) %}
+<section class="rm-post-facts">
+  <strong class="rm-tag rm-tag--{{ state }}">{{ labels[state] }}</strong>
+  {% if post.player_asset.id %}
+    <a class="rm-post-person" href="{{ env.getInternalUrl('player','id=' ~ post.player_asset.id) }}">
+      {% if post.player_asset.picture_url %}<img src="{{ post.player_asset.picture_url }}" alt="" loading="lazy">{% endif %}
+      <span><b>{{ post.player_asset.name }}</b><small>{{ [post.player_asset.position,post.player_asset.nation]|join(' · ')|trim(' ·') }}</small></span>
+    </a>
+  {% endif %}
+  <div class="rm-post-clubs">
+    {% for club in [post.source_club_asset,post.target_club_asset] if club.id and club.name %}
+      <a href="{{ env.getInternalUrl('team','id=' ~ club.id) }}">{% if club.logo_url %}<img src="{{ club.logo_url }}" alt="" loading="lazy">{% endif %}{{ club.name }}</a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

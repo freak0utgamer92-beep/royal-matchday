@@ -1,0 +1,30 @@
+<link rel="stylesheet" href="{{ env.getConfig("context_root") }}/css/global-search.css?v=2" media="all" type="text/css" />
+<div
+	class="cfm-global-search box"
+	id="cfmGlobalSearch"
+	data-context-root="{{ env.getConfig('context_root')|e('html_attr') }}"
+	data-type-team="{{ i18n.getMessage('global_search_type_team')|e('html_attr') }}"
+	data-type-player="{{ i18n.getMessage('global_search_type_player')|e('html_attr') }}"
+	data-empty="{{ i18n.getMessage('global_search_empty')|e('html_attr') }}"
+>
+	<label class="cfm-global-search__label" for="cfmGlobalSearchInput">{{ i18n.getMessage("global_search_label") }}</label>
+	<div class="cfm-global-search__field">
+		<span class="cfm-global-search__icon-wrap" aria-hidden="true"><i class="icon-search"></i></span>
+		<input
+			type="search"
+			id="cfmGlobalSearchInput"
+			class="cfm-global-search__input"
+			name="q"
+			autocomplete="off"
+			spellcheck="false"
+			maxlength="80"
+			placeholder="{{ i18n.getMessage('global_search_placeholder') }}"
+			data-ajaxblock="global-search-ajax"
+			aria-expanded="false"
+			aria-controls="cfmGlobalSearchResults"
+			aria-autocomplete="list"
+		/>
+	</div>
+	<ul class="cfm-global-search__results" id="cfmGlobalSearchResults" role="listbox" hidden></ul>
+</div>
+<script src="{{ env.getConfig("context_root") }}/js/global-search.js?v=4" defer></script>

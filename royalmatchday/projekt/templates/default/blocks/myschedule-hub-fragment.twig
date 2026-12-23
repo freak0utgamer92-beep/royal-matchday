@@ -1,0 +1,173 @@
+{% import "macros/paginator.twig" as pagi %}
+{% set hub = schedule_hub|default(null) %}
+{% set sf = schedule_filter|default('all') %}
+{% set smd = schedule_matchday|default(0) %}
+{% if hub and hub.youth_only %}
+<div class="alert">{{ i18n.getMessage("myschedule_hub_youth_hint") }} <a href="{{ env.getInternalUrl("youth-matches") }}" class="btn btn-small">{{ i18n.getMessage("myschedule_hub_youth_link") }}</a></div>
+{% endif %}
+{% if hub %}
+<div class="sched-hub-surface sched-theme--{{ hub.filter|default('all') }}">
+	<header class="sched-head">
+		<div class="sched-head__club">
+			<h2 class="sched-head__title">{{ i18n.getMessage("myschedule_hub_title") }}</h2>
+			<p class="sched-head__sub">{{ hub.club_name }}<span class="muted">{% if hub.season_label|length %} · {{ hub.season_label }}{% endif %}</span></p>
+		</div>
+		<div class="sched-head__stats">
+			<div class="sched-statcard"><span class="sched-statcard__k">{{ i18n.getMessage("myschedule_hub_stat_comps") }}</span><span class="sched-statcard__v">{{ hub.active_competitions }}</span></div>
+			<div class="sched-statcard"><span class="sched-statcard__k">{{ i18n.getMessage("myschedule_hub_stat_rank") }}</span><span class="sched-statcard__v">{% if hub.table_rank > 0 %}{{ hub.table_rank }}.{% else %}–{% endif %}</span></div>
+			<div class="sched-statcard sched-statcard--wide"><span class="sched-statcard__k">{{ i18n.getMessage("myschedule_hub_stat_form") }}</span>
+				<span class="sched-formdots">{% for d in hub.form_dots %}<span class="sched-dot sched-dot--{{ d|lower }}"></span>{% else %}<span class="muted">{{ i18n.getMessage("myschedule_hub_form_empty") }}</span>{% endfor %}</span>
+			</div>
+			<div class="sched-statcard"><span class="sched-statcard__k">{{ i18n.getMessage("myschedule_hub_stat_week") }}</span><span class="sched-statcard__v">{{ hub.matches_next7 }}</span></div>
+			<div class="sched-statcard sched-statcard--load sched-statcard--load-{{ hub.load_level }}"><span class="sched-statcard__k">{{ i18n.getMessage("myschedule_hub_stat_load") }}</span><span class="sched-statcard__v">{{ i18n.getMessage(hub.load_label_key) }}</span></div>
+			{% if hub.warnings|length %}
+			<div class="sched-head__stattrail">
+				<div class="sched-statcard"><span class="sched-statcard__k">{{ i18n.getMessage("myschedule_hub_stat_fresh") }}</span><span class="sched-statcard__v">{{ hub.team_freshness_pct }}%</span></div>
+				<div class="sched-statcard sched-statcard--hintwide">
+					<span class="sched-statcard__k">{{ i18n.getMessage("myschedule_hub_stat_calendar_hint") }}</span>
+					<span class="sched-statcard__hintbody">{% for w in hub.warnings %}<span class="sched-hinttext sched-hinttext--{{ w.level }}">{{ w.msg }}</span>{% if not loop.last %}<span class="sched-hintsep"> · </span>{% endif %}{% endfor %}</span>
+				</div>
+			</div>
+			{% else %}
+			<div class="sched-statcard"><span class="sched-statcard__k">{{ i18n.getMessage("myschedule_hub_stat_fresh") }}</span><span class="sched-statcard__v">{{ hub.team_freshness_pct }}%</span></div>
+			{% endif %}
+		</div>
+	</header>
+
+	<nav class="sched-filters" aria-label="{{ i18n.getMessage('myschedule_hub_filters_aria') }}">
+		{% set tabs = [
+			{ 'id': 'all', 'label': 'myschedule_hub_tab_all' },
+			{ 'id': 'league', 'label': 'myschedule_hub_tab_league' },
+			{ 'id': 'cup', 'label': 'myschedule_hub_tab_cup' },
+			{ 'id': 'international', 'label': 'myschedule_hub_tab_intl' },
+			{ 'id': 'friendly', 'label': 'myschedule_hub_tab_friendly' },
+			{ 'id': 'reserve', 'label': 'myschedule_hub_tab_reserve' },
+			{ 'id': 'youth', 'label': 'myschedule_hub_tab_youth' }
+		] %}
+		{% for t in tabs %}
+			<a class="sched-filter sched-filter--ajax ajaxLink{% if sf == t.id %} is-active{% endif %}"
+				href="{{ env.getInternalUrl("myschedule", t.id == 'all' ? "" : "sf=" ~ t.id) }}"
+				data-ajaxtarget="scheduleHubRoot"
+				data-ajaxblock="myschedule-hub"
+				data-ajaxdisabledcache="1"
+				data-ajaxquerystr="page=myschedule{% if t.id != 'all' %}&sf={{ t.id }}{% endif %}{% if smd > 0 and (t.id == 'all' or t.id == 'league') %}&smd={{ smd }}{% endif %}">{{ i18n.getMessage(t.label) }}</a>
+		{% endfor %}
+	</nav>
+
+	{% if hub.strip|length %}
+	<section class="sched-strip-wrap" aria-label="{{ i18n.getMessage('myschedule_hub_strip_title') }}">
+		<div class="sched-strip-head">
+			<h3 class="sched-strip__heading">{{ i18n.getMessage("myschedule_hub_strip_title") }}</h3>
+			{% if hub.league_jump_matchdays|length and (sf == 'all' or sf == 'league') %}
+			<label class="sched-strip__jump">
+				<span class="sched-strip__jump-label">{{ i18n.getMessage("myschedule_hub_jump_md") }}</span>
+				<select id="schedMdJump" class="sched-strip__jump-select input-medium" data-sched-filter="{{ sf }}">
+					<option value="0"{% if smd < 1 %} selected="selected"{% endif %}>{{ i18n.getMessage("myschedule_hub_jump_all") }}</option>
+					{% for md in hub.league_jump_matchdays %}
+					<option value="{{ md }}"{% if md == smd %} selected="selected"{% endif %}>{{ i18n.getMessage("myschedule_hub_strip_sp", [md]) }}</option>
+					{% endfor %}
+				</select>
+			</label>
+			{% endif %}
+		</div>
+		<div class="sched-strip">
+			{% for s in hub.strip %}
+			<div class="sched-strip__item{% if s.is_today == '1' %} sched-strip__item--today{% endif %}{% if s.played == '1' %} sched-strip__item--past{% endif %}">
+				<span class="sched-strip__md">{{ s.matchday_label }}</span>
+				{% if s.opponent_picture|length %}
+				<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ s.opponent_picture }}" alt="" class="sched-strip__logo"/>
+				{% else %}
+				<span class="sched-strip__logo-ph">?</span>
+				{% endif %}
+				{% if s.played == '1' %}
+				<span class="sched-strip__res sched-strip__res--{{ s.outcome|lower }}">{{ s.outcome }}</span>
+				{% elseif s.is_today == '1' %}
+				<span class="sched-strip__tag">{{ i18n.getMessage("myschedule_hub_today") }}</span>
+				{% else %}
+				<span class="sched-strip__date">{{ s.date|date("d.m.") }}</span>
+				{% endif %}
+			</div>
+			{% endfor %}
+		</div>
+	</section>
+	{% endif %}
+
+	<div class="sched-layout">
+		<div class="sched-main">
+			{% if matches|length %}
+			<div class="sched-list-head">
+				<h3>{% if sf == 'league' %}LIGA-SPIELE{% elseif sf == 'cup' %}POKAL-SPIELE{% elseif sf == 'international' %}INTERNATIONALE SPIELE{% elseif sf == 'friendly' %}FREUNDSCHAFTSSPIELE{% elseif sf == 'reserve' %}RESERVE-SPIELE{% else %}ANSTEHENDE SPIELE{% endif %}</h3>
+				<button type="button" class="sched-collapse-all" data-sched-collapse aria-expanded="false">Alle aufklappen <span aria-hidden="true">⌄</span></button>
+			</div>
+			<ul class="sched-cards">
+				{% for m in matches %}
+				<li class="sched-card sched-card--{{ m.schedule_competition_class }}{% if m.load_warning %} sched-card--warnload{% endif %}{% for tag in m.importance_tags %}{% if tag == 'finale' %} sched-card--finale{% endif %}{% endfor %}">
+					<div class="sched-card__rail"></div>
+					<details class="sched-card__disclosure">
+						<summary class="sched-card__summary">
+							<div class="sched-card__when">
+								{% if m.is_today %}<strong class="sched-card__today">{{ i18n.getMessage("myschedule_hub_today") }}</strong>{% endif %}
+								<span class="sched-card__date">{{ m.date_full }} · {{ m.weekday_short }}</span>
+								<span class="sched-card__time">{{ m.time_short }} Uhr</span>
+								<span class="sched-card__comp">{{ m.schedule_competition_label }}{% if m.schedule_md_label|length %} · {{ m.schedule_md_label }}{% endif %}</span>
+								{% if m.user_is_home %}<span class="sched-card__venue"><i class="icon-home"></i> {{ i18n.getMessage("myschedule_hub_home") }}</span>{% else %}<span class="sched-card__venue">↗ {{ i18n.getMessage("myschedule_hub_away") }}</span>{% endif %}
+							</div>
+							<div class="sched-card__fixture">
+								<div class="sched-card__pair">
+									{% if m.home_team_picture|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ m.home_team_picture }}" alt="" class="sched-card__crest"/>{% else %}<span class="sched-card__crest-ph">{{ m.home_team|slice(0,1) }}</span>{% endif %}
+									<span><strong>{{ m.home_team }}</strong><small>{% if m.user_is_home %}Platz {% if m.user_table_rank > 0 %}{{ m.user_table_rank }}{% else %}–{% endif %} · Stärke {{ m.user_strength }}{% else %}Platz {% if m.opponent_table_rank > 0 %}{{ m.opponent_table_rank }}{% else %}–{% endif %} · Stärke {{ m.oppo_strength }}{% endif %}</small></span>
+								</div>
+								<span class="sched-card__vs">– : –</span>
+								<div class="sched-card__pair sched-card__pair--away">
+									{% if m.guest_team_picture|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ m.guest_team_picture }}" alt="" class="sched-card__crest"/>{% else %}<span class="sched-card__crest-ph">{{ m.guest_team|slice(0,1) }}</span>{% endif %}
+									<span><strong>{{ m.guest_team }}</strong><small>{% if not m.user_is_home %}Platz {% if m.user_table_rank > 0 %}{{ m.user_table_rank }}{% else %}–{% endif %} · Stärke {{ m.user_strength }}{% else %}Platz {% if m.opponent_table_rank > 0 %}{{ m.opponent_table_rank }}{% else %}–{% endif %} · Stärke {{ m.oppo_strength }}{% endif %}</small></span>
+								</div>
+							</div>
+							<div class="sched-card__load">
+								<span class="sched-load__label">{{ i18n.getMessage("myschedule_hub_card_load") }}</span>
+								<strong>{{ m.load_pct }}%</strong>
+								<div class="sched-load__bar"><span class="sched-load__fill" style="width:{{ m.load_pct }}%"></span></div>
+								<small>Belastung: {% if m.load_pct >= 78 %}Hoch{% elseif m.load_pct >= 55 %}Mittel{% else %}Niedrig{% endif %}</small>
+							</div>
+							<span class="sched-card__chevron" aria-hidden="true"></span>
+						</summary>
+						<div class="sched-card__details">
+							<div><span>FORM · {{ m.home_team }}</span><strong class="sched-formdots">{% if m.user_is_home %}{% for d in m.user_form_dots %}<i class="sched-dot sched-dot--{{ d|lower }}"></i>{% else %}–{% endfor %}{% else %}{% for d in m.opponent_form_dots %}<i class="sched-dot sched-dot--{{ d|lower }}"></i>{% else %}–{% endfor %}{% endif %}</strong></div>
+							<div><span>FORM · {{ m.guest_team }}</span><strong class="sched-formdots">{% if not m.user_is_home %}{% for d in m.user_form_dots %}<i class="sched-dot sched-dot--{{ d|lower }}"></i>{% else %}–{% endfor %}{% else %}{% for d in m.opponent_form_dots %}<i class="sched-dot sched-dot--{{ d|lower }}"></i>{% else %}–{% endfor %}{% endif %}</strong></div>
+							<div><span>SPIELORT</span><strong>{% if m.stadium_name|length %}{{ m.stadium_name }}{% else %}Noch nicht bekannt{% endif %}</strong>{% if m.crowd_label|length %}<small>{{ m.crowd_label }}</small>{% endif %}</div>
+							<div class="sched-card__tags"><span>BEDEUTUNG</span>{% for tag in m.importance_tags %}{% if tag == 'top' %}<b class="label label-important">{{ i18n.getMessage("myschedule_hub_tag_top") }}</b>{% endif %}{% if tag == 'finale' %}<b class="label label-warning">{{ i18n.getMessage("myschedule_hub_tag_finale") }}</b>{% endif %}{% if tag == 'relegation' %}<b class="label">{{ i18n.getMessage("myschedule_hub_tag_relegation") }}</b>{% endif %}{% else %}<strong>Reguläres Spiel</strong>{% endfor %}</div>
+						</div>
+					</details>
+					<div class="sched-card__footer">
+						<div class="sched-card__actions">
+							<a class="btn btn-primary btn-small" href="{{ m.formation_url }}">{{ i18n.getMessage("formation_navlabel") }}</a>
+							<a class="btn btn-small" href="{{ m.match_details_url }}">{{ i18n.getMessage("match_navlabel") }}</a>
+							<a class="btn btn-small" href="{{ m.training_url }}">{{ i18n.getMessage("training_navlabel") }}</a>
+						</div>
+					</div>
+				</li>
+				{% endfor %}
+			</ul>
+			{% if paginator %}{{ pagi.paginator(paginator) }}{% endif %}
+			{% elseif not hub.youth_only %}
+			<p class="muted">{{ i18n.getMessage("results_no_matches_found") }}</p>
+			{% endif %}
+		</div>
+	</div>
+
+	{% if hub.reserved_slots|length %}
+	<section class="sched-reserved" aria-label="{{ i18n.getMessage('myschedule_hub_reserved_title') }}">
+		<div class="sched-reserved__head"><div><h3 class="sched-reserved__title">{{ i18n.getMessage("myschedule_hub_reserved_title") }}</h3><p class="sched-reserved__intro">{{ i18n.getMessage("myschedule_hub_reserved_intro") }}</p></div><span class="sched-reserved__count">{{ hub.reserved_slots|length }}</span></div>
+		<div class="sched-reserved__list">
+			{% for slot in hub.reserved_slots %}
+			<article class="sched-reserved__item sched-reserved__item--{{ slot.kind }}">
+				<div class="sched-reserved__date"><strong>{{ slot.date_full }} · {{ slot.weekday_short }}</strong><span>{{ slot.time_short }} Uhr</span></div>
+				<div class="sched-reserved__body"><strong>{{ slot.competition }}{% if slot.round|length %} · {{ slot.round }}{% endif %}</strong><span>{% if slot.waiting_for_opponent %}{{ i18n.getMessage("myschedule_hub_waiting_note") }}{% else %}{{ i18n.getMessage("myschedule_hub_reserved_note") }}{% endif %}</span></div>
+				<span class="sched-reserved__status">{% if slot.waiting_for_opponent %}{{ i18n.getMessage("myschedule_hub_waiting_status") }}{% else %}{{ i18n.getMessage("myschedule_hub_reserved_status") }}{% endif %}</span>
+			</article>
+			{% endfor %}
+		</div>
+	</section>
+	{% endif %}
+</div>
+{% endif %}

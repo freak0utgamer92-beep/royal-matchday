@@ -1,0 +1,30 @@
+{% if media_user_id %}
+<details class="rm-preferences" id="royal-media-preferences"><summary>Persönliche Medienfilter</summary>
+   <form method="post" action="{{ env.getInternalActionUrl('save-media-preferences','','media-center') }}" class="mc-pref-form">
+    <input type="hidden" name="page" value="media-center"><input type="hidden" name="action" value="save-media-preferences"><input type="hidden" name="return_page" value="media-center">
+    <label class="mc-scope"><input type="radio" name="scope_mode" value="all" {{ media_preferences.scope_mode=='all' ? 'checked' : '' }}> Alles anzeigen <small>Standard – keine Meldung wird ausgeblendet</small></label>
+    <label class="mc-scope"><input type="radio" name="scope_mode" value="custom" {{ media_preferences.scope_mode=='custom' ? 'checked' : '' }}> Persönliche Auswahl</label>
+    <div class="mc-pref-options">
+     <label class="mc-check"><input type="checkbox" name="include_own_club" value="1" {{ media_preferences.include_own_club ? 'checked' : '' }}> Eigener Verein</label>
+     <label class="mc-check"><input type="checkbox" name="include_own_league" value="1" {{ media_preferences.include_own_league ? 'checked' : '' }}> Eigene Liga</label>
+     <label class="mc-check"><input type="checkbox" name="include_rivals" value="1" {{ media_preferences.include_rivals ? 'checked' : '' }}> Rivalen & Derbys</label>
+     <label class="mc-check"><input type="checkbox" name="include_watchlist" value="1" {{ media_preferences.include_watchlist ? 'checked' : '' }}> Beobachtete Spieler</label>
+     <label class="mc-check"><input type="checkbox" name="include_global" value="1" {{ media_preferences.include_global ? 'checked' : '' }}> Überregional / nicht zugeordnet</label>
+     <details class="rm-pref-group"><summary>Länder</summary><div data-rm-preference-options>
+      {% for c in media_filter_options.countries %}<label><input type="checkbox" value="{{ c.name }}"{{ c.selected ? ' checked' : '' }}> {{ c.name }}</label>{% endfor %}
+      <input type="hidden" name="countries_csv" value="{{ media_preferences.countries|join(',') }}">
+     </div></details>
+     <details class="rm-pref-group"><summary>Ligen</summary><div data-rm-preference-options>
+      {% for c in media_filter_options.leagues %}<label><input type="checkbox" value="{{ c.id }}"{{ c.selected ? ' checked' : '' }}> {{ c.land ~ " · " ~ c.name }}</label>{% endfor %}
+      <input type="hidden" name="league_ids_csv" value="{{ media_preferences.league_ids|join(',') }}">
+     </div></details>
+     <details class="rm-pref-group"><summary>Themen</summary><div data-rm-preference-options>
+      {% for c in media_filter_options.categories %}<label><input type="checkbox" value="{{ c.id }}"{{ c.selected ? ' checked' : '' }}> {{ c.label }}</label>{% endfor %}
+      <input type="hidden" name="categories_csv" value="{{ media_preferences.categories|join(',') }}">
+     </div></details>
+    </div>
+    <button type="submit">FILTER SPEICHERN</button>
+    <p class="mc-pref-note">Die Auswahl gilt hier, im Social Feed und auf der Startseite. Mehrere Merkmale werden als ODER-Auswahl kombiniert.</p>
+   </form>
+</details>
+{% endif %}

@@ -1,0 +1,28 @@
+{% extends "base.twig" %}
+
+{% block page_head_assets %}<link href="{{ env.getConfig('context_root') }}/css/news-details-ftg.css?v=1" rel="stylesheet">{% endblock %}
+
+{% block page_title %}
+{{ article.title }}
+{% endblock %}
+
+{% block page_content %}
+{% if award_bundle|default(false) %}
+{% include 'blocks/halloffame_award_news.twig' %}
+{% else %}
+<div class="ftg-news-detail">
+  <nav class="ftg-news-crumb" aria-label="Breadcrumb"><a href="{{ env.getInternalUrl('home') }}">⌂</a><span>›</span><a href="{{ env.getInternalUrl('news') }}">News</a><span>›</span><b>Lesen</b></nav>
+  <article class="ftg-news-card">
+    <header class="ftg-news-card__head">
+      {% if article.category %}<span class="ftg-news-category">📣 {{ article.category|e }}</span>{% endif %}
+      <h1>{{ article.title|e }}</h1>
+      <div class="ftg-news-meta"><span>▣ {{ article.date }}</span><span>♟ {{ article.author_name|default('Spielleitung')|e }}</span></div>
+    </header>
+    {% if article.header_image %}<figure class="ftg-news-hero"><img src="{{ article.header_image|e('html_attr') }}" alt="{{ article.title|e('html_attr') }}"></figure>{% endif %}
+    <section class="ftg-news-body">{{ article.message|raw }}</section>
+    {% if relatedLinks|length > 0 %}<section class="ftg-news-related"><h2>WEITERFÜHRENDE LINKS</h2><ul>{% for linkUrl,linkLabel in relatedLinks %}<li><a href="{{ linkUrl }}"{% if linkUrl[:env.getConfig('homepage')|length] != env.getConfig('homepage') %} target="_blank" rel="noopener"{% endif %}>{{ linkLabel }}</a></li>{% endfor %}</ul></section>{% endif %}
+    <footer class="ftg-news-footer"><p>Veröffentlicht am {{ article.date }} von <b>{{ article.author_name|default('Spielleitung')|e }}</b></p><div><a class="ftg-news-button" href="{{ env.getInternalUrl('news') }}">← Alle News</a>{% if article.forum_url %}<a class="ftg-news-button ftg-news-button--primary" href="{{ article.forum_url|e('html_attr') }}">☏ Im Forum diskutieren</a>{% endif %}</div></footer>
+  </article>
+</div>
+{% endif %}
+{% endblock %}

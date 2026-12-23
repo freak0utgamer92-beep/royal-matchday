@@ -1,0 +1,150 @@
+{% set requestedPage = env.getRequestParameter("page")|default("") %}
+{% set currentPage = requestedPage|length ? requestedPage : (env.getRequestParameter("admin_preview") ? "home" : env.getPageId()|default("")) %}
+{% set nc = navigationCenter|default({}) %}
+{% set ncSettings = {left_desktop:true,left_tablet:true,left_mobile:true,top_desktop:true,top_tablet:false,top_mobile:false}|merge(nc.settings|default({})) %}
+{% set leftPlacement = (ncSettings.left_desktop ? ' nc-desktop' : '') ~ (ncSettings.left_tablet ? ' nc-tablet' : '') ~ (ncSettings.left_mobile ? ' nc-mobile' : '') %}
+{% set topPlacement = (ncSettings.top_desktop ? ' nc-desktop' : '') ~ (ncSettings.top_tablet|default(false) ? ' nc-tablet' : '') ~ (ncSettings.top_mobile|default(false) ? ' nc-mobile' : '') %}
+{% set splitLeft = ncSettings.left_mobile and (ncSettings.left_desktop or ncSettings.left_tablet) and nc.left|default([]) != nc.mobileLeft|default([]) %}
+{% set splitTop = ncSettings.top_mobile and (ncSettings.top_desktop or ncSettings.top_tablet) and nc.top|default([]) != nc.mobileTop|default([]) %}
+
+{% macro icon(item) %}
+    {% if item.icon starts with 'icon-' and ' ' not in item.icon %}<i class="{{ item.icon|e('html_attr') }}" aria-hidden="true"></i>
+    {% elseif item.icon %}<span class="wst-nav-icon" aria-hidden="true">{{ item.icon }}</span>{% endif %}
+{% endmacro %}
+
+{% macro branch(items, surface) %}
+    {% import _self as draw %}
+    {% for item in items %}
+        <li class="nc-item{% if item.activePath %} active{% endif %}" data-nc-label="{{ item.label|e('html_attr') }}">
+        {% if item.children|length %}
+            <details{% if surface == 'left' and item.activePath %} open{% endif %}>
+                <summary{% if item.activePath %} class="nc-active"{% endif %}>{{ draw.icon(item) }}<span>{{ item.label }}</span></summary>
+                <ul class="nc-children">
+                    {% if item.url != '#' %}
+                        <li data-nc-label="{{ item.label|e('html_attr') }}"><a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+                    {% endif %}
+                    {{ draw.branch(item.children, surface) }}
+                </ul>
+            </details>
+        {% else %}
+            <a href="{{ item.url }}"{% if item.current %} aria-current="page"{% endif %}>{{ draw.icon(item) }}<span>{{ item.label }}</span></a>
+        {% endif %}
+        </li>
+    {% endfor %}
+{% endmacro %}
+{% import _self as navTree %}
+
+{# Left navigation (vertical sidebar). Rechte Sidebar + Mitte bleiben weiterhin über das layout twig unverändert. #}
+
+
+<header class="wst-home-topbar" aria-label="Football-To-Glory">
+	<div class="wst-home-topbar__left">
+		<a href="#" class="wst-home-menu-button nc-placement{{ leftPlacement }}" id="wstBurger" aria-label="Menü öffnen" title="Menü öffnen">
+			<i class="icon-align-justify"></i>
+		</a>
+		<a class="wst-home-brand" href="{{ env.getInternalUrl("home") }}">
+			<img src="{{ env.getConfig('context_root') }}/img/royal-matchday-logo.png" alt="{{ env.getConfig('projectname') }}" width="1536" height="512">
+		</a>
+        <nav class="stadium-nav nc-top nc-placement{{ topPlacement }}" aria-label="Hauptnavigation">
+            {% if splitTop %}
+                <ul class="nc-list nc-wide">{{ navTree.branch(nc.top, 'top') }}</ul>
+                <ul class="nc-list nc-small">{{ navTree.branch(nc.mobileTop, 'top') }}</ul>
+            {% else %}
+                <ul class="nc-list">{{ navTree.branch((ncSettings.top_desktop or ncSettings.top_tablet) ? nc.top|default([]) : nc.mobileTop|default([]), 'top') }}</ul>
+            {% endif %}
+        </nav>
+        {% if env.user.id %}
+        <details class="stadium-community">
+            <summary><i class="icon-comments" aria-hidden="true"></i><span>Werkzeuge <i class="icon-angle-down" aria-hidden="true"></i></span></summary>
+            <div id="ftgTopbarTools" class="wst-topbar-tools" aria-label="Community-Werkzeuge"></div>
+        </details>
+        {% endif %}
+	</div>
+	<div class="wst-home-topbar__right">
+		{% if env.user.id %}<button type="button" class="wst-header-search nc-placement{{ leftPlacement }}" id="wstHeaderSearch" title="Globale Suche öffnen" aria-label="Globale Suche öffnen"><i class="icon-search" aria-hidden="true"></i><span>Spieler, Verein, Wettbewerb, Manager …</span></button>{% endif %}
+		<details class="rmd-navbar-mail">
+			<summary class="wst-home-icon" aria-label="Nachrichten" title="Nachrichten"><i class="icon-envelope" aria-hidden="true"></i><span class="ajaxLoadedBlock" data-ajaxblock="message-navbar-badge" data-refreshperiod="20">{{ viewHandler.renderOptionalBlock('message-navbar-badge')|raw }}</span></summary>
+			<div class="rmd-mail-preview" data-source="{{ env.getConfig('context_root') }}/ajax.php" aria-label="Nachrichtenvorschau">
+				<strong class="rmd-mail-preview-title">Nachrichten</strong>
+				<div class="rmd-mail-preview-filters" role="group" aria-label="Nachrichten filtern">
+					{% for key,label in {'unread':'Ungelesen','all':'Alle','action':'Entscheidungen'} %}
+						<button type="button" data-mail-preview-filter="{{ key }}" aria-pressed="{{ key == 'unread' ? 'true' : 'false' }}">{{ label }}</button>
+					{% endfor %}
+				</div>
+				<div class="rmd-mail-preview-list" aria-live="polite"></div>
+				<a class="rmd-mail-preview-open" href="{{ env.getInternalUrl('messages') }}">Alle Nachrichten anzeigen <span aria-hidden="true">→</span></a>
+			</div>
+		</details>
+		<a id="notificationsLink" href="#" class="wst-home-icon ajaxLink" data-ajaxtarget="notificationspopup" data-ajaxblock="notifications" title="{{ i18n.getMessage('userprofile_block_notifications') }}"><i class="icon-bell"></i><span id="notificationNavbarBadge" class="ajaxLoadedBlock" data-ajaxblock="notification-navbar-badge" data-refreshperiod="20">{{ viewHandler.renderOptionalBlock('notification-navbar-badge')|raw }}</span></a>
+		<div id="notificationspopupwrapper" style="display:none"><div id="notificationspopup">...</div></div>
+		<div class="wst-home-user wst-user-dropdown" id="wstUserDropdownToggle" style="position:relative;cursor:pointer;">
+			{% if currentPage == 'home' and home_dashboard_club.team_picture|default('') %}
+            <img src="{{ env.getConfig('context_root') }}/uploads/club/{{ home_dashboard_club.team_picture }}" alt="" />
+            {% elseif env.user.profilepicture|length > 0 %}
+			<img src="{{ env.user.profilepicture }}" alt="" />
+			{% else %}
+			<span class="wst-home-user__avatar">{{ env.user.username|default('U')|slice(0,1)|upper|e }}</span>
+			{% endif %}
+			<span><strong>{{ env.user.username|default('Gast')|e }}</strong><small>{{ home_dashboard_club.team_name|default(env.getConfig('projectname'))|e }}</small></span>
+			<i class="icon-chevron-down" style="margin-left:4px;font-size:11px;color:#c9b49f;"></i>
+			<ul class="wst-user-menu" id="wstUserMenu">
+				{% if home_dashboard_clubs|default([])|length > 1 %}
+				<li class="wst-user-menu__section">Verein wechseln</li>
+				{% for club in home_dashboard_clubs|default([]) %}
+				<li class="{% if club.selected %}wst-user-menu__item--active{% endif %}">
+					<a href="{{ env.getInternalActionUrl('select-team', 'id=' ~ club.id, 'home') }}">
+						{% if club.picture|default('')|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ club.picture }}" alt="" style="width:18px;height:18px;border-radius:50%;object-fit:contain;margin-right:6px;" />{% endif %}
+						{{ club.name|e }}
+					</a>
+				</li>
+				{% endfor %}
+				<li class="wst-user-menu__divider"></li>
+				{% endif %}
+				<li><a href="{{ env.getInternalUrl('profile') }}"><i class="icon-user"></i> Managerprofil</a></li>
+			{% if env.user.hasTeamCenter|default(false) %}<li><a href="{{ env.getInternalUrl('team-center') }}"><i class="icon-group"></i> Mein TeamCenter</a></li>{% endif %}
+				<li><a href="{{ env.getInternalUrl('notifications') }}"><i class="icon-bell"></i> Benachrichtigungen</a></li>
+				<li class="wst-user-menu__divider"></li>
+				<li><a href="{{ env.getInternalActionUrl('logout', '', 'home') }}" class="wst-user-menu__logout"><i class="icon-off"></i> Ausloggen</a></li>
+			</ul>
+		</div>
+<script>
+(function(){
+	var toggle = document.getElementById('wstUserDropdownToggle');
+	var menu = document.getElementById('wstUserMenu');
+	if (toggle && menu) {
+		toggle.addEventListener('click', function(e) { e.stopPropagation(); menu.classList.toggle('is-open'); });
+		document.addEventListener('click', function() { menu.classList.remove('is-open'); });
+	}
+})();
+</script>
+	</div>
+</header>
+{% if env.user.id %}{% include 'blocks/rmd_header_search.twig' %}{% endif %}
+<div class="wst-nav-backdrop" id="wstNavBackdrop"></div>
+
+<div class="wst-left-sidebar nc-placement{{ leftPlacement }}" aria-label="Seitennavigation">
+	<div class="wst-nav-card wst-nav-card--menu">
+		<div class="wst-nav-card__body">
+			<label class="wst-nav-search" for="wstNavSearch">
+				<span aria-hidden="true">⌕</span>
+				<input type="search" id="wstNavSearch" autocomplete="off" aria-label="Menü durchsuchen" placeholder="Menü durchsuchen …" />
+				<button type="button" id="wstNavSearchClear" aria-label="Suche leeren">×</button>
+			</label>
+			<p class="wst-nav-no-results" id="wstNavNoResults">Kein Menüpunkt gefunden.</p>
+            <div id="wstNavList">
+                {% if splitLeft %}
+                    <ul class="wst-nav-list nc-list nc-wide">{{ navTree.branch(nc.left, 'left') }}</ul>
+                    <ul class="wst-nav-list nc-list nc-small">{{ navTree.branch(nc.mobileLeft, 'left') }}</ul>
+                {% else %}
+                    <ul class="wst-nav-list nc-list">{{ navTree.branch((ncSettings.left_desktop or ncSettings.left_tablet) ? nc.left|default([]) : nc.mobileLeft|default([]), 'left') }}</ul>
+                {% endif %}
+            </div>
+			<button type="button" class="wst-nav-collapse" id="wstNavCollapse"><span aria-hidden="true">‹</span> Menü einklappen</button>
+		</div>
+	</div>
+	<!-- wst-nav-tree-v11 -->
+</div>
+<script defer src="{{ env.getConfig('context_root') }}/js/navigation-center.js?v=20261218-1"></script>
+
+{# Empty placeholder for compatibility (no visible top navbar). #}
+<div class="navbar navbar-fixed-top" style="display:none;"></div>

@@ -1,0 +1,9 @@
+{% if article.visual_background_url|default('') %}<a class="mc-dynamic-visual mc-dynamic-visual--{{ visual_size|default('card') }} mc-dynamic-visual--{{ article.visual_category }} mc-dynamic-visual--v{{ article.visual_variant }} mc-dynamic-visual--tpl{{ article.visual_asset_variant|default(1) }}" href="{{ env.getInternalUrl('media-center','article=' ~ article.id) }}" style="--mc-visual-bg:url('{{ article.visual_background_url|e('html_attr') }}')" aria-label="{{ article.title|e('html_attr') }}">
+ <span class="mc-dynamic-visual__shade"></span>
+ <b class="mc-dynamic-visual__badge">{% if article.exclusive %}EXKLUSIV · {% endif %}{{ article.article_type=='rumor' ? 'GERÜCHT' : (article.article_type=='transfer' ? 'BESTÄTIGT' : article.article_type|upper) }}</b>
+ {% if article.visual_player and article.visual_player.picture_url %}<img class="mc-dynamic-visual__player" src="{{ article.visual_player.picture_url }}" alt="{{ article.visual_player.name|e('html_attr') }}">{% endif %}
+ <strong class="mc-dynamic-visual__title">{{ article.title }}</strong>
+ <span class="mc-dynamic-visual__clubs">
+  {% for club in article.visual_clubs %}{% if club.logo_url %}<span class="mc-club-ring"><img src="{{ club.logo_url }}" alt="{{ club.name|e('html_attr') }}" title="{{ club.name|e('html_attr') }}"></span>{% endif %}{% if not loop.last and article.visual_clubs|length > 1 %}<i>›</i>{% endif %}{% endfor %}
+ </span>
+</a>{% endif %}

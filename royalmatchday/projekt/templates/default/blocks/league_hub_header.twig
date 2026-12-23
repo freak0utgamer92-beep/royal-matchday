@@ -1,0 +1,93 @@
+{% set ctx = env.getConfig("context_root") %}
+{% set hero = central.hub_hero|default({}) %}
+{% set countryLabel = league.league_country|default(hero.country_name|default('')) %}
+{% set leagueNameLower = league.league_name|default('')|lower %}
+{% set countryLower = countryLabel|lower %}
+{% set bannerFile = '' %}
+{% if '2.' in leagueNameLower and 'bundesliga' in leagueNameLower %}
+	{% set bannerFile = '2-bundesliga-banner.png' %}
+{% elseif 'bundesliga' in leagueNameLower %}
+	{% set bannerFile = 'bundesliga-banner.png' %}
+{% elseif 'premier' in leagueNameLower or 'england' in countryLower %}
+	{% set bannerFile = 'premier-league-banner.png' %}
+{% elseif 'liga' in leagueNameLower and ('spanien' in countryLower or 'spain' in countryLower) %}
+	{% set bannerFile = 'laliga-banner.png' %}
+{% elseif 'ligue' in leagueNameLower or 'frankreich' in countryLower or 'france' in countryLower %}
+	{% set bannerFile = 'ligue-1-banner.png' %}
+{% elseif 'serie' in leagueNameLower or 'italien' in countryLower or 'italy' in countryLower %}
+	{% set bannerFile = 'serie-a-banner.png' %}
+{% elseif 'süper' in leagueNameLower or 'super' in leagueNameLower or 'türkei' in countryLower or 'turkey' in countryLower %}
+	{% set bannerFile = 'superlig-banner.png' %}
+{% endif %}
+
+<header class="lch-hero"{% if bannerFile|length > 0 %} style="--lch-banner: url('{{ ctx }}/img/league-banners/{{ bannerFile|e('html_attr') }}');"{% endif %}>
+	<div class="lch-hero__glow"></div>
+	<div class="lch-hero__brand">
+		<div class="lch-hero__logo-box">
+			{% if league.league_logo|default('')|length > 0 %}
+			<img class="lch-hero__logo" src="{{ ctx }}/uploads/league/{{ league.league_logo|e('html_attr') }}" alt="">
+			{% else %}
+			<span class="lch-hero__logo-fallback">🏆</span>
+			{% endif %}
+		</div>
+		<div class="lch-hero__copy">
+			<h2 class="lch-hero__title">{{ league.league_name|e }}</h2>
+			<p class="lch-hero__meta">
+				{% if countryLabel|length > 0 %}<span>{{ countryLabel|e }}</span>{% endif %}
+				{% if hero.season_name|default('')|length > 0 %}<span>{{ hero.season_name|e }}</span>{% endif %}
+				{% if hero.matchday|default(0) > 0 %}<span>{{ hero.matchday }}. Spieltag</span>{% endif %}
+			</p>
+			<form class="lch-picker" method="post">
+				<input type="hidden" name="page" value="leagues">
+				<input type="hidden" name="tab" value="{{ tab }}">
+				<select id="id" name="id" aria-label="Wettbewerb wählen" onchange="if(this.value.indexOf('url:')===0){window.location.href=this.value.substring(4);}else{this.form.submit();}">
+					{% for leagueItem in leagues %}
+					<option value="{{ leagueItem.league_id }}"{% if league.league_id is defined and league.league_id == leagueItem.league_id %} selected{% endif %}>{{ leagueItem.league_country }} – {{ leagueItem.league_name }}</option>
+					{% endfor %}
+					{% if league_competition_links|default([])|length > 0 %}
+					<optgroup label="International">
+					{% for competition in league_competition_links %}
+						<option value="url:{{ competition.url|e('html_attr') }}">{{ competition.label }}</option>
+					{% endfor %}
+					</optgroup>
+					{% endif %}
+				</select>
+			</form>
+			{% if hero.live_count|default(0) > 0 %}
+			<p class="lch-hero__live"><span class="lch-hero__live-dot"></span> {{ hero.live_count }} Spiele laufen aktuell</p>
+			{% endif %}
+		</div>
+	</div>
+	<div class="lch-hero__right">
+		<div class="lch-hero__statsbar">
+			<div class="lch-hero-stat">
+				<span>Modus</span>
+				<strong>Ligabetrieb</strong>
+			</div>
+			<div class="lch-hero-stat">
+				<span>Teilnehmer</span>
+				<strong>{{ central.context.teams_count|default(0) }}</strong>
+			</div>
+			<div class="lch-hero-stat">
+				<span>Aktueller Spieltag</span>
+				<strong>{% if hero.matchday|default(0) > 0 %}{{ hero.matchday }}{% else %}—{% endif %}</strong>
+			</div>
+			<div class="lch-hero-stat">
+				<span>Preisgeld gesamt</span>
+				<strong>{{ central.economy.prize_total|default(0)|number_format(0, ',', '.') }} €</strong>
+			</div>
+		</div>
+		<div class="lch-hero__trophy">🏆</div>
+	</div>
+</header>
+
+<nav class="lch-tabs" aria-label="Liga-Bereiche">
+	<a class="lch-tab {% if tab == 'overview' %}is-active{% endif %}" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=overview') }}">Übersicht</a>
+	<a class="lch-tab {% if tab == 'table' %}is-active{% endif %}" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=table') }}">Tabelle</a>
+	<a class="lch-tab {% if tab == 'schedule' %}is-active{% endif %}" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=schedule') }}">Spielplan</a>
+	<a class="lch-tab {% if tab == 'news' %}is-active{% endif %}" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=news') }}">Liga-News</a>
+	<a class="lch-tab {% if tab == 'economy' %}is-active{% endif %}" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=economy') }}">Wirtschaft &amp; TV</a>
+	<a class="lch-tab {% if tab == 'records' %}is-active{% endif %}" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=records') }}">Rekorde</a>
+	<a class="lch-tab {% if tab == 'stats' %}is-active{% endif %}" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=stats') }}">Liga-Statistiken</a>
+	<a class="lch-tab {% if tab == 'profile' %}is-active{% endif %}" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=profile') }}">Liga-Profil</a>
+</nav>

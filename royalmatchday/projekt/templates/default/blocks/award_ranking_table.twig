@@ -1,0 +1,64 @@
+{% if ranking %}
+<section class="award-ranking-workbench" data-award-ranking aria-label="Vollständige Rangliste">
+    <div class="award-ranking-list">
+        <h3>Vollständige Rangliste</h3>
+        <div class="award-portal-filters award-ranking-tools" data-ranking-tools hidden>
+            <label>Spieler oder Verein suchen <input type="search" data-ranking-search placeholder="Name oder Verein" autocomplete="off"></label>
+            <label>Pro Seite <select data-ranking-size><option>10</option><option>15</option><option>30</option></select></label>
+        </div>
+        <div class="award-table-box" tabindex="0" aria-label="Ranglistentabelle">
+            <table class="award-ranking-table">
+                <thead><tr><th scope="col">Pl.</th><th scope="col">Name / Verein</th><th scope="col">Pos.</th><th scope="col">{{ rankedPoints ? 'Punkte' : 'Wertung' }}</th>
+                {% if rankedPoints %}<th scope="col" class="award-rank-extra" title="Erstplatzierungen">1.</th><th scope="col" class="award-rank-extra" title="Zweitplatzierungen">2.</th><th scope="col" class="award-rank-extra" title="Drittplatzierungen">3.</th>{% endif %}</tr></thead>
+                <tbody>
+                    {% for person in ranking %}
+                        {% set value = rankedPoints and person.points is defined and person.points is not null ? person.points|number_format(0,',','.') :
+                            (person.value|default('') ?: (person.vote_count is defined and person.vote_count is not null ? person.vote_count ~ ' Stimmen' : (person.stat|default('') ?: (person.score is defined and person.score is not null ? person.score|number_format(2,',','.') : '–')))) %}
+                        <tr data-ranking-row data-ranking-search-text="{{ person.name }} {{ person.club|default('') }}">
+                            <td><span class="award-table-rank">{{ person.rank }}</span></td>
+                            <th scope="row">
+                                <button type="button" class="award-ranking-select" data-ranking-select aria-controls="{{ rankingId }}-person" aria-pressed="{{ loop.first ? 'true' : 'false' }}">
+                                    {% include 'blocks/award_identity.twig' %}
+                                </button>
+                                <template data-ranking-person>
+                                    <div class="award-ranking-person">
+                                        <span class="award-person-kicker">Platz {{ person.rank }}</span>
+                                        {% include 'blocks/award_identity.twig' with {large:true} %}
+                                        <dl class="award-portal-metrics">
+                                            <div><dt>{{ rankedPoints ? 'Wahlpunkte' : 'Wertung' }}</dt><dd>{{ value }}</dd></div>
+                                            {% if person.vote_count is defined and person.vote_count is not null %}<div><dt>Stimmen</dt><dd>{{ person.vote_count }}</dd></div>{% endif %}
+                                            {% for n in person.places|default([])|slice(0,3) %}<div><dt>{{ loop.index }}. Plätze</dt><dd>{{ n }}</dd></div>{% endfor %}
+                                        </dl>
+                                        {% if person.places|default([])|length > 3 %}
+                                            <details><summary>Weitere Platzierungen</summary><p>{% for n in person.places|slice(3) %}{{ loop.index + 3 }}. Plätze · {{ n }}{% if not loop.last %} / {% endif %}{% endfor %}</p></details>
+                                        {% endif %}
+                                        <dl class="award-stat-lines">
+                                            {% if person.statistics|default({}) %}
+                                                {% for label,metric in person.statistics %}<div><dt>{{ label }}</dt><dd>{{ metric }}</dd></div>{% endfor %}
+                                            {% else %}
+                                                {% for field,label in {games:'Spiele',goals:'Tore',assists:'Vorlagen',minutes:'Minuten',grade:'Ø Note',saves:'Paraden',clean_sheets:'Zu null',interceptions:'Interceptions',age:'Alter'} if person[field] is defined and person[field] is not null %}<div><dt>{{ label }}</dt><dd>{{ person[field]|number_format(field == 'grade' ? 2 : 0,',','.') }}</dd></div>{% endfor %}
+                                            {% endif %}
+                                        </dl>
+                                        {% if person.goal_evidence|default(null) %}<p>{{ person.goal_evidence.minute|default('-') }}. Minute gegen {{ person.goal_evidence.opponent|default('') }}</p>{% endif %}
+                                        {% if person.profile_id|default(0) and person.profile_page|default('') and not previewQuery %}<a href="{{ env.getInternalUrl(person.profile_page,'id=' ~ person.profile_id) }}">Profil öffnen →</a>{% endif %}
+                                    </div>
+                                </template>
+                            </th>
+                            <td>{{ person.position|default('') ?: '–' }}</td>
+                            <td class="award-ranking-value">{{ value }}</td>
+                            {% if rankedPoints %}{% for index in 0..2 %}<td class="award-rank-extra">{{ person.places[index]|default('–') }}</td>{% endfor %}{% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="award-ranking-pager" data-ranking-pagination hidden>
+            <p data-ranking-status role="status"></p><nav aria-label="Ranglistenseiten" data-ranking-pages></nav>
+        </div>
+    </div>
+    <aside class="award-ranking-detail" id="{{ rankingId }}-person" data-ranking-detail aria-label="Details zur ausgewählten Person">
+        <h3>Ausgewählter Kandidat</h3>
+        <div data-ranking-selection></div>
+    </aside>
+</section>
+{% endif %}

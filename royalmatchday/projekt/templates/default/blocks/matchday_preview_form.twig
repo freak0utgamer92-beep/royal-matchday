@@ -1,0 +1,56 @@
+{% import "macros/matchday_preview.twig" as ui %}
+<section class="rmd-md-card">
+ {{ ui.heading('Formvergleich','icon-signal') }}
+ <div class="rmd-md-body rmd-md-filters">
+  <label>Zeitraum <select data-form-period><option value="5">Letzte fünf Spiele</option><option value="10">Letzte zehn Spiele</option>{% if matchday.season %}<option value="season">Saison dieser Begegnung</option>{% endif %}</select></label>
+  <label>Wettbewerb <select data-form-scope><option value="all">Alle Wettbewerbe</option><option value="current">Aktueller Wettbewerb</option></select></label>
+  <label>Diagramm <select data-form-metric><option value="points">Punkte je Spiel</option><option value="goals">Tore</option><option value="against">Gegentore</option><option value="grade">Durchschnittsnote</option><option value="total">Formpunkte kumuliert</option></select></label>
+ </div>
+</section>
+{% for scope in ['all','current'] %}{% for period in ['5','10','season'] %}
+{% if period != 'season' or matchday.season %}
+<div class="rmd-md-form-grid" data-form-view="{{ scope }}-{{ period }}" {% if scope != 'all' or period != '5' %}hidden{% endif %}>
+ {% for key, team in sides %}
+ {% set s = team.form[scope][period] %}
+ <section class="rmd-md-card">
+  <h2>{{ ui.crest(team.logo,'rmd-md-xs') }}{{ team.name }}</h2>
+  <div class="rmd-md-body">
+   {% set dots = s.chart|reverse|slice(0,10)|reverse %}
+   {{ ui.form(dots) }}{{ ui.stats(s) }}
+   {% if s.matches %}
+    {% set homeGames = s.rows|filter(g => g.venue == 'home') %}
+    {% set awayGames = s.rows|filter(g => g.venue == 'guest') %}
+    <dl class="rmd-md-facts">
+      <div><dt>Heim</dt><dd>{{ homeGames ? (homeGames|filter(g => g.points == 3)|length) ~ ' Siege aus ' ~ (homeGames|length) : '—' }}</dd></div>
+      <div><dt>Auswärts</dt><dd>{{ awayGames ? (awayGames|filter(g => g.points == 3)|length) ~ ' Siege aus ' ~ (awayGames|length) : '—' }}</dd></div>
+      <div><dt>Bilanz S/U/N</dt><dd>{{ s.wins }}/{{ s.draws }}/{{ s.losses }}</dd></div>
+      <div><dt>Punkte pro Spiel</dt><dd>{{ s.ppg|number_format(2,',','.') }}</dd></div>
+      <div><dt>Zu null</dt><dd>{{ s.clean }}</dd></div>
+      {% if s.unbeaten > 1 %}<div><dt>Aktuelle Serie</dt><dd>{{ s.unbeaten }} Spiele ohne Niederlage</dd></div>{% endif %}
+    </dl>
+   {% endif %}
+  </div>
+  {{ ui.history(s,matchday,env) }}
+ </section>
+ {% endfor %}
+ <section class="rmd-md-card rmd-md-trend">
+  <h2><i class="icon-signal" aria-hidden="true"></i><span data-chart-heading>Punkte je Spiel</span></h2>
+  <div class="rmd-md-body">
+   {% if sides.home.form[scope][period].matches or sides.guest.form[scope][period].matches %}
+    <p class="rmd-md-muted" data-chart-caption>Chronologisch von links. 3 = Sieg, 1 = Remis, 0 = Niederlage. Freundschaftsspiele verwenden dieselbe Skala für die Form.</p>
+    {% for key, team in sides %}
+     {% set s = team.form[scope][period] %}
+     <div class="rmd-md-trend-row rmd-md-trend-{{ key }}"><strong>{{ team.name }}</strong>
+      {% if s.matches %}<div class="rmd-md-bars" aria-label="{{ team.name }}" data-chart>
+       {% for game in s.rows|slice(0,40)|reverse %}
+        <span data-plot-date="{{ game.date|date('d.m.Y') }}" data-points="{{ game.points }}" data-goals="{{ game.gf }}" data-against="{{ game.ga }}" data-grade="{{ game.grade }}" style="--level:{{ game.points / 3 }}">{{ game.points }}</span>
+       {% endfor %}
+      </div>{% else %}<p class="rmd-md-muted">Keine Werte</p>{% endif %}
+     </div>
+    {% endfor %}
+   {% else %}<p class="rmd-md-muted">Die Formkurve erscheint nach dem ersten abgeschlossenen Spiel.</p>{% endif %}
+  </div>
+ </section>
+</div>
+{% endif %}{% endfor %}{% endfor %}
+

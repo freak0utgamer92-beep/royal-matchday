@@ -1,0 +1,66 @@
+{% extends "layoutwithoutsidebar.twig" %}
+{% import "macros/paginator.twig" as pagination %}
+
+{% block page_title %}Spieler nominieren – {{ team_name }}{% endblock %}
+
+{% block page_content %}
+{% set dash = coach_dashboard %}
+{% set teamPage = is_u19|default(false) ? 'nationalteam-u19' : 'nationalteam' %}
+{% set nominationPage = is_u19|default(false) ? 'nominate-national-players-u19' : 'nominate-national-players' %}
+{% set addAction = is_u19|default(false) ? 'add-national-player-u19' : 'add-national-player' %}
+{% set batchAction = is_u19|default(false) ? 'batch-nominate-national-players-u19' : 'batch-nominate-national-players' %}
+<div class="ntc-shell">
+	<header class="ntc-hero"><div><span class="ntc-kicker">{{ is_u19|default(false) ? 'U19-NATIONALTRAINER' : 'NATIONALTRAINER' }}</span><h2>Spieler nominieren</h2><p>Finde die beste Auswahl nach Leistung, Form und Verfügbarkeit.</p></div><a class="ntc-secondary" href="{{ env.getInternalUrl(teamPage) }}">Zurück zum Kader</a></header>
+	<nav class="ntc-tabs"><a href="{{ env.getInternalUrl(teamPage) }}">Kader</a><a class="active" href="{{ env.getInternalUrl(nominationPage) }}">Nominierung</a><a href="{{ env.getInternalUrl(teamPage,'section=vergleich') }}">Vergleich</a><a href="{{ env.getInternalUrl(teamPage,'section=statistiken') }}">Statistiken</a><a href="{{ env.getInternalUrl(teamPage,'section=historie') }}">Historie</a></nav>
+	<div class="ntc-summary">
+		<div><small>KADERSTATUS</small><b>{{ dash.total }} / {{ dash.max }}</b><span>Spieler nominiert</span></div>
+		{% for pos,count in dash.counts %}<div><small>{{ i18n.getMessage('ntc_position_' ~ pos)|upper }}</small><b>{{ count }} / {{ dash.targets[pos]|default('-') }}</b><span>Nominiert</span></div>{% endfor %}
+		<div><small>DURCHSCHNITT</small><b>{{ dash.avg_strength|strength }}</b><span>Form {{ dash.avg_form }}% · Fitness {{ dash.avg_fitness }}%</span></div>
+	</div>
+	<section class="ntc-batch">
+		<div><span class="ntc-kicker">SCHNELLAUSWAHL</span><h3>Kader automatisch auffüllen</h3><p>Freie Kaderplätze werden positionsgerecht mit einsatzbereiten Spielern besetzt. Bereits nominierte Spieler bleiben erhalten.</p></div>
+		<div class="ntc-batch-actions">
+			<a href="{{ env.getInternalActionUrl(batchAction,'mode=strength') }}"><i class="icon-bolt"></i><b>Höchste Stärke</b><small>Stärkste Spieler je Mannschaftsteil</small></a>
+			<a href="{{ env.getInternalActionUrl(batchAction,'mode=grade') }}"><i class="icon-star"></i><b>Beste Ø Note</b><small>Leistung nach Durchschnittsnote</small></a>
+			<a href="{{ env.getInternalActionUrl(batchAction,'mode=marketvalue') }}"><i class="icon-money"></i><b>Höchster Marktwert</b><small>Wertvollste verfügbare Spieler</small></a>
+			<a href="{{ env.getInternalActionUrl(batchAction,'mode=recommendation') }}"><i class="icon-magic"></i><b>Trainer-Empfehlung</b><small>Stärke, Form, Fitness und Moral</small></a>
+		</div>
+	</section>
+	<div class="ntc-layout">
+	<main class="ntc-main">
+		<form method="get" class="ntc-filters">
+			<input type="hidden" name="page" value="{{ nominationPage }}">
+			<label class="ntc-search"><i class="icon-search"></i><input type="search" name="q" value="{{ env.getRequestParameter('q') }}" placeholder="Spieler oder Verein suchen …"></label>
+			<select name="position"><option value="">Alle Positionen</option>{% for value,label in {'Torwart':'Torhüter','Abwehr':'Verteidiger','Mittelfeld':'Mittelfeld','Sturm':'Sturm'} %}<option value="{{ value }}"{% if env.getRequestParameter('position') == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+			<input type="number" name="age_from" min="15" max="45" value="{{ env.getRequestParameter('age_from') }}" placeholder="Alter ab">
+			<input type="number" name="age_to" min="15" max="50" value="{{ env.getRequestParameter('age_to') }}" placeholder="Alter bis">
+			<select name="strength_min"><option value="">Stärke</option>{% for v in [60,70,75,80,85,90] %}<option value="{{ v }}"{% if env.getRequestParameter('strength_min') == v %} selected{% endif %}>ab {{ v }}</option>{% endfor %}</select>
+			<select name="form_min"><option value="">Form</option>{% for v in [50,60,70,80,90] %}<option value="{{ v }}"{% if env.getRequestParameter('form_min') == v %} selected{% endif %}>ab {{ v }}%</option>{% endfor %}</select>
+			<select name="injured"><option value="">Verletzung egal</option><option value="0"{% if env.getRequestParameter('injured') == '0' %} selected{% endif %}>Nur einsatzbereit</option><option value="1"{% if env.getRequestParameter('injured') == '1' %} selected{% endif %}>Nur verletzt</option></select>
+			<select name="club"><option value="">Alle Vereine</option>{% for club in coach_filters.clubs %}<option value="{{ club.id }}"{% if env.getRequestParameter('club') == club.id %} selected{% endif %}>{{ club.name }}</option>{% endfor %}</select>
+			<select name="league"><option value="">Alle Ligen</option>{% for league in coach_filters.leagues %}<option value="{{ league.id }}"{% if env.getRequestParameter('league') == league.id %} selected{% endif %}>{{ league.name }}</option>{% endfor %}</select>
+			<button class="ntc-primary">Filtern</button><a class="ntc-reset" href="{{ env.getInternalUrl(nominationPage) }}">Zurücksetzen</a>
+		</form>
+		<div class="ntc-result-head"><b>{{ playersCount }} verfügbare Spieler</b><span>Nach Trainer-Empfehlung sortiert</span></div>
+		<div class="ntc-candidates">
+		{% for player in players %}
+			<article class="{% if player.matches_injured > 0 %}is-danger{% endif %}">
+				<div class="ntc-photo">{% if player.picture|length %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ player.picture }}" alt="">{% else %}<span>{{ player.firstname|slice(0,1) }}{{ player.lastname|slice(0,1) }}</span>{% endif %}</div>
+				<div class="ntc-candidate-name"><a href="{{ env.getInternalUrl('player','id=' ~ player.id) }}"><b>{{ player.pseudonym|length ? player.pseudonym : player.firstname ~ ' ' ~ player.lastname }}</b></a><small>{{ player.team_name|default('Vereinslos') }}{% if player.league_name|length %} · {{ player.league_name }}{% endif %}</small><span>{{ player.position_main }}{% if player.position_second|length %} / {{ player.position_second }}{% endif %} · {{ player.age }} Jahre · {{ format_market_value(player.marketvalue, env.getConfig('game_currency','€')) }}</span></div>
+				<dl><div><dt>Stärke</dt><dd>{{ player.strength|strength }}</dd></div><div><dt>Form</dt><dd>{{ player.form }}%</dd></div><div><dt>Fitness</dt><dd>{{ player.fitness }}%</dd></div><div><dt>Moral</dt><dd>{{ player.morale }}%</dd></div><div><dt>Spiele</dt><dd>{{ player.st_matches }}</dd></div><div><dt>Ø Note</dt><dd>{{ player.club_grade ?: '–' }}</dd></div><div><dt>Tore</dt><dd>{{ player.st_goals }}</dd></div><div><dt>Vorlagen</dt><dd>{{ player.st_assists }}</dd></div></dl>
+				<div class="ntc-recommend"><em>{% for star in 1..5 %}{{ star <= player.recommendation_stars ? '★' : '☆' }}{% endfor %}</em><b>{{ player.recommendation_label }}</b><small>{{ player.recommendation_score }} / 100</small>{% if player.matches_injured > 0 %}<strong>Verletzt ({{ player.matches_injured }})</strong>{% elseif player.matches_blocked > 0 %}<strong>Gesperrt</strong>{% endif %}</div>
+				{% set qs = 'id=' ~ player.id ~ '&q=' ~ (env.getRequestParameter('q')|default('')|url_encode) ~ '&position=' ~ (env.getRequestParameter('position')|default('')|url_encode) ~ '&age_from=' ~ (env.getRequestParameter('age_from')|default('')|url_encode) ~ '&age_to=' ~ (env.getRequestParameter('age_to')|default('')|url_encode) ~ '&strength_min=' ~ (env.getRequestParameter('strength_min')|default('')|url_encode) ~ '&form_min=' ~ (env.getRequestParameter('form_min')|default('')|url_encode) ~ '&injured=' ~ (env.getRequestParameter('injured')|default('')|url_encode) ~ '&club=' ~ (env.getRequestParameter('club')|default('')|url_encode) ~ '&league=' ~ (env.getRequestParameter('league')|default('')|url_encode) %}
+				<a class="ntc-add" title="Nominieren" href="{{ env.getInternalActionUrl(addAction,qs) }}">+</a>
+			</article>
+		{% else %}<div class="ntc-empty-history"><h4>Keine passenden Spieler</h4><p>Ändere die Filter oder setze sie zurück.</p></div>{% endfor %}
+		</div>
+		{{ pagination.paginator(paginator) }}
+	</main>
+	<aside class="ntc-side">
+		<section><h4>TEAM-INFO</h4><h3>{{ team_name }}</h3><div class="ntc-side-row"><span>Kader</span><b>{{ dash.total }} / {{ dash.max }}</b></div><div class="ntc-side-row"><span>Freie Plätze</span><b>{{ dash.remaining }}</b></div></section>
+		<section><h4>KADER-WARNUNGEN</h4><div class="ntc-side-row danger"><span>Spieler verletzt</span><b>{{ dash.injured }}</b></div><div class="ntc-side-row warn"><span>Spieler gesperrt</span><b>{{ dash.blocked }}</b></div><div class="ntc-side-row warn"><span>Außer Form</span><b>{{ dash.out_of_form }}</b></div><div class="ntc-side-row"><span>Torwart ohne Praxis</span><b>{{ dash.keepers_without_practice }}</b></div></section>
+		<section><h4>TOP-SPIELER</h4><div class="ntc-side-row"><span>Beste Form</span><b>{{ dash.top.form.pseudonym|default(dash.top.form.lastname|default('–')) }}</b></div><div class="ntc-side-row"><span>Meiste Spiele</span><b>{{ dash.top.matches.pseudonym|default(dash.top.matches.lastname|default('–')) }}</b></div><div class="ntc-side-row"><span>Meiste Tore</span><b>{{ dash.top.goals.pseudonym|default(dash.top.goals.lastname|default('–')) }}</b></div></section>
+	</aside>
+	</div>
+</div>
+{% endblock %}

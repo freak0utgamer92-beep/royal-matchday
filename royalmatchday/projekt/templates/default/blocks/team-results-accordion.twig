@@ -1,0 +1,203 @@
+{% import "macros/messagebox.twig" as messagebox %}
+
+<style>
+.team-results-wrap { margin: 0 0 12px 0; }
+.team-results-intro { color: rgba(220,233,250,.78); font-size: 12px; margin: 0 0 12px 0; line-height: 1.35; }
+.team-results-last { position: relative; border-radius: 10px; padding: 12px 14px 14px; margin-bottom: 14px; overflow: hidden;
+  border: 1px solid rgba(76,145,235,.38);
+  background: linear-gradient(135deg, rgba(16,55,105,.94), rgba(4,18,39,.98)); }
+.team-results-last h4 { margin: 0 0 10px 0; font-size: 13px; letter-spacing: .06em; color: #f4ca58; text-transform: uppercase; font-weight: 700; }
+.team-results-last-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.team-results-last-logos { display: flex; align-items: center; gap: 10px; flex: 1 1 200px; justify-content: center; }
+.team-results-last-logos img { max-width: 56px; max-height: 56px; width: auto; height: auto; object-fit: contain; }
+.team-results-last-vs { color: rgba(255,255,255,.55); font-weight: 600; font-size: 13px; }
+.team-results-last-score { font-size: 28px; font-weight: 800; color: #ffe6c0; line-height: 1; text-align: center; min-width: 72px; }
+.team-results-last-meta { color: rgba(245,230,210,.75); font-size: 12px; text-align: center; width: 100%; margin-top: 8px; }
+.team-results-last a { color: inherit; text-decoration: none; }
+.team-results-last a:hover { text-decoration: underline; }
+.team-results-accordion { margin-bottom: 0; }
+.team-results-accordion .accordion-group { border: none; margin-bottom: 8px; border-radius: 8px; overflow: hidden; }
+.team-results-accordion .accordion-heading { padding: 0; }
+.team-results-accordion .accordion-toggle {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; text-decoration: none !important; font-weight: 600; font-size: 13px;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 8px; color: #f8f0e6 !important;
+}
+.team-results-accordion .accordion-inner { padding: 0; border: none; background: rgba(4,17,36,.78); }
+.tr-acc-head--league .accordion-toggle {
+  background: linear-gradient(90deg, rgba(24,76,151,.96), rgba(6,26,57,.94));
+  border-color: rgba(91,158,255,.42);
+}
+.tr-acc-head--cup_domestic .accordion-toggle {
+  background: linear-gradient(90deg, rgba(102,76,15,.96), rgba(29,27,19,.94));
+  border-color: rgba(255,210,120,.32);
+}
+.tr-acc-head--cup_intl .accordion-toggle {
+  background: linear-gradient(90deg, rgba(27,63,151,.98), rgba(8,21,60,.95));
+  border-color: rgba(120,180,255,.35);
+}
+.tr-acc-head--friendly .accordion-toggle {
+  background: linear-gradient(90deg, rgba(38,58,83,.96), rgba(11,25,43,.94));
+  border-color: rgba(150,183,222,.22);
+}
+.tr-acc-logo { width: 28px; height: 28px; flex: 0 0 28px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: rgba(0,0,0,.25); overflow: hidden; }
+.tr-acc-logo img { max-width: 24px; max-height: 24px; width: auto; height: auto; object-fit: contain; }
+.tr-acc-title { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+.tr-acc-form { display: flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+.tr-acc-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.tr-acc-dot-w { background: #2ecc71; box-shadow: 0 0 4px rgba(46,204,113,.55); }
+.tr-acc-dot-d { background: #f1c40f; box-shadow: 0 0 4px rgba(241,196,15,.45); }
+.tr-acc-dot-l { background: #e74c3c; box-shadow: 0 0 4px rgba(231,76,60,.45); }
+.tr-acc-chev { flex: 0 0 auto; opacity: .75; font-size: 11px; }
+.team-results-row {
+  display: grid; grid-template-columns: 52px minmax(0,1fr) 56px 18px; gap: 6px 8px; align-items: center;
+  padding: 5px 10px; border-top: 1px solid rgba(255,255,255,.08); font-size: 12px; color: #f2e6dc;
+}
+.team-results-row:hover { background: rgba(255,255,255,.04); }
+.team-results-row { border-left: 3px solid transparent; }
+.team-results-row.tr-result--w { border-left-color: #2ecc71; }
+.team-results-row.tr-result--d { border-left-color: #f1c40f; }
+.team-results-row.tr-result--l { border-left-color: #e74c3c; }
+.team-results-row a { color: inherit; text-decoration: none; }
+.team-results-row a:hover { text-decoration: underline; }
+.tr-row-date { color: rgba(245,230,210,.72); line-height: 1.15; }
+.tr-row-time { font-size: 10px; color: rgba(245,230,210,.5); }
+.tr-row-teams { min-width: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; line-height: 1.2; }
+.tr-row-teams img { max-width: 18px; max-height: 18px; width: auto; height: auto; vertical-align: middle; border-radius: 3px; }
+.tr-row-vs { color: rgba(255,255,255,.45); font-size: 11px; padding: 0 2px; }
+.tr-row-competition { color: rgba(165,198,235,.72); display: block; flex: 0 0 100%; font-size: 9px; line-height: 1.2; padding-top: 1px; }
+.tr-row-score { font-weight: 800; font-size: 13px; text-align: right; color: #ffe9c8; }
+.tr-row-go { text-align: right; opacity: .45; font-size: 11px; }
+.tr-team-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-left: 4px; vertical-align: middle; }
+.tr-team-dot-self { background: #e74c3c; box-shadow: 0 0 3px rgba(231,76,60,.5); }
+.tr-team-dot-opp { background: #f1c40f; box-shadow: 0 0 3px rgba(241,196,15,.45); }
+@media (max-width: 480px) {
+  .team-results-row { grid-template-columns: 48px minmax(0,1fr) 48px 16px; font-size: 11px; }
+}
+</style>
+
+{% if result_groups is defined and result_groups|length > 0 %}
+
+<div class="team-results-wrap">
+	{% if i18n.hasMessage("team_results_intro") %}
+		<p class="team-results-intro">{{ i18n.getMessage("team_results_intro") }}</p>
+	{% endif %}
+
+	{% if last_match is defined and last_match %}
+	<div class="team-results-last">
+		<h4>{% if i18n.hasMessage("team_results_last_match") %}{{ i18n.getMessage("team_results_last_match") }}{% else %}Letztes Spiel{% endif %}</h4>
+		<div class="team-results-last-inner">
+			<div class="team-results-last-logos">
+				<a href="{{ env.getInternalUrl("team", "id=" ~ last_match.home_id) }}">
+					{% if last_match.home_team_picture|length %}
+						<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ last_match.home_team_picture }}" alt="">
+					{% endif %}
+				</a>
+				<span class="team-results-last-vs">vs</span>
+				<a href="{{ env.getInternalUrl("team", "id=" ~ last_match.guest_id) }}">
+					{% if last_match.guest_team_picture|length %}
+						<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ last_match.guest_team_picture }}" alt="">
+					{% endif %}
+				</a>
+			</div>
+			<div class="team-results-last-score">
+				<a href="{{ env.getInternalUrl("match", "id=" ~ last_match.id) }}">
+					{% if last_match.simulated == "1" or last_match.simulated == 1 %}
+						{{ last_match.home_goals }}:{{ last_match.guest_goals }}
+					{% elseif last_match.minutes > 0 %}
+						{{ last_match.home_goals }}:{{ last_match.guest_goals }}
+					{% else %}
+						…
+					{% endif %}
+				</a>
+			</div>
+		</div>
+		<div class="team-results-last-meta">
+			<a href="{{ env.getInternalUrl("match", "id=" ~ last_match.id) }}">{{ last_match.home_team|e }} – {{ last_match.guest_team|e }}</a>
+			&nbsp;·&nbsp; {{ last_match.date_full|default('') }}
+		</div>
+	</div>
+	{% endif %}
+
+	<div class="accordion team-results-accordion" id="teamResultsAccordion{{ view_team_id|default(0) }}">
+		{% for g in result_groups %}
+			{% set accId = 'tracc' ~ view_team_id|default(0) ~ '-' ~ loop.index0 %}
+			<div class="accordion-group tr-acc-head--{{ g.accent|e('html_attr') }}">
+				<div class="accordion-heading">
+					<a class="accordion-toggle" data-toggle="collapse" data-parent="#teamResultsAccordion{{ view_team_id|default(0) }}" href="#{{ accId }}">
+						<span class="tr-acc-logo">
+							{% if g.logo|default('')|length > 0 %}
+								<img src="{{ env.getConfig("context_root") }}/uploads/league/{{ g.logo|e('html_attr') }}" alt="">
+							{% elseif g.accent == 'league' %}
+								<i class="icon-shield" style="opacity:.85"></i>
+							{% elseif g.accent == 'cup_domestic' %}
+								<i class="icon-trophy" style="opacity:.85"></i>
+							{% elseif g.accent == 'cup_intl' %}
+								<i class="icon-globe" style="opacity:.85"></i>
+							{% else %}
+								<i class="icon-smile" style="opacity:.85"></i>
+							{% endif %}
+						</span>
+						<span class="tr-acc-title">{{ g.title|e }}{% if g.status_suffix|default('')|length %} {{ g.status_suffix|e }}{% endif %}</span>
+						{% if g.form is defined and g.form|length > 0 %}
+						<span class="tr-acc-form" title="{% if i18n.hasMessage("team_results_form_label") %}{{ i18n.getMessage("team_results_form_label") }}{% endif %}">
+							{% for r in g.form %}
+								<span class="tr-acc-dot {% if r == 'W' %}tr-acc-dot-w{% elseif r == 'D' %}tr-acc-dot-d{% else %}tr-acc-dot-l{% endif %}"></span>
+							{% endfor %}
+						</span>
+						{% endif %}
+						<span class="tr-acc-chev"><i class="icon-chevron-down"></i></span>
+					</a>
+				</div>
+				<div id="{{ accId }}" class="accordion-body collapse{% if loop.first %} in{% endif %}">
+					<div class="accordion-inner">
+						{% for match in g.matches %}
+						<div class="team-results-row tr-result--{{ match.team_result|default('D')|lower }}">
+							<div>
+								<div class="tr-row-date">{{ match.date_short|default('') }}</div>
+								<div class="tr-row-time">{{ match.time_short|default('') }}</div>
+							</div>
+							<div class="tr-row-teams">
+								{% if match.home_team_picture|length %}
+									<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.home_team_picture }}" alt="">
+								{% endif %}
+								<a href="{{ env.getInternalUrl("team", "id=" ~ match.home_id) }}">{{ match.home_team|e }}</a>{% if match.home_id == view_team_id %}<span class="tr-team-dot tr-team-dot-self" title=""></span>{% else %}<span class="tr-team-dot tr-team-dot-opp" title=""></span>{% endif %}
+								<span class="tr-row-vs">vs</span>
+								{% if match.guest_team_picture|length %}
+									<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.guest_team_picture }}" alt="">
+								{% endif %}
+								<a href="{{ env.getInternalUrl("team", "id=" ~ match.guest_id) }}">{{ match.guest_team|e }}</a>{% if match.guest_id == view_team_id %}<span class="tr-team-dot tr-team-dot-self" title=""></span>{% else %}<span class="tr-team-dot tr-team-dot-opp" title=""></span>{% endif %}
+								{% if match.home_noformation == "1" or match.home_noformation == 1 %}
+									<i class="icon-bolt wstooltip" title="{{ i18n.getMessage("match_details_noformation", match.home_team) }}"></i>
+								{% endif %}
+								{% if match.guest_noformation == "1" or match.guest_noformation == 1 %}
+									<i class="icon-bolt wstooltip" title="{{ i18n.getMessage("match_details_noformation", match.guest_team) }}"></i>
+								{% endif %}
+								<span class="tr-row-competition">{{ match.competition_label|default('')|e }}</span>
+							</div>
+							<div class="tr-row-score">
+								<a href="{{ env.getInternalUrl("match", "id=" ~ match.id) }}">
+								{% if match.simulated == "1" or match.simulated == 1 %}
+									{{ match.home_goals }}:{{ match.guest_goals }}
+								{% elseif match.minutes > 0 %}
+									{{ match.home_goals }}:{{ match.guest_goals }}
+								{% else %}
+									<i class="icon-share-alt"></i>
+								{% endif %}
+								</a>
+							</div>
+							<div class="tr-row-go"><a href="{{ env.getInternalUrl("match", "id=" ~ match.id) }}"><i class="icon-chevron-right"></i></a></div>
+						</div>
+						{% endfor %}
+					</div>
+				</div>
+			</div>
+		{% endfor %}
+	</div>
+</div>
+
+{% elseif matches is defined and matches|length > 0 %}
+	{# fallback #}
+	{% include "blocks/results-list.twig" %}
+{% else %}
+	{{ messagebox.box(i18n.getMessage("results_no_matches_found"), "", "info") }}
+{% endif %}

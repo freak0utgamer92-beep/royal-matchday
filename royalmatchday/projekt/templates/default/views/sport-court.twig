@@ -1,0 +1,321 @@
+{% extends ajaxRequest is defined and ajaxRequest ? "ajax.twig" : "layoutwithoutsidebar.twig" %}
+
+{% block page_title %}
+Sportgericht
+{% endblock %}
+
+{% block page_content %}
+<style>
+.scourt-wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;margin:0 0 24px}
+.scourt-main,.scourt-side-card,.scourt-panel{background:linear-gradient(145deg,rgba(3,14,34,.96),rgba(6,27,61,.94));border:1px solid rgba(70,132,228,.35);box-shadow:0 16px 40px rgba(0,0,0,.34);border-radius:12px;color:#edf4ff}
+.scourt-main{padding:18px}
+.scourt-crumb{display:inline-flex;gap:9px;align-items:center;margin-bottom:18px;padding:8px 12px;border:1px solid rgba(218,170,55,.34);border-radius:8px;color:#c8d7f3;background:rgba(0,0,0,.16)}
+.scourt-crumb a{color:#ffd85f;text-decoration:none}
+.scourt-hero{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;border-bottom:1px solid rgba(218,170,55,.38);padding-bottom:14px;margin-bottom:14px}
+.scourt-title{font-size:32px;line-height:1.05;margin:0 0 8px;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
+.scourt-muted{color:#b8c7df}
+.scourt-season{min-width:230px}
+.scourt-label{display:block;color:#ffdc62;font-weight:800;text-transform:uppercase;font-size:12px;letter-spacing:.06em;margin-bottom:6px}
+.scourt-control,.scourt-input,.scourt-textarea{width:100%;height:42px;background:#081429;border:1px solid rgba(218,170,55,.42);border-radius:7px;color:#fff;padding:0 12px}
+.scourt-textarea{height:104px;padding:12px;resize:vertical}
+.scourt-filters{display:grid;grid-template-columns:1.3fr 1.05fr 1.05fr auto auto;gap:12px;align-items:end;margin:14px 0}
+.scourt-btn,.scourt-btn-ghost{height:42px;border-radius:7px;padding:0 16px;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.scourt-btn{border:1px solid #d6a62e;background:linear-gradient(180deg,#f6d163,#c59323);color:#081429}
+.scourt-btn-ghost{border:1px solid rgba(73,127,214,.55);background:rgba(8,20,41,.75);color:#dbe8ff}
+.scourt-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.scourt-kpi{background:linear-gradient(145deg,rgba(17,47,103,.78),rgba(6,22,51,.92));border:1px solid rgba(70,132,228,.38);border-radius:10px;padding:15px}
+.scourt-kpi-icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(218,170,55,.14);color:#ffdc62;font-size:21px;margin-bottom:10px}
+.scourt-kpi strong{display:block;font-size:28px;line-height:1;color:#fff}
+.scourt-kpi span{display:block;margin-top:6px;color:#b8c7df;text-transform:uppercase;font-size:12px;font-weight:800}
+.scourt-panel{padding:16px;margin-top:14px}
+.scourt-panel-title{margin:0 0 14px;color:#ffdc62;text-transform:uppercase;font-weight:900;letter-spacing:.04em}
+.scourt-complaint-grid{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:14px}
+.scourt-complaint-grid .wide{grid-column:span 2}
+.scourt-tabs{display:flex;gap:0;margin-top:16px;border:1px solid rgba(70,132,228,.35);border-radius:10px 10px 0 0;overflow:hidden;background:#07142c}
+.scourt-tab{padding:13px 18px;color:#c8d7f3;text-decoration:none;text-transform:uppercase;font-size:12px;font-weight:900;border-right:1px solid rgba(70,132,228,.24)}
+.scourt-tab.active{background:linear-gradient(180deg,#1d47b8,#102a68);color:#ffdc62;box-shadow:inset 0 -2px 0 #ffdc62}
+.scourt-table{width:100%;border-collapse:collapse;overflow:hidden;border:1px solid rgba(70,132,228,.35);border-top:0}
+.scourt-table th{background:linear-gradient(180deg,#173b91,#10285f);color:#dbe8ff;text-align:left;font-size:12px;text-transform:uppercase;padding:12px}
+.scourt-table td{padding:13px 12px;border-top:1px solid rgba(70,132,228,.22);vertical-align:middle}
+.scourt-table tr{background:rgba(4,17,40,.72)}
+.scourt-table tr:nth-child(even){background:rgba(9,28,62,.72)}
+.scourt-case-title{font-weight:900;color:#fff}
+.scourt-case-sub{font-size:12px;color:#aebdd5;margin-top:4px}
+.scourt-badge{display:inline-flex;align-items:center;gap:6px;border-radius:6px;padding:6px 9px;font-size:12px;font-weight:900}
+.scourt-badge.blue{background:#183f9b;color:#cfe1ff}
+.scourt-badge.gold{background:rgba(218,170,55,.22);color:#ffdc62;border:1px solid rgba(218,170,55,.42)}
+.scourt-badge.green{background:#126032;color:#bff7ce}
+.scourt-badge.red{background:#802525;color:#ffd0d0}
+.scourt-progress{height:7px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;min-width:115px}
+.scourt-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#4d83ff,#49e072)}
+.scourt-detail{width:32px;height:32px;border:1px solid rgba(218,170,55,.55);border-radius:7px;color:#ffdc62;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font-weight:900}
+.scourt-empty{padding:22px;border:1px solid rgba(70,132,228,.35);background:rgba(8,20,41,.85);border-radius:0 0 10px 10px;color:#c8d7f3}
+.scourt-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;color:#c8d7f3}
+.scourt-pages{display:flex;gap:6px;align-items:center}
+.scourt-page{min-width:36px;height:36px;border:1px solid rgba(70,132,228,.45);border-radius:7px;display:inline-flex;align-items:center;justify-content:center;color:#dbe8ff;text-decoration:none;background:#07142c}
+.scourt-page.active{background:linear-gradient(180deg,#f6d163,#c59323);color:#07142c;border-color:#d6a62e;font-weight:900}
+.scourt-side{display:flex;flex-direction:column;gap:14px}
+.scourt-side-card{overflow:hidden}
+.scourt-side-head{background:linear-gradient(180deg,#1d47b8,#162c71);padding:13px 16px;color:#ffdc62;text-transform:uppercase;font-weight:900}
+.scourt-side-body{padding:14px 16px}
+.scourt-side-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(70,132,228,.22);color:#dbe8ff}
+.scourt-side-row:last-child{border-bottom:0}
+.scourt-side-row strong{color:#fff}
+.scourt-notice-title{color:#fff;font-weight:900}
+.scourt-notice-meta{font-size:12px;color:#aebdd5;margin-top:3px}
+.scourt-action-link{display:flex;justify-content:space-between;align-items:center;color:#ffe08a;text-decoration:none;padding:10px 0;border-bottom:1px solid rgba(70,132,228,.22)}
+.scourt-statement{padding:14px;background:rgba(2,11,26,.78);border-top:1px solid rgba(70,132,228,.28)}
+@media(max-width:1200px){.scourt-wrap{grid-template-columns:1fr}.scourt-filters{grid-template-columns:1fr 1fr}.scourt-kpis{grid-template-columns:repeat(2,1fr)}.scourt-complaint-grid{grid-template-columns:1fr}.scourt-complaint-grid .wide{grid-column:span 1}}
+</style>
+
+<div class="scourt-wrap">
+	<section class="scourt-main">
+		<div class="scourt-crumb">
+			<a href="{{ env.getInternalUrl("federations") }}">← Verbände</a>
+			<span>›</span>
+			<span>Sportgericht</span>
+		</div>
+
+		<div class="scourt-hero">
+			<div>
+				<h1 class="scourt-title">Sportgericht</h1>
+				<div class="scourt-muted">Disziplinarverfahren, Beschwerden und Urteile einsehen und bearbeiten.</div>
+			</div>
+			<form class="scourt-season" method="get" action="{{ env.getInternalUrl("sport-court") }}">
+				<input type="hidden" name="page" value="sport-court" />
+				<label class="scourt-label" for="sc-season">Saison</label>
+				<select id="sc-season" name="season_cycle_id" class="scourt-control" onchange="this.form.submit()">
+					{% for s in sportCourtSeasons %}
+						<option value="{{ s.id }}" {% if s.id == selectedSeasonId %}selected{% endif %}>{{ s.label|e }}</option>
+					{% endfor %}
+				</select>
+			</form>
+		</div>
+
+		<form class="scourt-filters" method="get" action="{{ env.getInternalUrl("sport-court") }}">
+			<input type="hidden" name="page" value="sport-court" />
+			<input type="hidden" name="season_cycle_id" value="{{ selectedSeasonId }}" />
+			<input type="hidden" name="tab" value="{{ activeTab }}" />
+			<div>
+				<label class="scourt-label" for="sc-team">Beschwerde / Betroffener</label>
+				<select id="sc-team" name="team_id" class="scourt-control">
+					<option value="0">Verein oder Manager wählen</option>
+					{% for t in accusedTeams %}
+						<option value="{{ t.id }}" {% if selectedTeam == t.id %}selected{% endif %}>{{ t.name|e }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div>
+				<label class="scourt-label" for="sc-procedure">Verfahrenstyp</label>
+				<select id="sc-procedure" name="procedure" class="scourt-control">
+					{% for key,label in sportCourtProcedures %}
+						<option value="{{ key }}" {% if selectedProcedure == key %}selected{% endif %}>{{ label|e }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			<div>
+				<label class="scourt-label" for="sc-period">Zeitraum</label>
+				<select id="sc-period" name="period" class="scourt-control">
+					<option value="season" {% if selectedPeriod == 'season' %}selected{% endif %}>Gesamte Saison</option>
+					<option value="month" {% if selectedPeriod == 'month' %}selected{% endif %}>Aktueller Monat</option>
+					<option value="30days" {% if selectedPeriod == '30days' %}selected{% endif %}>Letzte 30 Tage</option>
+				</select>
+			</div>
+			<a class="scourt-btn-ghost" href="{{ env.getInternalUrl("sport-court", "season_cycle_id=" ~ selectedSeasonId ~ "&tab=" ~ activeTab) }}">Filter zurücksetzen</a>
+			<button class="scourt-btn" type="submit">Anzeigen 🔎</button>
+		</form>
+
+		<div class="scourt-kpis">
+			<div class="scourt-kpi"><div class="scourt-kpi-icon">⚖</div><strong>{{ sportCourtStats.open }}</strong><span>Offene Verfahren</span></div>
+			<div class="scourt-kpi"><div class="scourt-kpi-icon">🛡</div><strong>{{ sportCourtStats.closed }}</strong><span>Abgeschlossene Fälle</span></div>
+			<div class="scourt-kpi"><div class="scourt-kpi-icon">🔨</div><strong>{{ sportCourtStats.today }}</strong><span>Urteile heute</span></div>
+			<div class="scourt-kpi"><div class="scourt-kpi-icon">📄</div><strong>{{ sportCourtStats.total }}</strong><span>Gesamtfälle</span></div>
+			<div class="scourt-kpi"><div class="scourt-kpi-icon">⚠</div><strong>{{ sportCourtStats.urgent }}</strong><span>Dringende Fälle</span></div>
+		</div>
+
+		<div id="neue-beschwerde" class="scourt-panel">
+			<h3 class="scourt-panel-title">+ Neue Beschwerde einreichen</h3>
+			<form method="post" action="{{ env.getInternalUrl("sport-court") }}" enctype="multipart/form-data">
+				<input type="hidden" name="page" value="sport-court" />
+				<input type="hidden" name="action" value="submit-sport-court-complaint" />
+				<div class="scourt-complaint-grid">
+					<div>
+						<label class="scourt-label" for="sc-subject">Betreff</label>
+						<input class="scourt-input" id="sc-subject" type="text" name="subject" placeholder="z. B. Unsportliches Verhalten" required />
+					</div>
+					<div>
+						<label class="scourt-label" for="sc-accused">Beschwerde gegen</label>
+						<select class="scourt-control" id="sc-accused" name="accused_team_id" required>
+							<option value="">Verein wählen</option>
+							{% for t in accusedTeams %}
+								<option value="{{ t.id }}">{{ t.name|e }}</option>
+							{% endfor %}
+						</select>
+					</div>
+					<div>
+						<label class="scourt-label" for="sc-desc">Beschreibung</label>
+						<textarea class="scourt-textarea" id="sc-desc" name="description" placeholder="Sachverhalt schildern..." required></textarea>
+					</div>
+					<div>
+						<label class="scourt-label" for="sc-incident">Spieltag / Zeitraum</label>
+						<input class="scourt-input" id="sc-incident" type="date" name="incident_date" required />
+					</div>
+					<div>
+						<label class="scourt-label" for="sc-evidence">Beweise optional</label>
+						<input class="scourt-input" id="sc-evidence" type="file" name="evidence_file" accept=".jpg,.jpeg,.png,.webp,.pdf" />
+					</div>
+					<div style="display:flex;align-items:end;justify-content:flex-end">
+						<button type="submit" class="scourt-btn">⚒ Beschwerde einreichen</button>
+					</div>
+				</div>
+			</form>
+		</div>
+
+		<nav class="scourt-tabs">
+			<a class="scourt-tab {% if activeTab == 'open' %}active{% endif %}" href="{{ env.getInternalUrl("sport-court", sportCourtBaseQuery ~ "&tab=open") }}">Offene Verfahren</a>
+			<a class="scourt-tab {% if activeTab == 'incoming' %}active{% endif %}" href="{{ env.getInternalUrl("sport-court", sportCourtBaseQuery ~ "&tab=incoming") }}">Eingegangene Beschwerden</a>
+			<a class="scourt-tab {% if activeTab == 'closed' %}active{% endif %}" href="{{ env.getInternalUrl("sport-court", sportCourtBaseQuery ~ "&tab=closed") }}">Abgeschlossene Fälle</a>
+			<a class="scourt-tab {% if activeTab == 'archive' %}active{% endif %}" href="{{ env.getInternalUrl("sport-court", sportCourtBaseQuery ~ "&tab=archive") }}">Urteilsarchiv</a>
+		</nav>
+
+		{% if sportCourtRows|length < 1 %}
+			<div class="scourt-empty">Keine Sportgerichts-Fälle für diese Auswahl gefunden. Die Ansicht ist saisonrein: {{ sportCourtStats.season_label|e }}.</div>
+		{% else %}
+			<table class="scourt-table">
+				<thead>
+					<tr>
+						<th>Datum</th>
+						<th>Verfahren</th>
+						<th>Betroffener</th>
+						<th>Art</th>
+						<th>Wettbewerb</th>
+						<th>Status</th>
+						<th>Frist</th>
+						<th></th>
+					</tr>
+				</thead>
+				<tbody>
+				{% for c in sportCourtRows %}
+					<tr>
+						<td>{{ c.filed_label|e }}</td>
+						<td>
+							<div class="scourt-case-title">{{ c.procedure_icon }} {{ c.case_title|e }}</div>
+							<div class="scourt-case-sub">{{ c.subject|e }}</div>
+						</td>
+						<td>
+							<strong>{{ c.affected_name|e }}</strong>
+							<div class="scourt-case-sub">Eingereicht von: {{ c.initiator_name|e }}</div>
+						</td>
+						<td><span class="scourt-badge gold">{{ c.procedure_label|e }}</span></td>
+						<td>{{ c.competition_label|e }}</td>
+						<td>
+							<span class="scourt-badge {{ c.status_tone }}">{{ c.status_label|e }}</span>
+							<div class="scourt-progress" style="margin-top:8px"><span style="width:{{ c.progress_pct }}%"></span></div>
+						</td>
+						<td>
+							{{ c.deadline_label|e }}
+							{% if c.urgent %}<div class="scourt-case-sub" style="color:#ff8d8d">Frist nah</div>{% endif %}
+							{% if c.sanction_label != '–' %}<div class="scourt-case-sub">{{ c.sanction_label|e }}</div>{% endif %}
+						</td>
+						<td><a class="scourt-detail" href="#fall-{{ c.id }}" title="Fallakte">›</a></td>
+					</tr>
+					{% set appeal = sportCourtAppeals[c.id]|default(null) %}
+					{% if appeal %}
+						<tr id="appeal-{{ c.id }}"><td colspan="8" class="scourt-statement">
+							{% if appeal.can_file %}
+								<form method="post" action="{{ env.getInternalUrl('sport-court','tab=closed') }}">
+									<input type="hidden" name="action" value="sport-court-file-appeal">
+									<input type="hidden" name="case_id" value="{{ c.id }}">
+									<input type="hidden" name="decision_id" value="{{ appeal.decision_id }}">
+									<input type="hidden" name="csrf" value="{{ sportCourtAppealToken }}">
+									<label>Einspruch begründen<textarea class="scourt-textarea" name="reason" minlength="10" maxlength="5000" required></textarea></label>
+									<button type="submit" class="scourt-btn">Einspruch einreichen</button>
+								</form>
+							{% elseif appeal.filed_at %}<strong>Einspruch · {{ appeal.label }}</strong>{% if appeal.ruling %}<p>{{ appeal.ruling }}</p>{% endif %}
+							{% else %}<p>Die Einspruchsfrist ist abgelaufen.</p>{% endif %}
+						</td></tr>
+					{% endif %}
+					{% if activeTab == 'incoming' %}
+						<tr id="fall-{{ c.id }}">
+							<td colspan="8" class="scourt-statement">
+								<strong>Stellungnahmen</strong>
+								{% if c.statements is defined and c.statements|length > 0 %}
+									<ul>
+									{% for s in c.statements %}
+										<li><small>{{ env.getFormattedDate(s.created_at|default(0)) }} — {{ s.author_team_name|default('')|e }}: {{ s.statement|e }}</small></li>
+									{% endfor %}
+									</ul>
+								{% else %}
+									<p class="scourt-muted"><small>Noch keine Stellungnahme hinterlegt.</small></p>
+								{% endif %}
+								<form method="post" action="{{ env.getInternalUrl("sport-court") }}">
+									<input type="hidden" name="page" value="sport-court" />
+									<input type="hidden" name="action" value="submit-sport-court-statement" />
+									<input type="hidden" name="case_id" value="{{ c.id }}" />
+									<textarea class="scourt-textarea" name="statement" rows="3" placeholder="Stellungnahme verfassen..." required></textarea>
+									<button type="submit" class="scourt-btn" style="margin-top:8px">Stellungnahme abgeben</button>
+								</form>
+							</td>
+						</tr>
+					{% endif %}
+				{% endfor %}
+				</tbody>
+			</table>
+		{% endif %}
+
+		<div class="scourt-pager">
+			<div>Zeige {{ sportCourtFrom }}–{{ sportCourtTo }} von {{ sportCourtTotalRows }} Verfahren · {{ sportCourtStats.season_label|e }}</div>
+			<div class="scourt-pages">
+				{% if sportCourtPage > 1 %}
+					<a class="scourt-page" href="{{ env.getInternalUrl("sport-court", sportCourtBaseQuery ~ "&tab=" ~ activeTab ~ "&sc_page=" ~ (sportCourtPage - 1)) }}">‹</a>
+				{% endif %}
+				{% for p in 1..sportCourtTotalPages %}
+					<a class="scourt-page {% if p == sportCourtPage %}active{% endif %}" href="{{ env.getInternalUrl("sport-court", sportCourtBaseQuery ~ "&tab=" ~ activeTab ~ "&sc_page=" ~ p) }}">{{ p }}</a>
+				{% endfor %}
+				{% if sportCourtPage < sportCourtTotalPages %}
+					<a class="scourt-page" href="{{ env.getInternalUrl("sport-court", sportCourtBaseQuery ~ "&tab=" ~ activeTab ~ "&sc_page=" ~ (sportCourtPage + 1)) }}">›</a>
+				{% endif %}
+				<span class="scourt-page" style="min-width:92px">25 pro Seite</span>
+			</div>
+		</div>
+	</section>
+
+	<aside class="scourt-side">
+		<div class="scourt-side-card">
+			<div class="scourt-side-head">⚖ Verfahrensübersicht</div>
+			<div class="scourt-side-body">
+				<div class="scourt-side-row"><span>{{ sportCourtStats.season_label|e }}</span><strong></strong></div>
+				{% for key,item in sportCourtStats.procedures %}
+					<div class="scourt-side-row"><span>{{ item.label|e }}</span><strong>{{ item.count }}</strong></div>
+				{% endfor %}
+			</div>
+		</div>
+
+		<div class="scourt-side-card">
+			<div class="scourt-side-head">📅 Wichtige Hinweise</div>
+			<div class="scourt-side-body">
+				{% if sportCourtStats.important|length > 0 %}
+					{% for item in sportCourtStats.important|slice(0, 3) %}
+						<div class="scourt-side-row" style="display:block">
+							<div class="scourt-notice-title">{{ item.subject|e }}</div>
+							<div class="scourt-notice-meta">{{ item.deadline_label|e }} · {{ item.status_label|e }}</div>
+						</div>
+					{% endfor %}
+				{% else %}
+					<div class="scourt-muted">Keine dringenden Hinweise in dieser Auswahl.</div>
+				{% endif %}
+			</div>
+		</div>
+
+		<div class="scourt-side-card">
+			<div class="scourt-side-head">Häufige Aktionen</div>
+			<div class="scourt-side-body">
+				<a class="scourt-action-link" href="#neue-beschwerde"><span>+ Neue Beschwerde einreichen</span><strong>›</strong></a>
+				<a class="scourt-action-link" href="{{ env.getInternalUrl("sport-court", sportCourtBaseQuery ~ "&tab=archive") }}"><span>Urteilsarchiv öffnen</span><strong>›</strong></a>
+				<a class="scourt-action-link" href="{{ env.getInternalUrl("sport-court-judgments") }}"><span>Öffentliche Urteile</span><strong>›</strong></a>
+				<a class="scourt-action-link" href="{{ env.getInternalUrl("federation-announcements") }}"><span>Verbandsmeldungen</span><strong>›</strong></a>
+			</div>
+		</div>
+	</aside>
+</div>
+{% endblock %}

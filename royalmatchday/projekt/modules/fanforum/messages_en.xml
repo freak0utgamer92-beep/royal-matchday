@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="fanforum_navlabel">Fan Forum</message>
+	<message id="fanforum_title">Fan Forum</message>
+	<message id="fanforum_no_team">You must manage a club to view the fan forum.</message>
+	<message id="fanforum_categories">Categories</message>
+	<message id="fanforum_threads">Threads</message>
+	<message id="fanforum_posts">Posts</message>
+	<message id="fanforum_last_activity">Last activity</message>
+	<message id="fanforum_open_thread">Open</message>
+	<message id="fanforum_back_to_list">Back to overview</message>
+	<message id="fanforum_mood">Mood</message>
+	<message id="fanforum_mood_positive">positive</message>
+	<message id="fanforum_mood_neutral">neutral</message>
+	<message id="fanforum_mood_negative">negative</message>
+</messages>
+

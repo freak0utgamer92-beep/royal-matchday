@@ -1,0 +1,139 @@
+{% if env.getConfig("supportbot_enabled", 0)|default("1") != "0" %}
+<div id="supportbot-container" class="supportbot-container">
+	<button type="button" id="supportbot-toggle" class="supportbot-toggle" title="Support" aria-label="Support-Chat öffnen">
+		<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z"/></svg>
+	</button>
+	<span class="supportbot-toggle-label">Support</span>
+	<div id="supportbot-window" class="supportbot-window" style="display:none;">
+		<div class="supportbot-header">
+			<span class="supportbot-title">RMD Support-Assistent</span>
+			<button type="button" class="supportbot-close" id="supportbot-close" aria-label="Schließen">&times;</button>
+		</div>
+		<div class="supportbot-messages" id="supportbot-messages"></div>
+		<div class="supportbot-input-area">
+			<input type="text" id="supportbot-input" class="supportbot-input" placeholder="Deine Frage..." maxlength="500" />
+			<button type="button" id="supportbot-send" class="supportbot-send">Senden</button>
+		</div>
+	</div>
+</div>
+<link href="{{ env.getConfig("context_root") }}/css/supportbot.css?v=5" rel="stylesheet" type="text/css" />
+<script>
+(function() {
+	var root = "{{ env.getConfig("context_root") }}" || "";
+	var apiUrl = root + "/supportbot.php";
+
+	function addMsg(text, isBot, linkUrl, linkLabel) {
+		var el = document.getElementById("supportbot-messages");
+		var div = document.createElement("div");
+		div.className = "supportbot-msg" + (isBot ? " supportbot-msg-bot" : " supportbot-msg-user");
+		var inner = document.createElement("div");
+		inner.className = "supportbot-msg-inner";
+		inner.textContent = (text || "");
+		div.appendChild(inner);
+		if (isBot && linkUrl && /^\?page=[a-z0-9_-]+(?:[&#][a-z0-9_=&%-]+)*$/i.test(linkUrl)) {
+			var link = document.createElement("a");
+			link.className = "supportbot-msg-link";
+			link.href = root + "/" + linkUrl;
+			link.textContent = linkLabel || "Passenden Bereich öffnen";
+			div.appendChild(link);
+		}
+		el.appendChild(div);
+		el.scrollTop = el.scrollHeight;
+	}
+
+	function showGreeting(greeting) {
+		if (greeting) addMsg(greeting, true);
+	}
+
+	function ask(query) {
+		if (!query || !query.trim()) return;
+		addMsg(query.trim(), false);
+		document.getElementById("supportbot-input").value = "";
+
+		var xhr = new XMLHttpRequest();
+		xhr.open("GET", apiUrl + "?action=ask&q=" + encodeURIComponent(query.trim()));
+		xhr.onload = function() {
+			try {
+				var r = JSON.parse(xhr.responseText);
+				addMsg(r.answer || "Keine Antwort erhalten.", true, r.url, r.url_label);
+			} catch (e) {
+				addMsg("Zu diesem Thema habe ich aktuell keine Informationen. Bitte wende dich an den Support.", true);
+			}
+		};
+		xhr.onerror = function() {
+			addMsg("Verbindungsfehler. Bitte versuche es später erneut.", true);
+		};
+		xhr.send();
+	}
+
+	function init() {
+		var topbarTools = document.getElementById("ftgTopbarTools");
+		var supportbotContainer = document.getElementById("supportbot-container");
+		if (topbarTools && supportbotContainer) {
+			supportbotContainer.classList.add("ftg-topbar-tool");
+			topbarTools.appendChild(supportbotContainer);
+			supportbotContainer.setAttribute("role", "button");
+			supportbotContainer.setAttribute("tabindex", "0");
+			supportbotContainer.addEventListener("click", function(event) {
+				/* The chat window is part of this container. Its input must not
+				 * bubble back to the launcher and toggle the window closed. */
+				if (event.target.closest("#supportbot-window")) return;
+				if (event.target.closest("button")) return;
+				document.getElementById("supportbot-toggle").click();
+			});
+			supportbotContainer.addEventListener("keydown", function(event) {
+				if (event.target.closest("#supportbot-window")) return;
+				if (event.key === "Enter" || event.key === " ") { event.preventDefault(); document.getElementById("supportbot-toggle").click(); }
+			});
+		}
+		var toggle = document.getElementById("supportbot-toggle");
+		var windowEl = document.getElementById("supportbot-window");
+		var closeBtn = document.getElementById("supportbot-close");
+		var input = document.getElementById("supportbot-input");
+		var sendBtn = document.getElementById("supportbot-send");
+
+		toggle.addEventListener("click", function() {
+			var visible = windowEl.style.display !== "none";
+			if (!visible) {
+				var managerPhone = document.getElementById("managerphone-window");
+				if (managerPhone) managerPhone.hidden = true;
+				windowEl.style.display = "flex";
+				if (document.getElementById("supportbot-messages").children.length === 0) {
+					var xhr = new XMLHttpRequest();
+					xhr.open("GET", apiUrl + "?action=init");
+					xhr.onload = function() {
+						try {
+							var r = JSON.parse(xhr.responseText);
+							showGreeting(r.greeting);
+						} catch (e) {}
+					};
+					xhr.send();
+				}
+			} else {
+				windowEl.style.display = "none";
+			}
+		});
+
+		closeBtn.addEventListener("click", function() {
+			windowEl.style.display = "none";
+		});
+
+		function doSend() {
+			var q = input.value;
+			if (q && q.trim()) ask(q);
+		}
+
+		sendBtn.addEventListener("click", doSend);
+		input.addEventListener("keypress", function(e) {
+			if (e.key === "Enter") doSend();
+		});
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", init);
+	} else {
+		init();
+	}
+})();
+</script>
+{% endif %}

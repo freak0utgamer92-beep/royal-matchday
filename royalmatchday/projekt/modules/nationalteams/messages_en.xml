@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="nationalteam_navlabel">National Team</message>
+    <message id="nationalteam_u19_navlabel">National Team U19</message>
+    <message id="nationalteam-u19_navlabel">National Team U19</message>
+    <message id="nationalmatches_navlabel">Matches</message>
+    <message id="nationalmatches_u19_navlabel">U19 Matches</message>
+    <message id="nationalmatches-u19_navlabel">U19 Matches</message>
+    <message id="nationalformation-u19_navlabel">U19 Formation</message>
+    <message id="nominate-national-players_navlabel">Nominate Players</message>
+    <message id="nominate-national-players-u19_navlabel">Nominate U19 Players</message>
+    <message id="nationalteams_user_requires_team">You need to be the manager of a national team in order to use this feature.</message>
+    <message id="nationalteams_no_players">You have not nominated any players, yet.</message>
+    <message id="nationalteams_addplayer">Nominate</message>
+    <message id="nationalteams_addplayer_err_alreadyinteam">The player already belongs to your team.</message>
+    <message id="nationalteams_addplayer_err_toomanyplayer">You may nominate only up to %d players.</message>
+    <message id="nationalteams_u19_age_error">Only players aged 16 to 19 can be nominated for U19.</message>
+    <message id="nationalteams_u19_goalkeeper_min">U19 squad must contain at least 3 goalkeepers in the 23-player roster.</message>
+    <message id="nationalteams_goalkeeper_min_wm_em">For WC/EC, at least %d goalkeepers must be nominated in the 26-player squad.</message>
+    <message id="nationalteams_wm_em_rules_text">WC/EC rule: maximum 26 nominated players, including at least 3 goalkeepers.</message>
+    <message id="ntc_position_Torwart">Goalkeepers</message>
+    <message id="ntc_position_Abwehr">Defenders</message>
+    <message id="ntc_position_Mittelfeld">Midfielders</message>
+    <message id="ntc_position_Sturm">Forwards</message>
+    <message id="ntc_position_goaly">Goalkeepers</message>
+    <message id="ntc_position_defense">Defenders</message>
+    <message id="ntc_position_midfield">Midfielders</message>
+    <message id="ntc_position_striker">Forwards</message>
+    <message id="nationalteams_u19_rules_title">U19 squad rules</message>
+    <message id="nationalteams_u19_rules_text">Maximum 23 players, minimum 3 goalkeepers. Only players aged 16 to 19 are allowed.</message>
+    <message id="nationalteams_u19_suggest_talent">Suggestion: Best talents (Top 20)</message>
+    <message id="nationalteams_u19_suggest_form">Suggestion: In form (Top 20)</message>
+    <message id="nationalteams_u19_suggest_market">Suggestion: Highest market value trend (Top 20)</message>
+    <message id="nationalteams_nomination_locked_tournament">Squad changes are locked during the tournament (%s).</message>
+    <message id="nationalteams_addplayer_success">The player has been successfully added to your team.</message>
+    <message id="nationalteams_remove_from_team">Remove</message>
+    <message id="nationalteams_removeplayer_success">The player has been successfully removed from your team.</message>
+    <message id="nationalteams_batch_success">%d players were nominated automatically.</message>
+    <message id="nationalteams_batch_nothing">%d players were nominated. The squad is already full or no suitable available players were found.</message>
+    <message id="nationalteams_team_label">National Team</message>
+    <message id="nationalmatches_title">National Team Matches</message>
+    <message id="nationalmatches_next_title">Next Matches</message>
+    <message id="nationalmatches_results_title">Results</message>
+    <message id="nationalmatches_nextmatch_title">Next national team match</message>
+    <message id="nationalteam-tournaments_navlabel">Tournaments (WC/EC)</message>
+	<message id="fifa-world-ranking_navlabel">FIFA World Ranking</message>
+    <message id="nationalteam-tournaments-u19_navlabel">U19 Tournaments (WC/EC)</message>
+    <message id="nationalteam_tournaments_title">National Team Tournaments</message>
+    <message id="nationalteam_tournaments_ranking_title">World Ranking (FIFA)</message>
+    <message id="nationalteam_tournaments_schedule_title">Tournament Schedule</message>
+    <message id="nationalteam_tournaments_no_data">No tournament data available.</message>
+    <message id="nationalteam_tournaments_archive_title">Season archive</message>
+</messages>

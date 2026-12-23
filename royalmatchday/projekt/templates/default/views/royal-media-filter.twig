@@ -1,0 +1,33 @@
+{% set feed = media_section == 'social' %}
+{% set destination = media_discover|default(false) ? 'social-feed' : 'media-center' %}
+<form method="get" action="{{ env.getInternalUrl(destination) }}" class="rm-search rm-panel">
+  <input type="hidden" name="page" value="{{ destination }}">
+  {% if destination == 'media-center' %}<input type="hidden" name="section" value="{{ media_section }}">{% endif %}
+  {% if media_feed_type %}<input type="hidden" name="feed" value="{{ media_feed_type }}">{% endif %}{% if media_scope %}<input type="hidden" name="scope" value="{{ media_scope }}">{% endif %}
+  {% if media_competition_kind %}<input type="hidden" name="competition_kind" value="{{ media_competition_kind }}">{% endif %}
+  {% if feed and sf_tab_saved %}<input type="hidden" name="tab" value="saved">{% elseif feed and sf_tab_following %}<input type="hidden" name="tab" value="following">{% endif %}
+  {% if feed and sf_club_filter_id %}<input type="hidden" name="club_id" value="{{ sf_club_filter_id }}">{% endif %}
+  <label class="hide" for="rm-q">Suche</label><input id="rm-q" type="search" name="q" value="{{ feed ? sf_search_q : media_query }}" maxlength="100" placeholder="{{ feed ? 'Beiträge, Vereine, Hashtags …' : 'Titel, Verein oder Thema …' }}">
+  <button type="submit" aria-label="Suchen"><i class="icon-search"></i></button>
+  <a href="{{ env.getInternalUrl(destination, destination == 'media-center' ? 'section=' ~ media_section : '') }}">Zurücksetzen</a>
+  {% if not feed %}
+  <details class="rm-advanced"{% if media_country or media_competition or media_cup or (media_category and media_section not in ['reports','transfer-center']) or media_period or media_sort == 'oldest' %} open{% endif %}>
+    <summary title="Weitere Filter"><i class="icon-filter"></i> Filter</summary>
+    <div>
+      {% if media_section in ['overview','articles','top','leaguenews','reports','transfer-center','magazine'] %}
+      <label>Land<select name="country"><option value="">Alle</option>
+        {% set seen = [] %}{% for league in media_competitions %}{% if league.land and league.land not in seen %}
+          <option value="{{ league.land }}"{{ media_country == league.land ? ' selected' : '' }}>{{ league.land }}</option>{% set seen = seen|merge([league.land]) %}
+        {% endif %}{% endfor %}
+      </select></label>
+      <label>Liga<select name="competition"><option value="">Alle</option>{% for league in media_competitions %}<option value="{{ league.id }}"{{ league.id == media_competition.id ? ' selected' : '' }}>{{ league.name }}</option>{% endfor %}</select></label>
+      <label>Pokal<select name="cup"><option value="">Alle</option>{% for cup in media_cups %}<option value="{{ cup.id }}"{{ cup.id == media_cup.id ? ' selected' : '' }}>{{ cup.name }}</option>{% endfor %}</select></label>
+      {% endif %}
+      {% if media_section in ['articles','top'] %}<label>Thema<select name="category"><option value="">Alle</option>{% for category in media_filter_options.categories %}<option value="{{ category.id }}"{{ category.id == media_category ? ' selected' : '' }}>{{ category.label }}</option>{% endfor %}</select></label>{% endif %}
+      {% if media_section == 'clubnews' %}<label>Verein<select name="club_id"><option value="">Alle</option>{% for club in media_club_filter_options %}<option value="{{ club.verein_id }}"{{ club.verein_id == media_club_filter ? ' selected' : '' }}>{{ club.verein_name }}</option>{% endfor %}</select></label>{% endif %}
+      <label>Zeitraum<select name="period"><option value="">Alles</option><option value="7"{{ media_period == 7 ? ' selected' : '' }}>7 Tage</option><option value="30"{{ media_period == 30 ? ' selected' : '' }}>30 Tage</option></select></label>
+      <label>Sortierung<select name="sort"><option value="newest">Neueste zuerst</option><option value="oldest"{{ media_sort == 'oldest' ? ' selected' : '' }}>Älteste zuerst</option></select></label>
+    </div>
+  </details>
+  {% endif %}
+</form>

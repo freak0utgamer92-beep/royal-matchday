@@ -1,0 +1,100 @@
+{% import "macros/paginator.twig" as pagination %}
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% if offers|length > 0 %}
+
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>{{ i18n.getMessage("entity_transfer_offer_submitted_date") }}</th>
+				<th>{{ i18n.getMessage("entity_transfer_offer_player_id") }}</th>
+				<th>{{ i18n.getMessage("entity_transfer_offer_receiver_club_id") }}</th>
+				<th>{{ i18n.getMessage("entity_transfer_offer_offer_amount") }}</th>
+				<th>{{ i18n.getMessage("transferoffers_offer_reaction") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for offer in offers %}
+			<tr>
+				<td><p>{{ env.getFormattedDatetime(offer.offer_submitted_date) }}</p>
+				{% if offer.offer_message|length > 0 %}
+				<a href="#" class="btn btn-mini wspopover" data-toggle="popover" 
+					data-title="{{ i18n.getMessage("transferoffers_offer_comment_title", offer.sender_club_name) }}" 
+					data-content="{{ offer.offer_message }}">{{ i18n.getMessage("transferoffers_offer_showcomment") }}</a>
+				{% endif %}
+				</td>
+				<td><a href="{{ env.getInternalUrl("player", "id=" ~ offer.player_id) }}">{% if offer.player_pseudonym|length > 0 %}{{ offer.player_pseudonym }}{% else %}{{ offer.player_firstname }} {{ offer.player_lastname }}{% endif %}</a>
+					{% if offer.player_position_main|length > 0 %}({{ i18n.getMessage("player_mainposition_" ~ offer.player_position_main) }}){% endif %}<br>
+				<small>{{ i18n.getMessage("entity_player_vertrag_gehalt") }}: {{ offer.player_salary|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}<br>
+				{{ i18n.getMessage("entity_player_marktwert") }}: {{ format_market_value(offer.player_marketvalue, env.getConfig("game_currency", "€")) }}<br>
+				{{ i18n.getMessage("entity_player_vertrag_spiele") }}: {{ offer.contract_matches|default(0) }}<br>
+				{{ i18n.getMessage("entity_player_vertrag_gehalt") }}: {{ offer.contract_salary|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}<br>
+				{{ i18n.getMessage("entity_player_vertrag_torpraemie") }}: {{ offer.contract_goal_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}<br>
+				{{ i18n.getMessage("entity_player_vertrag_einsatzpraemie") }}: {{ offer.contract_appearance_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}<br>
+				{{ i18n.getMessage("entity_player_vertrag_vorlagenpraemie") }}: {{ offer.contract_assist_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}<br>
+				{{ i18n.getMessage("entity_player_vertrag_titelpraemie") }}: {{ offer.contract_title_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}<br>
+				{{ i18n.getMessage("entity_player_vertrag_zu_null_praemie") }}: {{ offer.contract_clean_sheet_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}<br>
+				{{ i18n.getMessage("entity_player_vertrag_ausstiegsklausel") }}: {{ offer.contract_release_clause|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</small></td>
+				<td>
+					<a href="{{ env.getInternalUrl("team", "id=" ~ offer.receiver_club_id) }}">{{ offer.receiver_club_name }}</a><br>
+					{% if offer.receiver_user_id|default(0) > 0 %}
+						(<a href="{{ env.getInternalUrl("user", "id=" ~ offer.receiver_user_id) }}">{{ offer.receiver_user_name }}</a>)
+					{% else %}
+						<small class="muted">(KI)</small>
+					{% endif %}
+				</td>
+				<td>
+					{% include "blocks/transfer-offer-financial-detail.twig" %}
+					{% if offer.exchange_buyers_list|default([])|length > 0 or offer.exchange_sellers_list|default([])|length > 0 %}
+						<ul class="unstyled">
+							{% if offer.exchange_buyers_list|default([])|length > 0 %}
+							<li><small><strong>{{ i18n.getMessage("transferoffer_exchange_list_buyer_label") }}:</strong>
+								{% for ep in offer.exchange_buyers_list %}
+								<a href="{{ env.getInternalUrl("player", "id=" ~ ep.id) }}">{% if ep.pseudonym|length > 0 %}{{ ep.pseudonym }}{% else %}{{ ep.firstname }} {{ ep.lastname }}{% endif %}</a>{% if not loop.last %}, {% endif %}
+								{% endfor %}
+							</small></li>
+							{% endif %}
+							{% if offer.exchange_sellers_list|default([])|length > 0 %}
+							<li><small><strong>{{ i18n.getMessage("transferoffer_exchange_list_seller_label") }}:</strong>
+								{% for ep in offer.exchange_sellers_list %}
+								<a href="{{ env.getInternalUrl("player", "id=" ~ ep.id) }}">{% if ep.pseudonym|length > 0 %}{{ ep.pseudonym }}{% else %}{{ ep.firstname }} {{ ep.lastname }}{% endif %}</a>{% if not loop.last %}, {% endif %}
+								{% endfor %}
+							</small></li>
+							{% endif %}
+						</ul>
+					{% elseif offer.explayer1_id > 0 or offer.explayer2_id > 0 %}
+						<ul class="unstyled">
+							{% if offer.explayer1_id > 0  %}
+							<li><small>+ <a href="{{ env.getInternalUrl("player", "id=" ~ offer.explayer1_id) }}">{% if offer.explayer1_pseudonym|length > 0 %}{{ offer.explayer1_pseudonym }}{% else %}{{ offer.explayer1_firstname }} {{ offer.explayer1_lastname }}{% endif %}</a></small></li>
+							{% endif %}
+							
+							{% if offer.explayer2_id > 0  %}
+							<li><small>+ <a href="{{ env.getInternalUrl("player", "id=" ~ offer.explayer2_id) }}">{% if offer.explayer2_pseudonym|length > 0 %}{{ offer.explayer2_pseudonym }}{% else %}{{ offer.explayer2_firstname }} {{ offer.explayer2_lastname }}{% endif %}</a></small></li>
+							{% endif %}
+						</ul>
+					{% endif %}
+				</td>
+				<td>
+					<p><a class="btn btn-primary btn-small btn-block" href="{{ env.getInternalUrl('transfer-negotiation','offer_id='~offer.offer_id) }}">Verhandlung öffnen</a></p>
+					{% if offer.offer_rejected_date > 0 %}
+						<span class="label label-important">{{ i18n.getMessage("transferoffers_offer_status_rejected") }}</span>
+						
+						{% if offer.offer_rejected_message|length > 0 %}
+						<a href="#" class="wspopover" data-toggle="popover" 
+							data-title="{{ i18n.getMessage("transferoffers_offer_comment_title", offer.receiver_user_name) }}" 
+							data-content="{{ offer.offer_rejected_message }}"
+							data-placement="left"
+							data-trigger="hover"><i class="icon-envelope"></i></a>
+						{% endif %}
+						
+					{% endif %}
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+
+	{{ pagination.paginator(paginator, "sent") }}
+{% else %}
+	{{ messagebox.box(i18n.getMessage("transferoffers_no_sent_offers"), "", "info") }}
+{% endif %}

@@ -1,0 +1,41 @@
+{% set seasonLabel = '' %}
+{% for season in seasons if season.id == season_id %}{% set seasonLabel = season.name %}{% endfor %}
+{% set categories = {} %}
+{% set leagueLogo = leagueBrand.logos|default([])|first %}
+{% for item in leagueCatalogue|default([]) %}
+    {% set categories = categories|merge({(item.code):{code:item.code,label:item.label,trophy:item.trophy,status:'Für diese Saison noch nicht angesetzt',season:seasonLabel,league_logo:leagueLogo}}) %}
+{% endfor %}
+{% for item in leagueProgramme|default([]) if item.code|default('') %}
+    {% set released = item.released_at|default(0) > 0 and item.released_at <= 'now'|date('U') %}
+    {% set categories = categories|merge({(item.code):{code:item.code,label:item.label,trophy:leagueArt[item.code]|default(''),
+        status:released ? 'Ergebnis veröffentlicht' : 'Veröffentlichung ausstehend',positive:released,season:seasonLabel,league_logo:leagueLogo,
+        winner:item.winner|default(null),nominee_count:item.nominee_count|default(null),
+        action:released ? 'Ergebnis ansehen' : 'Gala-Programm',
+        url:env.getInternalUrl('halloffame','section=results&ceremony=' ~ item.ceremony ~ (released ? '&award=' ~ item.code : '') ~ previewQuery)}}) %}
+{% endfor %}
+{% for ballot in leagueVoting|default([]) if ballot.category|default('') %}
+    {% set isOpen = ballot.starts_at <= 'now'|date('U') and ballot.ends_at > 'now'|date('U') %}
+    {% set published = ballot.published|default(null) %}
+    {% set canVote = ballot.can_vote|default(false) and isOpen %}
+    {% set label = ballot.category_label|default(ballot.title) %}
+    {% set categories = categories|merge({(ballot.category):{code:ballot.category,label:label,
+        trophy:leagueArt[ballot.category]|default(categories[ballot.category].trophy|default('')),season:seasonLabel,league_logo:leagueLogo,
+        winner:published.winner|default(null),nominee_count:ballot.nominee_count|default(null),
+        status:published ? 'Ergebnis veröffentlicht' : (isOpen ? 'Abstimmung geöffnet' : (ballot.starts_at > 'now'|date('U') ? 'Abstimmung geplant' : 'Abstimmung beendet')),
+        deadline:isOpen ? ballot.ends_at : (ballot.starts_at > 'now'|date('U') ? ballot.starts_at : 0),positive:published or isOpen,prominent:canVote,
+        action:published ? 'Ergebnis ansehen' : (canVote ? 'Jetzt abstimmen' : 'Details ansehen'),
+        url:published and event|default(null) ? env.getInternalUrl('halloffame','section=results&ceremony=' ~ event.ceremony ~ '&award=' ~ ballot.category ~ previewQuery)
+            : env.getInternalUrl('awards-center','id=' ~ ballot.id ~ previewQuery)}}) %}
+{% endfor %}
+{% set scheduled = [] %}{% set later = [] %}
+{% for card in categories %}
+    {% if card.url|default('') %}{% set scheduled = scheduled|merge([card]) %}{% else %}{% set later = later|merge([card]) %}{% endif %}
+{% endfor %}
+{% if categories %}
+    <section class="award-portal-panel award-trophy-panel"><h2>Kategorien und Abstimmungen</h2>
+        {% if scheduled %}{% include 'blocks/award_trophy_grid.twig' with {trophyCards:scheduled} %}{% endif %}
+        {% if later %}<details class="award-trophy-more"{% if not scheduled %} open{% endif %}><summary>Weitere Kategorien der Liga</summary>
+            {% include 'blocks/award_trophy_grid.twig' with {trophyCards:later} %}
+        </details>{% endif %}
+    </section>
+{% endif %}

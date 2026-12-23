@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+
+    <message id="social-feed_navlabel">Social Feed</message>
+    <message id="social_feed_navlabel">Social Feed</message>
+    <message id="social_feed_tab_all">Alle Meldungen</message>
+    <message id="social_feed_tab_following">Following</message>
+    <message id="social_feed_login_for_following">Einloggen, um Vereinen zu folgen</message>
+    <message id="social_feed_search_label">Suche</message>
+    <message id="social_feed_search_ph">Suche nach Vereinen…</message>
+    <message id="social_feed_pick_club">Vorschläge:</message>
+    <message id="social_feed_composer_label">Neuer Post</message>
+    <message id="social_feed_composer_ph">Was gibt es Neues?</message>
+    <message id="social_feed_post_as">Posten als</message>
+    <message id="social_feed_actor_club">Verein</message>
+    <message id="social_feed_actor_nationalteam">Nationalmannschaft</message>
+    <message id="social_feed_link_url_label">Link (optional)</message>
+    <message id="social_feed_link_url_ph">https://… oder /?page=…</message>
+    <message id="social_feed_link_label_optional">Link-Text (optional)</message>
+    <message id="social_feed_press_link_default">Zur Pressemitteilung</message>
+    <message id="social_feed_max_chars">Maximal 500 Zeichen.</message>
+    <message id="social_feed_post_btn">Posten</message>
+    <message id="social_feed_empty">Noch keine Beiträge im Social Feed.</message>
+    <message id="social_feed_follow">Folgen</message>
+    <message id="social_feed_unfollow">Entfolgen</message>
+    <message id="social_feed_back_list">Zur Übersicht</message>
+    <message id="social_feed_comments_title">Kommentare</message>
+    <message id="social_feed_your_comment">Kommentar</message>
+    <message id="social_feed_comment_ph">Kommentar schreiben…</message>
+    <message id="social_feed_comment_btn">Kommentieren</message>
+    <message id="social_feed_official_badge">Offiziell</message>
+    <message id="social_feed_official_reply">Antwort des Vereins</message>
+    <message id="social_feed_reply_ph">Offizielle Antwort…</message>
+    <message id="social_feed_reply_btn">Antworten</message>
+    <message id="social_feed_login_comment">Zum Kommentieren bitte einloggen.</message>
+    <message id="social_feed_delete">Löschen</message>
+    <message id="social_feed_delete_comment">Kommentar löschen</message>
+    <message id="social_feed_delete_confirm_post">Diesen Post wirklich löschen?</message>
+    <message id="social_feed_delete_confirm_cmt">Diesen Kommentar wirklich löschen?</message>
+    <message id="social_feed_admin_ban">User sperren (24h)</message>
+    <message id="social_feed_admin_banned">User wurde temporär vom Kommentieren ausgeschlossen.</message>
+    <message id="social_feed_saved_post">Post wurde veröffentlicht.</message>
+    <message id="social_feed_saved_comment">Kommentar wurde gespeichert.</message>
+    <message id="social_feed_saved_reply">Antwort wurde veröffentlicht.</message>
+    <message id="social_feed_deleted_post">Post wurde gelöscht.</message>
+    <message id="social_feed_deleted_comment">Kommentar wurde gelöscht.</message>
+    <message id="social_feed_err_empty">Bitte Text eingeben.</message>
+    <message id="social_feed_err_bad_link">Der Link ist ungültig. Bitte http(s) oder einen Pfad mit / am Anfang verwenden.</message>
+    <message id="social_feed_err_wordblock">Der Text enthält nicht erlaubte Begriffe.</message>
+    <message id="social_feed_err_banned">Du darfst vorübergehend nicht kommentieren.</message>
+    <message id="social_feed_err_no_club">Nur mit übernommenem Verein kann posten werden.</message>
+    <message id="social_feed_err_reply_exists">Zu diesem Kommentar gibt es bereits eine offizielle Antwort.</message>
+    <message id="social_feed_time_now">gerade eben</message>
+    <message id="social_feed_time_minutes">vor %d Min.</message>
+    <message id="social_feed_time_hours">vor %d Std.</message>
+    <message id="social_feed_time_days">vor %d Tag(en)</message>
+    <message id="social_feed_home_more">Mehr anzeigen</message>
+    <message id="social-feed-reports_navlabel">Social Feed — Meldungen</message>
+    <message id="social_feed_admin_reports_intro">Hier erscheinen von Nutzern gemeldete Kommentare. Du kannst den Kommentar löschen oder die Meldung als erledigt markieren.</message>
+    <message id="social_feed_admin_reports_empty">Keine offenen Meldungen.</message>
+    <message id="social_feed_admin_col_date">Zeit</message>
+    <message id="social_feed_admin_col_comment">Kommentar</message>
+    <message id="social_feed_admin_col_reporter">Melder</message>
+    <message id="social_feed_admin_col_post">Thread</message>
+    <message id="social_feed_admin_open_thread">Im Feed öffnen</message>
+    <message id="social_feed_admin_dismiss">Erledigt</message>
+    <message id="social_feed_admin_dismiss_ok">Meldung wurde als erledigt markiert.</message>
+    <message id="social_feed_report">Melden</message>
+    <message id="social_feed_report_confirm">Diesen Kommentar zur Prüfung melden?</message>
+    <message id="social_feed_report_sent">Danke — die Meldung wurde zur Prüfung gespeichert.</message>
+    <message id="social_feed_err_report_own">Eigene Kommentare kannst du nicht melden.</message>
+    <message id="social_feed_err_report_dup">Du hast diesen Kommentar bereits gemeldet.</message>
+
+</messages>

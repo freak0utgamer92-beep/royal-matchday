@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="supportbot_navlabel">KI Support Bot</message>
+	<message id="settings_label_supportbot_enabled">Supportbot aktivieren</message>
+</messages>

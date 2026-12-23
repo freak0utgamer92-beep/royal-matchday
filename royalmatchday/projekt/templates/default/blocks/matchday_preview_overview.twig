@@ -1,0 +1,123 @@
+{% import "macros/matchday_preview.twig" as ui %}
+<div class="rmd-md-overview">
+ {% for side in ['home','guest'] %}
+ {% set team = sides[side] %}
+ {% set rank = side == 'home' ? previewTableHomeRank|default(0) : previewTableGuestRank|default(0) %}
+ <div class="rmd-md-overview-{{ side }} rmd-md-stack">
+ <section class="rmd-md-card">
+  <h2>{{ ui.crest(team.logo,'rmd-md-xs') }}{{ team.name }}</h2>
+  <div class="rmd-md-body">
+   <dl class="rmd-md-facts">
+    <div><dt>Manager</dt><dd>{{ team.manager|default('Kein Manager zugeordnet') }}</dd></div>
+    <div><dt>Tabellenplatz</dt><dd>{{ rank > 0 ? rank ~ '. Platz' : '—' }}</dd></div>
+    <div><dt>Aktuelle Form</dt><dd>{{ ui.form(team.overview.chart) }}</dd></div>
+    {% if team.venue.matches %}<div><dt>{{ side == 'home' ? 'Heimbilanz' : 'Auswärtsbilanz' }}</dt><dd>{{ team.venue.wins }} S · {{ team.venue.draws }} U · {{ team.venue.losses }} N</dd></div>{% endif %}
+   </dl>
+   {% if team.overview.rows %}
+   <div class="rmd-md-last-results">
+     {% for game in team.overview.rows|slice(0,3) %}
+       <a href="{{ env.getInternalUrl(matchday.fixtureRoute,'id=' ~ game.id) }}" title="{{ game.venue == 'home' ? game.guest_name : game.home_name }}">{{ ui.crest(game.venue == 'home' ? game.guest_logo : game.home_logo,'rmd-md-xs') }} {{ game.gf }}:{{ game.ga }}</a>
+     {% endfor %}
+   </div>
+   {% endif %}
+   {% if team.owned and matchday.type != 'Jugend' %}
+    {% set unavailable = team.players|filter(p => p.reason) %}
+    <h3>Ausfälle und Sperren</h3>
+    {% for p in unavailable %}<p>{{ p.name }} · {{ p.reason }}</p>{% else %}<p class="rmd-md-muted">Keine erfassten Ausfälle oder Sperren.</p>{% endfor %}
+   {% endif %}
+  </div>
+ </section>
+ {% if side == 'home' %}
+ <section class="rmd-md-card">
+  {{ ui.heading('Stadion','icon-map-marker') }}
+  <div class="rmd-md-body rmd-md-detail">
+   {% if matchday.stadiumImage %}<img class="rmd-md-stadium-thumb" src="{{ matchday.stadiumImage }}" alt="" loading="lazy">{% endif %}
+   <div>
+    <h3>{{ matchday.stadium|default('Stadion noch nicht bekannt') }}</h3>
+    {% if matchday.capacity > 0 %}<p>{{ matchday.capacity|number_format(0,',','.') }} Plätze</p>{% endif %}
+   </div>
+  </div>
+ </section>
+ <section class="rmd-md-card">
+  {{ ui.heading('Schiedsrichter','icon-flag') }}
+  <div class="rmd-md-body rmd-md-detail">
+   {% if previewReferee|default(null) %}
+    <span class="rmd-md-referee-thumb">
+     {% if previewReferee.picture|default('') %}<img src="{{ previewReferee.picture }}" alt="" loading="lazy">
+     {% else %}<i class="icon-user" aria-hidden="true"></i>{% endif %}
+    </span>
+    <div>
+     <h3>{{ previewReferee.name }}</h3>
+     {% if previewRefereeStats.matches|default(0) > 0 %}
+      <p>{{ previewRefereeStats.matches }} Spiele · Ø {{ ((previewRefereeStats.yellows + previewRefereeStats.reds) / previewRefereeStats.matches)|number_format(1,',','.') }} Karten</p>
+     {% endif %}
+     {% if previewReferee.attr_strenge is defined and previewReferee.attr_strenge is not null %}<p>Strenge {{ previewReferee.attr_strenge }}/100</p>{% endif %}
+    </div>
+   {% else %}<p>Schiedsrichter noch nicht festgelegt.</p>{% endif %}
+  </div>
+ </section>
+ {% else %}
+ <section class="rmd-md-card">
+  {{ ui.heading('Wetter','icon-cloud') }}
+  <div class="rmd-md-body rmd-md-detail">
+   {% set conditions = {'sunny':['Sonnig','☀️'],'cloudy':['Bewölkt','☁️'],'rain':['Regen','🌧️'],'snow':['Schnee','🌨️']} %}
+   {% set condition = conditions[previewWeather.primary_type|default('')]|default(null) %}
+   {% if condition %}
+    <span class="rmd-md-weather-icon" aria-hidden="true">{{ condition[1] }}</span>
+    <div>
+     <h3>{{ condition[0] }}</h3>
+     {% if previewWeatherTemperature is defined and previewWeatherTemperature is not null %}
+      <p class="rmd-md-muted">ca. {{ previewWeatherTemperature }} °C</p>
+     {% endif %}
+    </div>
+   {% else %}<p>Wetter noch nicht festgelegt.</p>{% endif %}
+  </div>
+ </section>
+ {% for team in sides|filter(team => team.owned) %}
+ <section class="rmd-md-card">{{ ui.heading('Eigene Spielvorbereitung','icon-list-alt') }}<div class="rmd-md-body">
+  {% if team.starters is defined %}<p>{{ team.starters == 11 ? 'Startelf vollständig' : (team.starters > 0 ? team.starters ~ ' von 11 Startplätzen belegt' : 'Aufstellung noch offen') }}{% if team.tacticsSaved %} · Formation gewählt{% endif %}</p>{% endif %}
+  <a class="rmd-md-button" href="{{ team.formationUrl }}">Aufstellung und Taktik öffnen</a>
+ </div></section>
+ {% endfor %}
+ {% endif %}
+ </div>
+ {% endfor %}
+ <div class="rmd-md-overview-main rmd-md-stack">
+  <article class="rmd-md-card">
+   {{ ui.heading('Spielvorbericht','icon-file') }}
+   <div class="rmd-md-body">
+    <div><h3>{{ sides.home.name }} empfängt {{ sides.guest.name }}</h3>
+    {% if previewStoryParagraphs|default([]) and matchday.league %}
+      {% for p in previewStoryParagraphs|slice(0,3) %}<p>{{ p }}</p>{% endfor %}
+    {% else %}
+      <p>{{ sides.home.name }} und {{ sides.guest.name }} treffen im Rahmen von {{ matchday.competition }} aufeinander.{% if matchday.stadium %} Gespielt wird im Stadion {{ matchday.stadium }}.{% endif %}</p>
+      {% if sides.home.overview.matches and sides.guest.overview.matches %}<p>Aus den letzten erfassten Spielen kommen die Teams auf {{ sides.home.overview.ppg|number_format(2,',','.') }} beziehungsweise {{ sides.guest.overview.ppg|number_format(2,',','.') }} Formpunkte pro Spiel.</p>{% endif %}
+    {% endif %}
+    </div>
+   </div>
+  </article>
+  <section class="rmd-md-card">
+   {{ ui.heading('RMD Spielprognose','icon-screenshot') }}
+   {% if matchday.forecast %}
+    {% set f = matchday.forecast %}
+    <div class="rmd-md-body">
+     <div class="rmd-md-forecast">
+      <div>{{ ui.crest(sides.home.logo,'rmd-md-sm') }}<span>{{ sides.home.name }}</span><strong>{{ f.home }} %</strong></div>
+      <div><span>Unentschieden</span><strong>{{ f.draw }} %</strong></div>
+      <div>{{ ui.crest(sides.guest.logo,'rmd-md-sm') }}<span>{{ sides.guest.name }}</span><strong>{{ f.guest }} %</strong></div>
+     </div>
+     <div class="rmd-md-forecast-bar" aria-hidden="true"><i style="flex:{{ f.home }}"></i><i style="flex:{{ f.draw }}"></i><i style="flex:{{ f.guest }}"></i></div>
+     <h3>{{ f.headline }}</h3><p class="rmd-md-muted">{{ f.basis }}. {% if f.sample < 3 %}Kleine Stichprobe. {% endif %}Statistische Einschätzung vor dem Anpfiff.</p>
+    </div>
+   {% else %}<p class="rmd-md-empty">Für eine Spielprognose fehlen vergleichbare bisherige Ergebnisse.</p>{% endif %}
+  </section>
+ {% if matchday.duels %}
+ <section class="rmd-md-card">{{ ui.heading('Schlüsselduell','icon-exchange') }}<div class="rmd-md-body"><h3>{{ matchday.duels[0].label }}</h3>
+ <div class="rmd-md-mini-duel">{% for side in ['home','guest'] %}{% set p = matchday.duels[0][side] %}<span>{% if p.portrait %}<img src="{{ p.portrait }}" alt="" loading="lazy">{% endif %}{{ p.name }}</span>{% endfor %}</div>
+ <a href="{{ env.getInternalUrl(matchday.fixtureRoute,'id=' ~ match.match_id ~ '&preview=players') }}" data-preview-link="players">Spieler im Fokus →</a></div></section>{% endif %}
+  <div class="rmd-md-related">
+   <a data-preview-link="comparison" href="{{ env.getInternalUrl(matchday.fixtureRoute,'id=' ~ match.match_id ~ '&preview=comparison') }}">Mannschaftsvergleich →</a>
+   <a data-preview-link="h2h" href="{{ env.getInternalUrl(matchday.fixtureRoute,'id=' ~ match.match_id ~ '&preview=h2h') }}">Direkter Vergleich · {{ matchday.h2h.matches }} {{ matchday.h2h.matches == 1 ? 'Begegnung' : 'Begegnungen' }} →</a>
+  </div>
+ </div>
+</div>

@@ -1,0 +1,186 @@
+{% extends "base.twig" %}
+{% import _self as ui %}
+{% macro number(v, decimals=0) %}{% if v is null %}–{% else %}{{ v|number_format(decimals,',','.') }}{% endif %}{% endmacro %}
+{% macro signed(v,decimals=0) %}{% if v is not null and v>0 %}+{% endif %}{{ _self.number(v,decimals) }}{% endmacro %}
+{% macro metric(icon,label,value,hint='',state='') %}
+<div class="fcz-metric"><i class="fcz-icon fa-{{ icon }}" aria-hidden="true"></i><div><span>{{ label }}</span><strong>{{ value }}</strong>{% if hint %}<small class="{{ state }}">{{ hint }}</small>{% endif %}</div></div>
+{% endmacro %}
+{% macro crest(root,image,name,class='') %}
+{% if image %}<img class="{{ class }}" data-fan-crest src="{{ root }}/uploads/club/{{ image|url_encode }}" alt="{{ name }}">{% endif %}
+{% endmacro %}
+{% macro groupChart(groups,total) %}
+{% if groups %}
+<div class="fcz-composition"><div class="fcz-donut" aria-hidden="true" style="--segments:conic-gradient({% for item in groups %}{{ item.color }} {{ item.start }}% {{ item.end }}%{% if not loop.last %},{% endif %}{% endfor %})"><div><strong>{{ _self.number(total) }}</strong><span>Fans</span></div></div>
+<ul class="fcz-legend">{% for item in groups %}<li><i style="--group:{{ item.color }}" aria-hidden="true"></i><span>{{ item.label }}</span><span>{{ _self.number(item.share,2) }} %</span><strong>{{ _self.number(item.count) }}</strong></li>{% endfor %}</ul></div>
+{% else %}<p class="fcz-empty">Für diese Saison ist keine Aufteilung nach Fangruppen erfasst.</p>{% endif %}
+{% endmacro %}
+{% macro timeline(chart) %}
+{% if chart|length > 1 %}
+<canvas class="fcz-line" data-series="{{ chart|map(row => {'label':row.name,'value':row.fans_latest})|json_encode|e('html_attr') }}" aria-label="Fanbasis nach Saison" role="img"></canvas>
+<details class="fcz-chart-data"><summary>Werte als Tabelle</summary><dl>{% for row in chart %}<div><dt>{{ row.name }}</dt><dd>{{ _self.number(row.fans_latest) }}</dd></div>{% endfor %}</dl></details>
+{% elseif chart %}<p class="fcz-chart-number">{{ _self.number(chart[0].fans_latest) }}</p><p class="fcz-muted">Erfasste Fanbasis in {{ chart[0].name }}. Weitere Saisonwerte ergänzen den Verlauf.</p>
+{% else %}<p class="fcz-empty">Für diese Saison wurde noch keine Fanbasis erfasst.</p>{% endif %}
+{% endmacro %}
+{% macro expectations(items) %}
+{% for item in items %}
+<div class="fcz-expectation"><header><div><strong>{{ item.label }}</strong><small>{{ item.group }}</small></div><span class="fcz-chip{% if item.score is not null %} {{ item.score>=60?'is-positive':'is-negative' }}{% endif %}">{{ item.status }}</span></header>
+{% if item.score is not null %}<div class="fcz-meter"><progress aria-label="{{ item.label }}" value="{{ item.score }}" max="100"></progress><b>{{ item.score }} %</b></div>{% endif %}
+<p class="fcz-muted">{{ item.reason }}</p></div>
+{% else %}<p class="fcz-empty">Für diesen Zeitraum sind keine Erwartungen erfasst.</p>{% endfor %}
+{% endmacro %}
+{% macro match(fixture,team,root,title='Nächstes Heimspiel') %}
+<section class="fcz-card"><h2>{{ title }}</h2>
+{% if fixture %}
+<div class="fcz-fixture"><small>{{ fixture.pokalname|default(fixture.spieltyp) }}{% if fixture.spieltag %} · {{ fixture.spieltag }}. Spieltag{% endif %} · {{ fixture.datum|date('d.m.Y') }}</small>
+<div>{{ _self.crest(root,team.bild,team.name) }}<strong>{{ team.name }}</strong><b>vs.</b>{{ _self.crest(root,fixture.crest,fixture.opponent) }}<strong>{{ fixture.opponent }}</strong></div>
+{% if fixture.stadium %}<small>{{ fixture.stadium }}</small>{% endif %}</div>
+{% if fixture.capacity is defined %}
+<div class="fcz-facts"><div><span>Kapazität</span><strong>{{ _self.number(fixture.capacity) }}</strong></div><div><span>Nachfrage</span><strong>{{ _self.number(fixture.demand) }}</strong></div><div><span>Erwartete Zuschauer</span><strong>{{ _self.number(fixture.expected) }}</strong></div><div><span>Ungedeckte Nachfrage</span><strong>{{ _self.number(fixture.unmet) }}</strong></div></div>
+<div class="fcz-meter"><progress aria-label="Erwartete Auslastung" value="{{ fixture.occupancy }}" max="100"></progress><strong>{{ _self.number(fixture.occupancy,1) }} %</strong></div>
+<p class="fcz-muted">Prognose für die erwartete Auslastung.{% if fixture.revenue is not null %} Erwartete Ticketerlöse {{ _self.number(fixture.revenue) }} €.{% endif %}</p>
+{% elseif fixture.physical < 1 %}<p class="fcz-empty">Für den Spielort ist keine Stadionkapazität hinterlegt.</p>
+{% else %}<p class="fcz-empty">Für dieses Spiel liegt derzeit keine Ticketprognose vor.</p>{% endif %}
+{% else %}<p class="fcz-empty">Kein bevorstehendes Heimspiel verfügbar.</p>{% endif %}
+</section>
+{% endmacro %}
+{% macro staff(staff,root,env) %}
+<section class="fcz-card"><h2>Fanbeauftragter</h2>
+{% if staff %}
+<div class="fcz-person">{% if staff.avatar %}<img src="{{ root }}/{{ staff.avatar }}" alt="">{% endif %}<div><strong>{{ staff.name }}</strong><small>{{ staff.nationality|default('') }}{% if staff.age %} · {{ staff.age }} Jahre{% endif %}</small><b class="is-positive">{{ staff.score }} / 100</b><small>{{ _self.number(staff.salary) }} € / Saison</small></div></div>
+<dl class="fcz-attributes">{% for label,value in staff.fan_attributes %}<div><dt>{{ label }}</dt><dd><progress aria-label="{{ label }}" value="{{ value }}" max="100"></progress><b>{{ value }}</b></dd></div>{% endfor %}</dl>
+{% else %}<p class="fcz-empty">Derzeit ist kein Fanbeauftragter im Amt.</p>{% endif %}
+<a class="fcz-button" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=tasks') }}">Aufgaben in der Mitarbeiterzentrale</a>
+</section>
+{% endmacro %}
+{% macro post(token,operation) %}
+<input type="hidden" name="page" value="fan-ecosystem"><input type="hidden" name="tab" value="actions">
+<input type="hidden" name="action" value="manage-fan-center"><input type="hidden" name="operation" value="{{ operation }}">
+<input type="hidden" name="fan_token" value="{{ token }}">
+{% endmacro %}
+{% macro events(log,actions,tokens,allowApproval=false) %}
+{% if log %}
+<div class="fcz-scroll"><table><thead><tr><th>Fanaktion</th><th>Status</th><th>Termin</th><th>Kosten</th><th>Wirkung</th>{% if allowApproval %}<th>Freigabe</th>{% endif %}</tr></thead><tbody>
+{% for row in log %}
+<tr><th scope="row">{{ actions[row.code][0]|default(row.code) }}</th><td>{{ {'done':'Abgeschlossen','planned':'Geplant','proposed':'Vorgeschlagen','declined':'Abgelehnt','expired':'Abgelaufen'}[row.status]|default(row.status) }}</td>
+<td>{% if row.due_at %}{{ row.due_at|date('d.m.Y H:i') }}{% else %}–{% endif %}</td><td>{{ _self.number(row.cost) }} €{% if row.status in ['proposed','declined','expired'] %} · Angebot{% endif %}</td>
+<td>{% if row.status=='done' %}{{ _self.signed(row.mood_delta) }} Stimmung · {{ _self.signed(row.fan_delta) }} Fans{% else %}–{% endif %}</td>
+{% if allowApproval %}<td>{% if row.status=='proposed' %}<div class="fcz-inline">{% for action,label in {'approve':'Freigeben','decline':'Ablehnen'} %}<form method="post">{{ _self.post(tokens,action) }}<input type="hidden" name="proposal" value="{{ row.id }}"><button class="fcz-button" type="submit">{{ label }}</button></form>{% endfor %}</div>{% endif %}</td>{% endif %}</tr>
+{% endfor %}</tbody></table></div>
+{% else %}<p class="fcz-empty">In dieser Saison sind keine Fanaktionen erfasst.</p>{% endif %}
+{% endmacro %}
+{% macro eventName(key,actions) %}{% set labels={'match_win':'Sieg','match_draw':'Unentschieden','match_loss':'Niederlage','transfer_arrival':'Spielerverpflichtung','transfer_departure':'Spielerabgang','title_championship':'Meisterschaft','title_promotion':'Aufstieg','title_national_cup':'Pokalsieg','title_champions_league':'Champions-League-Sieg','title_europa_league':'Europa-League-Sieg','title_club_world_cup':'Klub-Weltmeisterschaft','relegation':'Abstieg','season_pass_price':'Dauerkartenpreis','season_pass_binding':'Dauerkartenbindung'} %}{% if key starts with 'fan_action_' %}{{ actions[key|slice(11)][0]|default('Fanaktion') }}{% else %}{{ labels[key]|default(key|replace({'_':' '})|capitalize) }}{% endif %}{% endmacro %}
+
+{% block page_title %}Fan-Zentrale{% endblock %}
+{% block page_head_assets %}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/fan-center.css?v=20">{% endblock %}
+{% block page_content %}
+{% set root=env.getConfig('context_root') %}
+<div class="fcz">
+{% if not fan_ready %}
+<section class="fcz-card"><h1>Fan-Zentrale</h1><p>{{ fan_unavailable }}</p></section>
+{% else %}
+<header class="fcz-hero">
+<img class="fcz-hero-image" src="{{ root }}/{{ fan_hero }}" alt="" fetchpriority="high">
+<div class="fcz-title">{{ ui.crest(root,fan_team.bild,'','fcz-crest') }}<div><h1>Fan-Zentrale</h1><p>{{ fan_team.name }}</p></div></div>
+<div class="fcz-hero-controls">
+{% if fan_seasons %}<form method="get"><input type="hidden" name="page" value="fan-ecosystem"><input type="hidden" name="tab" value="{{ fan_tab }}"><label for="fcz-season">Saison</label><select name="season" id="fcz-season">{% for season in fan_seasons %}<option value="{{ season.id }}"{{ season.id==fan_selected?' selected' }}>{{ season.name }}</option>{% endfor %}</select><button type="submit" class="fcz-button">Anzeigen</button></form>{% endif %}
+{% if fan_attractiveness is not null %}<span>Fanattraktivität <strong>{{ fan_attractiveness }} / 100</strong></span>{% endif %}
+</div></header>
+<nav class="fcz-nav" aria-label="Fan-Zentrale">{% set icons={'overview':'home','structure':'users','expectations':'heart','actions':'ticket','clubs':'flag','economy':'coins','statistics':'chart','history':'clock'} %}
+{% for id,label in fan_tabs %}<a href="{{ env.getInternalUrl('fan-ecosystem','tab=' ~ id ~ (fan_selected?'&season=' ~ fan_selected:'')) }}"{% if id==fan_tab %} aria-current="page"{% endif %}><i class="fcz-icon fa-{{ icons[id] }}" aria-hidden="true"></i>{{ label }}</a>{% endfor %}</nav>
+{% set stats=fan_stats %}
+{% if fan_tab=='overview' %}
+<div class="fcz-metrics">
+{{ ui.metric('users','Fanbasis',ui.number(stats.fans_latest|default(null)),fan_comparison is not null ? ui.signed(fan_comparison,1) ~ ' % zur Vorsaison':'',fan_comparison>=0?'is-positive':'is-negative') }}
+{{ ui.metric('heart','Fanstimmung',stats.mood_latest is defined ? ui.number(stats.mood_latest) ~ ' %':'–',stats.mood_latest is defined ? (stats.mood_latest>=65?'Positiv':'Angespannt'):'',stats.mood_latest|default(0)>=65?'is-positive':'') }}
+{{ ui.metric('shield','Fanbindung',stats.binding is defined ? ui.number(stats.binding) ~ ' / 100':'–','Langfristige Loyalität') }}
+{{ ui.metric('chart','Fanwachstum',ui.signed(stats.delta|default(null)),stats.growth is defined and stats.growth is not null ? ui.signed(stats.growth,2) ~ ' % in der Saison':'',stats.delta|default(0)>=0?'is-positive':'is-negative') }}
+{{ ui.metric('ticket','Ticketnachfrage',fan_fixture.demand_pct is defined ? ui.number(fan_fixture.demand_pct,1) ~ ' %':'–',fan_fixture.demand_pct is defined ? 'In Prozent der Kapazität':'Keine Prognose') }}
+{{ ui.metric('globe','Internationale Reichweite',stats.reach is defined ? ui.number(stats.reach) ~ ' / 100':'–',fan_foreign|length ~ ' internationale Standorte') }}
+</div>
+<div class="fcz-grid fcz-grid-overview">
+<section class="fcz-card"><h2>Zusammensetzung der Fanbasis</h2>{{ ui.groupChart(fan_groups,stats.fans_latest|default(null)) }}</section>
+<section class="fcz-card"><h2>Entwicklung der Fanbasis</h2>{{ ui.timeline(fan_chart) }}</section>
+<section class="fcz-card"><h2>Fanstimmung</h2>
+<div class="fcz-mood"><strong>{{ ui.number(stats.mood_latest|default(null)) }}{% if stats.mood_latest is defined %} %{% endif %}</strong>
+{% if stats.mood_latest is defined %}<progress aria-label="Fanstimmung" value="{{ stats.mood_latest }}" max="100"></progress>{% endif %}</div>
+{% if fan_signals %}<dl class="fcz-signal">{% for event in fan_signals %}<div><dt>{{ ui.eventName(event.event_key,fan_actions) }}</dt><dd class="{{ event.mood_change>0?'is-positive':'is-negative' }}">{{ ui.signed(event.mood_change) }}</dd></div>{% endfor %}</dl>
+{% else %}<p class="fcz-muted">Für diese Ansicht sind keine Stimmungsänderungen erfasst.</p>{% endif %}</section>
+<section class="fcz-card"><h2>Fanerwartungen</h2>{{ ui.expectations(fan_expectations) }}</section>
+{% if fan_live %}{{ ui.match(fan_fixture,fan_team,root) }}{{ ui.staff(fan_staff,root,env) }}{% endif %}
+</div>
+{% if fan_live %}
+<section class="fcz-card fcz-advice"><div><h2>Handlungsbedarf</h2><p>{% if stats.mood_latest < 60 %}Die Fanstimmung ist angespannt. Ein Fanforum oder ein öffentliches Training kann den Austausch verbessern.{% elseif fan_fixture.unmet|default(0)>0 %}Die Nachfrage liegt über den erwarteten Verkäufen. Prüfe die Kapazität und die Preise.{% else %}Die Fanstimmung ist stabil. Plane Fanaktionen gezielt für die Fangruppen, die du stärker binden möchtest.{% endif %}</p></div><a class="fcz-button fcz-primary" href="{{ env.getInternalUrl('fan-ecosystem','tab=actions') }}">Fanaktionen ansehen</a></section>
+{% endif %}
+{% elseif fan_tab=='structure' %}
+<div class="fcz-grid fcz-two"><section class="fcz-card"><h2>Zusammensetzung der Fanbasis</h2>{{ ui.groupChart(fan_groups,stats.fans_latest|default(null)) }}</section>
+<section class="fcz-card"><h2>Entwicklung der Fanbasis</h2>{{ ui.timeline(fan_chart) }}</section></div>
+{% if fan_groups %}<div class="fcz-grid fcz-grid-overview">{% for key,item in fan_groups %}<section class="fcz-card fcz-group" style="--group:{{ item.color }}"><h2>{{ item.label }}</h2><p class="fcz-muted">{{ item.priorities }}</p>
+<dl class="fcz-attributes"><div><dt>Fans</dt><dd>{{ ui.number(item.count) }}</dd></div><div><dt>Zufriedenheit</dt><dd>{{ ui.number(item.mood) }} / 100</dd></div><div><dt>Loyalität</dt><dd>{{ ui.number(item.loyalty) }} / 100</dd></div><div><dt>Kaufbereitschaft</dt><dd>{{ ui.number(item.purchase) }} / 100</dd></div><div><dt>Preissensibilität</dt><dd>{{ item.sensitivity }}</dd></div><div><dt>Wachstum</dt><dd>{{ ui.signed(item.growth,2) }}{% if item.growth is not null %} %{% endif %}</dd></div></dl></section>{% endfor %}</div>{% endif %}
+{% elseif fan_tab=='expectations' %}
+<section class="fcz-card"><h2>Fanerwartungen · {{ stats.name|default('Laufende Saison') }}</h2>{{ ui.expectations(fan_expectations) }}</section>
+{% elseif fan_tab=='actions' %}
+<section class="fcz-card"><h2>Veranstaltungen und Freigaben</h2>{{ ui.events(fan_log,fan_actions,fan_tokens,fan_live) }}</section>
+{% if fan_live %}
+<div class="fcz-grid fcz-grid-overview">
+{% for code,offer in fan_offers %}{% set action=fan_actions[code] %}
+<article class="fcz-card fcz-event-card"><img src="{{ root }}/img/campus-center/{{ action[1] }}.webp" alt="" loading="lazy"><div>
+<h2>{{ action[0] }}</h2><p class="fcz-muted">{{ action[2] }}</p><div class="fcz-action-price"><strong>{{ ui.number(offer.quote) }} €</strong><small>{{ action[4] }} Std. Vorbereitung · {{ action[5] }} Tage Abklingzeit</small></div>
+{% if not fan_current %}<small>Ab einer laufenden Ligasaison verfügbar.</small>
+{% elseif offer.planned %}<small>Geplant für den {{ offer.planned|date('d.m.Y H:i') }}.</small>
+{% elseif offer.available_at>fan_now %}<small>Wieder verfügbar ab {{ offer.available_at|date('d.m.Y H:i') }}.</small>
+{% elseif code=='tour' and fan_facilities.museum is not defined %}<small>Voraussetzung ist ein geöffnetes Vereinsmuseum.</small>
+{% elseif code=='international' and not fan_foreign %}<small>Voraussetzung ist ein internationaler Fanclub.</small>
+{% elseif code=='autograph' and not fan_players %}<small>Voraussetzung ist ein aktiver Spieler der ersten Mannschaft.</small>
+{% else %}
+<form method="post">{{ ui.post(fan_tokens,'schedule') }}<input type="hidden" name="code" value="{{ code }}">
+{% if fan_target and code in fan_target_actions %}<p>Für {{ fan_target.name }}</p><input type="hidden" name="target_fanclub_id" value="{{ fan_target.id }}">{% endif %}
+{% if code=='autograph' %}<label>Spieler<select name="player" required><option value="">Auswählen</option>{% for player in fan_players %}<option value="{{ player.id }}">{{ player.name }}</option>{% endfor %}</select></label>{% endif %}
+{% if code=='international' %}<label>Land<select name="country" required><option value="">Auswählen</option>{% for country in fan_foreign %}<option value="{{ country.country }}">{{ country.country }}</option>{% endfor %}</select></label>{% endif %}
+{% if code=='family' and fan_partners %}<label>Partneraktion<select name="partner">
+<option value="0">Eigenfinanziert · {{ ui.number(offer.quote) }} €</option>
+{% for partner in fan_partners %}<option value="{{ partner.id }}">{{ partner.name }} · {{ ui.number(partner.amount) }} € Zuschuss · {{ ui.number(offer.quote-partner.amount) }} € Eigenanteil</option>{% endfor %}
+</select></label>{% endif %}
+<button class="fcz-button fcz-primary" type="submit">Kostenpflichtig planen</button></form>
+{% endif %}
+</div></article>{% endfor %}</div>
+<div class="fcz-grid fcz-two">{{ ui.staff(fan_staff,root,env) }}<section class="fcz-card"><h2>Aufgaben &amp; Verantwortung</h2><dl class="fcz-attributes">
+{% for code,label in fan_tasks %}{% set task=fan_task_modes[code]|default({}) %}<div><dt>{{ label }}</dt><dd>{{ {'self':'Manuell','recommend':'Nach Freigabe','auto':'Automatisch'}[task.mode|default('self')] }}</dd></div>{% endfor %}</dl><p>Automatisches Veranstaltungsbudget pro Saison <strong>{{ ui.number(fan_action_budget) }} €</strong></p><a class="fcz-button" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=tasks') }}">Modus und Saisonbudget bearbeiten</a></section></div>
+<section class="fcz-card"><h2>Vereinsgelände</h2><p>Ein Fan-Zentrum, eine Fanmeile, ein aktiver Fanpark und ein geöffnetes Vereinsmuseum können die Wirkung von Veranstaltungen verbessern. Ausbaustufen und Betriebskosten findest du auf dem Vereinsgelände.</p><a class="fcz-button" href="{{ env.getInternalUrl('stadiumenvironment') }}">Zum Vereinsgelände</a></section>
+{% endif %}
+{% elseif fan_tab=='clubs' %}
+<section class="fcz-card"><h2>Fanclub-Netzwerk</h2>
+<div class="fcz-facts"><div><span>Fanclubs im Spiel</span><strong>{{ ui.number(fan_network|reduce((carry,row) => carry+row.clubs,0)) }}</strong></div><div><span>Vertretene Länder</span><strong>{{ ui.number(fan_network|length) }}</strong></div><div><span>Organisierte Fans (geschätzt)</span><strong>{{ ui.number(fan_network|reduce((carry,row) => carry+row.members,0)) }}</strong></div></div>
+{% if fan_network %}<ul class="fcz-network">{% for row in fan_network %}<li><strong>{{ row.country }}</strong><progress aria-label="{{ row.country }} Fanclubs" value="{{ row.clubs }}" max="{{ fan_network[0].clubs }}"></progress><b>{{ row.clubs }}</b></li>{% endfor %}</ul>{% else %}<p class="fcz-empty">Für diese Saison ist noch kein Fanclub erfasst.</p>{% endif %}
+<p class="fcz-muted">Standorte entwickeln sich aus regionaler Präsenz und internationalen Begegnungen. Die Mitgliederzahl des simulierten Netzwerks wird aus dem erfassten Interesse geschätzt.</p>
+</section>
+{% if fan_live %}<section class="fcz-card"><h2>Registrierte Fanclubs</h2>
+{% if fan_registered_clubs %}<dl class="fcz-attributes">{% for row in fan_registered_clubs %}<div><dt><strong>{{ row.name }}</strong> · {{ row.location }}</dt><dd>{{ ui.number(row.members_count) }} Mitglieder</dd></div>{% endfor %}</dl>
+{% else %}<p class="fcz-empty">Für deinen Verein sind keine Fanclubs registriert.</p>{% endif %}
+<a class="fcz-button" href="{{ env.getInternalUrl('club-relations') }}">Partner, Derbys und registrierte Fanclubs</a></section>{% endif %}
+{% elseif fan_tab=='economy' %}
+<div class="fcz-grid fcz-two">
+{% if fan_live %}{{ ui.match(fan_fixture,fan_team,root,'Ticketprognose für das nächste Heimspiel') }}{% endif %}
+<section class="fcz-card"><h2>Gebuchte Finanzen · {{ stats.name|default('Laufende Saison') }}</h2>
+{% if fan_finance %}<dl class="fcz-attributes">{% for row in fan_finance %}<div><dt>{{ {'tickets':'Ticketeinnahmen','fanshop':'Fanshop-Einnahmen','sponsoring':'Sponsoring-Einnahmen','sponsor':'Sponsoring-Einnahmen','fan_center':'Veranstaltungskosten'}[row.source]|default(row.source) }}</dt><dd>{{ ui.number(row.total) }} €</dd></div>{% endfor %}</dl>
+{% else %}<p class="fcz-empty">Für diese Saison liegen keine eindeutig zugeordneten Buchungen aus diesen Bereichen vor.</p>{% endif %}
+<div class="fcz-inline"><a class="fcz-button" href="{{ env.getInternalUrl('tickets') }}">Ticketzentrale</a><a class="fcz-button" href="{{ env.getInternalUrl('fanshop') }}">Fanshop</a><a class="fcz-button" href="{{ env.getInternalUrl('sponsor') }}">Sponsoring</a><a class="fcz-button" href="{{ env.getInternalUrl('finances') }}">Finanzen</a></div></section></div>
+{% elseif fan_tab=='statistics' %}
+<div class="fcz-grid fcz-two"><section class="fcz-card"><h2>Entwicklung der Fanbasis</h2>{{ ui.timeline(fan_chart) }}</section>
+<section class="fcz-card"><h2>Saisonwerte · {{ stats.name|default('Laufende Saison') }}</h2><dl class="fcz-attributes">
+<div><dt>Fanbasis am ersten erfassten Stichtag</dt><dd>{{ ui.number(stats.fans_open|default(null)) }}</dd></div><div><dt>Zuletzt erfasste Fanbasis</dt><dd>{{ ui.number(stats.fans_latest|default(null)) }}</dd></div><div><dt>Durchschnittliche Fanstimmung</dt><dd>{{ ui.number(stats.mood_avg|default(null),1) }}</dd></div><div><dt>Niedrigste Fanstimmung</dt><dd>{{ ui.number(stats.mood_min|default(null)) }}</dd></div><div><dt>Durchschnittliche Zuschauerzahl</dt><dd>{{ ui.number(stats.average_audience|default(null)) }}</dd></div><div><dt>Durchschnittliche Auslastung</dt><dd>{{ ui.number(stats.occupancy|default(null),1) }}{% if stats.occupancy is defined and stats.occupancy is not null %} %{% endif %}</dd></div><div><dt>Dauerkarten</dt><dd>{{ ui.number(fan_season_passes) }}</dd></div></dl></section></div>
+<section class="fcz-card"><h2>Fanaktionen nach Wirkung und Kosten</h2>{{ ui.events(fan_log,fan_actions,fan_tokens) }}</section>
+{% elseif fan_tab=='history' %}
+<section class="fcz-card"><h2>Fan-Hall-of-Fame</h2>
+{% if fan_records %}<div class="fcz-metrics fcz-records">{% for row in fan_records %}{{ ui.metric('trophy',row.label,ui.number(row.value,row.percent?1:0) ~ (row.percent?' %':''),row.season) }}{% endfor %}</div>{% else %}<p class="fcz-empty">Es sind noch keine Saisonrekorde erfasst.</p>{% endif %}</section>
+<section class="fcz-card"><h2>Saisonchronik</h2><div class="fcz-scroll"><table><thead><tr><th>Saison</th><th>Fanbasis</th><th>Wachstum</th><th>Fanstimmung</th><th>Fanbindung</th><th>Zuschauerrekord</th></tr></thead><tbody>
+{% for row in fan_timeline %}<tr><th scope="row">{{ row.name }}</th><td>{{ ui.number(row.fans_latest|default(null)) }}</td><td>{{ ui.signed(row.growth|default(null),2) }}{% if row.growth is defined and row.growth is not null %} %{% endif %}</td><td>{{ ui.number(row.mood_latest|default(null)) }}</td><td>{{ ui.number(row.binding|default(null)) }}</td><td>{{ ui.number(row.crowd|default(null)) }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="fcz-card"><h2>Fanreaktionen</h2>{% if fan_events %}<div class="fcz-scroll"><table><thead><tr><th>Datum</th><th>Ereignis</th><th>Veränderung</th><th>Fanstimmung danach</th></tr></thead><tbody>
+{% for row in fan_events %}<tr><td>{{ row.event_ts|date('d.m.Y') }}</td><th scope="row">{{ ui.eventName(row.event_key,fan_actions) }}</th><td>{{ ui.signed(row.delta) }} Fans</td><td><progress aria-label="Stimmung nach Ereignis" value="{{ row.mood_after }}" max="100"></progress> {{ row.mood_after }} %</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="fcz-empty">Für diese Auswahl sind keine Fanreaktionen erfasst.</p>{% endif %}</section>
+<section class="fcz-card"><h2>Veranstaltungsarchiv</h2>{{ ui.events(fan_log,fan_actions,fan_tokens) }}</section>
+{% endif %}
+{% endif %}
+</div>
+<script src="{{ root }}/js/fan-center.js?v=20" defer></script>
+{% endblock %}
+

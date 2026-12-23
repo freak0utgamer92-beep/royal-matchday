@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="settings_label_nationalteams_enabled">Enable national teams.</message>
+    <message id="nationalteam_tournaments_navlabel">National team tournament generator</message>
+    <message id="nationalteams_import_navlabel">Import national teams</message>
+</messages>

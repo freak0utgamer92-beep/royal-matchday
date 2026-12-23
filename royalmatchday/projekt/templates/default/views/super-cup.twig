@@ -1,0 +1,179 @@
+{% set suppress_global_sidebar = true %}
+{% extends "base.twig" %}
+
+{% block page_title %}{{ competitionName }}{% endblock %}
+
+{% block page_columns %}
+<div class="row ws-sidebar-layout ws-sidebar-layout--full">
+	<div class="span8" id="contentArea">
+		<div class="box sc-page-box">
+			<div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+			<div id="pagecontent">{{ block("page_content") }}</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block page_content %}
+{% set root = env.getConfig('context_root') %}
+{% set final = superCup.current|default(null) %}
+<style>
+	html,body{background:transparent!important}
+	body:before{content:"";position:fixed;inset:0;z-index:-2;background:url("{{ root }}/img/super-cup-bg.png") center 42%/cover no-repeat fixed;filter:saturate(1.08) contrast(1.05)}
+	body:after{content:"";position:fixed;inset:0;z-index:-1;background:rgba(1,9,21,.38)}
+	.sc-page-box{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+	.sc{--bg:#04101f;--panel:rgba(6,23,42,.9);--panel-strong:rgba(4,17,32,.96);--line:rgba(112,164,214,.3);--blue:#2e78e8;--blue-dark:#123f94;--gold:#e2c17c;--text:#f6f8fc;--muted:#a7b7c9;color:var(--text);margin:0 0 24px}
+	.sc a{color:inherit}.sc img{max-width:100%}
+	.sc-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.65fr);min-height:200px;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:linear-gradient(90deg,rgba(2,13,27,.94) 0%,rgba(3,17,34,.72) 54%,rgba(3,14,29,.16) 100%),url("{{ root }}/img/super-cup-bg.png") center 45%/cover no-repeat}
+	.sc-hero__main{display:flex;align-items:center;gap:24px;padding:28px 34px;position:relative;z-index:2}
+	.sc-hero__logo{width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(0,0,0,.5))}
+	.sc-hero h1{margin:0 0 7px;font-size:40px;line-height:1.05;text-transform:uppercase;letter-spacing:0;color:#fff}
+	.sc-hero__subtitle{font-size:17px;color:#dce7f4}.sc-hero__copy{max-width:620px;margin-top:17px;color:var(--muted);line-height:1.5}
+	.sc-hero__trophy{display:flex;align-items:flex-end;justify-content:center;position:relative;min-height:200px}
+	.sc-hero__trophy:before{content:"";position:absolute;inset:15% 8% 0;background:radial-gradient(circle at 50% 64%,rgba(77,150,245,.35),transparent 58%)}
+	.sc-hero__trophy img{position:relative;width:210px;height:210px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 24px rgba(92,167,255,.45))}
+	.sc-tabs{display:flex;gap:5px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-top:0;background:var(--panel-strong)}
+	.sc-tabs a,.sc-subtabs a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:140px;padding:13px 18px;border-radius:5px;background:#071c34;text-decoration:none!important;font-weight:800;text-transform:uppercase}
+	.sc-tabs a:hover,.sc-tabs a.is-active,.sc-subtabs a:hover,.sc-subtabs a.is-active{color:#fff!important;background:linear-gradient(180deg,var(--blue),var(--blue-dark))}
+	.sc-tabs i,.sc-subtabs i{font-size:16px}
+	.sc-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px;margin-top:15px}
+	.sc-stack{display:grid;gap:15px;align-content:start}.sc-card{border:1px solid var(--line);border-radius:7px;background:linear-gradient(180deg,var(--panel),var(--panel-strong));box-shadow:0 14px 34px rgba(0,0,0,.22);overflow:hidden}
+	.sc-card__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+	.sc-card__head h2,.sc-card__head h3{margin:0;color:var(--gold);font-size:16px;text-transform:uppercase;letter-spacing:0}
+	.sc-card__body{padding:16px 18px}.sc-pill{display:inline-flex;padding:7px 10px;border:1px solid var(--line);border-radius:5px;background:#071a30;font-weight:800}
+	.sc-info-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(112,164,214,.2)}.sc-info-row:last-child{border-bottom:0}.sc-info-row span{color:var(--muted)}
+	.sc-final{padding:22px;background:linear-gradient(180deg,rgba(12,41,72,.72),rgba(3,16,31,.82)),url("{{ root }}/img/super-cup-bg.png") center/cover no-repeat}
+	.sc-final__eyebrow{text-align:center;color:var(--gold);font-weight:900;text-transform:uppercase}.sc-final__teams{display:grid;grid-template-columns:minmax(0,1fr) 180px minmax(0,1fr);align-items:center;gap:18px;margin:22px 0}
+	.sc-team{text-align:center}.sc-team img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 7px 12px rgba(0,0,0,.45))}.sc-team h2{margin:10px 0 4px;font-size:20px;color:#fff}.sc-team p{margin:0;color:var(--muted)}
+	.sc-final__center{text-align:center}.sc-final__score{display:block;font-size:44px;line-height:1;font-weight:900;color:#fff}.sc-final__vs{display:block;font-size:30px;font-weight:900;color:#b9d4ff}.sc-final__meta{display:grid;gap:7px;margin-top:16px;color:#dce7f5}.sc-final__meta i{width:20px;color:#78adf4}
+	.sc-winner{display:flex;align-items:center;justify-content:center;gap:13px;margin:0 auto 18px;padding:10px 14px;max-width:460px;border:1px solid rgba(226,193,124,.45);border-radius:6px;background:rgba(226,193,124,.1)}.sc-winner img{width:42px;height:42px;object-fit:contain}.sc-winner b{color:#fff;font-size:17px}.sc-winner span{display:block;color:var(--gold);font-size:11px;text-transform:uppercase}
+	.sc-action{display:flex;justify-content:center;margin-top:18px}.sc-button{display:inline-flex;align-items:center;gap:9px;padding:11px 22px;border-radius:5px;background:linear-gradient(180deg,var(--blue),var(--blue-dark));color:#fff!important;text-decoration:none!important;font-weight:800;text-transform:uppercase}
+	.sc-empty{text-align:center;padding:34px 18px}.sc-empty__slots{display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;gap:14px;max-width:680px;margin:22px auto}.sc-empty__slot{padding:24px 12px;border:1px dashed #426993;border-radius:7px;background:rgba(6,23,42,.62)}.sc-empty__slot i{display:block;font-size:34px;color:#83b6f6;margin-bottom:10px}.sc-empty__slot b{display:block}.sc-empty p{max-width:720px;margin:16px auto 0;color:var(--muted)}
+	.sc-h2h-head{display:grid;grid-template-columns:1fr 80px 1fr;align-items:center;text-align:center;gap:8px;margin-bottom:14px}.sc-h2h-head img{width:55px;height:55px;object-fit:contain}.sc-h2h-head b{display:block;margin-top:6px}.sc-h2h-score{font-size:23px;font-weight:900;color:#fff}.sc-form{display:flex;justify-content:center;gap:5px}.sc-form i{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#37b657;color:#fff;font-style:normal;font-size:11px;font-weight:900}
+	.sc-history-row{display:grid;grid-template-columns:58px minmax(0,1fr) 70px minmax(0,1fr);align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(112,164,214,.18)}.sc-history-row:last-child{border-bottom:0}.sc-history-team{display:flex;align-items:center;gap:8px;min-width:0}.sc-history-team img,.sc-logo{width:28px;height:28px;object-fit:contain;flex:none}.sc-history-score{text-align:center;font-weight:900;color:#fff}
+	.sc-two{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:15px}.sc-copy{color:var(--muted);line-height:1.55}.sc-qualifications{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.sc-qualification{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:6px;background:rgba(8,31,56,.65)}.sc-qualification img{width:43px;height:43px;object-fit:contain}.sc-qualification small{display:block;color:var(--muted)}
+	.sc-subtabs{display:flex;gap:5px;flex-wrap:wrap;padding:12px;margin-top:15px;border:1px solid var(--line);border-radius:7px;background:var(--panel-strong)}.sc-subtabs a{min-width:96px;padding:10px 13px;font-size:12px}.sc-subtabs img{width:20px;height:20px;object-fit:contain}
+	.sc-stat-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}.sc-stat{padding:15px;border:1px solid var(--line);border-radius:7px;background:linear-gradient(145deg,rgba(32,80,137,.35),rgba(3,16,31,.5))}.sc-stat__top{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase}.sc-stat__icon{width:42px;height:42px;flex:none;background-image:url("{{ root }}/img/icons/international-statistics-icons.png");background-repeat:no-repeat;background-size:auto 42px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}.sc-stat__icon--pitch{background-position:3px center}.sc-stat__icon--ball{background-position:-38px center}.sc-stat__icon--home{background-position:-78px center}.sc-stat__icon--away{background-position:-118px center}.sc-stat__icon--draw{background-position:-158px center}.sc-stat__icon--yellow{background-position:-198px center}.sc-stat__icon--red{background-position:-238px center}.sc-stat__icon--shootout{background-position:-278px center}.sc-stat__icon--crowd{background-position:-318px center}.sc-stat__icon--clock{background-position:-359px center}.sc-stat b{display:block;margin-top:8px;font-size:27px;color:#fff}.sc-stat small{color:var(--muted)}
+	.sc-table-wrap{overflow-x:auto}.sc-table{width:100%;border-collapse:collapse;min-width:760px}.sc-table th{padding:11px 12px;text-align:left;background:linear-gradient(180deg,#174c9e,#092852);color:#fff;font-size:11px;text-transform:uppercase}.sc-table td{padding:10px 12px;border-bottom:1px solid rgba(112,164,214,.2)}.sc-table tr:nth-child(odd) td{background:rgba(41,91,153,.13)}.sc-table td:last-child,.sc-table th:last-child{text-align:right}
+	.sc-person,.sc-club{display:flex;align-items:center;gap:9px;min-width:0}.sc-person img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:#0b2542}.sc-person__fallback{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#0b2542;font-weight:900}.sc-club img{width:27px;height:27px;object-fit:contain}.sc-muted{color:var(--muted)}
+	.sc-record{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(112,164,214,.18)}.sc-record:last-child{border-bottom:0}.sc-record__rank{width:24px;color:var(--gold);font-weight:900}.sc-record img{width:34px;height:34px;object-fit:contain}.sc-record b{margin-left:auto;font-size:18px}
+	@media(max-width:1100px){.sc-hero{grid-template-columns:1fr}.sc-hero__trophy{display:none}.sc-layout{grid-template-columns:1fr}.sc-stat-grid{grid-template-columns:repeat(2,1fr)}}
+	@media(max-width:720px){.sc-hero__main{padding:20px;align-items:flex-start}.sc-hero__logo{width:70px;height:70px}.sc-hero h1{font-size:27px}.sc-hero__copy{display:none}.sc-tabs a{min-width:0;flex:1 1 42%;padding:11px 8px;font-size:12px}.sc-final__teams{grid-template-columns:1fr}.sc-final__center{order:2}.sc-team:last-child{order:3}.sc-team img{width:86px;height:86px}.sc-two,.sc-qualifications{grid-template-columns:1fr}.sc-empty__slots{grid-template-columns:1fr}.sc-empty__slots>strong{display:none}.sc-stat-grid{grid-template-columns:1fr}.sc-history-row{grid-template-columns:48px minmax(0,1fr) 54px minmax(0,1fr)}}
+</style>
+
+<section class="sc">
+	<header class="sc-hero">
+		<div class="sc-hero__main">
+			{% if competitionLogoPath|default('') %}
+				{% if competitionLogoPath starts with 'http://' or competitionLogoPath starts with 'https://' %}<img class="sc-hero__logo" src="{{ competitionLogoPath }}" alt="Super Cup">{% else %}<img class="sc-hero__logo" src="{{ competitionLogoPath }}" alt="Super Cup">{% endif %}
+			{% endif %}
+			<div>
+				<h1>{{ competitionName }}</h1>
+				<div class="sc-hero__subtitle">Sieger der Champions League gegen Sieger der Europa League</div>
+				<div class="sc-hero__copy">Ein einziges internationales Endspiel auf neutralem Platz entscheidet über den europäischen Super-Cup-Sieger.</div>
+			</div>
+		</div>
+		<div class="sc-hero__trophy">{% if competitionTrophyPath|default('') %}<img src="{{ root }}{{ competitionTrophyPath }}" alt="Super-Cup-Pokal">{% endif %}</div>
+	</header>
+
+	<nav class="sc-tabs" aria-label="Super-Cup-Navigation">
+		<a class="{% if activeTab == 'overview' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=overview') }}"><i class="icon-list"></i> Übersicht</a>
+		<a class="{% if activeTab == 'schedule' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=schedule') }}"><i class="icon-calendar"></i> Spielplan</a>
+		<a class="{% if activeTab == 'stats' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=stats') }}"><i class="icon-signal"></i> Statistiken</a>
+		<a class="{% if activeTab == 'archive' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=archive') }}"><i class="icon-time"></i> Saisonarchiv</a>
+	</nav>
+
+	{% if activeTab == 'overview' %}
+	<div class="sc-layout">
+		<div class="sc-stack">
+			<section class="sc-card">
+				<div class="sc-card__head"><h2>{% if final and final.is_played %}Super-Cup-Finale{% else %}Nächstes Spiel{% endif %}</h2><span class="sc-pill">Saison {{ seasonLabel }}</span></div>
+				{% if final %}
+				<div class="sc-final">
+					{% if final.is_played and final.winner_team_id|default(0) > 0 %}<div class="sc-winner">{% if final.winner_logo %}<img src="{{ root }}/uploads/club/{{ final.winner_logo|e('html_attr') }}" alt="">{% endif %}<div><span>Super-Cup-Sieger · Saison {{ seasonLabel }}</span><b>{{ final.winner_name }}</b></div></div>{% endif %}
+					<div class="sc-final__eyebrow">Super Cup · Saison {{ seasonLabel }}</div>
+					<div class="sc-final__teams">
+						<div class="sc-team">{% if final.home_logo %}<img src="{{ root }}/uploads/club/{{ final.home_logo|e('html_attr') }}" alt="">{% endif %}<h2>{{ final.home_name }}</h2><p>Sieger der Champions League</p></div>
+						<div class="sc-final__center">
+							{% if final.is_played %}<span class="sc-final__score">{{ final.home_tore }} : {{ final.gast_tore }}</span>{% else %}<span class="sc-final__vs">VS</span>{% endif %}
+							<div class="sc-final__meta"><span><i class="icon-calendar"></i> {{ final.datum|date('d.m.Y') }}</span><span><i class="icon-time"></i> {{ final.datum|date('H:i') }} Uhr</span>{% if final.stadium_name|default('') %}<span><i class="icon-map-marker"></i> {{ final.stadium_name }}{% if final.stadium_city|default('') %}, {{ final.stadium_city }}{% endif %}</span>{% endif %}</div>
+						</div>
+						<div class="sc-team">{% if final.guest_logo %}<img src="{{ root }}/uploads/club/{{ final.guest_logo|e('html_attr') }}" alt="">{% endif %}<h2>{{ final.guest_name }}</h2><p>Sieger der Europa League</p></div>
+					</div>
+					<div class="sc-action"><a class="sc-button" href="{{ env.getInternalUrl('match', 'id=' ~ final.id) }}">{% if final.is_played %}Zum Spielbericht{% else %}Zum Spiel{% endif %} <i class="icon-arrow-right"></i></a></div>
+				</div>
+				{% else %}
+				<div class="sc-empty"><h2>Finale noch nicht angesetzt</h2><div class="sc-empty__slots"><div class="sc-empty__slot"><i class="icon-trophy"></i><b>Sieger Champions League</b></div><strong>VS</strong><div class="sc-empty__slot"><i class="icon-trophy"></i><b>Sieger Europa League</b></div></div><p>{{ superCup.qualification_text }}</p><p>Teilnehmer und Termin werden von der vorhandenen Saisonlogik automatisch übernommen. Eine gesonderte Auswahl von Ligen ist für den Super Cup nicht erforderlich.</p></div>
+				{% endif %}
+			</section>
+
+			{% if final %}
+			<section class="sc-card">
+				<div class="sc-card__head"><h3>Direkter Vergleich</h3><span class="sc-pill">{{ superCup.head_to_head.matches }} Spiele</span></div>
+				<div class="sc-card__body">
+					<div class="sc-h2h-head"><div>{% if final.home_logo %}<img src="{{ root }}/uploads/club/{{ final.home_logo|e('html_attr') }}" alt="">{% endif %}<b>{{ final.home_name }}</b></div><div class="sc-h2h-score">{{ superCup.head_to_head.home_goals }} : {{ superCup.head_to_head.guest_goals }}</div><div>{% if final.guest_logo %}<img src="{{ root }}/uploads/club/{{ final.guest_logo|e('html_attr') }}" alt="">{% endif %}<b>{{ final.guest_name }}</b></div></div>
+					<div class="sc-info-row"><b>{{ superCup.head_to_head.home_wins }}</b><span>Siege</span><b>{{ superCup.head_to_head.guest_wins }}</b></div><div class="sc-info-row"><b>{{ superCup.head_to_head.draws }}</b><span>Unentschieden</span><b>{{ superCup.head_to_head.draws }}</b></div>
+				</div>
+			</section>
+			{% endif %}
+		</div>
+
+		<aside class="sc-stack">
+			<section class="sc-card"><div class="sc-card__head"><h3>Wettbewerbsinfo</h3></div><div class="sc-card__body"><div class="sc-info-row"><span>Wettbewerb</span><b>Internationaler Super Cup</b></div><div class="sc-info-row"><span>Teilnehmer</span><b>2</b></div><div class="sc-info-row"><span>Modus</span><b>Ein Finale</b></div><div class="sc-info-row"><span>Austragung</span><b>Neutraler Platz</b></div></div></section>
+			<section class="sc-card"><div class="sc-card__head"><h3>Titelhistorie</h3></div><div class="sc-card__body">{% for h in superCup.history|slice(0,5) %}<div class="sc-history-row"><b>{{ h.season_name|default(h.saison_id) }}</b><span class="sc-history-team">{% if h.winner_logo %}<img src="{{ root }}/uploads/club/{{ h.winner_logo|e('html_attr') }}" alt="">{% endif %}{{ h.winner_name }}</span><span class="sc-history-score">{{ h.home_tore }} : {{ h.gast_tore }}</span><span>{{ h.winner_team_id == h.home_verein ? h.guest_name : h.home_name }}</span></div>{% else %}<p class="sc-muted">Noch keine ausgetragenen Endspiele vorhanden.</p>{% endfor %}{% if superCup.history|length > 0 %}<div class="sc-action"><a class="sc-button" href="{{ env.getInternalUrl(competitionPageId, 'tab=archive') }}">Alle Sieger <i class="icon-arrow-right"></i></a></div>{% endif %}</div></section>
+		</aside>
+	</div>
+
+	<div class="sc-two">
+		<section class="sc-card"><div class="sc-card__head"><h3>Qualifikation</h3></div><div class="sc-card__body"><p class="sc-copy">Teilnahmeberechtigt sind ausschließlich die Sieger der beiden internationalen Hauptwettbewerbe der Vorsaison.</p><div class="sc-qualifications"><div class="sc-qualification"><img src="{{ root }}/uploads/competitionlogo/ftg_champions_league.png" alt=""><div><b>Champions-League-Sieger</b><small>Super-Cup-Platz 1</small></div></div><div class="sc-qualification"><img src="{{ root }}/uploads/competitionlogo/ftg_europa_league.png" alt=""><div><b>Europa-League-Sieger</b><small>Super-Cup-Platz 2</small></div></div></div></div></section>
+		<section class="sc-card"><div class="sc-card__head"><h3>Modus</h3></div><div class="sc-card__body"><p class="sc-copy">Der Super Cup wird in einem Spiel auf neutralem Platz ausgetragen. Bei Gleichstand folgen Verlängerung und gegebenenfalls Elfmeterschießen.</p><div class="sc-info-row"><span>Ligaphase</span><b>Entfällt</b></div><div class="sc-info-row"><span>KO-Baum</span><b>Entfällt</b></div></div></section>
+	</div>
+
+	{% elseif activeTab == 'schedule' %}
+	<div class="sc-layout">
+		<section class="sc-card">
+			<div class="sc-card__head"><h2>Finale · Super Cup</h2><span class="sc-pill">Saison {{ seasonLabel }}</span></div>
+			{% if final %}<div class="sc-final"><div class="sc-final__teams"><div class="sc-team">{% if final.home_logo %}<img src="{{ root }}/uploads/club/{{ final.home_logo|e('html_attr') }}" alt="">{% endif %}<h2>{{ final.home_name }}</h2><p>Champions-League-Sieger</p></div><div class="sc-final__center">{% if final.is_played %}<span class="sc-final__score">{{ final.home_tore }} : {{ final.gast_tore }}</span>{% else %}<span class="sc-final__vs">VS</span>{% endif %}<div class="sc-final__meta"><span><i class="icon-calendar"></i> {{ final.datum|date('d.m.Y') }}</span><span><i class="icon-time"></i> {{ final.datum|date('H:i') }} Uhr</span>{% if final.stadium_name|default('') %}<span><i class="icon-map-marker"></i> {{ final.stadium_name }}{% if final.stadium_city|default('') %}, {{ final.stadium_city }}{% endif %}</span>{% endif %}{% if final.is_played and final.zuschauer > 0 %}<span><i class="icon-group"></i> {{ final.zuschauer|number_format(0, ',', '.') }} Zuschauer</span>{% endif %}</div></div><div class="sc-team">{% if final.guest_logo %}<img src="{{ root }}/uploads/club/{{ final.guest_logo|e('html_attr') }}" alt="">{% endif %}<h2>{{ final.guest_name }}</h2><p>Europa-League-Sieger</p></div></div><div class="sc-action"><a class="sc-button" href="{{ env.getInternalUrl('match', 'id=' ~ final.id) }}">{% if final.is_played %}Spielbericht öffnen{% else %}Spieldetails öffnen{% endif %} <i class="icon-arrow-right"></i></a></div></div>{% else %}<div class="sc-empty"><h2>Das Finale steht noch nicht fest</h2><div class="sc-empty__slots"><div class="sc-empty__slot"><i class="icon-trophy"></i><b>Champions-League-Sieger</b></div><strong>VS</strong><div class="sc-empty__slot"><i class="icon-trophy"></i><b>Europa-League-Sieger</b></div></div><p>{{ superCup.qualification_text }}</p></div>{% endif %}
+		</section>
+		<aside class="sc-stack"><section class="sc-card"><div class="sc-card__head"><h3>Spielplan</h3></div><div class="sc-card__body"><div class="sc-info-row"><span>Spiele</span><b>1</b></div><div class="sc-info-row"><span>Runde</span><b>Finale</b></div><div class="sc-info-row"><span>Spielort</span><b>Neutral</b></div><div class="sc-info-row"><span>Entscheidung</span><b>n. V. / i. E.</b></div></div></section></aside>
+	</div>
+
+	{% elseif activeTab == 'stats' %}
+	<nav class="sc-subtabs" aria-label="Statistikbereiche">
+		<a class="{% if activeStatsTab == 'overview' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=stats&stats_tab=overview') }}"><i class="icon-list"></i> Übersicht</a>
+		<a class="{% if activeStatsTab == 'scorers' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=stats&stats_tab=scorers') }}"><img src="{{ root }}/img/player-stats/goals.svg" alt=""> Torjäger</a>
+		<a class="{% if activeStatsTab == 'assists' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=stats&stats_tab=assists') }}"><img src="{{ root }}/img/player-stats/assists.svg" alt=""> Vorlagen</a>
+		<a class="{% if activeStatsTab == 'points' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=stats&stats_tab=points') }}"><img src="{{ root }}/img/player-stats/rating.svg" alt=""> Scorer</a>
+		<a class="{% if activeStatsTab == 'cards' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=stats&stats_tab=cards') }}"><img src="{{ root }}/img/player-stats/yellow_red.svg" alt=""> Karten</a>
+		<a class="{% if activeStatsTab == 'players' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=stats&stats_tab=players') }}"><i class="icon-user"></i> Spieler</a>
+		<a class="{% if activeStatsTab == 'teams' %}is-active{% endif %}" href="{{ env.getInternalUrl(competitionPageId, 'tab=stats&stats_tab=teams') }}"><i class="icon-flag"></i> Teams</a>
+	</nav>
+	<section class="sc-card">
+		<div class="sc-card__head"><h2>{% if activeStatsTab == 'overview' %}Finalstatistiken{% elseif activeStatsTab == 'scorers' %}Torjäger{% elseif activeStatsTab == 'assists' %}Vorlagen{% elseif activeStatsTab == 'points' %}Scorer{% elseif activeStatsTab == 'cards' %}Karten{% elseif activeStatsTab == 'players' %}Spielerstatistik{% else %}Teamstatistik{% endif %}</h2><span class="sc-pill">Saison {{ seasonLabel }}</span></div>
+		<div class="sc-card__body">
+		{% if activeStatsTab == 'overview' %}
+			<div class="sc-stat-grid">
+				<div class="sc-stat"><div class="sc-stat__top"><i class="sc-stat__icon sc-stat__icon--pitch"></i>Gespielte Spiele</div><b>{{ tournamentTotals.matches_played|default(0) }}</b><small>von einem Finale</small></div>
+				<div class="sc-stat"><div class="sc-stat__top"><i class="sc-stat__icon sc-stat__icon--ball"></i>Gesamttore</div><b>{{ tournamentTotals.goals|default(0) }}</b><small>im aktuellen Finale</small></div>
+				<div class="sc-stat"><div class="sc-stat__top"><i class="sc-stat__icon sc-stat__icon--crowd"></i>Zuschauer</div><b>{{ tournamentTotals.spectators|default(0)|number_format(0, ',', '.') }}</b><small>Finalbesuch</small></div>
+				<div class="sc-stat"><div class="sc-stat__top"><i class="sc-stat__icon sc-stat__icon--yellow"></i>Gelbe Karten</div><b>{{ tournamentTotals.yellow_cards|default(0) }}</b><small>im Finale</small></div>
+				<div class="sc-stat"><div class="sc-stat__top"><i class="sc-stat__icon sc-stat__icon--red"></i>Rote Karten</div><b>{{ tournamentTotals.red_cards|default(0) }}</b><small>im Finale</small></div>
+			</div>
+			{% if final %}<div class="sc-two"><div><div class="sc-info-row"><span>Finalpaarung</span><b>{{ final.home_name }} · {{ final.guest_name }}</b></div><div class="sc-info-row"><span>Ergebnis</span><b>{% if final.is_played %}{{ final.home_tore }} : {{ final.gast_tore }}{% else %}Noch offen{% endif %}</b></div><div class="sc-info-row"><span>Elfmeterschießen</span><b>{{ tournamentTotals.shootouts|default(0) }}</b></div></div><div class="sc-action"><a class="sc-button" href="{{ env.getInternalUrl('match', 'id=' ~ final.id) }}">Spielstatistik <i class="icon-arrow-right"></i></a></div></div>{% endif %}
+		{% elseif activeStatsTab in ['scorers','assists','points','cards','players'] %}
+			{% set rows = activeStatsTab == 'scorers' ? stats.scorers : (activeStatsTab == 'assists' ? stats.assists : (activeStatsTab == 'points' ? stats.points : (activeStatsTab == 'cards' ? stats.cards : stats.players))) %}
+			<div class="sc-table-wrap"><table class="sc-table"><thead><tr><th>#</th><th>Spieler</th><th>Verein</th><th>Sp</th>{% if activeStatsTab in ['scorers','points','players'] %}<th>Tore</th>{% endif %}{% if activeStatsTab in ['assists','points','players'] %}<th>Vorlagen</th>{% endif %}{% if activeStatsTab == 'scorers' %}<th>Tore/Spiel</th><th>Min./Tor</th>{% elseif activeStatsTab == 'assists' %}<th>Vorlagen/Spiel</th>{% elseif activeStatsTab == 'points' %}<th>Scorerpunkte</th>{% elseif activeStatsTab == 'cards' %}<th>Gelb</th><th>Gelb-Rot</th><th>Rot</th>{% elseif activeStatsTab == 'players' %}<th>Scorer</th><th>Gelb</th><th>Rot</th><th>Ø Note</th>{% endif %}</tr></thead><tbody>{% for r in rows|default([]) %}<tr><td>{{ loop.index }}</td><td><span class="sc-person">{% if r.picture|default('') %}<img src="{{ root }}/uploads/player/{{ r.picture|e('html_attr') }}" alt="">{% else %}<span class="sc-person__fallback">{{ r.player_name|slice(0,1) }}</span>{% endif %}<a href="{{ env.getInternalUrl(playerPageId, 'id=' ~ r.player_id) }}">{{ r.player_name }}</a></span></td><td><span class="sc-club">{% if r.club_logo|default('') %}<img src="{{ root }}/uploads/club/{{ r.club_logo|e('html_attr') }}" alt="">{% endif %}{{ r.club_name }}</span></td><td>{{ r.appearances }}</td>{% if activeStatsTab in ['scorers','points','players'] %}<td>{{ r.goals }}</td>{% endif %}{% if activeStatsTab in ['assists','points','players'] %}<td>{{ r.assists }}</td>{% endif %}{% if activeStatsTab == 'scorers' %}<td>{{ r.goals_per_game|number_format(2, ',', '.') }}</td><td>{% if r.minutes_per_goal > 0 %}{{ r.minutes_per_goal }}{% else %}-{% endif %}</td>{% elseif activeStatsTab == 'assists' %}<td>{{ r.assists_per_game|number_format(2, ',', '.') }}</td>{% elseif activeStatsTab == 'points' %}<td>{{ r.points }}</td>{% elseif activeStatsTab == 'cards' %}<td>{{ r.yellow }}</td><td>{{ r.yellow_red }}</td><td>{{ r.red }}</td>{% elseif activeStatsTab == 'players' %}<td>{{ r.points }}</td><td>{{ r.yellow }}</td><td>{{ r.red }}</td><td>{% if r.avg_rating > 0 %}{{ r.avg_rating|number_format(2, ',', '.') }}{% else %}-{% endif %}</td>{% endif %}</tr>{% else %}<tr><td colspan="12" class="sc-muted">Für dieses Finale liegen noch keine Spielerdaten vor.</td></tr>{% endfor %}</tbody></table></div>
+		{% else %}
+			<div class="sc-table-wrap"><table class="sc-table"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>GT</th></tr></thead><tbody>{% for r in stats.teams|default([]) %}<tr><td>{{ loop.index }}</td><td><span class="sc-club">{% if r.club_logo|default('') %}<img src="{{ root }}/uploads/club/{{ r.club_logo|e('html_attr') }}" alt="">{% endif %}{{ r.team_name }}</span></td><td>{{ r.played }}</td><td>{{ r.w }}</td><td>{{ r.d }}</td><td>{{ r.l }}</td><td>{{ r.gf }}</td><td>{{ r.ga }}</td></tr>{% else %}<tr><td colspan="8" class="sc-muted">Für dieses Finale liegen noch keine Teamdaten vor.</td></tr>{% endfor %}</tbody></table></div>
+		{% endif %}
+		</div>
+	</section>
+
+	{% else %}
+	<div class="sc-layout">
+		<section class="sc-card"><div class="sc-card__head"><h2>Saisonarchiv</h2><span class="sc-pill">Alle Endspiele</span></div><div class="sc-card__body sc-table-wrap"><table class="sc-table"><thead><tr><th>Saison</th><th>Sieger</th><th>Finalpaarung</th><th>Ergebnis</th><th>Austragungsort</th><th></th></tr></thead><tbody>{% for h in superCup.history %}<tr><td>{{ h.season_name|default(h.saison_id) }}</td><td><span class="sc-club">{% if h.winner_logo %}<img src="{{ root }}/uploads/club/{{ h.winner_logo|e('html_attr') }}" alt="">{% endif %}<b>{{ h.winner_name }}</b></span></td><td>{{ h.home_name }} – {{ h.guest_name }}</td><td>{{ h.home_tore }} : {{ h.gast_tore }}</td><td>{% if h.stadium_name|default('') %}{{ h.stadium_name }}{% if h.stadium_city|default('') %}, {{ h.stadium_city }}{% endif %}{% else %}-{% endif %}</td><td><a href="{{ env.getInternalUrl('match', 'id=' ~ h.id) }}" title="Spielbericht"><i class="icon-arrow-right"></i></a></td></tr>{% else %}<tr><td colspan="6" class="sc-muted">Noch keine abgeschlossenen Super-Cup-Endspiele vorhanden.</td></tr>{% endfor %}</tbody></table></div></section>
+		<aside class="sc-stack"><section class="sc-card"><div class="sc-card__head"><h3>Rekordsieger</h3></div><div class="sc-card__body">{% for r in superCup.title_records %}<div class="sc-record"><span class="sc-record__rank">{{ loop.index }}</span>{% if r.logo %}<img src="{{ root }}/uploads/club/{{ r.logo|e('html_attr') }}" alt="">{% endif %}<span>{{ r.name }}</span><b>{{ r.titles }}</b></div>{% else %}<p class="sc-muted">Noch keine Titel vergeben.</p>{% endfor %}</div></section><section class="sc-card"><div class="sc-card__head"><h3>Archivinhalt</h3></div><div class="sc-card__body"><div class="sc-info-row"><span>Saisons</span><b>{{ superCup.history|length }}</b></div><div class="sc-info-row"><span>Finalspiele</span><b>{{ superCup.history|length }}</b></div><p class="sc-copy">Jedes Endspiel bleibt mit Ergebnis, Austragungsort und Spielbericht erhalten.</p></div></section></aside>
+	</div>
+	{% endif %}
+</section>
+{% endblock %}

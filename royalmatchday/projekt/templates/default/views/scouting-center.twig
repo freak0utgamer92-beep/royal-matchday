@@ -1,0 +1,64 @@
+{% extends "base.twig" %}
+
+{% block page_title %}{{ i18n.getMessage("scouting-center_title") }}{% endblock %}
+
+{% block page_content %}
+<div class="scouting-page scouting-center-page">
+	<div class="scouting-titlebar scouting-center-titlebar">
+		<div>
+			<h2>SCOUTINGZENTRUM</h2>
+			<span>Scouts, Regionen, Suchaufträge, Berichte und Entdeckungen an einem Ort.</span>
+		</div>
+		<a class="btn btn-primary" href="{{ env.getInternalUrl("scouting-search-orders") }}"><i class="icon-plus"></i> Neuer Suchauftrag</a>
+	</div>
+
+	{% include "views/scouting-navigation.twig" %}
+
+	<section class="scout-kpis">
+		{% for kpi in scouting_center_kpis %}
+		<article class="scout-kpi scout-kpi--{{ kpi.tone }}">
+			<span class="scout-kpi-icon"><i class="{{ kpi.icon }}"></i></span>
+			<div><span class="scout-kpi-label">{{ kpi.label }}</span><strong>{{ kpi.value }}</strong><small>{{ kpi.hint }}</small></div>
+		</article>
+		{% endfor %}
+	</section>
+
+	<div class="scouting-center-grid">
+		<section class="scouting-center-panel scouting-center-panel--wide">
+			<header><div><h3>Arbeitsbereiche</h3><span>Das Profi-Scouting arbeitet mit einer gemeinsamen Datenbasis.</span></div></header>
+			<div class="scouting-center-actions">
+				<a href="{{ env.getInternalUrl("scouting-scouts") }}"><i class="icon-user"></i><strong>Scouts</strong><span>Team verwalten und entwickeln</span></a>
+				<a href="{{ env.getInternalUrl("scouting-regions") }}"><i class="icon-globe"></i><strong>Regionen</strong><span>Netzwerk und Abdeckung</span></a>
+				<a href="{{ env.getInternalUrl("scouting-search-orders") }}"><i class="icon-search"></i><strong>Suchaufträge</strong><span>Profile und Zielmärkte festlegen</span></a>
+				<a href="{{ env.getInternalUrl("scouting-reports") }}"><i class="icon-file"></i><strong>Berichte</strong><span>Ergebnisse der Profi-Scouts</span></a>
+				<a href="{{ env.getInternalUrl("scouting-watchlist") }}"><i class="icon-star"></i><strong>Beobachtungsliste</strong><span>{{ scouting_center_watchlist_count }} Spieler vorgemerkt</span></a>
+				<a href="{{ env.getInternalUrl("scouting-pool") }}"><i class="icon-list"></i><strong>Entdeckungen</strong><span>Nur für Ihren Verein gefundene Spieler</span></a>
+			</div>
+		</section>
+
+		<aside class="scouting-center-panel">
+			<header><div><h3>Informationsstand</h3><span>Daten werden mit dem Scoutingfortschritt genauer.</span></div></header>
+			<ol class="scouting-knowledge-steps">
+				<li><b>0–24%</b><span>Spieler entdeckt</span></li>
+				<li><b>25–49%</b><span>Erste Schätzwerte</span></li>
+				<li><b>50–74%</b><span>Leistungsprofil</span></li>
+				<li><b>75–99%</b><span>Detaillierter Bericht</span></li>
+				<li><b>100%</b><span>Vollständige Werte</span></li>
+			</ol>
+		</aside>
+
+		<section class="scouting-center-panel scouting-center-panel--wide">
+			<header><div><h3>Letzte Entdeckungen</h3><span>Der Scoutingpool bleibt eine interne Datenquelle und zeigt keine ungefilterte Datenbankliste.</span></div><a href="{{ env.getInternalUrl("scouting-pool") }}">Alle Entdeckungen</a></header>
+			<div class="scouting-center-recent">
+				{% for player in scouting_center_recent %}
+				<article><span class="scouting-center-avatar">{{ player.name|slice(0, 1) }}</span><div><strong>{{ player.name }}</strong><small>{{ player.meta }}</small></div><div class="scouting-center-progress"><b>{{ player.knowledge }}</b><span><i style="width:{{ player.progress }}%"></i></span><small>{{ player.progress }}%</small></div></article>
+				{% else %}
+				<div class="scout-empty-state scout-empty-state--compact"><h3>Noch keine Entdeckungen</h3><p>Erstellen Sie einen Suchauftrag und weisen Sie einen Profi-Scout zu.</p></div>
+				{% endfor %}
+			</div>
+		</section>
+	</div>
+
+	<div class="scouting-separation-note"><i class="icon-info-sign"></i><span><strong>Jugendscouting bleibt eigenständig.</strong> Die vorhandene Auswahl und das Versenden eines Jugendscouts werden durch dieses Scoutingzentrum nicht verändert.</span></div>
+</div>
+{% endblock %}

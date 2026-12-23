@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="lending_player_marker_tooltip">Spieler ist ausgeliehen (Restlaufzeit in Saisons)</message>
+	<message id="lending_myteam_borrowed_badge_title">Ausgeliehen: noch %d Saison(en)</message>
+    <message id="lending_player_marker_lendable">Spieler kann ausgeliehen werden</message>
+    
+    <message id="lending_lend_button">Zum Leihen anbieten</message>
+    <message id="lending_lendable_unmark">Spieler ist zur Ausleihe angeboten (Leihgebühr: %d). Angebot entfernen.</message>
+    
+    <message id="lend-player_navlabel">Spieler verleihen</message>
+    <message id="lend-player_intro">Geben Sie Leihgebühr (pro Saison) und die <strong>Leihdauer in Saisons</strong> an. Interessierte Vereine können den Spieler nur zu diesen Bedingungen ausleihen; die Laufzeit legen Sie fest, nicht der Leihnehmer. Das Gehalt zahlt der Leihnehmer.</message>
+
+	<message id="lend_player_success">Der Spieler steht nun zum Leihen zur Verfügung.</message>
+	
+	<message id="lending_err_notownplayer">Der Spieler gehört nicht (mehr) zu Ihrem Kader.</message>
+	<message id="lending_err_alreadyoffered">Der Spieler steht bereits zum Leihen zur Verfügung.</message>
+	<message id="lending_err_borrowed_player">Sie können den Spieler nicht verleihen, da Sie ihn selbst nur geliehen haben.</message>
+	<message id="lending_err_on_transfermarket">Der Spieler steht im Moment auf dem Transfermarkt. Sie können ihn daher nicht leihen oder verleihen.</message>
+	<message id="lending_err_teamsize_too_small">Sie haben im Moment zu wenig Spieler im Kader (%d), um weitere Spieler abgeben zu können.</message>
+	<message id="lending_err_contract_too_short">Der Vertrag des Spielers läuft bald aus. Sie können den Spieler daher nicht mehr verleihen.</message>
+
+	<message id="lending_lendable_unmark_success">Der Spieler steht nicht mehr zum Leihen zur Verfügung.</message>
+	
+	<message id="lending_player_lendable_info">Der Spieler kann für <strong>%s</strong> pro Saison der Leihe ausgeliehen werden.</message>
+	<message id="lending_player_hire_button">Ausleihen</message>
+	
+	<message id="borrow-player_navlabel">Spieler ausleihen</message>
+	<message id="borrow-player_intro">Geben Sie die gewünschte Anzahl <strong>Saisons</strong> an; der Spieler wechselt umgehend zu Ihnen. Die Leihgebühr (je Saison × gewählte Saisons) wird sofort fällig. Zusätzlich zahlen Sie das Spielergehalt während der Leihe.</message>
+	<message id="borrow-player_intro_fixed">Der Eigentümer bietet eine Leihe über <strong>%d</strong> Saison(en) an. Bei Zustimmung wechselt der Spieler sofort zu Ihnen. Die Gesamt-Leihgebühr wird sofort fällig; das Gehalt zahlen Sie während der Leihe.</message>
+	<message id="lending_total_fee_label">Gesamt-Leihgebühr (sofort)</message>
+	<message id="lending_err_invalid_offer">Dieses Leihangebot ist ungültig (keine Laufzeit). Der Eigentümer muss den Spieler erneut zur Leihe anbieten.</message>
+
+	<message id="lending_seasons_durationhelp">Anzahl Saisons zwischen %d und %d (eine Leih-Saison endet, wenn die Liga des Leihnehmers und die des Eigentümers jeweils eine Saison abgeschlossen haben).</message>
+	
+	<message id="lending_hire_err_ownplayer">Der Spieler befindet sich bereits in Ihrem Team.</message>
+	<message id="lending_hire_err_borrowed_player">Der Spieler ist bereits an ein anderes Team ausgeliehen. Vermutlich war ein anderer Manager schneller.</message>
+	<message id="lending_hire_err_notoffered">Der Spieler wird nicht (mehr) zum Ausleihen angeboten.</message>
+	<message id="lending_hire_err_illegalduration">Die Leihdauer muss zwischen %d und %d Saisons liegen.</message>
+	<message id="lending_hire_err_contractendingtoosoon">Der Vertrag des Spielers hat nur noch %d Saison(en). Die Leihdauer darf nicht länger sein.</message>
+	<message id="lending_hire_err_budget_too_low">Die Leihgebühr und das Spielergehalt können Sie sich im Moment nicht leisten.</message>
+	
+	<message id="lending_hire_success">Der Spieler spielt nun vorübergehend in Ihrem Team!</message>
+	
+	<message id="lending_fee_subject">Gebühr für Spielerleihe</message>
+	
+	<message id="lending_notification_lent">Der Spieler <strong>{player}</strong> wird für <em>{matches}</em> Spiele an <strong>{newteam}</strong> ausgeliehen.</message>
+	<message id="lending_notification_return">Der ausgeliehene Spieler <strong>{player}</strong> ist von <strong>{borrower}</strong> zu <strong>{lender}</strong> zurückgekehrt.</message>
+	<message id="loan_buy_option_button">Kaufoption ziehen</message>
+	<message id="loan_buy_option_success">Die Kaufoption wurde erfolgreich ausgeführt. Der Spieler gehört jetzt fest zu Ihrem Verein.</message>
+	<message id="loan_buy_option_err_not_found">Der Leihvertrag wurde nicht gefunden oder ist nicht mehr aktiv.</message>
+	<message id="loan_buy_option_err_not_allowed">Sie dürfen diese Kaufoption nicht ausführen.</message>
+	<message id="loan_buy_option_err_not_available">Für diesen Leihvertrag ist keine Kaufoption hinterlegt.</message>
+	<message id="loan_buy_option_err_not_enough_playtime">Die Kaufoption kann erst gezogen werden, wenn der Spieler mindestens 50% der Leih-Einsätze (Spiele) absolviert hat.</message>
+	<message id="loan_buy_option_err_budget_not_enough">Für die Kaufoption reicht Ihr Vereinskonto nicht aus.</message>
+	
+	<message id="lent_players">Verliehene Spieler</message>
+</messages>

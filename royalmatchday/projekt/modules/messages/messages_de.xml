@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="messages_navlabel">Nachrichten</message>
+    
+    <message id="messages_err_messagesdisabled">Der Administrator hat das Versenden von Nachrichten deaktiviert.</message>
+    
+    
+    <message id="messages_tab_inbox">Posteingang</message>
+    <message id="messages_tab_outbox">Postausgang</message>
+    
+    <message id="messages_empty_inbox">Es sind keine empfangenen Nachrichten vorhanden.</message>
+    <message id="messages_empty_outbox">Es sind keine gesendeten Nachrichten vorhanden.</message>
+    
+    <message id="messages_date">Datum</message>
+    <message id="messages_sender">Absender</message>
+    <message id="messages_recipient">Empfänger</message>
+    <message id="messages_subject">Betreff</message>
+    <message id="messages_content">Nachricht</message>
+    
+    <message id="messages_delete">Diese Nachricht löschen</message>
+    <message id="messages_delete_invalidid">Ungültige Nachricht. Die ausgewählte Nachricht wurde eventuell bereits gelöscht.</message>
+    <message id="messages_delete_success">Nachricht gelöscht</message>
+    
+    <message id="messages_details_title">Nachricht lesen</message>
+    
+    <message id="messages_compose_button">Neue Nachricht</message>
+    <message id="messages_compose_title">Nachricht schreiben</message>
+    
+    <message id="messages_send_err_invalidrecipient">Es konnte kein Benutzer mit diesem Benutzernamen gefunden werden.</message>
+    <message id="messages_send_err_sendtoyourself">Sie können sich selbst keine Nachrichten zusenden.</message>
+    <message id="messages_send_err_timebreak">Es müssen mindestens %d Minuten zwischen Ihrer zuletzt versendeten Nachricht liegen.</message>
+    
+    <message id="messages_reply_button">Antworten</message>
+    
+    <message id="messages_send_success">Nachricht versendet</message>
+    <message id="messages_send_button">Senden</message>
+    
+    <message id="messages_new_messages">Sie haben %d neue Nachrichten</message>
+
+    <message id="messages_mark_all_read">Alle als gelesen markieren</message>
+    <message id="messages_mark_all_read_success">Alle Nachrichten wurden als gelesen markiert.</message>
+
+    <message id="messages_hub_sort_label">Sortieren</message>
+    <message id="messages_hub_sort_newest">Neueste zuerst</message>
+    <message id="messages_hub_sort_oldest">Älteste zuerst</message>
+
+    <message id="messages_hub_stat_unread">Ungelesen</message>
+    <message id="messages_hub_stat_unread_value">%d von %d</message>
+    <message id="messages_hub_stat_transfers">Transfers</message>
+    <message id="messages_hub_stat_board">Vorstand</message>
+    <message id="messages_hub_stat_sportcourt">Sportgericht</message>
+    <message id="messages_hub_stat_scouts">Scouts</message>
+    <message id="messages_hub_stat_fans_finance">Fan / Finanzen</message>
+
+    <message id="messages_hub_filter_heading">Kategorien</message>
+    <message id="messages_hub_cat_match">Spielberichte</message>
+    <message id="messages_hub_cat_training">Training</message>
+    <message id="messages_hub_cat_fans">Fanbasis</message>
+    <message id="messages_hub_cat_stadium">Stadion</message>
+    <message id="messages_hub_cat_campus">Vereinsgelände</message>
+    <message id="messages_hub_cat_staff">Mitarbeiter</message>
+    <message id="messages_hub_cat_contracts">Verträge</message>
+    <message id="messages_hub_cat_rmdnews">Offizielle RMD-News</message>
+    <message id="messages_hub_cat_all">Alle</message>
+    <message id="messages_hub_cat_unread">Ungelesen</message>
+	<message id="messages_hub_cat_read">Gelesen</message>
+	<message id="messages_hub_cat_important">Wichtig</message>
+    <message id="messages_hub_cat_archive">Archiv (&gt;90 T.)</message>
+    <message id="messages_hub_cat_misc">Sonstige</message>
+    <message id="messages_hub_cat_federation">Verband</message>
+    <message id="messages_hub_cat_competitions">Wettbewerbe</message>
+    <message id="messages_hub_cat_cup">Pokal</message>
+    <message id="messages_hub_cat_medical">Medizin</message>
+    <message id="messages_hub_cat_players">Spieler</message>
+    <message id="messages_hub_cat_awards">Auszeichnungen</message>
+    <message id="messages_hub_cat_events">Ereignisse</message>
+    <message id="messages_hub_cat_managers">Manager</message>
+    <message id="messages_hub_cat_transfers">Transfers</message>
+    <message id="messages_hub_cat_loans">Leihen</message>
+    <message id="messages_hub_cat_board">Vorstand</message>
+    <message id="messages_hub_cat_sportcourt">Sportgericht</message>
+    <message id="messages_hub_cat_scouts">Scouts</message>
+    <message id="messages_hub_cat_fanshop">Fanshop</message>
+    <message id="messages_hub_cat_youth">Jugend</message>
+    <message id="messages_hub_cat_interviews">Presse &amp; Interviews</message>
+    <message id="messages_hub_cat_finance">Finanzen</message>
+    <message id="messages_hub_cat_system">System</message>
+	<message id="messages_hub_cat_league">Liga</message>
+	<message id="messages_hub_cat_sponsors">Sponsoren</message>
+
+    <message id="messages_hub_open">Öffnen</message>
+    <message id="messages_hub_preview_empty">(Kein Vorschautext)</message>
+
+    <message id="messages_hub_detail_placeholder">Wähle links eine Nachricht – der Inhalt erscheint hier.</message>
+    <message id="messages_hub_mailbox_for_club">Postfach für: %s</message>
+    <message id="messages_hub_change_club">Verein wechseln</message>
+    <message id="messages_hub_message_unavailable">Diese Nachricht ist nicht verfügbar oder gehört nicht zum aktuell gewählten Verein.</message>
+    
+</messages>

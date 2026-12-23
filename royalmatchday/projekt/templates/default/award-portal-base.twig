@@ -1,0 +1,27 @@
+{% extends 'base.twig' %}
+{% block page_container_class %} rmd-awards-container{% endblock %}
+{% block page_head_assets %}
+    <link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-community-awards.css?v=2">
+    <link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-award-ballot.css?v=3">
+    <link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-award-portal.css?v=3.4">
+    <script defer src="{{ env.getConfig('context_root') }}/js/rmd-award-portal.js?v=3.3"></script>
+    {% if award_jury.ranked|default(false) %}<script defer src="{{ env.getConfig('context_root') }}/js/rmd-award-ballot.js?v=1"></script>{% endif %}
+{% endblock %}
+{% block page_columns %}
+{% set assets = env.getConfig('context_root') %}
+{% set previewQuery = award_preview|default(false) ? '&award_preview=1' : '' %}
+{% set section = portalSection|default('ballots') %}
+<div class="award-portal award-portal-shell" data-award-section="{{ section }}">
+    {% include 'blocks/award_portal_nav.twig' %}
+    <main class="award-portal-main" id="rmd-award-main">
+        {% include 'blocks/award_portal_breadcrumb.twig' %}
+        {% if previewQuery %}
+            {% include 'blocks/award_preview_bar.twig' %}
+            {% if award_preview_message|default(null) %}
+                <p role="status" class="alert {{ award_preview_message.ok ? 'alert-success' : 'alert-error' }}">{{ award_preview_message.text }}</p>
+            {% endif %}
+        {% endif %}
+        {% block award_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

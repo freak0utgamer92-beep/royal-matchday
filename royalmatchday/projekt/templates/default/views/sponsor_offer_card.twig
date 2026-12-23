@@ -1,0 +1,26 @@
+{% set detailId = 'spxOfferDetails' ~ offer.slot_type ~ offer.slot_index ~ offer.id %}
+<article class="spx-offer{% if offer.is_top_deal|default(false) %} is-top{% endif %}" data-type="{{ offer.slot_type }}" data-score="{{ offer.deal_score }}" data-guaranteed="{{ offer.guaranteed_amount }}" data-maximum="{{ offer.maximum_amount }}" data-risk="{{ offer.risk_score }}" data-search="{{ (offer.name ~ ' ' ~ offer.slot_label ~ ' ' ~ offer.profile.label)|lower|e('html_attr') }}">
+	{% if offer.is_top_deal|default(false) %}<span class="spx-top-ribbon">TOP-DEAL</span>{% endif %}
+	<div class="spx-offer-body">
+		<div class="spx-offer-head">
+			<div style="min-width:0"><h3>{{ offer.name|e }}</h3><span class="spx-offer-type">{{ offer.slot_label }}</span></div>
+			<span class="spx-profile {{ offer.profile.key }}">◇ {{ offer.profile.label }}</span>
+		</div>
+		<strong class="spx-offer-price">{{ (offer.guaranteed_amount / 1000000)|number_format(2, ',', '.') }} Mio. {{ currency }}</strong>
+		<span class="spx-offer-caption">garantiert pro Saison</span>
+		<span class="spx-offer-max">bis {{ (offer.maximum_amount / 1000000)|number_format(2, ',', '.') }} Mio. {{ currency }} möglich</span>
+		<div class="spx-offer-facts">
+			<span>Erwartung<b>{{ offer.profile.label }}</b></span><span>Risiko<b>{{ offer.risk_label }}</b></span>
+			<span>Realistisch<b>{{ (offer.realistic_amount / 1000000)|number_format(2, ',', '.') }} Mio. {{ currency }}</b></span><span>Laufzeit<b>{{ offer.min_contract_seasons }}–{{ offer.max_contract_seasons }} Saisons</b></span>
+		</div>
+	</div>
+	<div class="spx-offer-actions">
+		<button type="button" class="spx-btn" data-spx-details="{{ detailId }}">Details</button>
+		<a class="spx-btn" href="{{ env.getInternalUrl('sponsor','tab=negotiations&action=start-sponsor-negotiation&offer_id=' ~ offer.id) }}">{{ offer.status == 'negotiating' ? 'Verhandlung öffnen' : 'Verhandeln' }}</a>
+		{% if offer.status == 'open' %}<a class="spx-btn green" href="{{ env.getInternalUrl('sponsor','tab=active&action=choose-sponsor&offer_id=' ~ offer.id) }}">Annehmen</a>{% else %}<a class="spx-btn green" href="{{ env.getInternalUrl('sponsor','tab=negotiations&action=start-sponsor-negotiation&offer_id=' ~ offer.id) }}">Fortsetzen</a>{% endif %}
+	</div>
+	<div class="spx-offer-details" id="{{ detailId }}">
+		<div class="spx-detail-block"><h4>Einnahmen</h4><p>Fixbetrag: {{ offer.guaranteed_amount|number_format(0, ',', '.') }} {{ currency }}</p><p>Pflichtspiel: {{ offer.b_spiel|number_format(0, ',', '.') }} {{ currency }}</p><p>Heimspiel: {{ offer.b_heimzuschlag|number_format(0, ',', '.') }} {{ currency }}</p><p>Sieg: {{ offer.b_sieg|number_format(0, ',', '.') }} {{ currency }}</p><p>Unentschieden: {{ offer.bonus_draw|number_format(0, ',', '.') }} {{ currency }}</p><p>Tor / Zu Null: {{ offer.bonus_goal|number_format(0, ',', '.') }} / {{ offer.bonus_clean_sheet|number_format(0, ',', '.') }} {{ currency }}</p><p>Tabellenbonus: {{ offer.bonus_top5|number_format(0, ',', '.') }} {{ currency }}</p><p>Pokal / International: {{ (offer.bonus_cup + offer.bonus_international)|number_format(0, ',', '.') }} {{ currency }}</p></div>
+		<div class="spx-detail-block"><h4>Erwartungen</h4><ul><li>Liga: {{ offer.expectations.league }}</li><li>Pokal: {{ offer.expectations.cup }}</li><li>International: {{ offer.expectations.international }}</li><li>Vereinsimage: {{ offer.expectations.image }}</li><li>Angebot gültig: noch {{ offer.expires_in_days }} Tag(e)</li></ul><p title="{{ offer.profile.description|e('html_attr') }}"><b>Risiko {{ offer.risk_label }}:</b> {{ offer.profile.description }}</p><a class="spx-btn red" href="{{ env.getInternalUrl('sponsor','tab=offers&action=decline-sponsor-offer&offer_id=' ~ offer.id) }}">Angebot ablehnen</a></div>
+	</div>
+</article>

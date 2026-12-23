@@ -1,0 +1,225 @@
+{% extends "base.twig" %}
+
+{% block page_title %}In das Spiel eingreifen{% endblock %}
+
+{% block page_content %}
+{% set matchId = env.getRequestParameter("id") %}
+{% set qs = quick_stats|default({}) %}
+{% set mt = match_tactics|default({}) %}
+{% set currentDef = formation.tactic_def|default(mt.tactic_def|default('deep_line')) %}
+{% set currentMid = formation.tactic_mid|default(mt.tactic_mid|default('short_passing')) %}
+{% set currentAtt = formation.tactic_att|default(mt.tactic_att|default('wings')) %}
+{% set currentPressDef = formation.press_def|default(mt.press_def|default(1)) %}
+{% set currentPressMid = formation.press_mid|default(mt.press_mid|default(1)) %}
+{% set currentPressAtt = formation.press_att|default(mt.press_att|default(1)) %}
+{% set currentOffensive = formation.offensive|default(mt.offensive|default(50)) %}
+{% set currentTempo = formation.tempo|default(mt.tempo|default('normal')) %}
+{% set currentBuildUpRisk = formation.buildup_risk|default(mt.buildup_risk|default('balanced')) %}
+{% set currentDefensiveWidth = formation.defensive_width|default(mt.defensive_width|default('normal')) %}
+{% set currentAttackingWidth = formation.attacking_width|default(mt.attacking_width|default('normal')) %}
+{% set currentAttackFocus = formation.attack_focus|default(mt.attack_focus|default('balanced')) %}
+{% set myPoss = is_home|default(true) ? qs.possession_home|default(50) : qs.possession_guest|default(50) %}
+{% set oppPoss = is_home|default(true) ? qs.possession_guest|default(50) : qs.possession_home|default(50) %}
+{% set myShots = is_home|default(true) ? qs.shots_home|default(0) : qs.shots_guest|default(0) %}
+{% set oppShots = is_home|default(true) ? qs.shots_guest|default(0) : qs.shots_home|default(0) %}
+{% set mySot = is_home|default(true) ? qs.shots_on_target_home|default(shots_on_target.home|default(0)) : qs.shots_on_target_guest|default(shots_on_target.guest|default(0)) %}
+{% set oppSot = is_home|default(true) ? qs.shots_on_target_guest|default(shots_on_target.guest|default(0)) : qs.shots_on_target_home|default(shots_on_target.home|default(0)) %}
+{% set myDuels = is_home|default(true) ? qs.duels_home|default(0) : qs.duels_guest|default(0) %}
+{% set oppDuels = is_home|default(true) ? qs.duels_guest|default(0) : qs.duels_home|default(0) %}
+{% set duelSum = myDuels + oppDuels %}
+{% set myDuelPct = duelSum > 0 ? (100 * myDuels / duelSum)|round : 50 %}
+{% set nextSubMinute = (minute|default(0)) + 1 %}
+{% set liveQs = "id=" ~ matchId %}
+{% if env.getRequestParameter("teamid") %}{% set liveQs = liveQs ~ "&teamid=" ~ env.getRequestParameter("teamid") %}{% endif %}
+{% if env.getRequestParameter("nationalteam") %}{% set liveQs = liveQs ~ "&nationalteam=" ~ env.getRequestParameter("nationalteam") %}{% endif %}
+
+{% if page_error is defined and page_error %}
+<div class="alert alert-error mlc-error"><strong>{{ page_error.title|default('Fehler') }}</strong><br>{{ page_error.message|default('Die Live-Daten konnten nicht vollständig geladen werden.') }}</div>
+{% endif %}
+
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/tactics-v2.css?v=20261117-1" />
+<script defer src="{{ env.getConfig('context_root') }}/js/tactics-v2.js?v=20261117-1"></script>
+<form id="matchLiveForm" class="mlc-page" method="post" data-next-minute="{{ nextSubMinute }}" data-current-minute="{{ minute|default(0) }}" data-current-preset="{{ formation_preset_id|default('f442') }}" data-current-label="{{ formation_preset_label|default('Formation')|e('html_attr') }}" data-poll-url="{{ env.getInternalUrl('match-live-changes', liveQs)|e('html_attr') }}">
+    {% include "blocks/tactics_v2.twig" %}
+	<input type="hidden" name="page" value="match-live-changes">
+	<input type="hidden" name="action" value="save-live-formation">
+	<input type="hidden" name="id" value="{{ matchId }}">
+	<input type="hidden" name="formation_preset" id="mlcFormationPreset" value="{{ formation_preset_id|default('f442') }}">
+	<input type="hidden" name="longpasses" value="{{ formation.longpasses|default(0) }}">
+	<input type="hidden" name="counterattacks" value="{{ formation.counterattacks|default(0) }}">
+
+	<header class="mlc-live-head" data-live-fragment="header">
+		<div class="mlc-title-row">
+			<h1>In das Spiel eingreifen</h1>
+			<a class="mlc-back-link" href="{{ env.getInternalUrl('match', 'id=' ~ matchId) }}#live">Zur Live-Übersicht</a>
+		</div>
+		<div class="mlc-score-row">
+			<div class="mlc-team mlc-team--home">
+				{% if my_team_logo|default('')|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ my_team_logo|e('html_attr') }}" alt="">{% endif %}
+				<div><strong>{{ my_team_name }}</strong><small>Deine Mannschaft</small></div>
+			</div>
+			<div class="mlc-score">
+				<strong>{{ my_goals|default(0) }} : {{ opp_goals|default(0) }}</strong>
+				<span><i></i> Live</span>
+				<time>{{ minute_label|default(minute|default(0)) }}'</time>
+			</div>
+			<div class="mlc-team mlc-team--away">
+				<div><strong>{{ opp_team_name }}</strong><small>{{ match_info.competition|default('Live-Spiel') }}</small></div>
+				{% if opp_team_logo|default('')|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ opp_team_logo|e('html_attr') }}" alt="">{% endif %}
+			</div>
+		</div>
+		<div class="mlc-live-stats">
+			<div><span>Ballbesitz</span><strong>{{ myPoss }}%</strong><b class="mlc-mini-bar"><i style="width:{{ myPoss }}%"></i></b><em>{{ oppPoss }}%</em></div>
+			<div><span>Schüsse</span><strong>{{ myShots }}</strong><b class="mlc-mini-bar"><i style="width:{{ (myShots + oppShots) > 0 ? (100 * myShots / (myShots + oppShots))|round : 50 }}%"></i></b><em>{{ oppShots }}</em></div>
+			<div><span>Aufs Tor</span><strong>{{ mySot }}</strong><b class="mlc-mini-bar"><i style="width:{{ (mySot + oppSot) > 0 ? (100 * mySot / (mySot + oppSot))|round : 50 }}%"></i></b><em>{{ oppSot }}</em></div>
+			<div><span>Zweikämpfe</span><strong>{{ myDuelPct }}%</strong><b class="mlc-mini-bar"><i style="width:{{ myDuelPct }}%"></i></b><em>{{ 100 - myDuelPct }}%</em></div>
+			<div class="mlc-stat-text"><span>Spielphase</span><strong>{{ live_phase.label|default('Ausgeglichen') }}</strong></div>
+			<div class="mlc-stat-text"><span>Momentum</span><strong>{{ live_momentum.label|default('Ausgeglichen') }} {% if live_momentum.direction|default('neutral') == 'up' %}<i class="mlc-up">↑</i>{% elseif live_momentum.direction|default('neutral') == 'down' %}<i class="mlc-down">↓</i>{% endif %}</strong></div>
+		</div>
+	</header>
+
+	<nav class="mlc-match-nav" aria-label="Matchbereiche">
+		<a href="{{ env.getInternalUrl('match', 'id=' ~ matchId ~ '&tab=live') }}#live">Live-Übersicht</a>
+		<span class="is-active">Eingreifen <i></i></span>
+		<a href="{{ env.getInternalUrl('match', 'id=' ~ matchId ~ '&tab=live') }}#live">Liveticker</a>
+		<a href="{{ env.getInternalUrl('match', 'id=' ~ matchId ~ '&tab=flow') }}#flow">Spielverlauf</a>
+		<a href="{{ env.getInternalUrl('match', 'id=' ~ matchId ~ '&tab=analysis') }}#analysis">Taktische Analyse</a>
+		<a href="{{ env.getInternalUrl('match', 'id=' ~ matchId ~ '&tab=players') }}#players">Aufstellungen</a>
+		<a href="{{ env.getInternalUrl('match', 'id=' ~ matchId ~ '&tab=statistic') }}#statistic">Statistik</a>
+		<a href="{{ env.getInternalUrl('match', 'id=' ~ matchId ~ '&tab=highlights') }}#highlights">Highlights</a>
+	</nav>
+
+	{% if is_halftime_pause|default(false) %}
+	<section class="mlc-halftime">
+		<div><strong>Halbzeitanalyse</strong><span>Jetzt können Formation, Taktik und Wechsel angepasst werden.</span></div>
+		<time>Noch <b data-halftime-seconds>{{ halftime_seconds_left }}</b> Sekunden</time>
+	</section>
+	{% endif %}
+
+	<div class="mlc-status-row">
+		<span>{% if cooldown_minutes|default(0) > 0 %}Nächste taktische Änderung in <strong>{{ cooldown_minutes }} Spielminuten</strong>{% else %}<strong>Taktische Änderung möglich</strong>{% endif %}</span>
+		<div><span>Verbleibende Wechsel: <strong>{{ subs_left|default(5) }}/{{ subs_max|default(5) }}</strong></span><span>Taktische Eingriffe: <strong>{{ changes_used|default(0) }}/{{ changes_max|default(5) }}</strong></span></div>
+	</div>
+
+	<div class="mlc-shell">
+		<main class="mlc-workspace">
+			<section class="mlc-formation-board">
+				<div class="mlc-formation-tools">
+					<h2>Formation</h2>
+					<label>Aktuelle Formation<select disabled><option>{{ formation_preset_label|default('Aktuelle Formation') }}</option></select></label>
+					<label class="ftg-live-picker-label">Neue Formation<span><strong data-formation-picker-label>{{ formation_preset_label|default('Formation') }}</strong><small data-formation-picker-structure>Positionsvariante</small></span><select id="mlcNewFormation" class="ftg-picker-source">
+						{% for preset in formation_presets|default([]) %}<option value="{{ preset.id }}" data-setup="{{ preset.setup|default('') }}" data-slots="{{ preset.codes|default('') }}" data-structure="{{ preset.structure|default('')|e('html_attr') }}"{% if preset.id == formation_preset_id %} selected{% endif %}>{{ preset.label }}</option>{% endfor %}
+					</select></label><button type="button" class="mlc-secondary-btn ftg-live-picker-open" data-formation-picker-open>Formation ändern</button>
+					<div class="mlc-legend"><span class="is-main">Hauptposition</span><span class="is-secondary">Nebenposition</span><span class="is-wrong">Nicht optimal</span></div>
+					<div class="mlc-position-changes">
+						<h3>Positionsänderungen <b data-position-count>0</b></h3>
+						<div data-position-list><p class="mlc-empty">Noch keine Änderung geplant.</p></div>
+					</div>
+					<button type="button" class="mlc-secondary-btn" data-reset-formation>Formation zurücksetzen</button>
+				</div>
+
+				<div class="mlc-pitch-column">
+					<h3>Aktuell: <span data-new-formation-label>{{ formation_preset_label|default('Formation') }}</span></h3>
+					<div class="mlc-coach-pitch mlc-coach-pitch--preview" id="mlcPreviewPitch">
+						{% for node in pitch_nodes|default([]) %}
+							{% set p = node.player %}{% set slot = node.slot|default(loop.index) %}
+							<div class="mlc-pitch-player" draggable="true" data-preview-slot="{{ slot }}" data-player-name="{{ p.display_name|e('html_attr') }}" data-player-number="{{ p.shirt_number|default(slot) }}" data-main="{{ p.position_main|default(p.calculation_position_main|default('')) }}" data-second="{{ p.position_second|default('') }}" data-third="{{ p.position_third|default('') }}" data-original-pos="{{ formation['player' ~ slot ~ '_pos']|default(node.code) }}" data-fitness="{{ p.fitness|default(100) }}" data-strength="{{ p.strength|default(0) }}" data-effective-strength="{{ p.eff_strength|default(p.strength|default(0)) }}" data-has-yellow="{{ p.has_yellow|default(false) ? '1' : '0' }}" style="left:{{ node.x }}%;top:{{ node.y }}%" title="HP {{ p.position_main|default(p.calculation_position_main|default('–')) }}{% if p.position_second|default('')|length %} · NP {{ p.position_second }}{% if p.position_third|default('')|length %}/{{ p.position_third }}{% endif %}{% endif %}">
+								<input type="hidden" name="player{{ slot }}" value="{{ formation['player' ~ slot] }}"><input type="hidden" name="player{{ slot }}_pos" value="{{ formation['player' ~ slot ~ '_pos']|default(node.code) }}" data-position-input>
+								<strong><span data-player-number>{{ p.shirt_number|default(slot) }}</span> <span data-player-name-label>{{ p.display_name }}</span></strong><span class="mlc-player-meta"><b data-preview-pos>{{ formation['player' ~ slot ~ '_pos']|default(node.code) }}</b> · St. <b data-player-strength-label>{{ p.eff_strength|default(p.strength|default(0))|strength }}</b> · Fr. <b data-player-fitness-label>{{ p.fitness|default(100) }}</b>%</span>{% if p.has_yellow|default(false) %}<i class="mlc-yellow"></i>{% endif %}
+								<button type="button" class="mlc-player-swap" data-swap-player title="Position mit einem anderen Spieler tauschen" aria-label="Position von {{ p.display_name }} mit einem anderen Spieler tauschen">⇄</button>
+							</div>
+						{% endfor %}
+					</div>
+					<p class="mlc-drag-hint">Spieler gedrückt halten und auf die gewünschte Position ziehen – dort werden die beiden Spieler getauscht. Die ⇄-Pfeile bleiben als Alternative verfügbar.</p>
+					<div class="mlc-pitch-summary"><span><i class="dot-main"></i><b data-main-count>11</b> Hauptposition</span><span><i class="dot-secondary"></i><b data-secondary-count>0</b> Nebenposition</span><span><i class="dot-wrong"></i><b data-wrong-count>0</b> nicht optimal</span></div>
+				</div>
+
+				<div class="mlc-tactics-panel" data-legacy-live-tactics>
+					<h2>Taktik anpassen</h2>
+					<h3 class="mlc-tactic-group-title">Grundtaktik je Linie</h3>
+					{% set tacticRows = [
+						{'name':'tactic_def','label':'Abwehr','keys':tacticDefKeys|default([]),'current':currentDef,'prefix':'formation_tactic_def_'},
+						{'name':'tactic_mid','label':'Mittelfeld','keys':tacticMidKeys|default([]),'current':currentMid,'prefix':'formation_tactic_mid_'},
+						{'name':'tactic_att','label':'Angriff','keys':tacticAttKeys|default([]),'current':currentAtt,'prefix':'formation_tactic_att_'}
+					] %}
+					{% for row in tacticRows %}
+					<label class="mlc-tactic-row"><span>{{ row.label }}</span><div><select name="{{ row.name }}" data-current="{{ row.current }}" data-current-label="{% for key in row.keys %}{% if key == row.current %}{{ i18n.getMessage(row.prefix ~ key) }}{% endif %}{% endfor %}">{% for key in row.keys %}<option value="{{ key }}"{% if key == row.current %} selected{% endif %}>{{ i18n.getMessage(row.prefix ~ key) }}</option>{% endfor %}</select></div></label>
+					{% endfor %}
+					<h3 class="mlc-tactic-group-title">Mannschaftsverhalten</h3>
+					<label class="mlc-offensive"><span>Offensivität <output for="offensive">{{ currentOffensive }}%</output></span><input id="offensive" name="offensive" type="range" min="1" max="100" value="{{ currentOffensive }}" data-current="{{ currentOffensive }}"><small>Defensiv <b>Offensiv</b></small></label>
+					{% set behaviorRows = [
+						{'name':'tempo','label':'Spieltempo','current':currentTempo,'options':{'calm':'Ruhig – geduldig und kontrolliert','normal':'Normal – ausgewogen','high':'Hoch – vertikal und schnell'}},
+						{'name':'buildup_risk','label':'Aufbaurisiko','current':currentBuildUpRisk,'options':{'safe':'Sicher – kurze, stabile Optionen','balanced':'Ausgewogen','risky':'Risikoreich – Linien überspielen'}},
+						{'name':'defensive_width','label':'Defensive Breite','current':currentDefensiveWidth,'options':{'narrow':'Eng – Zentrum verdichten','normal':'Normal','wide':'Breit – Flügel absichern'}},
+						{'name':'attacking_width','label':'Angriffsbreite','current':currentAttackingWidth,'options':{'narrow':'Eng – zentrale Kombinationen','normal':'Normal','wide':'Breit – Flügel, Flanken und Cutbacks'}},
+						{'name':'attack_focus','label':'Angriffsfokus','current':currentAttackFocus,'options':{'balanced':'Ausgewogen','left':'Linke Seite','center':'Zentrum','right':'Rechte Seite'}}
+					] %}
+					{% for row in behaviorRows %}<label class="mlc-tactic-row"><span>{{ row.label }}</span><div><select name="{{ row.name }}" data-current="{{ row.current }}" data-current-label="{{ row.options[row.current] }}">{% for key,label in row.options %}<option value="{{ key }}"{% if row.current == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div></label>{% endfor %}
+					<h3 class="mlc-tactic-group-title">Pressing je Linie</h3>
+					{% set pressRows = [
+						{'name':'press_def','label':'Pressing Abwehr','current':currentPressDef},
+						{'name':'press_mid','label':'Pressing Mittelfeld','current':currentPressMid},
+						{'name':'press_att','label':'Pressing Angriff','current':currentPressAtt}
+					] %}
+					{% for row in pressRows %}<label class="mlc-tactic-row"><span>{{ row.label }}</span><div><select name="{{ row.name }}" data-current="{{ row.current }}" data-current-label="{{ i18n.getMessage('formation_press_' ~ row.current) }}"><option value="0"{% if row.current == 0 %} selected{% endif %}>{{ i18n.getMessage('formation_press_0') }}</option><option value="1"{% if row.current == 1 %} selected{% endif %}>{{ i18n.getMessage('formation_press_1') }}</option><option value="2"{% if row.current == 2 %} selected{% endif %}>{{ i18n.getMessage('formation_press_2') }}</option></select></div></label>{% endfor %}
+					<details class="mlc-setpieces"><summary>Standardschützen</summary>
+						{% set setPieceRows = [
+							{'name':'freekickplayer','label':'Freistöße'}, {'name':'corner_left_player','label':'Ecken links'}, {'name':'corner_right_player','label':'Ecken rechts'}, {'name':'freekick_left_player','label':'Freistoß links'}, {'name':'freekick_right_player','label':'Freistoß rechts'}, {'name':'penalty_player','label':'Elfmeter'}
+						] %}
+						{% for row in setPieceRows %}<label>{{ row.label }}<select name="{{ row.name }}"><option value="">Automatisch</option>{% for player in players.field %}<option value="{{ player.id }}"{% if player.id == formation[row.name]|default(0) %} selected{% endif %}>{{ player.display_name }}</option>{% endfor %}</select></label>{% endfor %}
+					</details>
+				</div>
+			</section>
+
+			<section class="mlc-bottom-grid">
+				<div class="mlc-subs-panel">
+					<div class="mlc-section-head"><h2>Wechsel</h2><div><label><input type="radio" name="sub_mode" value="now" checked> Sofort vorbereiten</label><label><input type="radio" name="sub_mode" value="stopp"> Bei nächster Unterbrechung</label></div></div>
+					<div class="mlc-subs-table">
+						<div class="mlc-subs-head"><span>#</span><span>Raus</span><span></span><span>Rein</span><span>Zeitpunkt</span><span>Bedingung</span><span>Status</span><span></span></div>
+						{% for subNo in 1..5 %}
+							{% set outId = formation['sub' ~ subNo ~ '_out']|default(0) %}{% set inId = formation['sub' ~ subNo ~ '_in']|default(0) %}{% set subMinute = formation['sub' ~ subNo ~ '_minute']|default(0) %}{% set executed = subMinute > 0 and subMinute <= minute %}
+							<div class="mlc-sub-line{% if subNo > 2 and outId == 0 and inId == 0 %} is-hidden{% endif %}{% if executed %} is-executed{% endif %}" data-sub-row="{{ subNo }}">
+								<b>{{ subNo }}</b>
+								<select name="sub{{ subNo }}_out"{% if executed %} disabled{% endif %}><option value="">Spieler wählen</option>{% for player in players.field %}<option value="{{ player.id }}"{% if player.id == outId %} selected{% endif %}>{{ player.display_name }} · St. {{ player.eff_strength|default(player.strength|default(0))|strength }} · HP {{ player.position_main|default('–') }}{% if player.position_second|default('')|length %} · NP {{ player.position_second }}{% if player.position_third|default('')|length %}/{{ player.position_third }}{% endif %}{% endif %} · Fr. {{ player.fitness }}%</option>{% endfor %}</select>
+								<i>→</i>
+								<select name="sub{{ subNo }}_in"{% if executed %} disabled{% endif %}><option value="">Spieler wählen</option>{% for player in players.bench|default([]) %}<option value="{{ player.id }}"{% if player.id == inId %} selected{% endif %}>{{ player.display_name }} · St. {{ player.strength|default(0)|strength }} · HP {{ player.position_main|default('–') }}{% if player.position_second|default('')|length %} · NP {{ player.position_second }}{% if player.position_third|default('')|length %}/{{ player.position_third }}{% endif %}{% endif %} · Fr. {{ player.fitness }}%</option>{% endfor %}</select>
+								<input type="number" name="sub{{ subNo }}_minute" min="1" max="120" value="{% if subMinute > 0 %}{{ subMinute }}{% endif %}" placeholder="nächster Stopp"{% if executed %} disabled{% endif %}>
+								<select name="sub{{ subNo }}_condition"{% if executed %} disabled{% endif %}><option value="none">Keine</option><option value="Tie"{% if formation['sub' ~ subNo ~ '_condition']|default('none') == 'Tie' %} selected{% endif %}>Bei Remis</option><option value="Leading"{% if formation['sub' ~ subNo ~ '_condition']|default('none') == 'Leading' %} selected{% endif %}>Bei Führung</option><option value="Deficit"{% if formation['sub' ~ subNo ~ '_condition']|default('none') == 'Deficit' %} selected{% endif %}>Bei Rückstand</option></select>
+								<span class="mlc-sub-status">{% if executed %}Ausgeführt{% elseif outId and inId %}Geplant{% else %}Offen{% endif %}</span>
+								<button type="button" class="mlc-clear-sub" title="Geplanten Wechsel entfernen" aria-label="Geplanten Wechsel entfernen"{% if executed %} disabled{% endif %}>×</button>
+								<select name="sub{{ subNo }}_position" class="mlc-sub-position"{% if executed %} disabled{% endif %}><option value="">Position übernehmen</option>{% for pos in ['T','LV','IV','RV','DM','LM','ZM','RM','OM','LS','MS','RS'] %}<option value="{{ pos }}"{% if formation['sub' ~ subNo ~ '_position']|default('') == pos %} selected{% endif %}>{{ pos }}</option>{% endfor %}</select>
+							</div>
+						{% endfor %}
+					</div>
+					<div class="mlc-sub-actions"><button type="button" class="mlc-secondary-btn" data-add-sub>+ Weiteren Wechsel hinzufügen</button><button type="button" class="mlc-secondary-btn" data-sub-count="2">Doppelwechsel</button><button type="button" class="mlc-secondary-btn" data-sub-count="3">Dreifachwechsel</button></div>
+				</div>
+
+				<div class="mlc-plan-panel">
+					<h2>Geplante Änderungen</h2>
+					<div data-plan-summary><p class="mlc-empty">Noch keine Abweichung vom aktuellen Matchplan.</p></div>
+					<button type="submit" class="mlc-apply-btn">Änderungen anwenden <span>›</span></button>
+				</div>
+
+				<div class="mlc-presets-panel">
+					<h2>Vorlagen</h2>
+					{% for slot in 1..3 %}
+						{% set tpl = null %}{% for candidate in live_intervention_templates|default([]) %}{% if candidate.slot == slot %}{% set tpl = candidate %}{% endif %}{% endfor %}
+						{% if tpl %}<a href="{{ env.getInternalUrl('match-live-changes', liveQs ~ '&live_template_id=' ~ tpl.id) }}"><b>L{{ slot }}</b>{{ tpl.name }}</a>{% else %}<button type="button" disabled><b>L{{ slot }}</b>Leer</button>{% endif %}
+					{% endfor %}
+					{% if named_formation_templates|default([])|length %}<details><summary>Weitere Vorlagen</summary>{% for tpl in named_formation_templates %}<a href="{{ env.getInternalUrl('match-live-changes', liveQs ~ '&live_template_id=' ~ tpl.id) }}">{{ tpl.name }}</a>{% endfor %}</details>{% endif %}
+				</div>
+			</section>
+		</main>
+
+		<aside class="mlc-coach-side">
+			{% if previewOpponentAnalysis %}<section class="mlc-opponent-analysis"><h2>Gegneranalyse</h2>{% include "blocks/match_preview_opponent_analysis.twig" %}</section>{% endif %}
+			<section data-live-fragment="coach"><h2>Live-Coach</h2><h3>Aktuelle Analyse</h3><div class="mlc-coach-list">{% for card in live_coach_cards|default([]) %}<article class="is-{{ card.level }}"><i></i><div><strong>{{ card.title }}</strong><p>{{ card.text }}</p></div></article>{% endfor %}</div></section>
+			<section data-live-fragment="events"><h2>Letzte Ereignisse</h2><div class="mlc-event-list">{% for event in match_timeline|default([])|slice(0,4) %}<p><time>{{ event.minute_label|default(event.minute ~ "'") }}</time><span>{% if event.kind == 'goal' %}Tor{% elseif event.kind == 'sub' %}Wechsel{% elseif event.kind == 'card_red' %}Rote Karte{% elseif event.kind == 'card_yellow' %}Gelbe Karte{% else %}Ereignis{% endif %}{% if event.label|default('')|length %} · {{ event.label }}{% endif %}</span></p>{% else %}<p class="mlc-empty">Noch keine Schlüsselereignisse.</p>{% endfor %}</div></section>
+			<section><h2>Schnelle Reaktionen</h2><div class="mlc-quick-actions"><button type="button" data-quick-action="defend"><strong>Absichern</strong><span>Ruhe und Restverteidigung</span></button><button type="button" data-quick-action="control"><strong>Kontrollieren</strong><span>Ball halten, Risiko senken</span></button><button type="button" data-quick-action="counter"><strong>Konter forcieren</strong><span>Schnell umschalten</span></button><button type="button" data-quick-action="attack"><strong>Offensiver</strong><span>Mehr Druck erzeugen</span></button><button type="button" data-quick-action="all-in"><strong>Alles riskieren</strong><span>Maximaler Schlussdruck</span></button><button type="button" data-quick-action="reset"><strong>Nichts ändern</strong><span>Matchplan beibehalten</span></button></div></section>
+			{% if recommended_subs|default([])|length %}<section><h2>Wechselempfehlungen</h2>{% for rec in recommended_subs %}<button type="button" class="mlc-recommendation" data-out-id="{{ rec.out.id }}" data-in-id="{{ rec.in.id }}"><strong>{{ rec.out.display_name }} → {{ rec.in.display_name }}</strong><span>{{ i18n.getMessage(rec.reason_key) }}</span></button>{% endfor %}</section>{% endif %}
+			<section><h2>Match-Informationen</h2><dl class="mlc-match-info"><div><dt>Wetter</dt><dd>{{ match_info.weather|default('–') }}</dd></div><div><dt>Zuschauer</dt><dd>{{ match_info.audience|default('–') }}</dd></div>{% if match_info.occupancy %}<div><dt>Auslastung</dt><dd>{{ match_info.occupancy }}{% if match_info.sold_out %} · Ausverkauft{% endif %}</dd></div>{% endif %}<div><dt>Stadion</dt><dd>{{ match_info.stadium|default('–') }}</dd></div><div><dt>Spielzustand</dt><dd>{{ live_phase.label|default('Ausgeglichen') }}</dd></div></dl></section>
+		</aside>
+	</div>
+	<script type="application/json" id="mlcFormationData">{{ formation_presets|default([])|json_encode|raw }}</script>
+</form>
+{% endblock %}

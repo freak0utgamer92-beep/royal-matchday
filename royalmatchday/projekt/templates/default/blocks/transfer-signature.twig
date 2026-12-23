@@ -1,0 +1,16 @@
+<div class="sd-signature">
+  {% if signatureClub.bild|default('') %}
+    <img src="{{ ctx }}/uploads/club/{{ signatureClub.bild }}" alt="">
+  {% elseif signaturePicture|default('') and signatureRole == 'Spieler' %}
+    <img src="{{ ctx }}/uploads/player/{{ signaturePicture }}" alt="">
+  {% endif %}
+  {% if signatureAt and signature %}
+    <span class="sd-ink" aria-hidden="true">{{ signature }}</span>
+    <strong>{{ signature }}</strong>
+    <small>{{ env.getFormattedDatetime(signatureAt) }}</small>
+  {% else %}
+    <strong>{{ signature ?: signatureClub.name|default('') }}</strong>
+    <small>{{ finished|default(false) ? 'Namenszug nicht überliefert' : 'Ausstehend' }}</small>
+  {% endif %}
+  <small>{{ signatureRole }}</small>
+</div>

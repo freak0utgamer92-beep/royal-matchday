@@ -1,0 +1,1820 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("nationalcup_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+
+{% if nc_fatal_error is defined %}
+	<div class="alert alert-error">
+		<strong>{{ i18n.getMessage("nationalcup_fatal_title") }}</strong>
+		<p>{{ nc_fatal_error.message|default('')|e }}</p>
+		{% if nc_fatal_last_sql|default('')|length %}
+			<details><summary>{{ i18n.getMessage("nationalcup_debug_sql_heading") }}</summary><pre>{{ nc_fatal_last_sql|e }}</pre></details>
+		{% endif %}
+	</div>
+{% endif %}
+
+{% if cups is not defined or cups|length < 1 %}
+	{% if nc_fatal_error is not defined %}
+		<div class="nc-empty-page">
+			<i class="icon-trophy"></i>
+			<h2>{{ i18n.getMessage("nationalcup_heading") }}</h2>
+			<p>{{ i18n.getMessage("nationalcup_none") }}</p>
+		</div>
+	{% endif %}
+{% else %}
+	{% set ctx = env.getConfig('context_root') %}
+	{% set tab = nc_tab|default('overview') %}
+	{% set cupq = nc_primary_cup|default('')|url_encode %}
+	{% set seasonq = seasonName|default('')|url_encode %}
+	{% set roundq = nc_active_round|default('')|url_encode %}
+	{% set cupLower = nc_primary_cup|default('')|lower %}
+	{% set ncThemeAsset = 'dfb-pokal-bg.jpg' %}
+	{% set ncThemeClass = 'nc-theme-dfb' %}
+	{% if 'fa cup' in cupLower or 'emirates' in cupLower %}
+		{% set ncThemeAsset = 'fa-cup-bg.jpg' %}
+		{% set ncThemeClass = 'nc-theme-fa' %}
+	{% elseif 'coupe de france' in cupLower or 'france' in cupLower %}
+		{% set ncThemeAsset = 'coupe-de-france-bg.jpg' %}
+		{% set ncThemeClass = 'nc-theme-france' %}
+	{% elseif 'knvb' in cupLower or 'beker' in cupLower %}
+		{% set ncThemeAsset = 'knvb-beker-bg.jpg' %}
+		{% set ncThemeClass = 'nc-theme-knvb' %}
+	{% elseif 'türkiye' in cupLower or 'turkiye' in cupLower or 'ziraat' in cupLower %}
+		{% set ncThemeAsset = 'turkiye-kupasi-bg.jpg' %}
+		{% set ncThemeClass = 'nc-theme-turkiye' %}
+	{% elseif 'coppa' in cupLower or 'italia' in cupLower %}
+		{% set ncThemeAsset = 'coppa-italia-bg.jpg' %}
+		{% set ncThemeClass = 'nc-theme-italia' %}
+	{% elseif 'copa del rey' in cupLower or 'rey' in cupLower %}
+		{% set ncThemeAsset = 'copa-del-rey-bg.jpg' %}
+		{% set ncThemeClass = 'nc-theme-rey' %}
+	{% endif %}
+	{% set ncPrizeTotalRow = nc_prize_rows|default([])|first %}
+	{% set ncPrizeTotalLabel = ncPrizeTotalRow.value|default('–') %}
+	{% set selectedGroup = null %}
+	{% for group in nc_round_groups|default([]) %}
+		{% if group.name == nc_active_round %}{% set selectedGroup = group %}{% endif %}
+	{% endfor %}
+
+<style>
+#contentArea .page-header { display: none; }
+.nc-app {
+	--nc-bg: #061225;
+	--nc-panel: #0b1c38;
+	--nc-panel-2: #10264a;
+	--nc-line: #234777;
+	--nc-blue: #3158d6;
+	--nc-blue-bright: #4e7cff;
+	--nc-gold: #f0d15c;
+	--nc-text: #f6f8ff;
+	--nc-muted: #aab8d2;
+	--nc-green: #52c987;
+	color: var(--nc-text);
+	background: linear-gradient(145deg, #050d1b 0%, var(--nc-bg) 48%, #081a33 100%);
+	border: 1px solid #19375e;
+	border-radius: 6px;
+	box-shadow: 0 16px 44px rgba(0, 0, 0, .35);
+	padding: 14px;
+	margin: 0 0 22px;
+	position: relative;
+	overflow: hidden;
+}
+.nc-app *, .nc-app *::before, .nc-app *::after { box-sizing: border-box; }
+.nc-app a { color: inherit; }
+.nc-app.is-loading::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 50;
+	background: rgba(4, 13, 29, .72);
+}
+.nc-app.is-loading::before {
+	content: "";
+	position: absolute;
+	z-index: 51;
+	left: 50%;
+	top: 180px;
+	width: 34px;
+	height: 34px;
+	margin-left: -17px;
+	border: 3px solid rgba(255,255,255,.18);
+	border-top-color: var(--nc-gold);
+	border-radius: 50%;
+	animation: nc-spin .7s linear infinite;
+}
+@keyframes nc-spin { to { transform: rotate(360deg); } }
+.nc-switchbar {
+	display: grid;
+	grid-template-columns: minmax(240px, 1fr) minmax(150px, 230px);
+	gap: 10px;
+	padding: 10px;
+	margin-bottom: 10px;
+	background: #08172e;
+	border: 1px solid var(--nc-line);
+	border-radius: 6px;
+}
+.nc-select-wrap { position: relative; }
+.nc-select-wrap i {
+	position: absolute;
+	left: 13px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: var(--nc-gold);
+	pointer-events: none;
+}
+.nc-app select, .nc-app input {
+	width: 100%;
+	min-height: 42px;
+	margin: 0;
+	color: var(--nc-text);
+	background: #0a1a34;
+	border: 1px solid #31527f;
+	border-radius: 5px;
+	box-shadow: none;
+}
+.nc-select-wrap select { padding-left: 38px; }
+.nc-hero {
+	display: grid;
+	grid-template-columns: minmax(280px, 1fr) repeat(4, minmax(90px, 130px));
+	align-items: stretch;
+	border: 1px solid var(--nc-line);
+	background: #091a34;
+	border-radius: 6px;
+	margin-bottom: 10px;
+}
+.nc-title {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 15px 18px;
+	min-width: 0;
+}
+.nc-title img { width: 52px; height: 52px; object-fit: contain; }
+.nc-title-icon {
+	width: 52px;
+	height: 52px;
+	display: grid;
+	place-items: center;
+	border: 1px solid #78601d;
+	border-radius: 6px;
+	color: var(--nc-gold);
+	background: #1a2335;
+	font-size: 28px;
+	flex: 0 0 52px;
+}
+.nc-title h1 {
+	font-size: 24px;
+	line-height: 1.1;
+	letter-spacing: 0;
+	margin: 0 0 4px;
+	color: var(--nc-text);
+	text-transform: uppercase;
+}
+.nc-title p { margin: 0; color: var(--nc-muted); font-size: 13px; }
+.nc-hero-stat {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	padding: 12px;
+	border-left: 1px solid var(--nc-line);
+}
+.nc-hero-stat small {
+	color: var(--nc-muted);
+	text-transform: uppercase;
+	font-size: 10px;
+	line-height: 1.2;
+	margin-bottom: 5px;
+}
+.nc-hero-stat strong { color: var(--nc-text); font-size: 14px; line-height: 1.25; }
+.nc-tabs {
+	display: flex;
+	gap: 3px;
+	overflow-x: auto;
+	border-bottom: 1px solid var(--nc-line);
+	margin-bottom: 12px;
+	scrollbar-width: thin;
+}
+.nc-tabs a {
+	flex: 0 0 auto;
+	padding: 11px 15px;
+	text-decoration: none;
+	text-transform: uppercase;
+	font-size: 11px;
+	font-weight: 800;
+	color: var(--nc-muted);
+	border: 1px solid transparent;
+	border-bottom: 2px solid transparent;
+}
+.nc-tabs a:hover { color: var(--nc-text); background: #0d2242; }
+.nc-tabs a.active {
+	color: #fff;
+	background: var(--nc-blue);
+	border-color: #5275e4;
+	border-bottom-color: var(--nc-gold);
+}
+.nc-layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 280px;
+	gap: 12px;
+	align-items: start;
+}
+.nc-main { min-width: 0; }
+.nc-panel {
+	background: rgba(10, 28, 56, .96);
+	border: 1px solid var(--nc-line);
+	border-radius: 6px;
+	margin-bottom: 12px;
+}
+.nc-panel-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--nc-line);
+}
+.nc-panel-head h2, .nc-panel-head h3 {
+	margin: 0;
+	color: var(--nc-text);
+	font-size: 15px;
+	letter-spacing: 0;
+	text-transform: uppercase;
+}
+.nc-panel-body { padding: 14px; }
+.nc-muted { color: var(--nc-muted); }
+.nc-kpis {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px;
+	margin-bottom: 12px;
+}
+.nc-kpi {
+	min-height: 82px;
+	padding: 12px;
+	background: #0e2345;
+	border: 1px solid #274d7e;
+	border-radius: 5px;
+}
+.nc-kpi small { display: block; color: var(--nc-muted); font-size: 10px; text-transform: uppercase; margin-bottom: 8px; }
+.nc-kpi strong { color: var(--nc-gold); font-size: 21px; }
+.nc-round-progress {
+	display: flex;
+	overflow-x: auto;
+	gap: 0;
+	padding: 4px 0 8px;
+}
+.nc-round-step {
+	min-width: 130px;
+	position: relative;
+	padding: 2px 18px 0 29px;
+	color: var(--nc-muted);
+	font-size: 11px;
+}
+.nc-round-step::before {
+	content: "";
+	position: absolute;
+	left: 9px;
+	top: 5px;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #344966;
+	border: 2px solid #71829b;
+	z-index: 2;
+}
+.nc-round-step::after {
+	content: "";
+	position: absolute;
+	left: 19px;
+	right: -2px;
+	top: 10px;
+	height: 2px;
+	background: #344966;
+}
+.nc-round-step:last-child::after { display: none; }
+.nc-round-step.done::before, .nc-round-step.done::after { background: var(--nc-green); border-color: var(--nc-green); }
+.nc-round-step.current { color: #fff; font-weight: 800; }
+.nc-round-step.current::before { background: var(--nc-blue-bright); border-color: #91adff; box-shadow: 0 0 12px rgba(78,124,255,.8); }
+.nc-round-step a { text-decoration: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nc-match-list { display: grid; gap: 7px; }
+.nc-match {
+	display: grid;
+	grid-template-columns: minmax(120px, 1fr) 50px minmax(120px, 1fr) 150px 34px;
+	align-items: center;
+	gap: 8px;
+	min-height: 50px;
+	padding: 7px 9px;
+	background: #0c2040;
+	border: 1px solid #1d3c67;
+	border-radius: 5px;
+}
+.nc-team {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	min-width: 0;
+	font-weight: 700;
+}
+.nc-team.away { justify-content: flex-end; text-align: right; }
+.nc-team img, .nc-logo {
+	width: 30px;
+	height: 30px;
+	object-fit: contain;
+	flex: 0 0 30px;
+}
+.nc-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nc-score { text-align: center; color: var(--nc-gold); font-weight: 900; font-size: 16px; }
+.nc-match-time { color: var(--nc-muted); font-size: 11px; text-align: right; }
+.nc-icon-link {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border: 1px solid #315a94;
+	border-radius: 5px;
+	color: #d8e4ff !important;
+	text-decoration: none;
+	background: #102a54;
+}
+.nc-icon-link:hover { background: var(--nc-blue); }
+.nc-waiting {
+	padding: 13px;
+	background: #101f36;
+	border: 1px dashed #496589;
+	border-radius: 5px;
+}
+.nc-waiting h3 { font-size: 14px; margin: 0 0 4px; color: var(--nc-gold); }
+.nc-waiting p { margin: 0 0 10px; color: var(--nc-muted); font-size: 12px; }
+.nc-waiting-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 7px; }
+.nc-waiting-team {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	padding: 8px;
+	background: #0b1930;
+	border: 1px solid #293f60;
+	border-radius: 4px;
+}
+.nc-waiting-team img { width: 26px; height: 26px; object-fit: contain; }
+.nc-waiting-team span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+.nc-two-col { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(260px, .8fr); gap: 12px; }
+.nc-info-list { margin: 0; }
+.nc-info-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 15px;
+	padding: 8px 0;
+	border-bottom: 1px solid rgba(65, 94, 135, .45);
+	font-size: 12px;
+}
+.nc-info-row:last-child { border-bottom: 0; }
+.nc-info-row dt { color: var(--nc-muted); }
+.nc-info-row dd { margin: 0; text-align: right; font-weight: 700; }
+.nc-prizes { width: 100%; margin: 0; }
+.nc-prizes td { padding: 8px 0; border-bottom: 1px solid rgba(65, 94, 135, .45); color: var(--nc-muted); }
+.nc-prizes td:last-child { text-align: right; color: var(--nc-gold); font-weight: 800; }
+.nc-round-nav {
+	display: flex;
+	gap: 5px;
+	overflow-x: auto;
+	padding-bottom: 9px;
+	margin-bottom: 12px;
+}
+.nc-round-nav a {
+	flex: 0 0 auto;
+	min-width: 100px;
+	padding: 9px 12px;
+	text-align: center;
+	text-decoration: none;
+	border: 1px solid #294d7b;
+	border-radius: 5px;
+	color: var(--nc-muted);
+	background: #091a34;
+	font-size: 11px;
+	font-weight: 800;
+}
+.nc-round-nav a.active { color: #fff; background: var(--nc-blue); border-color: #6381e4; }
+.nc-bracket {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(220px, 1fr);
+	gap: 10px;
+	overflow-x: auto;
+	padding-bottom: 10px;
+}
+.nc-bracket-round { min-width: 0; }
+.nc-bracket-round h3 {
+	font-size: 12px;
+	color: var(--nc-gold);
+	text-transform: uppercase;
+	margin: 0 0 8px;
+}
+.nc-bracket-game {
+	padding: 8px;
+	margin-bottom: 7px;
+	background: #0d2141;
+	border: 1px solid #294a77;
+	border-radius: 4px;
+}
+.nc-bracket-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 27px; font-size: 11px; }
+.nc-bracket-line span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nc-bracket-line strong { color: var(--nc-gold); }
+.nc-team-tools { display: flex; gap: 8px; margin-bottom: 10px; }
+.nc-team-table { width: 100%; margin: 0; color: var(--nc-text); }
+.nc-team-table th {
+	color: var(--nc-muted);
+	text-transform: uppercase;
+	font-size: 10px;
+	border-bottom: 1px solid var(--nc-line);
+	padding: 9px 7px;
+}
+.nc-team-table td { border-bottom: 1px solid rgba(40, 72, 115, .6); padding: 9px 7px; vertical-align: middle; }
+.nc-team-table tr:hover td { background: #10274b; }
+.nc-team-table a { text-decoration: none; font-weight: 700; }
+.nc-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.nc-ranking { margin: 0; padding: 0; list-style: none; }
+.nc-ranking li {
+	display: grid;
+	grid-template-columns: 25px 1fr auto;
+	gap: 7px;
+	align-items: center;
+	padding: 9px 0;
+	border-bottom: 1px solid rgba(40, 72, 115, .6);
+	font-size: 12px;
+}
+.nc-ranking li:last-child { border-bottom: 0; }
+.nc-ranking b { color: var(--nc-gold); }
+.nc-history { display: grid; gap: 8px; }
+.nc-history-row {
+	display: grid;
+	grid-template-columns: 95px minmax(180px, 1fr) minmax(180px, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+	padding: 10px 12px;
+	background: #0c2040;
+	border: 1px solid #23446f;
+	border-radius: 5px;
+}
+.nc-history-winner { display: flex; align-items: center; gap: 9px; font-weight: 800; }
+.nc-rules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.nc-rule {
+	padding: 13px;
+	background: #0d2142;
+	border: 1px solid #284d7c;
+	border-radius: 5px;
+}
+.nc-rule i { color: var(--nc-gold); font-size: 18px; }
+.nc-rule h3 { margin: 9px 0 4px; font-size: 13px; color: var(--nc-text); }
+.nc-rule p { margin: 0; color: var(--nc-muted); font-size: 11px; line-height: 1.5; }
+.nc-side-panel {
+	background: #091a34;
+	border: 1px solid var(--nc-line);
+	border-radius: 6px;
+	margin-bottom: 10px;
+}
+.nc-side-panel h3 {
+	margin: 0;
+	padding: 11px 12px;
+	font-size: 12px;
+	text-transform: uppercase;
+	color: var(--nc-gold);
+	background: var(--nc-blue);
+	border-bottom: 1px solid #6381e4;
+}
+.nc-side-body { padding: 11px 12px; }
+.nc-side-line {
+	display: grid;
+	grid-template-columns: 20px minmax(0, 1fr) auto;
+	gap: 7px;
+	align-items: center;
+	padding: 7px 0;
+	border-bottom: 1px solid rgba(42, 76, 121, .55);
+	font-size: 11px;
+}
+.nc-side-line:last-child { border-bottom: 0; }
+.nc-side-line i { color: var(--nc-gold); }
+.nc-side-line span { color: var(--nc-muted); }
+.nc-side-line strong { text-align: right; }
+.nc-winner-side { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid rgba(42, 76, 121, .55); font-size: 11px; }
+.nc-winner-side img { width: 25px; height: 25px; object-fit: contain; }
+.nc-winner-side time { color: var(--nc-muted); width: 58px; }
+.nc-debug {
+	margin: 12px 0 0;
+	padding: 10px;
+	background: #06101f;
+	border: 1px solid #28486f;
+	font-size: 10px;
+	color: var(--nc-muted);
+}
+.nc-empty-page { padding: 35px; text-align: center; background: #0a1a34; border: 1px solid #294d7b; color: #fff; }
+.nc-empty-page i { color: #f0d15c; font-size: 38px; }
+.nc-app {
+	--nc-theme-image: none;
+	--nc-accent: #0fa45f;
+	--nc-accent-strong: #f2c75b;
+	--nc-glass: rgba(1, 13, 21, .76);
+	background-image:
+		radial-gradient(circle at 78% 42%, rgba(242,199,91,.18), transparent 23%),
+		radial-gradient(circle at 48% 8%, rgba(31,167,92,.14), transparent 25%),
+		linear-gradient(90deg, rgba(1,8,13,.98) 0%, rgba(1,13,16,.89) 42%, rgba(1,6,9,.68) 100%),
+		var(--nc-theme-image);
+	background-size: cover;
+	background-position: center top;
+	border-color: rgba(232,190,71,.28);
+	box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 30px 80px rgba(0,0,0,.38);
+	min-height: 920px;
+	padding: 18px;
+	position: relative;
+	overflow: hidden;
+}
+.nc-app::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(120deg, transparent 0 38%, rgba(15,164,95,.13) 39%, transparent 42%),
+		radial-gradient(circle at 73% 72%, rgba(242,199,91,.18), transparent 18%);
+	pointer-events: none;
+	z-index: 0;
+}
+.nc-app > * { position: relative; z-index: 1; }
+.nc-switchbar,
+.nc-kpi,
+.nc-panel,
+.nc-waiting,
+.nc-side-panel,
+.nc-rule,
+.nc-debug {
+	background: var(--nc-glass) !important;
+	border-color: rgba(232,190,71,.25) !important;
+	box-shadow: 0 18px 48px rgba(0,0,0,.28);
+	backdrop-filter: blur(9px);
+}
+.nc-hero {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+}
+.nc-title {
+	background: transparent !important;
+	border: 0 !important;
+}
+.nc-title img {
+	width: 70px !important;
+	height: 70px !important;
+	filter: drop-shadow(0 0 18px rgba(242,199,91,.35));
+}
+.nc-title h1 {
+	font-size: 34px !important;
+	text-transform: uppercase;
+	text-shadow: 0 3px 18px rgba(0,0,0,.8);
+}
+.nc-title p { color: rgba(255,255,255,.86) !important; }
+.nc-hero-stat {
+	background: var(--nc-glass) !important;
+	border-color: rgba(232,190,71,.22) !important;
+	backdrop-filter: blur(9px);
+}
+.nc-tabs {
+	background: rgba(1,10,17,.78) !important;
+	border-color: rgba(232,190,71,.28) !important;
+	backdrop-filter: blur(9px);
+}
+.nc-tabs a.active,
+.nc-tabs a:hover {
+	background: linear-gradient(135deg, var(--nc-accent), rgba(207,44,38,.82)) !important;
+	color: #fff !important;
+}
+.nc-kpi strong,
+.nc-score,
+.nc-round-step.current a,
+.nc-side-line i,
+.nc-prizes td:last-child {
+	color: var(--nc-accent-strong) !important;
+}
+.nc-round-step.done::after,
+.nc-round-step.current::after { background: var(--nc-accent) !important; }
+.nc-round-step.current::before {
+	background: var(--nc-accent-strong) !important;
+	box-shadow: 0 0 18px var(--nc-accent-strong) !important;
+}
+.nc-match {
+	background: rgba(1,16,27,.78) !important;
+	border-color: rgba(232,190,71,.18) !important;
+}
+.nc-side-panel h3 {
+	background: linear-gradient(135deg, var(--nc-accent), rgba(207,44,38,.76)) !important;
+	color: #ffe78f !important;
+}
+.nc-theme-fa { --nc-accent: #c72127; --nc-accent-strong: #ff4448; }
+.nc-theme-france { --nc-accent: #1356d8; --nc-accent-strong: #3d8cff; }
+.nc-theme-dfb { --nc-accent: #0fa45f; --nc-accent-strong: #f2c75b; }
+.nc-theme-knvb { --nc-accent: #1499e8; --nc-accent-strong: #28aeff; }
+.nc-theme-turkiye { --nc-accent: #d91e22; --nc-accent-strong: #ff3338; }
+.nc-theme-italia { --nc-accent: #12944d; --nc-accent-strong: #ff3434; }
+.nc-theme-rey { --nc-accent: #c92028; --nc-accent-strong: #ff3b40; }
+.nc-finale-road {
+	margin-top: 12px;
+	padding: 18px;
+	border: 1px solid rgba(232,190,71,.25);
+	border-radius: 8px;
+	background: var(--nc-glass);
+	box-shadow: 0 18px 48px rgba(0,0,0,.25);
+	backdrop-filter: blur(9px);
+}
+.nc-finale-road h2 {
+	margin: 0 0 15px;
+	font-size: 16px;
+	text-transform: uppercase;
+}
+.nc-road-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 28px;
+	position: relative;
+}
+.nc-road-card {
+	min-height: 92px;
+	border: 1px solid rgba(232,190,71,.25);
+	border-radius: 8px;
+	background: rgba(1,16,27,.72);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 9px;
+	text-align: center;
+	position: relative;
+}
+.nc-road-card:not(:last-child)::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	right: -29px;
+	width: 29px;
+	height: 2px;
+	background: linear-gradient(90deg, var(--nc-accent-strong), rgba(255,255,255,.65));
+}
+.nc-road-card small {
+	color: var(--nc-accent-strong);
+	text-transform: uppercase;
+}
+.nc-road-card strong { color: #fff; }
+.nc-side-stars {
+	color: var(--nc-accent-strong);
+	letter-spacing: 1px;
+	white-space: nowrap;
+}
+@media (max-width: 1180px) {
+	.nc-hero { grid-template-columns: minmax(250px, 1fr) repeat(2, minmax(100px, 1fr)); }
+	.nc-hero-stat:nth-last-child(-n+2) { border-top: 1px solid var(--nc-line); }
+	.nc-layout { grid-template-columns: minmax(0, 1fr) 240px; }
+	.nc-waiting-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+	.nc-layout { grid-template-columns: 1fr; }
+	.nc-sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+	.nc-two-col { grid-template-columns: 1fr; }
+	.nc-stat-grid, .nc-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.nc-road-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.nc-match { grid-template-columns: minmax(100px,1fr) 45px minmax(100px,1fr) 110px 32px; }
+}
+@media (max-width: 640px) {
+	.nc-app { padding: 8px; margin-left: -6px; margin-right: -6px; }
+	.nc-switchbar { grid-template-columns: 1fr; }
+	.nc-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.nc-title { grid-column: 1 / -1; padding: 13px; }
+	.nc-title h1 { font-size: 20px; }
+	.nc-hero-stat { border-top: 1px solid var(--nc-line); border-left: 0; min-height: 64px; }
+	.nc-hero-stat:nth-child(even) { border-left: 1px solid var(--nc-line); }
+	.nc-tabs a { padding: 10px 12px; }
+	.nc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.nc-match {
+		grid-template-columns: minmax(0,1fr) 42px minmax(0,1fr);
+		gap: 5px;
+		padding: 9px 7px;
+	}
+	.nc-team { flex-direction: column; text-align: center; gap: 3px; font-size: 10px; }
+	.nc-team.away { flex-direction: column-reverse; text-align: center; }
+	.nc-team span { max-width: 100%; }
+	.nc-match-time { grid-column: 1 / 3; text-align: left; font-size: 10px; }
+	.nc-match .nc-icon-link { grid-column: 3; grid-row: 2; justify-self: end; }
+	.nc-waiting-grid, .nc-stat-grid, .nc-rules, .nc-sidebar, .nc-road-grid { grid-template-columns: 1fr; }
+	.nc-road-card:not(:last-child)::after { display: none; }
+	.nc-history-row { grid-template-columns: 65px minmax(0,1fr); }
+	.nc-history-row > :nth-child(3), .nc-history-row > :nth-child(4) { grid-column: 2; }
+	.nc-team-table { min-width: 680px; }
+	.nc-table-scroll { overflow-x: auto; }
+}
+
+#contentArea .page-header,
+#contentArea .breadcrumb,
+#contentArea .breadcrumb-container,
+#contentArea .breadcrumb-wrapper {
+	display: none !important;
+}
+.nc-app {
+	--nc-panel-head: rgba(12, 93, 54, .90);
+	--nc-panel-border: rgba(224, 181, 68, .42);
+	--nc-card-bg: rgba(1, 10, 14, .80);
+	--nc-card-bg-soft: rgba(1, 13, 18, .68);
+	max-width: 1536px;
+	margin: 0 auto;
+	padding: 22px 18px 30px;
+	background-position: center center;
+	background-attachment: local;
+}
+.nc-app::after {
+	background:
+		radial-gradient(circle at 79% 60%, rgba(242,199,91,.15), transparent 22%),
+		linear-gradient(90deg, rgba(0,7,9,.90) 0%, rgba(0,9,10,.70) 43%, rgba(0,0,0,.20) 100%);
+}
+.nc-switchbar {
+	display: none !important;
+}
+.nc-hero {
+	display: grid !important;
+	grid-template-columns: minmax(360px, 1fr) repeat(4, minmax(132px, 170px)) !important;
+	align-items: stretch;
+	gap: 0;
+	margin: 0 0 18px;
+	min-height: 112px;
+}
+.nc-title {
+	padding: 10px 16px 10px 24px !important;
+	align-items: center;
+	gap: 16px;
+}
+.nc-title-icon {
+	width: 68px;
+	height: 68px;
+	border: 1px solid var(--nc-panel-border);
+	border-radius: 8px;
+	background: rgba(10, 22, 36, .86);
+	color: var(--nc-accent-strong);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 30px;
+}
+.nc-title h1 {
+	font-size: 34px !important;
+	letter-spacing: .5px;
+	margin-bottom: 5px;
+}
+.nc-title p {
+	font-size: 14px !important;
+	font-weight: 600;
+}
+.nc-hero-stat {
+	border-radius: 0 !important;
+	border-top: 0 !important;
+	border-bottom: 0 !important;
+	border-left: 1px solid rgba(224,181,68,.26) !important;
+	border-right: 0 !important;
+	padding: 24px 16px !important;
+	min-height: 112px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+.nc-hero-stat small {
+	color: #aab3c6 !important;
+	font-size: 11px !important;
+	text-transform: uppercase;
+}
+.nc-hero-stat strong {
+	color: #fff !important;
+	font-size: 16px !important;
+}
+.nc-tabs {
+	border-radius: 4px !important;
+	margin: 0 0 14px;
+	min-height: 44px;
+	box-shadow: none !important;
+}
+.nc-tabs a {
+	padding: 14px 20px !important;
+	border-right: 1px solid rgba(255,255,255,.06);
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: .2px;
+}
+.nc-tabs a.active {
+	border-bottom: 2px solid var(--nc-accent-strong);
+}
+.nc-layout {
+	grid-template-columns: minmax(0, 1fr) 300px !important;
+	gap: 14px !important;
+}
+.nc-kpis {
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+}
+.nc-kpi,
+.nc-panel,
+.nc-waiting,
+.nc-side-panel,
+.nc-finale-road {
+	border-radius: 6px !important;
+	border-color: var(--nc-panel-border) !important;
+	background: var(--nc-card-bg) !important;
+	box-shadow: 0 12px 34px rgba(0,0,0,.35) !important;
+}
+.nc-kpi {
+	min-height: 86px;
+	padding: 18px 16px;
+}
+.nc-kpi strong {
+	font-size: 26px !important;
+}
+.nc-panel-head {
+	min-height: 58px;
+	padding: 16px 18px !important;
+	background: rgba(0, 8, 12, .32);
+}
+.nc-panel-head h2 {
+	font-size: 16px;
+	text-transform: uppercase;
+	letter-spacing: .2px;
+}
+.nc-match {
+	border-radius: 4px !important;
+	min-height: 64px;
+	background: rgba(1, 13, 18, .76) !important;
+}
+.nc-score {
+	color: var(--nc-accent-strong) !important;
+	font-size: 20px;
+}
+.nc-side-panel h3 {
+	background: var(--nc-panel-head) !important;
+	border-bottom: 1px solid rgba(57, 125, 231, .75) !important;
+	min-height: 64px;
+	display: flex;
+	align-items: center;
+	padding: 0 16px !important;
+}
+.nc-side-body {
+	background: rgba(1, 10, 15, .76);
+}
+.nc-finale-road {
+	background: rgba(1, 12, 16, .68) !important;
+}
+.nc-road-card {
+	background: rgba(1, 13, 18, .72) !important;
+}
+.nc-theme-fa { --nc-panel-head: rgba(118, 18, 22, .94); }
+.nc-theme-france { --nc-panel-head: rgba(11, 50, 130, .94); }
+.nc-theme-dfb { --nc-panel-head: rgba(19, 99, 56, .92); }
+.nc-theme-knvb { --nc-panel-head: rgba(12, 85, 127, .94); }
+.nc-theme-turkiye { --nc-panel-head: rgba(138, 12, 16, .94); }
+.nc-theme-italia { --nc-panel-head: rgba(133, 22, 20, .94); }
+.nc-theme-rey { --nc-panel-head: rgba(151, 26, 31, .94); }
+@media (max-width: 1180px) {
+	.nc-hero { grid-template-columns: 1fr repeat(2, minmax(132px, 170px)) !important; }
+	.nc-layout { grid-template-columns: 1fr !important; }
+}
+@media (max-width: 640px) {
+	.nc-app { padding: 10px !important; }
+	.nc-hero { grid-template-columns: 1fr !important; }
+	.nc-hero-stat { min-height: 76px; }
+	.nc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.nc-tabs a { padding: 11px 13px !important; }
+}
+
+.nc-app {
+	--nc-glass: rgba(1, 13, 18, .54);
+	--nc-card-bg: rgba(1, 11, 15, .58);
+	background-image:
+		linear-gradient(90deg, rgba(0,7,8,.74) 0%, rgba(0,9,10,.46) 44%, rgba(0,0,0,.08) 68%, rgba(0,0,0,.03) 100%),
+		var(--nc-theme-image) !important;
+	background-size: cover !important;
+	background-position: center center !important;
+}
+.nc-app::after {
+	background:
+		radial-gradient(circle at 76% 58%, rgba(242,199,91,.10), transparent 20%),
+		linear-gradient(90deg, rgba(0,0,0,.20) 0%, transparent 44%, transparent 100%) !important;
+}
+.nc-switchbar {
+	display: grid !important;
+	grid-template-columns: minmax(0, 1fr) 230px;
+	gap: 12px;
+	margin: 0 0 18px;
+	padding: 10px;
+	background: rgba(1, 12, 17, .68) !important;
+	border: 1px solid rgba(224,181,68,.35) !important;
+	border-radius: 7px !important;
+	box-shadow: 0 14px 34px rgba(0,0,0,.25) !important;
+	backdrop-filter: blur(8px);
+}
+.nc-select-wrap {
+	background: rgba(1, 12, 17, .72) !important;
+	border-color: rgba(224,181,68,.35) !important;
+	border-radius: 5px !important;
+	min-height: 46px;
+}
+.nc-select-wrap select {
+	font-weight: 700;
+	color: #eadfca !important;
+}
+.nc-title,
+.nc-hero-stat,
+.nc-tabs,
+.nc-kpi,
+.nc-panel,
+.nc-waiting,
+.nc-side-panel,
+.nc-finale-road,
+.nc-match {
+	background-color: rgba(1, 11, 15, .58) !important;
+}
+.nc-title {
+	background: linear-gradient(90deg, rgba(1,11,15,.22), rgba(1,11,15,.02)) !important;
+}
+.nc-hero-stat {
+	background: rgba(1, 11, 15, .50) !important;
+}
+.nc-panel-body,
+.nc-side-body {
+	background: rgba(1, 11, 15, .48) !important;
+}
+.nc-side-panel h3 {
+	background: linear-gradient(90deg, var(--nc-panel-head), rgba(1,11,15,.55)) !important;
+}
+.nc-tabs {
+	background: rgba(1, 11, 15, .72) !important;
+}
+.nc-kpi,
+.nc-panel,
+.nc-finale-road {
+	backdrop-filter: blur(5px) !important;
+}
+.nc-theme-dfb .nc-tabs a.active,
+.nc-theme-dfb .nc-tabs a:hover {
+	background: #0fa45f !important;
+}
+.nc-theme-fa .nc-tabs a.active,
+.nc-theme-fa .nc-tabs a:hover,
+.nc-theme-france .nc-tabs a.active,
+.nc-theme-france .nc-tabs a:hover,
+.nc-theme-turkiye .nc-tabs a.active,
+.nc-theme-turkiye .nc-tabs a:hover,
+.nc-theme-italia .nc-tabs a.active,
+.nc-theme-italia .nc-tabs a:hover,
+.nc-theme-rey .nc-tabs a.active,
+.nc-theme-rey .nc-tabs a:hover {
+	background: #c73532 !important;
+}
+.nc-theme-knvb .nc-tabs a.active,
+.nc-theme-knvb .nc-tabs a:hover {
+	background: #127dbb !important;
+}
+@media (max-width: 640px) {
+	.nc-switchbar { grid-template-columns: 1fr; }
+}
+
+.nc-app {
+	--nc-glass: rgba(1, 12, 14, .66);
+	--nc-card-bg: rgba(1, 13, 14, .62);
+	--nc-panel-border: rgba(38, 146, 83, .54);
+	background-image:
+		linear-gradient(90deg, rgba(0,7,7,.72) 0%, rgba(0,8,7,.42) 36%, rgba(0,0,0,.08) 62%, rgba(0,0,0,0) 100%),
+		var(--nc-theme-image) !important;
+	background-size: cover !important;
+	background-position: center top !important;
+	background-repeat: no-repeat !important;
+	border: 1px solid rgba(41, 161, 88, .42) !important;
+	padding: 14px !important;
+}
+.nc-app::after {
+	background:
+		radial-gradient(circle at 83% 62%, rgba(240,196,75,.14), transparent 22%),
+		linear-gradient(90deg, rgba(0,0,0,.12) 0%, transparent 42%) !important;
+}
+.nc-switchbar {
+	display: grid !important;
+	grid-template-columns: minmax(260px, 1fr) 190px;
+	max-width: 690px;
+	margin: 0 0 12px auto !important;
+	padding: 0 !important;
+	gap: 8px;
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	backdrop-filter: none !important;
+}
+.nc-select-wrap {
+	min-height: 36px !important;
+	border: 1px solid rgba(224,181,68,.35) !important;
+	background: rgba(1, 12, 16, .74) !important;
+	border-radius: 4px !important;
+	box-shadow: 0 10px 24px rgba(0,0,0,.28);
+}
+.nc-select-wrap i { color: var(--nc-accent-strong) !important; }
+.nc-select-wrap select {
+	min-height: 36px !important;
+	padding-top: 0 !important;
+	padding-bottom: 0 !important;
+	font-size: 12px !important;
+	color: #f0e7d4 !important;
+}
+.nc-hero {
+	grid-template-columns: minmax(420px, 1fr) repeat(4, minmax(130px, 165px)) !important;
+	min-height: 86px !important;
+	margin-bottom: 14px !important;
+}
+.nc-title {
+	padding: 4px 10px 8px 6px !important;
+	background: transparent !important;
+}
+.nc-title-icon {
+	width: 62px !important;
+	height: 62px !important;
+	background: rgba(8, 20, 28, .78) !important;
+	border-color: rgba(224,181,68,.50) !important;
+}
+.nc-title h1 {
+	font-size: 32px !important;
+	line-height: 1.05 !important;
+}
+.nc-title p {
+	font-size: 13px !important;
+}
+.nc-hero-stat {
+	min-height: 76px !important;
+	padding: 16px 14px !important;
+	background: rgba(1, 12, 17, .66) !important;
+	border-color: rgba(224,181,68,.24) !important;
+}
+.nc-tabs {
+	width: fit-content;
+	min-width: 560px;
+	background: rgba(1, 12, 15, .72) !important;
+	border: 1px solid rgba(38,146,83,.42) !important;
+	border-radius: 4px !important;
+	margin-bottom: 12px !important;
+}
+.nc-tabs a {
+	padding: 11px 18px !important;
+	font-size: 11px !important;
+}
+.nc-kpis {
+	grid-template-columns: repeat(4, minmax(0, 188px)) !important;
+	gap: 10px !important;
+}
+.nc-kpi {
+	min-height: 78px !important;
+	padding: 14px !important;
+}
+.nc-kpi,
+.nc-panel,
+.nc-side-panel,
+.nc-finale-road,
+.nc-match {
+	background: rgba(1, 12, 15, .66) !important;
+	border-color: rgba(38, 146, 83, .50) !important;
+	backdrop-filter: blur(3px) !important;
+}
+.nc-panel-head {
+	min-height: 48px !important;
+	padding: 13px 16px !important;
+	background: rgba(1, 12, 15, .34) !important;
+}
+.nc-side-panel h3 {
+	min-height: 52px !important;
+	background: rgba(1, 45, 25, .70) !important;
+	color: var(--nc-accent-strong) !important;
+	border-bottom-color: rgba(38,146,83,.65) !important;
+}
+.nc-theme-fa,
+.nc-theme-france,
+.nc-theme-turkiye,
+.nc-theme-italia,
+.nc-theme-rey {
+	--nc-panel-border: rgba(195, 49, 44, .54);
+}
+.nc-theme-fa .nc-side-panel h3,
+.nc-theme-france .nc-side-panel h3,
+.nc-theme-turkiye .nc-side-panel h3,
+.nc-theme-italia .nc-side-panel h3,
+.nc-theme-rey .nc-side-panel h3 {
+	background: rgba(110, 22, 22, .72) !important;
+}
+.nc-theme-knvb {
+	--nc-panel-border: rgba(30, 145, 211, .54);
+}
+.nc-theme-knvb .nc-side-panel h3 {
+	background: rgba(10, 63, 96, .72) !important;
+}
+@media (max-width: 1180px) {
+	.nc-switchbar { max-width: none; margin-left: 0 !important; }
+	.nc-hero { grid-template-columns: 1fr repeat(2, minmax(130px, 1fr)) !important; }
+	.nc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+	.nc-tabs { width: auto; min-width: 0; }
+}
+@media (max-width: 640px) {
+	.nc-switchbar { grid-template-columns: 1fr; }
+	.nc-hero { grid-template-columns: 1fr !important; }
+}
+
+.nc-app {
+	width: min(100%, 1536px) !important;
+	max-width: 1536px !important;
+	margin: 0 auto !important;
+	padding: 18px 14px 22px !important;
+	background-size: 100% auto !important;
+	background-position: center top !important;
+	background-repeat: no-repeat !important;
+	background-color: #020806 !important;
+}
+.nc-app::after {
+	background:
+		linear-gradient(90deg, rgba(0,8,7,.40) 0%, rgba(0,8,7,.16) 42%, rgba(0,0,0,0) 70%),
+		linear-gradient(180deg, rgba(0,0,0,.04) 0%, rgba(0,0,0,.18) 100%) !important;
+}
+.nc-switchbar {
+	position: absolute !important;
+	top: 14px;
+	right: 16px;
+	z-index: 5;
+	width: 430px !important;
+	max-width: 430px !important;
+	grid-template-columns: minmax(0, 1fr) 145px !important;
+	opacity: .96;
+}
+.nc-select-wrap {
+	min-height: 32px !important;
+	background: rgba(3, 13, 18, .62) !important;
+}
+.nc-select-wrap select {
+	min-height: 32px !important;
+	font-size: 11px !important;
+}
+.nc-hero {
+	grid-template-columns: 450px minmax(230px, 1fr) repeat(4, 130px) !important;
+	min-height: 92px !important;
+	align-items: start !important;
+	margin: 0 0 12px !important;
+}
+.nc-title {
+	grid-column: 1;
+	min-height: 86px;
+}
+.nc-hero-stat:nth-child(2) { grid-column: 3; }
+.nc-hero-stat {
+	min-height: 62px !important;
+	padding: 12px 14px !important;
+	background: rgba(1, 11, 15, .60) !important;
+	border-color: rgba(224,181,68,.34) !important;
+}
+.nc-title h1 {
+	font-size: 31px !important;
+}
+.nc-tabs {
+	width: 705px !important;
+	min-width: 0 !important;
+	margin: 0 0 12px !important;
+	background: rgba(1, 12, 15, .70) !important;
+}
+.nc-tabs a {
+	padding: 10px 14px !important;
+}
+.nc-layout {
+	display: grid !important;
+	grid-template-columns: 930px 260px !important;
+	justify-content: space-between !important;
+	align-items: start !important;
+	gap: 16px !important;
+}
+.nc-main {
+	width: 930px !important;
+	max-width: 930px !important;
+}
+.nc-sidebar {
+	width: 260px !important;
+	max-width: 260px !important;
+}
+.nc-kpis {
+	grid-template-columns: repeat(4, 1fr) !important;
+	gap: 10px !important;
+}
+.nc-kpi {
+	min-height: 78px !important;
+	background: rgba(1, 12, 15, .62) !important;
+}
+.nc-panel,
+.nc-finale-road,
+.nc-side-panel {
+	background: rgba(1, 12, 15, .64) !important;
+	border-color: rgba(38, 146, 83, .56) !important;
+}
+.nc-panel-body,
+.nc-side-body {
+	background: rgba(1, 12, 15, .44) !important;
+}
+.nc-match {
+	min-height: 58px !important;
+	background: rgba(1, 12, 15, .56) !important;
+}
+.nc-two-col {
+	grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+}
+.nc-two-col .nc-panel:nth-child(1) {
+	grid-column: span 1;
+}
+.nc-two-col .nc-panel:nth-child(2) {
+	grid-column: span 1;
+}
+.nc-finale-road {
+	max-width: 930px !important;
+}
+.nc-road-grid {
+	grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+@media (max-width: 1180px) {
+	.nc-switchbar { position: relative !important; top: auto; right: auto; width: auto !important; max-width: none !important; margin: 0 0 12px !important; }
+	.nc-hero { grid-template-columns: 1fr repeat(2, minmax(120px, 1fr)) !important; }
+	.nc-layout { grid-template-columns: 1fr !important; justify-content: stretch !important; }
+	.nc-main, .nc-sidebar { width: auto !important; max-width: none !important; }
+	.nc-tabs { width: auto !important; }
+	.nc-two-col { grid-template-columns: 1fr !important; }
+}
+
+.nc-title .nc-switchbar {
+	position: static !important;
+	top: auto !important;
+	right: auto !important;
+	width: 420px !important;
+	max-width: 100% !important;
+	margin: 7px 0 0 !important;
+	display: grid !important;
+	grid-template-columns: minmax(0, 1fr) 130px !important;
+	gap: 7px !important;
+}
+.nc-title .nc-select-wrap {
+	min-height: 31px !important;
+	background: rgba(2, 13, 17, .72) !important;
+	border-color: rgba(224,181,68,.34) !important;
+	box-shadow: 0 6px 16px rgba(0,0,0,.22) !important;
+}
+.nc-title .nc-select-wrap select {
+	min-height: 31px !important;
+	font-size: 11px !important;
+	font-weight: 700 !important;
+}
+.nc-title .nc-season-select {
+	min-width: 130px;
+}
+.nc-tabs {
+	width: auto !important;
+	min-width: 0 !important;
+	max-width: 760px !important;
+	display: flex !important;
+	flex-wrap: nowrap !important;
+	overflow: visible !important;
+}
+.nc-tabs a {
+	flex: 0 1 auto !important;
+	padding: 10px 12px !important;
+	font-size: 10.5px !important;
+	white-space: nowrap !important;
+}
+.nc-tabs a:last-child {
+	display: inline-flex !important;
+}
+.nc-tabs::-webkit-scrollbar {
+	display: none !important;
+}
+@media (max-width: 1180px) {
+	.nc-title .nc-switchbar {
+		width: 100% !important;
+	}
+	.nc-tabs {
+		max-width: none !important;
+		overflow-x: auto !important;
+	}
+}
+@media (max-width: 640px) {
+	.nc-title .nc-switchbar {
+		grid-template-columns: 1fr !important;
+	}
+}
+</style>
+
+<div class="nc-app {{ ncThemeClass }}" id="nationalCupApp" style="--nc-theme-image:url('{{ ctx }}/img/nationalcup-themes/{{ ncThemeAsset|e('html_attr') }}')">
+	<header class="nc-hero">
+		<div class="nc-title">
+			{% if nc_comp_logo|default('')|length %}
+				<img src="{{ ctx }}/uploads/{{ nc_comp_logo_subdir|default('competitionlogo')|e('html_attr') }}/{{ nc_comp_logo|e('html_attr') }}" alt=""/>
+			{% else %}
+				<span class="nc-title-icon"><i class="icon-trophy"></i></span>
+			{% endif %}
+			<div>
+				<h1>{{ nc_primary_cup|e }}</h1>
+				<div class="nc-switchbar">
+					<label class="nc-select-wrap">
+						<i class="icon-globe"></i>
+						<select data-nc-select aria-label="Wettbewerb auswählen">
+							{% for option in nc_cup_options|default([]) %}
+								{% set optionUrl = env.getInternalUrl('nationalcup', 'cup=' ~ option.name|url_encode ~ '&season=' ~ seasonq ~ '&tab=' ~ tab) %}
+								<option value="{{ optionUrl|e('html_attr') }}" {% if option.name == nc_primary_cup %}selected{% endif %}>
+									{% if option.country|default('')|length %}{{ option.country|e }} – {% endif %}{{ option.name|e }}
+								</option>
+							{% endfor %}
+						</select>
+					</label>
+					<label class="nc-select-wrap nc-season-select">
+						<i class="icon-calendar"></i>
+						<select data-nc-select aria-label="Saison auswählen">
+							{% for option in nc_seasons|default([]) %}
+								{% set optionUrl = env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ option.name|url_encode ~ '&tab=' ~ tab) %}
+								<option value="{{ optionUrl|e('html_attr') }}" {% if option.name == seasonName %}selected{% endif %}>{{ option.label|default('Saison ' ~ option.name)|e }}</option>
+							{% else %}
+								<option>{{ seasonDisplayName|default('Saison 1')|e }}</option>
+							{% endfor %}
+						</select>
+					</label>
+				</div>
+			</div>
+		</div>
+		<div class="nc-hero-stat"><small>Modus</small><strong>K.-o.-System</strong></div>
+		<div class="nc-hero-stat"><small>Teilnehmer</small><strong>{{ nc_participants|default(0) }}</strong></div>
+		<div class="nc-hero-stat"><small>Aktuelle Runde</small><strong>{{ nc_active_round|default('Noch offen')|e }}</strong></div>
+		<div class="nc-hero-stat"><small>Preisgeld gesamt</small><strong>{{ ncPrizeTotalLabel|e }}</strong></div>
+	</header>
+
+	<nav class="nc-tabs" aria-label="Pokalbereiche">
+		<a data-nc-ajax href="{{ env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ seasonq ~ '&tab=overview') }}" class="{% if tab == 'overview' %}active{% endif %}"><i class="icon-home"></i> {{ i18n.getMessage("nationalcup_tab_overview") }}</a>
+		<a data-nc-ajax href="{{ env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ seasonq ~ '&tab=schedule&round=' ~ roundq) }}" class="{% if tab == 'schedule' %}active{% endif %}"><i class="icon-calendar"></i> {{ i18n.getMessage("nationalcup_tab_schedule") }}</a>
+		<a data-nc-ajax href="{{ env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ seasonq ~ '&tab=bracket') }}" class="{% if tab == 'bracket' %}active{% endif %}"><i class="icon-sitemap"></i> {{ i18n.getMessage("nationalcup_tab_bracket") }}</a>
+		<a data-nc-ajax href="{{ env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ seasonq ~ '&tab=teams') }}" class="{% if tab == 'teams' %}active{% endif %}"><i class="icon-group"></i> {{ i18n.getMessage("nationalcup_tab_teams") }}</a>
+		<a data-nc-ajax href="{{ env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ seasonq ~ '&tab=stats') }}" class="{% if tab == 'stats' %}active{% endif %}"><i class="icon-bar-chart"></i> {{ i18n.getMessage("nationalcup_tab_stats") }}</a>
+		<a data-nc-ajax href="{{ env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ seasonq ~ '&tab=history') }}" class="{% if tab == 'history' %}active{% endif %}"><i class="icon-time"></i> {{ i18n.getMessage("nationalcup_tab_history") }}</a>
+		<a data-nc-ajax href="{{ env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ seasonq ~ '&tab=rules') }}" class="{% if tab == 'rules' %}active{% endif %}"><i class="icon-list-alt"></i> {{ i18n.getMessage("nationalcup_tab_rules") }}</a>
+	</nav>
+
+	<div class="nc-layout">
+		<main class="nc-main">
+			{% if tab == 'overview' %}
+				<div class="nc-kpis">
+					<div class="nc-kpi"><small>Aktuelle Runde</small><strong>{{ nc_active_round|default('-')|e }}</strong></div>
+					<div class="nc-kpi"><small>Spiele absolviert</small><strong>{{ nc_completed_matches|default(0) }}</strong></div>
+					<div class="nc-kpi"><small>Spiele offen</small><strong>{{ nc_open_matches|default(0) }}</strong></div>
+					<div class="nc-kpi"><small>Verbleibende Teams</small><strong>{{ nc_remaining_teams|default(0) }}</strong></div>
+				</div>
+
+				<section class="nc-panel">
+					<div class="nc-panel-head"><h2>Turnierstatus</h2><span class="nc-muted">{{ nc_completed_matches|default(0) }} von {{ nc_total_cup_matches|default(0) }} Spielen</span></div>
+					<div class="nc-panel-body">
+						<div class="nc-round-progress">
+							{% for row in nc_rounds_ui|default([]) %}
+								{% set rowLabel = row.name == 'Qualifikation' and nc_participants|default(0) <= 8 ? '1. Runde' : row.name %}
+								<div class="nc-round-step {{ row.status }}">
+									<a data-nc-ajax href="{{ env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ seasonq ~ '&tab=schedule&round=' ~ row.name|url_encode) }}">{{ rowLabel|e }}</a>
+								</div>
+							{% endfor %}
+						</div>
+					</div>
+				</section>
+
+				<section class="nc-panel">
+					<div class="nc-panel-head"><h2>{{ nc_active_round|default('Aktuelle Runde')|e }}</h2><span class="nc-muted">Aktuelle Paarungen</span></div>
+					<div class="nc-panel-body">
+						<div class="nc-match-list">
+							{% for m in nc_round_matches|default([]) %}
+								<div class="nc-match">
+									<a class="nc-team" href="{{ env.getInternalUrl('team', 'id=' ~ m.home_id) }}">
+										{% if m.home_team_picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ m.home_team_picture|e('html_attr') }}" alt=""/>{% endif %}
+										<span>{{ m.home_team|e }}</span>
+									</a>
+									<div class="nc-score">{% if m.simulated|default('') == '1' %}{{ m.home_goals }} : {{ m.guest_goals }}{% if m.decision_type|default('') == 'penalties' %}<small>n. E. ({{ m.home_penalty_goals|default(0) }}:{{ m.guest_penalty_goals|default(0) }})</small>{% elseif m.decision_type|default('') == 'extra_time' %}<small>n. V.</small>{% endif %}{% else %}– : –{% endif %}</div>
+									<a class="nc-team away" href="{{ env.getInternalUrl('team', 'id=' ~ m.guest_id) }}">
+										<span>{{ m.guest_team|e }}</span>
+										{% if m.guest_team_picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ m.guest_team_picture|e('html_attr') }}" alt=""/>{% endif %}
+									</a>
+									<time class="nc-match-time">{{ m.date|date('d.m.Y') }} · {{ m.date|date('H:i') }}</time>
+									<a class="nc-icon-link" href="{{ env.getInternalUrl('match', 'id=' ~ m.id) }}" title="Spiel ansehen"><i class="icon-chevron-right"></i></a>
+								</div>
+							{% else %}
+								<p class="nc-muted">Die Paarungen dieser Runde stehen noch nicht fest.</p>
+							{% endfor %}
+						</div>
+					</div>
+				</section>
+
+				{% if nc_pending_teams|default([])|length %}
+					<section class="nc-waiting">
+						<h3><i class="icon-time"></i> {{ nc_pending_round|e }}: Vereine warten auf die Auslosung</h3>
+						<p>Diese Vereine sind bereits qualifiziert. Die Paarungen werden nach Abschluss der laufenden Runde ausgelost.</p>
+						<div class="nc-waiting-grid">
+							{% for team in nc_pending_teams %}
+								<a class="nc-waiting-team" href="{{ env.getInternalUrl('team', 'id=' ~ team.id) }}">
+									{% if team.picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ team.picture|e('html_attr') }}" alt=""/>{% endif %}
+									<span>{{ team.name|e }}</span>
+								</a>
+							{% endfor %}
+						</div>
+					</section>
+				{% endif %}
+
+				<div class="nc-two-col" style="margin-top:12px;">
+					<section class="nc-panel">
+						<div class="nc-panel-head"><h2>Wettbewerbsinfos</h2></div>
+						<div class="nc-panel-body">
+							<dl class="nc-info-list">
+								<div class="nc-info-row"><dt>Modus</dt><dd>K.-o.-System</dd></div>
+								<div class="nc-info-row"><dt>Teilnehmer</dt><dd>{{ nc_participants|default(0) }}</dd></div>
+								<div class="nc-info-row"><dt>Rückspiele</dt><dd>Keine</dd></div>
+								<div class="nc-info-row"><dt>Finale</dt><dd>Neutrales Stadion</dd></div>
+								<div class="nc-info-row"><dt>Finalstadion</dt><dd>{{ nc_final_stadium|default('Noch nicht festgelegt')|e }}</dd></div>
+							</dl>
+						</div>
+					</section>
+					<section class="nc-panel">
+						<div class="nc-panel-head"><h2>Preisgeld</h2></div>
+						<div class="nc-panel-body">
+							<table class="nc-prizes">
+								{% for prize in nc_prize_rows|default([]) %}
+									<tr><td>{{ prize.label|e }}</td><td>{{ prize.value|e }}</td></tr>
+								{% endfor %}
+							</table>
+						</div>
+					</section>
+					<section class="nc-panel">
+						<div class="nc-panel-head"><h2>Turnierrekorde</h2></div>
+						<div class="nc-panel-body">
+							<dl class="nc-info-list">
+								<div class="nc-info-row"><dt>Titelverteidiger</dt><dd>{% if nc_recent_winners|default([])|length %}{{ nc_recent_winners[0].name|e }}{% else %}–{% endif %}</dd></div>
+								<div class="nc-info-row"><dt>Aktuelle Runde</dt><dd>{{ nc_active_round|default('-')|e }}</dd></div>
+								<div class="nc-info-row"><dt>Spiele absolviert</dt><dd>{{ nc_completed_matches|default(0) }}</dd></div>
+								<div class="nc-info-row"><dt>Offene Spiele</dt><dd>{{ nc_open_matches|default(0) }}</dd></div>
+								<div class="nc-info-row"><dt>Verbleibende Teams</dt><dd>{{ nc_remaining_teams|default(0) }}</dd></div>
+							</dl>
+						</div>
+					</section>
+				</div>
+
+				<section class="nc-finale-road">
+					<h2>Weg zum Finale</h2>
+					<div class="nc-road-grid">
+						{% for row in nc_rounds_ui|default([])|slice(-4) %}
+							{% set rowLabel = row.name == 'Qualifikation' and nc_participants|default(0) <= 8 ? '1. Runde' : row.name %}
+							<article class="nc-road-card {{ row.status|default('')|e('html_attr') }}">
+								<small>{{ rowLabel|e }}</small>
+								<strong>
+									{% if row.status|default('') == 'current' %}
+										Aktuelle Runde
+									{% elseif row.status|default('') == 'done' %}
+										Entschieden
+									{% elseif loop.last %}
+										<i class="icon-trophy"></i> Finale
+									{% else %}
+										Offen
+									{% endif %}
+								</strong>
+							</article>
+						{% else %}
+							<article class="nc-road-card"><small>Finale</small><strong><i class="icon-trophy"></i> Pokalfinale</strong></article>
+						{% endfor %}
+					</div>
+				</section>
+
+			{% elseif tab == 'schedule' %}
+				<div class="nc-round-nav">
+					{% for row in nc_rounds_ui|default([]) %}
+						<a data-nc-ajax href="{{ env.getInternalUrl('nationalcup', 'cup=' ~ cupq ~ '&season=' ~ seasonq ~ '&tab=schedule&round=' ~ row.name|url_encode) }}" class="{% if row.name == nc_active_round %}active{% endif %}">{{ row.name|e }}</a>
+					{% endfor %}
+				</div>
+				{% include 'blocks/fmtv-round.twig' with {show:fmtv_draws[nc_active_round]|default(null),env:env} only %}
+				<section class="nc-panel">
+					<div class="nc-panel-head">
+						<h2>{{ nc_active_round|e }}</h2>
+						<span class="nc-muted">{{ nc_round_matches|default([])|length }} Paarungen</span>
+					</div>
+					<div class="nc-panel-body">
+						<div class="nc-match-list">
+							{% for m in nc_round_matches|default([]) %}
+								<div class="nc-match">
+									<a class="nc-team" href="{{ env.getInternalUrl('team', 'id=' ~ m.home_id) }}">
+										{% if m.home_team_picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ m.home_team_picture|e('html_attr') }}" alt=""/>{% endif %}
+										<span>{{ m.home_team|e }}</span>
+									</a>
+									<div class="nc-score">{% if m.simulated|default('') == '1' %}{{ m.home_goals }} : {{ m.guest_goals }}{% if m.decision_type|default('') == 'penalties' %}<small>n. E. ({{ m.home_penalty_goals|default(0) }}:{{ m.guest_penalty_goals|default(0) }})</small>{% elseif m.decision_type|default('') == 'extra_time' %}<small>n. V.</small>{% endif %}{% else %}– : –{% endif %}</div>
+									<a class="nc-team away" href="{{ env.getInternalUrl('team', 'id=' ~ m.guest_id) }}">
+										<span>{{ m.guest_team|e }}</span>
+										{% if m.guest_team_picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ m.guest_team_picture|e('html_attr') }}" alt=""/>{% endif %}
+									</a>
+									<time class="nc-match-time">{{ m.date|date('d.m.Y') }}<br>{{ m.date|date('H:i') }} Uhr</time>
+									<a class="nc-icon-link" href="{{ env.getInternalUrl('match', 'id=' ~ m.id) }}" title="Spiel ansehen"><i class="icon-chevron-right"></i></a>
+								</div>
+							{% else %}
+								<p class="nc-muted">Für diese Runde wurden noch keine Spiele ausgelost.</p>
+							{% endfor %}
+						</div>
+					</div>
+				</section>
+				{% if selectedGroup and selectedGroup.pending_teams|default([])|length %}
+					<section class="nc-waiting">
+						<h3><i class="icon-time"></i> Bereits für {{ selectedGroup.name|e }} qualifiziert</h3>
+						<p>Die folgenden Vereine warten auf ihre Gegner. Die Runde wird automatisch vervollständigt, sobald alle Vorgängerspiele entschieden sind.</p>
+						<div class="nc-waiting-grid">
+							{% for team in selectedGroup.pending_teams %}
+								<a class="nc-waiting-team" href="{{ env.getInternalUrl('team', 'id=' ~ team.id) }}">
+									{% if team.picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ team.picture|e('html_attr') }}" alt=""/>{% endif %}
+									<span>{{ team.name|e }}</span>
+								</a>
+							{% endfor %}
+						</div>
+					</section>
+				{% endif %}
+
+			{% elseif tab == 'bracket' %}
+				<section class="nc-panel">
+					<div class="nc-panel-head"><h2>Turnierbaum</h2><span class="nc-muted">Von der Qualifikation bis zum Finale</span></div>
+					<div class="nc-panel-body">
+						<div class="nc-bracket">
+							{% for group in nc_round_groups|default([]) %}
+								<div class="nc-bracket-round">
+									<h3>{{ group.name|e }}</h3>
+									{% for m in group.matches %}
+										<div class="nc-bracket-game">
+											<div class="nc-bracket-line"><span>{{ m.home_team|e }}</span><strong>{% if m.simulated|default('') == '1' %}{{ m.home_goals }}{% else %}–{% endif %}</strong></div>
+											<div class="nc-bracket-line"><span>{{ m.guest_team|e }}</span><strong>{% if m.simulated|default('') == '1' %}{{ m.guest_goals }}{% else %}–{% endif %}</strong></div>
+											{% if m.simulated|default('') == '1' and m.decision_type|default('') == 'penalties' %}<small>n. E. {{ m.home_penalty_goals|default(0) }}:{{ m.guest_penalty_goals|default(0) }}</small>{% elseif m.simulated|default('') == '1' and m.decision_type|default('') == 'extra_time' %}<small>n. V.</small>{% endif %}
+										</div>
+									{% endfor %}
+									{% if group.pending_teams|default([])|length %}
+										<div class="nc-bracket-game">
+											<div class="nc-bracket-line"><span><i class="icon-time"></i> Wartet auf Auslosung</span><strong>{{ group.pending_teams|length }}</strong></div>
+											{% for team in group.pending_teams %}
+												<div class="nc-bracket-line"><span>{{ team.name|e }}</span><strong>✓</strong></div>
+											{% endfor %}
+										</div>
+									{% elseif group.matches|length < 1 %}
+										<div class="nc-bracket-game"><span class="nc-muted">Noch keine Teilnehmer</span></div>
+									{% endif %}
+								</div>
+							{% endfor %}
+						</div>
+					</div>
+				</section>
+
+			{% elseif tab == 'teams' %}
+				<section class="nc-panel">
+					<div class="nc-panel-head"><h2>Teilnehmende Vereine</h2><span class="nc-muted">{{ nc_teams|default([])|length }} Teams</span></div>
+					<div class="nc-panel-body">
+						<div class="nc-team-tools">
+							<input type="search" data-nc-team-search placeholder="Verein, Liga oder Manager suchen..." aria-label="Teilnehmer durchsuchen"/>
+						</div>
+						<div class="nc-table-scroll">
+							<table class="nc-team-table">
+								<thead><tr><th>Verein</th><th>Liga</th><th>Manager</th><th>Marktwert</th><th>Stärke</th><th></th></tr></thead>
+								<tbody>
+									{% for team in nc_teams|default([]) %}
+										<tr data-nc-team-row data-search="{{ (team.name ~ ' ' ~ team.league ~ ' ' ~ team.manager)|lower|e('html_attr') }}">
+											<td><a class="nc-team" href="{{ env.getInternalUrl('team', 'id=' ~ team.id) }}">{% if team.picture|length %}<img src="{{ ctx }}/uploads/club/{{ team.picture|e('html_attr') }}" alt=""/>{% endif %}<span>{{ team.name|e }}</span></a></td>
+											<td>{{ team.league|default('-')|e }}</td>
+											<td>{{ team.manager|default('Computer')|e }}</td>
+											<td>{{ format_market_value(team.market_value|default(0), env.getConfig("game_currency", "€")) }}</td>
+											<td><strong style="color:var(--nc-gold)">{{ team.strength|default(0)|strength }}</strong></td>
+											<td><a class="nc-icon-link" href="{{ env.getInternalUrl('team', 'id=' ~ team.id) }}" title="Verein öffnen"><i class="icon-chevron-right"></i></a></td>
+										</tr>
+									{% endfor %}
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</section>
+
+			{% elseif tab == 'stats' %}
+				<div class="nc-kpis">
+					<div class="nc-kpi"><small>Spiele</small><strong>{{ nc_summary_stats.played|default(0) }}</strong></div>
+					<div class="nc-kpi"><small>Tore</small><strong>{{ nc_summary_stats.goals|default(0) }}</strong></div>
+					<div class="nc-kpi"><small>Tore pro Spiel</small><strong>{{ nc_summary_stats.avg_goals|default('0,00') }}</strong></div>
+					<div class="nc-kpi"><small>Höchstes Ergebnis</small><strong style="font-size:13px">{{ nc_summary_stats.highest_win|default('-')|e }}</strong></div>
+				</div>
+				<div class="nc-stat-grid">
+					<section class="nc-panel">
+						<div class="nc-panel-head"><h2>Top-Torschützen</h2></div>
+						<div class="nc-panel-body"><ol class="nc-ranking">{% for row in nc_stats_scorers|default([]) %}<li><span>{{ loop.index }}</span><a href="{{ env.getInternalUrl('player', 'id=' ~ row.player_id) }}">{{ row.name|e }}</a><b>{{ row.value }}</b></li>{% else %}<li><span></span><span class="nc-muted">Noch keine Daten</span><b>–</b></li>{% endfor %}</ol></div>
+					</section>
+					<section class="nc-panel">
+						<div class="nc-panel-head"><h2>Top-Vorlagengeber</h2></div>
+						<div class="nc-panel-body"><ol class="nc-ranking">{% for row in nc_stats_assists|default([]) %}<li><span>{{ loop.index }}</span><a href="{{ env.getInternalUrl('player', 'id=' ~ row.player_id) }}">{{ row.name|e }}</a><b>{{ row.value }}</b></li>{% else %}<li><span></span><span class="nc-muted">Noch keine Daten</span><b>–</b></li>{% endfor %}</ol></div>
+					</section>
+					<section class="nc-panel">
+						<div class="nc-panel-head"><h2>Weiße Westen</h2></div>
+						<div class="nc-panel-body"><ol class="nc-ranking">{% for row in nc_stats_cs|default([]) %}<li><span>{{ loop.index }}</span><a href="{{ env.getInternalUrl('player', 'id=' ~ row.player_id) }}">{{ row.name|e }}</a><b>{{ row.value }}</b></li>{% else %}<li><span></span><span class="nc-muted">Noch keine Daten</span><b>–</b></li>{% endfor %}</ol></div>
+					</section>
+				</div>
+
+			{% elseif tab == 'history' %}
+				<section class="nc-panel">
+					<div class="nc-panel-head"><h2>Pokalchronik</h2><span class="nc-muted">Finals und Sieger</span></div>
+					<div class="nc-panel-body">
+						<div class="nc-history">
+							{% for winner in nc_recent_winners|default([]) %}
+								<div class="nc-history-row">
+									<strong>Saison {{ winner.season|e }}</strong>
+									<a class="nc-history-winner" href="{{ env.getInternalUrl('team', 'id=' ~ winner.winner_id) }}">
+										{% if winner.logo|default('')|length %}<img class="nc-logo" src="{{ ctx }}/uploads/club/{{ winner.logo|e('html_attr') }}" alt=""/>{% endif %}
+										<span>{{ winner.name|e }}</span>
+									</a>
+									<span class="nc-muted">Finale gegen {{ winner.finalist_name|default('-')|e }} · {{ winner.home_goals }}:{{ winner.guest_goals }}</span>
+									<a class="nc-icon-link" href="{{ env.getInternalUrl('match', 'id=' ~ winner.match_id) }}" title="Finale ansehen"><i class="icon-chevron-right"></i></a>
+								</div>
+							{% else %}
+								<p class="nc-muted">Noch kein abgeschlossenes Finale in der Historie.</p>
+							{% endfor %}
+						</div>
+					</div>
+				</section>
+
+			{% elseif tab == 'rules' %}
+				<div class="nc-rules">
+					<article class="nc-rule"><i class="icon-sitemap"></i><h3>Modus</h3><p>K.-o.-Wettbewerb mit automatisch an die Teilnehmerzahl angepassten Runden.</p></article>
+					<article class="nc-rule"><i class="icon-group"></i><h3>Teilnehmer</h3><p>Profivereine der teilnehmenden Ligen. Reserve- und Jugendvereine sind ausgeschlossen.</p></article>
+					<article class="nc-rule"><i class="icon-random"></i><h3>Auslosung</h3><p>Die Paarungen werden rundenweise erzeugt. Bereits qualifizierte Teams warten sichtbar auf ihre Gegner.</p></article>
+					<article class="nc-rule"><i class="icon-home"></i><h3>Heimrecht</h3><p>Das Heimrecht richtet sich nach der dauerhaft gespeicherten Pokalkonfiguration des Landes.</p></article>
+					<article class="nc-rule"><i class="icon-time"></i><h3>Entscheidung</h3><p>Jede Paarung wird entschieden. Bei Gleichstand folgen Verlängerung und Elfmeterschießen.</p></article>
+					<article class="nc-rule"><i class="icon-map-marker"></i><h3>Finale</h3><p>Das Endspiel wird in einem neutralen, für den Wettbewerb vorgesehenen Stadion ausgetragen.</p></article>
+					<article class="nc-rule"><i class="icon-calendar"></i><h3>Terminierung</h3><p>Der Season Scheduler berücksichtigt Liga- und Pokaltermine sowie den konfigurierten Mindestabstand.</p></article>
+					<article class="nc-rule"><i class="icon-money"></i><h3>Preisgeld</h3><p>Rundenprämien und Siegerprämien werden anhand der Systemeinstellungen ausgeschüttet.</p></article>
+					<article class="nc-rule"><i class="icon-trophy"></i><h3>Finalstadion</h3><p>Das Finalstadion wird aus den Pokalspielen der laufenden Saison übernommen.</p></article>
+				</div>
+			{% endif %}
+		</main>
+
+		<aside class="nc-sidebar">
+			<section class="nc-side-panel">
+				<h3>Wettbewerbsstatus</h3>
+				<div class="nc-side-body">
+					<div class="nc-side-line"><i class="icon-trophy"></i><span>Aktuelle Runde</span><strong>{{ nc_active_round|default('-')|e }}</strong></div>
+					<div class="nc-side-line"><i class="icon-group"></i><span>Teilnehmer</span><strong>{{ nc_participants|default(0) }}</strong></div>
+					<div class="nc-side-line"><i class="icon-filter"></i><span>Verbleibend</span><strong>{{ nc_remaining_teams|default(0) }}</strong></div>
+					<div class="nc-side-line"><i class="icon-calendar"></i><span>Spiele offen</span><strong>{{ nc_open_matches|default(0) }}</strong></div>
+					<div class="nc-side-line"><i class="icon-random"></i><span>Nächster Termin</span><strong>{% if nc_next_draw_date|default(0) > 0 %}{{ nc_next_draw_date|date('d.m.') }}{% else %}–{% endif %}</strong></div>
+				</div>
+			</section>
+			<section class="nc-side-panel">
+				<h3>Wettbewerbskalender</h3>
+				<div class="nc-side-body">
+					{% for group in nc_round_groups|default([]) %}
+						{% if group.status != 'done' %}
+							<div class="nc-side-line"><i class="icon-calendar"></i><span>{{ group.name|e }}</span><strong>{% if group.matches|length %}{{ group.matches[0].date|date('d.m.') }}{% elseif group.planned_date|default(0) > 0 %}{{ group.planned_date|date('d.m.') }}{% elseif group.pending_teams|length %}Auslosung{% else %}Offen{% endif %}</strong></div>
+						{% endif %}
+					{% endfor %}
+				</div>
+			</section>
+			<section class="nc-side-panel">
+				<h3>Letzte Sieger</h3>
+				<div class="nc-side-body">
+					{% for winner in nc_recent_winners|default([])|slice(0,5) %}
+						<a class="nc-winner-side" href="{{ env.getInternalUrl('team', 'id=' ~ winner.winner_id) }}">
+							<time>{{ winner.season|e }}</time>
+							{% if winner.logo|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ winner.logo|e('html_attr') }}" alt=""/>{% endif %}
+							<strong>{{ winner.name|e }}</strong>
+						</a>
+					{% else %}
+						<p class="nc-muted">Noch keine Sieger.</p>
+					{% endfor %}
+				</div>
+			</section>
+			<section class="nc-side-panel">
+				<h3>Pokal-Favoriten (KI)</h3>
+				<div class="nc-side-body">
+					{% for team in nc_teams|default([])|slice(0,5) %}
+						{% set stars = loop.index == 1 ? '★★★★★' : (loop.index <= 3 ? '★★★★☆' : '★★★☆☆') %}
+						<a class="nc-winner-side" href="{{ env.getInternalUrl('team', 'id=' ~ team.id) }}">
+							<span class="nc-side-stars">{{ stars }}</span>
+							{% if team.picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ team.picture|e('html_attr') }}" alt=""/>{% endif %}
+							<strong>{{ team.name|e }}</strong>
+						</a>
+					{% else %}
+						<p class="nc-muted">Noch keine Favoriten berechnet.</p>
+					{% endfor %}
+				</div>
+			</section>
+			<section class="nc-side-panel">
+				<h3>Überraschungsteam</h3>
+				<div class="nc-side-body">
+					{% set surpriseTeam = nc_teams|default([])|last %}
+					{% if surpriseTeam %}
+						<a class="nc-winner-side" href="{{ env.getInternalUrl('team', 'id=' ~ surpriseTeam.id) }}">
+							{% if surpriseTeam.picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ surpriseTeam.picture|e('html_attr') }}" alt=""/>{% endif %}
+							<strong>{{ surpriseTeam.name|e }}</strong>
+						</a>
+						<p class="nc-muted">Sorgt bislang für die größte Überraschung.</p>
+					{% else %}
+						<p class="nc-muted">Noch kein Überraschungsteam verfügbar.</p>
+					{% endif %}
+				</div>
+			</section>
+			<section class="nc-side-panel">
+				<h3>Zuschauer</h3>
+				<div class="nc-side-body">
+					<div class="nc-side-line"><i class="icon-group"></i><span>Gesamtzuschauer</span><strong>{{ nc_attendance_stats.total|default('0') }}</strong></div>
+					<div class="nc-side-line"><i class="icon-signal"></i><span>Ø Zuschauer</span><strong>{{ nc_attendance_stats.avg|default('0') }}</strong></div>
+					<div class="nc-side-line"><i class="icon-star"></i><span>Bestbesuchtes Spiel</span><strong>{{ nc_attendance_stats.best|default('0') }}</strong></div>
+					<div class="nc-side-line"><i class="icon-dashboard"></i><span>Auslastung</span><strong>{{ nc_attendance_stats.utilization|default('0 %') }}</strong></div>
+				</div>
+			</section>
+			<section class="nc-side-panel">
+				<h3>Torstatistik</h3>
+				<div class="nc-side-body">
+					<div class="nc-side-line"><i class="icon-soccer-ball-o"></i><span>Gesamttore</span><strong>{{ nc_summary_stats.goals|default(0) }}</strong></div>
+					<div class="nc-side-line"><i class="icon-line-chart"></i><span>Ø Tore pro Spiel</span><strong>{{ nc_summary_stats.avg_goals|default('0,00') }}</strong></div>
+					<div class="nc-side-line"><i class="icon-bullseye"></i><span>Elfmetertore</span><strong>{{ nc_summary_stats.penalty_goals|default(0) }}</strong></div>
+					<div class="nc-side-line"><i class="icon-reply"></i><span>Eigentore</span><strong>{{ nc_summary_stats.own_goals|default(0) }}</strong></div>
+				</div>
+			</section>
+		</aside>
+	</div>
+
+	{% if nc_debug_mode|default(false) %}
+		<details class="nc-debug">
+			<summary>Pokal-Diagnose</summary>
+			<p>{{ nc_debug_log_note|default('')|e }}</p>
+			{% if nc_debug_last_sql|default('')|length %}<pre>{{ nc_debug_last_sql|e }}</pre>{% endif %}
+			{% if nc_pipeline_debug_json|default('')|length %}<pre>{{ nc_pipeline_debug_json|e }}</pre>{% endif %}
+		</details>
+	{% endif %}
+</div>
+
+<script>
+(function () {
+	if (window.NationalCupUiBound) return;
+	window.NationalCupUiBound = true;
+
+	function cupApp() {
+		return document.getElementById('nationalCupApp');
+	}
+
+	function filterTeams() {
+		var input = document.querySelector('[data-nc-team-search]');
+		if (!input) return;
+		var query = String(input.value || '').toLowerCase();
+		var rows = document.querySelectorAll('[data-nc-team-row]');
+		for (var i = 0; i < rows.length; i++) {
+			var haystack = String(rows[i].getAttribute('data-search') || '');
+			rows[i].style.display = haystack.indexOf(query) !== -1 ? '' : 'none';
+		}
+	}
+
+	function loadCupPage(url, addHistory) {
+		var app = cupApp();
+		if (!app || !window.fetch || !window.DOMParser) {
+			window.location.href = url;
+			return;
+		}
+		app.classList.add('is-loading');
+		window.fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+			.then(function (response) {
+				if (!response.ok) throw new Error('HTTP ' + response.status);
+				return response.text();
+			})
+			.then(function (html) {
+				var doc = new window.DOMParser().parseFromString(html, 'text/html');
+				var replacement = doc.getElementById('nationalCupApp');
+				var current = cupApp();
+				if (!replacement || !current) throw new Error('NationalCup-Ansicht fehlt');
+				current.parentNode.replaceChild(replacement, current);
+				if (addHistory) window.history.pushState({ nationalCup: true }, '', url);
+				window.scrollTo(0, 0);
+			})
+			.catch(function () { window.location.href = url; });
+	}
+
+	document.addEventListener('click', function (event) {
+		var target = event.target;
+		while (target && target !== document && !target.hasAttribute('data-nc-ajax')) target = target.parentNode;
+		if (!target || target === document) return;
+		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		loadCupPage(target.href, true);
+	});
+
+	document.addEventListener('change', function (event) {
+		if (event.target && event.target.hasAttribute('data-nc-select') && event.target.value) {
+			loadCupPage(event.target.value, true);
+		}
+	});
+
+	document.addEventListener('input', function (event) {
+		if (event.target && event.target.hasAttribute('data-nc-team-search')) filterTeams();
+	});
+
+	window.addEventListener('popstate', function () {
+		if (cupApp()) loadCupPage(window.location.href, false);
+	});
+})();
+</script>
+{% endif %}
+
+{% endblock %}

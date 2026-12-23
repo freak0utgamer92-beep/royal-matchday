@@ -1,0 +1,40 @@
+<aside class="ce-dossier" aria-label="Spielerakte und Einschätzung">
+  <section class="tn-card">
+    <h2 class="tn-head">Spielerakte</h2>
+    <div class="tn-body">
+      {% if player.player_picture|default('') %}<img class="ce-portrait" src="{{ctx}}/uploads/player/{{player.player_picture}}" alt="">{% endif %}
+      <h3><a target="_top" href="{{env.getInternalUrl('player','id='~player.player_id)}}">{{pname}}</a></h3>
+      <dl class="ce-facts">
+        {% if player.player_nationality|default('') %}<dt>Nationalität</dt><dd>{{player.player_nationality}}</dd>{% endif %}
+        {% if player.player_age|default(0) %}<dt>Alter</dt><dd>{{player.player_age}} Jahre</dd>{% endif %}
+        {% if positions|length %}<dt>Position</dt><dd>{{positions|join(' / ')}}</dd>{% endif %}
+        {% if player.player_strength is defined %}<dt>Stärke</dt><dd>{{player.player_strength|strength}}</dd>{% endif %}
+        {% if player.player_marketvalue is defined %}<dt>Marktwert</dt><dd>{{format_market_value(player.player_marketvalue,money)}}</dd>{% endif %}
+        {% if not negotiation_archive and seller.id|default(0) %}<dt>Aktueller Verein</dt><dd><a target="_top" href="{{env.getInternalUrl('team','id='~seller.id)}}">{{seller.name}}</a></dd>{% endif %}
+        {% if own_existing_contract %}
+          <dt>Saisongehalt</dt><dd>{{player.player_contract_salary|default(0)|number_format(0,',','.')}} {{money}}</dd>
+          <dt>Restlaufzeit</dt><dd>{{player.player_contract_matches|default(0)}} Saisons</dd>
+        {% endif %}
+      </dl>
+    </div>
+  </section>
+  <section class="tn-card ce-reaction">
+    <h2 class="tn-head">{{ contractRoom ? 'Verhandlungseinschätzung' : 'Verhandlungspartner' }}</h2>
+    <div class="tn-body">
+      {% if contractRoom %}
+        {% set conditions = {salary_too_low:'Gehalt nachbessern',goal_bonus_too_low:'Torprämie nachbessern',appearance_bonus_too_low:'Einsatzprämie nachbessern',assist_bonus_too_low:'Vorlagenprämie nachbessern',title_bonus_too_low:'Titelprämie nachbessern',clean_sheet_bonus_too_low:'Zu-null-Prämie nachbessern',contract_too_short:'Vertragslaufzeit erhöhen',overall_package_too_low:'Gesamtpaket prüfen',not_interested_in_move:'Wechsel abgelehnt'} %}
+        <strong class="ce-state {{o.player_status|default('') == 'accepted' ? 'ce-positive' : ''}}">{{ isClosed and not finished ? 'Verhandlung beendet' : (o.player_status|default('') == 'accepted' ? 'Angebot angenommen' : attribute(conditions,o.rejection_code|default(''))|default(reply ? 'Vertragsangebot ausstehend' : 'Entscheidung ausstehend')) }}</strong>
+        {% if reply %}<p>{{reply.rendered_text}}</p><small>{{env.getFormattedDatetime(reply.created_at)}}</small>{% endif %}
+        {% if negotiation_human_deal|default(false) and o.player_status|default('') != 'accepted' %}
+          <p>Nach der Vereinseinigung prüft der Spieler die angebotenen Vertragsbedingungen.</p>
+        {% endif %}
+      {% else %}
+        <dl class="ce-facts">
+          <dt>Abgebend</dt><dd>{{seller.manager_name|default('Vereinsführung')}}</dd>
+          <dt>Aufnehmend</dt><dd>{{buyer.manager_name|default('Vereinsführung')}}</dd>
+        </dl>
+        <p>{{phase}}</p>
+      {% endif %}
+    </div>
+  </section>
+</aside>

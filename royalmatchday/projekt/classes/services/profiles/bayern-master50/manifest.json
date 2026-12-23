@@ -1,0 +1,11 @@
+{
+  "id": "bayern-master50",
+  "team_id": 1,
+  "name": "FC Bayern · ComfyUI-Gesamtkarte 5.0 · privater Entwurf",
+  "file": "master.php",
+  "kind": "image",
+  "width": 2048,
+  "height": 1152,
+  "bytes": 6842136,
+  "sha256": "cecd725d8f44f604a7611103760242539c06adba8b9393b0f182cd74a937acdf"
+}

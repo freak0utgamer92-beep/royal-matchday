@@ -1,0 +1,158 @@
+{% import 'blocks/club-center-elements.twig' as ui %}
+<header class="rcc-heading"><h2>{% if c.tab == 'museum' %}<i class='fa fa-university' aria-hidden='true'></i> Vereinsmuseum{% elseif c.tab == 'managers' %}<i class='fa fa-users' aria-hidden='true'></i> Managerhistorie{% else %}{{ c.title }}{% endif %}</h2>{% if c.tab == 'museum' %}<p>Entdecke die größten sportlichen Momente, Legenden und Erinnerungsstücke der Vereinsgeschichte.</p>{% elseif c.tab == 'managers' %}<p>Die Manager von {{ club.name }} in der RMD-Geschichte.</p>{% endif %}
+    {% if c.tab == 'clubnews' and c.own %}<a class="rcc-button rcc-button--primary" href="{{ env.getInternalUrl('club-news-edit') }}">Vereinsnews schreiben</a>{% endif %}
+</header>
+{% if c.tab == 'development' %}
+    {{ ui.filterStart(root, club.id, c.tab) }}
+        <label>Zeitraum <select name="range">{% for value,label in {1:'Letzte Saison',3:'Letzte 3 Saisons',5:'Letzte 5 Saisons',0:'Alle Saisons'} %}<option value="{{ value }}" {{ c.filters.range == value ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+        <button class="rcc-button rcc-button--primary">Anwenden</button>
+    </form>
+    <section class="rcc-card"><h3>Historische Kaderstände</h3>{{ ui.snapshots(c.development.items) }}</section>
+    {{ ui.pagination(base, c.tab, c.filters, c.development.more, c.filters.p) }}
+{% elseif c.tab == 'identity' or c.tab == 'philosophy' %}
+    {% if c.identity.primary_name %}
+        <div class="rcc-grid rcc-grid--2">
+            <section class="rcc-card"><h3>Vereinsprofil</h3><div class="rcc-pad">
+                <h4>{{ c.identity.primary_name }}</h4><p>{{ c.identity.primary_description }}</p>
+                {% if c.tab == 'philosophy' %}
+                    <a class="rcc-button" href="{{ base }}&amp;clubtab=identity">ClubDNA ansehen →</a>
+                {% endif %}
+            </div></section>
+            <section class="rcc-card"><h3>{{ c.tab == 'philosophy' ? 'Über den Verein' : 'ClubDNA-Profil' }}</h3>
+                {% if c.tab == 'philosophy' %}
+                    <div class="rcc-pad"><p class="rcc-prose">{{ c.identity.history|default('Der Verein hat noch keinen Profiltext hinterlegt.') }}</p></div>
+                {% else %}<div class="rcc-pad rcc-meters">
+                    {% for key, score in c.identity.scores %}<div><label for="dna-{{ key }}">{{ c.identity.dimensions[key].name }}</label><meter id="dna-{{ key }}" min="0" max="100" value="{{ score }}">{{ score }}</meter><strong>{{ score }}</strong></div>{% endfor %}
+                </div>{% endif %}
+            </section>
+        </div>
+    {% else %}<p class="rcc-empty">Zum Vereinsprofil liegen noch keine Daten vor.</p>{% endif %}
+{% elseif c.tab == 'fans' %}
+    <div class="rcc-grid rcc-grid--2">
+        <section class="rcc-card"><h3>Fanstruktur</h3>
+            {% if club.fans %}<div class="rcc-pad"><dl class="rcc-facts">{{ ui.fact('Fans', ui.number(club.fans.fans_total)) }}</dl>
+                <div class="rcc-meters">{% for key, label in {'hardcore_pct':'Hardcorefans','core_pct':'Stammfans','family_pct':'Familien','fairweather_pct':'Erfolgsfans','casual_pct':'Gelegenheitsfans','corporate_pct':'Firmenkunden'} %}
+                    {% set score = club.fans[key] %}<div><label for="fan-{{ key }}">{{ label }}</label><meter id="fan-{{ key }}" min="0" max="100" value="{{ score }}">{{ score }}</meter><strong>{{ ui.number(score,1) }} %</strong></div>
+                {% endfor %}</div></div>
+            {% else %}<p class="rcc-empty">Es ist noch kein Fanprofil erfasst.</p>{% endif %}
+        </section>
+        <section class="rcc-card"><h3>Fanentwicklung</h3>
+            {% if c.fan_history %}<div class="rcc-pad"><dl class="rcc-facts">{% for h in c.fan_history %}{{ ui.fact(h.event_ts|date('d.m.Y · H:i'), ui.number(h.fans_after)) }}{% endfor %}</dl></div>
+            {% else %}<p class="rcc-empty">Es sind noch keine historischen Fanzahlen erfasst.</p>{% endif %}
+        </section>
+    </div>
+{% elseif c.tab == 'stadium' or c.tab == 'campus' %}
+    <div class="rcc-grid rcc-grid--2">
+        {% if club.stadium %}
+            <div class="rcc-cover"><img src="{{ root }}/{{ club.hero }}" alt="{{ club.stadium.image ? club.stadium.name : '' }}"></div>
+            <section class="rcc-card"><h3>{{ club.stadium.name }}</h3><div class="rcc-pad"><dl class="rcc-facts">
+                {{ ui.fact('Stadt',club.stadium.stadt|default('—')) }}{{ ui.fact('Land',ui.label(club.stadium.land|default('—'),c.stadium_country_flag,root)) }}
+                {{ ui.fact('Kapazität', ui.number(club.stadium.capacity) ~ ' Plätze') }}
+                {% if c.tab == 'stadium' %}
+                    {% for key, label in {'p_steh':'Stehplätze','p_sitz':'Sitzplätze','p_haupt_steh':'Haupttribüne · Stehplätze','p_haupt_sitz':'Haupttribüne · Sitzplätze','p_vip':'VIP-Plätze'} %}
+                        {{ ui.fact(label, ui.number(club.stadium[key])) }}
+                    {% endfor %}
+                {% endif %}
+            </dl>
+            {% if c.tab == 'campus' %}<a class="rcc-button" href="{{ base }}&amp;clubtab=stadium">Zum Stadion →</a>{% endif %}
+            {% if c.own %}<a class="rcc-button rcc-button--primary" href="{{ env.getInternalUrl('stadium') }}">Stadion verwalten →</a>{% endif %}
+            </div></section>
+        {% elseif c.tab == 'stadium' %}<p class="rcc-empty">Für diesen Verein ist noch kein Stadion hinterlegt.</p>{% endif %}
+    </div>
+    {% if c.tab == 'campus' %}
+        {% if c.campus %}<div class="rcc-grid rcc-grid--3">{% for card in c.campus %}
+            <article class="rcc-card rcc-exhibit">{% if card.picture %}<img src="{{ root }}/{{ card.picture }}" alt="" loading="lazy">{% endif %}<div class="rcc-pad"><h3>{{ card.name }}</h3><p>Stufe {{ card.level }}</p></div></article>
+        {% endfor %}</div>{% else %}<p class="rcc-empty">Für diesen Verein sind noch keine Einrichtungen veröffentlicht.</p>{% endif %}
+        <a class="rcc-button rcc-button--primary" href="{{ env.getInternalUrl('campus-public','id=' ~ club.id) }}">Vereinsgelände im Detail →</a>
+    {% endif %}
+{% elseif c.tab == 'victories' %}
+    <div class="rcc-grid rcc-grid--2">
+        <section class="rcc-card"><h3>Titelübersicht</h3>{{ ui.titles(c.titles, root) }}
+            {% if c.museum.groups %}<ul class="rcc-title-list">{% for g in c.museum.groups %}{% if g.category in ['Jugend','Reserve'] %}<li>
+                {{ ui.logo(g.asset_path ?: club.logo, club.name, root) }}<span>{{ g.title }}</span><strong>{{ g.count }}×</strong>
+            </li>{% endif %}{% endfor %}</ul>{% endif %}
+        </section>
+        <section class="rcc-card"><h3>Letzte Titel</h3><ol class="rcc-timeline">
+            {% for item in c.titles.timeline|slice(0,10) %}<li>{% if item.icon_url %}<img class="rcc-history-title-icon" src="{{ item.icon_url }}" alt="" loading="lazy">{% else %}{{ ui.logo(club.logo, club.name, root) }}{% endif %}<div><strong>{{ item.title|default(item.label|default(item.competition_name|default('Titelgewinn'))) }}</strong><p>{{ item.season_name|default('') }}</p></div></li>
+            {% else %}<li class="rcc-empty">Es sind noch keine Titelereignisse erfasst.</li>{% endfor %}
+        </ol></section>
+    </div>
+{% elseif c.tab == 'chronicle' %}
+    {{ ui.filterStart(root, club.id, c.tab) }}
+        <label>Ereignis <select name="category"><option value="">Alle Ereignisse</option>{% for key,label in {'success':'Erfolge','club':'Verein','player':'Spieler','transfer':'Transfers','manager':'Manager','match':'Spiele','season':'Saison','record':'Rekorde'} %}<option value="{{ key }}" {{ key == c.filters.category ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Suche <input type="search" name="q" value="{{ c.filters.q }}" maxlength="80"></label><button class="rcc-button rcc-button--primary">Anwenden</button>
+    </form>
+    <section class="rcc-card">{{ ui.history(c.history.items, root, club) }}</section>
+    {{ ui.pagination(base, c.tab, c.filters, c.history.more, c.filters.p) }}
+{% elseif c.tab == 'museum' %}
+    <div class="rcc-museum-content" data-museum-content>{% include 'blocks/club-center-museum.twig' %}</div>
+{% elseif c.tab == 'records' %}
+    {% set museum = c.museum %}
+
+    {% if c.tab == 'museum' %}
+        {{ ui.filterStart(root, club.id, c.tab) }}
+            <label>Sammlung <select name="category">{% for key,label in museum.categories %}<option value="{{ key }}" {{ key == museum.category ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+            <label>Suche <input type="search" name="q" value="{{ c.filters.q }}" maxlength="80"></label><button class="rcc-button rcc-button--primary">Anwenden</button>
+        </form>
+    {% endif %}
+    {% if museum.items %}
+        <div class="rcc-grid rcc-grid--3 rcc-history-gallery">
+        {% for item in museum.items %}
+            <article class="rcc-card rcc-exhibit">
+                {{ ui.historyImage(item, club, root) }}
+                <div class="rcc-pad">
+                    {% if item.event_date %}<time>{{ item.event_date|date('d.m.Y') }}</time>{% endif %}
+                    <h3>{{ item.title }}</h3>
+                    {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+                </div>
+            </article>
+        {% endfor %}
+        </div>
+    {% else %}<p class="rcc-empty">{{ c.tab == 'records' ? 'Für den Verein sind noch keine Rekorde erfasst.' : 'Für diese Auswahl gibt es keine Museumseinträge.' }}</p>{% endif %}
+    {{ ui.pagination(base, c.tab, c.filters, museum.page < museum.pages|default(1), museum.page) }}
+{% elseif c.tab == 'managers' %}
+    {% include 'blocks/club-center-managers.twig' %}
+{% elseif c.tab == 'clubnews' %}
+    <div class="rcc-actions"><a class="rcc-button" href="{{ env.getInternalUrl('media-center','section=social&club_id=' ~ club.id) }}">Vereinsfeed in Royal Media →</a></div>
+    {{ ui.filterStart(root, club.id, c.tab) }}
+        <label>Kategorie <select name="category"><option value="">Alle News</option>{% for key in c.news.categories %}<option value="{{ key }}" {{ key == c.filters.category ? 'selected' : '' }}>{{ c.news.labels[key]|default(key|capitalize) }}</option>{% endfor %}</select></label>
+        <label>Suche <input type="search" name="q" value="{{ c.filters.q }}" maxlength="80"></label><button class="rcc-button rcc-button--primary">Anwenden</button>
+    </form>
+    <div class="rcc-news">{% for item in c.news.items %}
+        <article class="rcc-card rcc-news-item">
+            {% if item.image %}<img src="{{ root }}/{{ item.image }}" alt="" loading="lazy">{% endif %}
+            <div><small>{{ item.created_at|date('d.m.Y · H:i') }} · {{ c.news.labels[item.category]|default(item.category|capitalize) }}</small><h3>{{ item.title }}</h3>{% if item.excerpt %}<p>{{ item.excerpt }}</p>{% endif %}</div>
+            <a class="rcc-button rcc-button--primary" href="{{ env.getInternalUrl('club-news-details','id=' ~ item.id) }}">Zum Artikel →</a>
+        </article>
+    {% else %}<p class="rcc-empty">Für diese Auswahl sind keine Vereinsnews veröffentlicht.</p>{% endfor %}</div>
+    {{ ui.pagination(base, c.tab, c.filters, c.news.more, c.filters.p) }}
+{% elseif c.tab == 'compare' %}
+    {{ ui.filterStart(root, club.id, c.tab) }}
+        <label>Verein suchen <input type="search" name="q" value="{{ c.filters.q }}" maxlength="80"></label><button class="rcc-button">Suchen</button>
+        <label>Vergleichsverein <select name="opponent"><option value="">Verein auswählen</option>{% for team in c.candidates %}<option value="{{ team.id }}" {{ c.opponent.id|default(0) == team.id ? 'selected' : '' }}>{{ team.name }}</option>{% endfor %}</select></label>
+        <button class="rcc-button rcc-button--primary">Vergleichen</button>
+    </form>
+    {% if c.opponent %}<section class="rcc-card"><h3>Vereinsvergleich · aktueller Stand</h3>
+        <div class="rcc-table-wrap"><table class="rcc-table">
+            <thead><tr><th scope="col">Kennzahl</th><th scope="col">{{ club.name }}</th><th scope="col"><a href="{{ env.getInternalUrl('team','id=' ~ c.opponent.id) }}">{{ c.opponent.name }}</a></th></tr></thead>
+            <tbody>{% for label,values in {
+                'Spieler':[ui.number(club.totals.n),ui.number(c.opponent.totals.n)],
+                'Ø Stärke':[ui.number(club.totals.strength,1),ui.number(c.opponent.totals.strength,1)],
+                'Ø Alter':[ui.number(club.totals.age,1),ui.number(c.opponent.totals.age,1)],
+                'Kaderwert':[ui.money(club.totals.value),ui.money(c.opponent.totals.value)],
+                'Fans':[ui.number(club.fans.fans_total|default(null)),ui.number(c.opponent.fans.fans_total|default(null))],
+                'Stadionkapazität':[ui.number(club.stadium.capacity|default(null)),ui.number(c.opponent.stadium.capacity|default(null))]} %}
+                <tr><th scope="row">{{ label }}</th><td>{{ values[0] }}</td><td>{{ values[1] }}</td></tr>
+            {% endfor %}</tbody>
+        </table></div>
+    </section>
+        <section class="rcc-card"><h3>Direkte Begegnungen</h3>
+            <ol class="rcc-timeline">{% for m in c.meetings %}
+                <li><time>{{ m.date|date('d.m.Y') }}</time><div>
+                    <a href="{{ env.getInternalUrl(m.route, 'id=' ~ m.id) }}">{{ m.home }} · {{ m.home_goals }} : {{ m.away_goals }} · {{ m.away }}</a>
+                    <p>{{ ui.label(m.competition,m.competition_logo,root) }}</p>
+                </div></li>
+            {% else %}<li class="rcc-empty">Es sind noch keine direkten Begegnungen erfasst.</li>{% endfor %}</ol>
+        </section>
+    {% else %}<p class="rcc-empty">Wähle einen Verein für den Vergleich aus.</p>{% endif %}
+{% endif %}

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="core" version="1.0.0" />
+	</dependencies>
+
+	<settings>
+		<setting id="injury_global_frequency_multiplier" category="injuries" type="number" default="1.0" />
+		<setting id="injury_training_probability_pct" category="injuries" type="number" default="2.0" />
+		<setting id="injury_training_multiplier" category="injuries" type="number" default="1.0" />
+		<setting id="injury_match_stamina_factor" category="injuries" type="number" default="1.0" />
+		<setting id="injury_match_load_factor" category="injuries" type="number" default="1.0" />
+		<setting id="injury_doctor_risk_reduction_pct" category="injuries" type="number" default="10.0" />
+		<setting id="injury_doctor_duration_reduction_pct" category="injuries" type="number" default="10.0" />
+		<setting id="injury_doctor_duration_reduction_cap_pct" category="injuries" type="number" default="20.0" />
+		<setting id="injury_freshness_duration_enabled" category="injuries" type="number" default="1" />
+		<setting id="injury_freshness_high_threshold" category="injuries" type="number" default="72" />
+		<setting id="injury_freshness_low_threshold" category="injuries" type="number" default="38" />
+		<setting id="injury_freshness_high_reduction_pct" category="injuries" type="number" default="42" />
+		<setting id="injury_freshness_low_increase_pct" category="injuries" type="number" default="12" />
+		<setting id="injury_freshness_bone_max_reduction_pct" category="injuries" type="number" default="8" />
+		<setting id="injury_freshness_knock_max_matches" category="injuries" type="number" default="2" />
+		<setting id="injury_freshness_knock_eligible_rolled_max" category="injuries" type="number" default="12" />
+		<setting id="injury_match_freshness_risk_divisor" category="injuries" type="number" default="3.25" />
+		<setting id="injury_match_freshness_risk_weight" category="injuries" type="number" default="0.9" />
+		<setting id="injury_freshness_major_min_matches" category="injuries" type="number" default="14" />
+		<setting id="injury_match_noncontact_minute_roll_pct" category="injuries" type="number" default="10" />
+		<setting id="injury_match_noncontact_base_risk" category="injuries" type="number" default="2.8" />
+		<setting id="injury_match_noncontact_luck_floor" category="injuries" type="number" default="2.2" />
+		<setting id="injury_match_noncontact_risk_multiplier" category="injuries" type="number" default="0.38" />
+		<setting id="injury_match_noncontact_sprint_roll_pct" category="injuries" type="number" default="6" />
+	</settings>
+
+	<admin>
+		<adminpage
+			id="injurytype"
+			entity="injurytype"
+			navcategory="league"
+			permissionrole="r_daten" >
+
+			<entity dbtable="injury_type AS InjuryTypeTab" >
+				<overview delete="true" edit="true" >
+					<column id="entity_injurytype_name" field="InjuryTypeTab.name" type="text" sort="true" />
+					<column id="entity_injurytype_category" field="InjuryTypeTab.category" type="text" sort="true" />
+					<column id="entity_injurytype_min_matches" field="InjuryTypeTab.min_matches" type="number" sort="true" />
+					<column id="entity_injurytype_max_matches" field="InjuryTypeTab.max_matches" type="number" sort="true" />
+					<column id="entity_injurytype_weight" field="InjuryTypeTab.weight" type="number" sort="true" />
+					<column id="entity_injurytype_active" field="InjuryTypeTab.active" type="number" sort="true" />
+				</overview>
+
+				<editform>
+					<field id="name" type="text" required="true" />
+					<field id="category" type="select" required="true" selection="Muskelverletzung,Knochenverletzung,Baender-und-Gelenke,Sehnenverletzung,Prellung-und-kleine-Verletzung,Sonstige" />
+					<field id="min_matches" type="number" required="true" default="1" />
+					<field id="max_matches" type="number" required="true" default="3" />
+					<field id="weight" type="number" required="true" default="10" />
+					<field id="active" type="select" required="true" selection="1,0" default="1" />
+				</editform>
+			</entity>
+		</adminpage>
+	</admin>
+
+</module>
+

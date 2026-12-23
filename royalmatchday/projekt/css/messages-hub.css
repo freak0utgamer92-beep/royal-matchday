@@ -1,0 +1,245 @@
+.clubmail-page-shell {margin-top:0}
+.clubmail-page-shell > #contentArea {width:100%;margin-left:0}
+.clubmail-page-shell > #contentArea > .box {padding:0;background:transparent}
+.clubmail {
+	--mail-navy:#0b1730;--mail-text:#111a27;--mail-muted:#405775;--mail-midnight:#172b4d;
+	--mail-red:#b90d2a;--mail-line:#cedbed;--mail-panel:#fff;--mail-light:#eaf3fc;--mail-shadow:0 5px 16px #16385e17;
+	color:var(--mail-text);font-size:14px;line-height:1.45;min-width:0;
+}
+.clubmail * {box-sizing:border-box}
+.clubmail [hidden] {display:none!important}
+.clubmail :is(h1,h2,h3) {margin:0;color:var(--mail-text);line-height:1.18;text-transform:none}
+.clubmail :is(button,input,select) {font-family:inherit}
+.clubmail a {color:#153b75}
+.clubmail :is(a,button,summary,input,select):focus-visible {outline:2px solid #2367c3;outline-offset:2px}
+.clubmail-hero {
+	position:relative;display:flex;align-items:end;justify-content:space-between;gap:14px;
+	min-height:148px;padding:18px 22px;border:1px solid #aabdd7;border-radius:12px;overflow:hidden;
+	background:linear-gradient(90deg,#08162bf7 0%,#0b1c38c7 44%,#09193744 100%),
+		url('../img/assets/stadium/match-munich-night.webp') center 54%/cover no-repeat,#12294c;
+	box-shadow:var(--mail-shadow);
+}
+.clubmail-hero__copy {color:#edf5ff}
+.clubmail-hero__copy > span {color:#ddedff;font-size:.8rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.clubmail-hero h1 {font-size:clamp(25px,3vw,39px);color:#fff;margin:4px 0}
+.clubmail-hero p {margin:4px 0 0}
+.clubmail-hero__stats {display:flex;gap:6px;flex-wrap:wrap}
+.clubmail-hero__stats a {background:#102743e8;color:#fff;border:1px solid #7795ba;border-radius:8px;padding:5px 10px;white-space:nowrap}
+.clubmail-hero__stats b {margin-inline-end:3px;font-size:1.1em}
+.clubmail-clubs {display:flex;gap:12px;flex-wrap:wrap;padding:5px 9px;background:var(--mail-light);border-radius:8px}
+.clubmail-mobile-tools,.clubmail-back-list {display:none!important}
+.clubmail-grid {display:grid;grid-template-columns:minmax(150px,15fr) minmax(245px,30fr) minmax(0,55fr);gap:8px;min-width:0;margin-top:8px;align-items:start}
+.clubmail-grid > * {min-width:0;border:1px solid var(--mail-line);border-radius:12px;background:#fff;box-shadow:var(--mail-shadow)}
+.clubmail-sidebar {padding:8px;background:linear-gradient(#f7faff,var(--mail-light))}
+.clubmail-sidebar > button {width:100%;justify-content:center;margin-bottom:8px}
+.clubmail-sidebar a {display:grid;grid-template-columns:16px 1fr auto;align-items:center;gap:6px;padding:7px 8px;border-radius:7px;color:var(--mail-text);text-decoration:none;font-weight:600}
+.clubmail-sidebar a:hover {background:#ddeafb}
+.clubmail-sidebar a.active {background:var(--mail-red);color:#fff}
+.clubmail-sidebar a b {min-width:20px;text-align:center;border-radius:20px;background:#dce9f9;color:#192d50;font-size:11px;padding:1px 4px}
+.clubmail-sidebar a.active b {background:#fff;color:var(--mail-red)}
+.clubmail-categories {border-top:1px solid var(--mail-line);margin-top:7px;padding-top:5px}
+.clubmail-categories summary {padding:6px;cursor:pointer;font-weight:700}
+.clubmail-categories a {grid-template-columns:1fr auto;font-size:13px}
+.clubmail-list {display:flex;flex-direction:column;overflow:hidden}
+.clubmail-list-tools {padding:8px;background:#f5f9ff;border-bottom:1px solid var(--mail-line)}
+.clubmail-list-tools form,.clubmail-list-heading,.clubmail-detail-tools form {display:flex;align-items:center;gap:5px;min-width:0;margin:0}
+.clubmail-list-heading,.clubmail-bulk {margin-top:6px!important}
+.clubmail-list-heading h2 {font-size:15px;margin-right:auto}
+.clubmail-list-tools select,.clubmail-search input {height:31px;margin:0;border:1px solid #bccfe4;border-radius:7px;background:#fff;color:var(--mail-navy);box-shadow:none;padding:3px 7px;font-size:13px}
+.clubmail-search {position:relative;flex:1;min-width:0;margin:0}
+.clubmail-search i {position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#314b72}
+.clubmail-search input {width:100%;padding-left:29px}
+.clubmail-search input::placeholder {color:#465e7a}
+.clubmail :is(input[role="checkbox"],input[type="checkbox"]) {accent-color:var(--mail-red);margin:0}
+.clubmail-bulk,.clubmail-detail-tools form {flex-wrap:wrap}
+.clubmail-list__items {overflow:auto;scrollbar-color:#a4b9d2 transparent;max-height:max(260px,calc(100dvh - 350px))}
+.clubmail-list__items {flex:1}
+.clubmail-card-row {display:flex;align-items:center;padding:0 5px;border-bottom:1px solid #e0e8f3;gap:3px}
+.clubmail-card-row > input {flex:none;width:15px;height:15px}
+.clubmail-card {position:relative;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:7px;padding:8px 5px;min-width:0;flex:1;color:var(--mail-text)!important;text-decoration:none!important}
+.clubmail-card:hover {background:#f0f6ff}
+.clubmail-card.selected {background:#fce9ec;border-radius:6px;box-shadow:inset 2px 0 var(--mail-red)}
+.clubmail-card.unread .clubmail-card__body b::before {content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mail-red);margin-right:4px;vertical-align:middle}
+.clubmail-card__body,.clubmail-card__aside {min-width:0;display:grid;gap:2px}
+.clubmail-card__body > * {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clubmail-card__body > strong {font-size:13px}
+.clubmail-card__body > span,.clubmail-card__aside time {font-size:11px;color:var(--mail-muted)}
+.clubmail-card__aside {justify-items:end;text-align:right;max-width:92px}
+.clubmail-card__icon,.clubmail-letter__sender-mark {display:grid;place-items:center;background:#ebf2ff;border-radius:50%;width:36px;height:36px;color:#183b6a;font-weight:750}
+.clubmail-card__icon img,.clubmail-letter__sender-mark img {width:80%;height:80%;object-fit:contain}
+.clubmail-tag {display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#143760;background:#e8f0fd;border-radius:6px;padding:1px 5px;font-size:10px}
+.clubmail-urgent {display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--mail-red);color:#fff;font-size:10px}
+.clubmail-detail-tools {display:flex;align-items:flex-start;justify-content:space-between;gap:4px;position:relative;z-index:1;padding:7px;background:#f5f9ff;border-bottom:1px solid var(--mail-line)}
+.clubmail-detail-nav {display:flex;gap:4px}
+.clubmail .clubmail-btn {display:inline-flex;align-items:center;gap:5px;padding:5px 8px;min-height:30px;white-space:normal;text-decoration:none;color:var(--mail-text);font-size:12px;font-weight:650;line-height:1.2;background:#fff;border:1px solid #b9cde5;border-radius:7px;cursor:pointer}
+.clubmail .clubmail-btn:disabled {opacity:.45;cursor:default}
+.clubmail .clubmail-btn:not(:disabled):hover {border-color:#54769d;background:#e6f1ff}
+.clubmail .clubmail-btn--primary,.clubmail .clubmail-btn--success {color:#fff;background:var(--mail-red);border-color:var(--mail-red)}
+.clubmail .clubmail-btn--primary:hover,.clubmail .clubmail-btn--success:hover {color:#fff;background:#9d0b24;border-color:#9d0b24}
+.clubmail .clubmail-btn--text-danger,.clubmail .clubmail-btn--danger {color:#9d0b24}
+.clubmail-detail__empty {display:grid;justify-items:center;gap:7px;padding:34px 12px;color:var(--mail-muted);text-align:center}
+.clubmail-letter {padding:12px 14px;overflow-wrap:anywhere}
+.clubmail-letter__meta {display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;color:var(--mail-muted);font-size:12px}
+.clubmail-letter__heading {display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--mail-line);padding:8px 0 10px}
+.clubmail-letter__heading h2 {font-size:clamp(17px,2vw,23px)}
+.clubmail-letter__sender-mark {width:48px;height:48px;flex:none}
+.clubmail-letter__heading p {margin:3px 0 0;color:var(--mail-muted)}
+.clubmail-letter__heading p span {margin-left:8px}
+.clubmail-letter__body {margin:10px 0}
+.clubmail-letter__watermark {display:none}
+.clubmail-priority,.clubmail-status {display:inline-block;margin-left:5px;padding:2px 7px;background:#e3edfb;color:#183868;border-radius:20px;font-size:11px}
+.clubmail-priority--critical,.clubmail-status--critical {background:#fbe3e9;color:#970b2a}
+.clubmail-transfer-card {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px;padding:8px;background:#eff5fd;border:1px solid var(--mail-line);border-radius:10px}
+.clubmail-transfer-card__player {display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;grid-row:1;grid-column:1}
+.clubmail-transfer-card__portrait {width:clamp(56px,7vw,108px);aspect-ratio:4/5;display:grid;place-items:center;overflow:hidden;background:#ddeafa;border-radius:8px;align-self:start}
+.clubmail-transfer-card__portrait img {width:100%;height:100%;object-fit:contain}
+.clubmail-transfer-card__club img,.clubmail-parties img {width:24px;height:24px;object-fit:contain;margin-right:4px}
+.clubmail-transfer-card__money,.clubmail-transfer-card__terms > div,.clubmail-facts > div {padding:8px 10px;border:1px solid var(--mail-line);border-radius:8px;background:#fff}
+.clubmail-transfer-card__money {grid-row:1;grid-column:2;align-self:start;display:grid;gap:4px}
+.clubmail-transfer-card__money strong {font-size:clamp(16px,2vw,25px)}
+.clubmail-transfer-card__money span,.clubmail-transfer-card__terms span,.clubmail-facts span,.clubmail-facts small {color:var(--mail-muted)}
+.clubmail-transfer-card__money hr {margin:4px 0;width:100%;border-color:var(--mail-line)}
+.clubmail-transfer-card__terms,.clubmail-facts,.clubmail-parties {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(124px,100%),1fr));gap:6px;margin-top:7px}
+.clubmail-transfer-card__terms,.clubmail-parties {grid-column:1/-1}
+.clubmail-parties > span {display:flex;align-items:center;padding:5px 8px;background:#e6eefb;border-radius:7px}
+.clubmail-transfer-card__terms :is(span,strong),.clubmail-facts :is(span,strong,small) {display:block}
+.clubmail-letter dl {display:grid;grid-template-columns:auto 1fr;gap:3px 7px;margin:6px 0}
+.clubmail-letter dt {color:var(--mail-muted);font-weight:500}
+.clubmail-letter dd {margin:0;text-align:right;font-weight:650}
+.clubmail-letter :is(.clubmail-ranking,.clubmail-timeline,.clubmail-fixtures,.clubmail-decision,.clubmail-attachments) {margin:10px 0;border:1px solid var(--mail-line);border-radius:9px;padding:8px}
+.clubmail-letter h3 {font-size:16px}
+.clubmail-fixtures__scroll {overflow:auto}
+.clubmail-fixtures table {width:100%;font-size:12px}
+.clubmail-fixtures :is(td,th) {padding:4px;border-bottom:1px solid #dfe9f7;text-align:left}
+.clubmail-ranking > div,.clubmail-timeline article {display:flex;gap:7px;padding:4px;color:var(--mail-muted)}
+.clubmail-timeline p {margin:0}
+.clubmail-structured-actions,.clubmail-letter__actions,.clubmail-decision > div {margin-top:9px;display:flex;flex-wrap:wrap;gap:5px}
+.clubmail-detail-sidebar {padding:0 14px 10px;color:var(--mail-muted)}
+.clubmail-detail-sidebar nav {display:flex;flex-wrap:wrap;gap:8px}
+.clubmail-feedback {position:fixed;z-index:7;bottom:16px;right:16px;background:#fff;color:#870e25;padding:10px;border:1px solid #e1a5b0;border-radius:8px}
+.clubmail-compose {position:fixed;z-index:1050;right:12px;bottom:12px;width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:#fff;padding:14px;border:1px solid var(--mail-line);border-radius:12px;box-shadow:0 8px 40px #09264850}
+.clubmail-compose form {margin:0}
+.clubmail-compose__header {display:flex;justify-content:space-between;gap:7px;margin-bottom:10px}
+.clubmail-compose .control-group {margin-bottom:8px}
+.clubmail-compose .control-label {color:var(--mail-text)}
+.clubmail-compose :is(input[type="text"],textarea) {width:min(100%,375px);color:#101b2c;background:#fff;border:1px solid #9eb7d6}
+@media (max-width:1080px) {
+	.clubmail-grid {grid-template-columns:minmax(126px,16fr) minmax(208px,31fr) minmax(0,53fr)}
+	.clubmail-card__aside .clubmail-tag {display:none}
+}
+@media (max-width:760px) {
+	.clubmail-mobile-tools {display:flex!important;margin-top:6px}
+	.clubmail-hero {min-height:94px;padding:10px;align-items:start;flex-direction:column;gap:5px}
+	.clubmail-hero__copy > p {display:none}
+	.clubmail-hero__stats a {font-size:11px;padding:2px 5px}
+	.clubmail-grid {height:auto;display:block}
+	.clubmail-grid > * {margin-bottom:6px}
+	.clubmail-sidebar {display:none}
+	.clubmail.folders-open .clubmail-sidebar {display:block}
+	.clubmail[data-mobile-detail="0"] .clubmail-detail,.clubmail[data-mobile-detail="1"] .clubmail-list {display:none}
+	.clubmail-back-list {display:inline-flex!important}
+	.clubmail-detail-tools {flex-wrap:wrap;position:static}
+	.clubmail-list__items {max-height:none}
+	.clubmail-card__aside .clubmail-tag {display:block}
+}
+@media (max-width:420px) {
+	.clubmail-transfer-card {grid-template-columns:1fr}
+	.clubmail-transfer-card__money {grid-column:1;grid-row:auto}
+	.clubmail-letter {padding:9px}
+	.clubmail-compose .control-label {float:none;text-align:left}
+	.clubmail-compose .controls {margin-left:0}
+}
+
+
+.clubmail-news {overflow:hidden;border:1px solid var(--mail-line);border-radius:10px;background:#f5f9ff}
+.clubmail-news img {display:block;width:100%;max-height:270px;object-fit:cover}
+.clubmail-news div {padding:10px}
+.clubmail-news small {color:var(--mail-muted)}
+.clubmail-news a {margin-top:7px}
+
+.clubmail-draft {display:block;background:none;border:0;padding:6px;color:#153b75;cursor:pointer;font-weight:650}
+
+.clubmail[hidden] {display:none!important}
+.clubmail :is(nav,button) i[class^='icon-'] {color:inherit}
+.clubmail .clubmail-search input {display:block;box-sizing:border-box;width:100%;max-width:100%;height:31px;margin:0;padding:4px 7px 4px 29px}
+.clubmail .clubmail-draft {width:auto;font-size:13px}
+.clubmail .clubmail-list-heading select {width:auto;max-width:52%}
+.clubmail .clubmail-letter__actions {background:transparent;padding:0}
+
+.clubmail-sponsor-card {margin:8px 0;padding:10px;border:1px solid var(--mail-line);border-radius:10px;background:#f5f9ff}
+.clubmail-sponsor-card header {display:flex;align-items:center;gap:8px}
+.clubmail-sponsor-card header img {width:42px;height:42px;object-fit:contain}
+.clubmail-sponsor-card > a {margin-top:8px}
+
+.clubmail-fixture-crest {width:22px;height:22px;object-fit:contain;margin-right:5px}
+
+.clubmail-conversation{margin:10px 0;display:grid;gap:6px}
+.clubmail-conversation article{padding:7px 9px;background:#f4f7fc;border-radius:8px}
+.clubmail-conversation article.clubmail-conversation-sent{background:#e5effd}
+.clubmail-conversation header{display:flex;align-items:center;gap:6px;color:#314d70}
+.clubmail-conversation time{font-size:.85em;margin-left:auto}
+.clubmail-conversation header img{width:22px;height:22px;object-fit:contain}
+
+.clubmail-preferences{padding:2px 6px 6px}
+.clubmail-preferences label{font-size:12px;margin:3px 0}
+
+.clubmail-match-result{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#eaf3fc;padding:10px;border-radius:8px}.clubmail-match-result div{display:grid;justify-items:center;gap:4px;text-align:center}.clubmail-match-result img,.clubmail-entity-card img{max-width:48px;height:48px;object-fit:contain}.clubmail-match-result b{font-size:1.3em}.clubmail-entity-card{display:flex;align-items:center;gap:8px;background:#eaf3fc;border-radius:8px;padding:8px}.clubmail-moderation{margin:10px 0}.clubmail-moderation textarea{display:block;width:100%}
+
+.clubmail-list-tools [data-mail-search]{flex-wrap:wrap}.clubmail-filters{flex-basis:100%;font-size:12px}.clubmail-filters label{display:inline-block;margin:4px}.clubmail-filters input,.clubmail-filters select{max-width:100%;margin:0}
+
+.clubmail-format{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.clubmail-compose-preview{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;border-radius:8px;background:#eaf3fc;margin:6px 0}
+
+@media(min-width:761px){.clubmail.folders-collapsed .clubmail-sidebar{display:none}.clubmail.folders-collapsed .clubmail-grid{grid-template-columns:minmax(245px,35fr) minmax(0,65fr)}}
+@media(max-width:760px){.clubmail .clubmail-collapse-folders{display:none}}
+
+.clubmail-hero{min-height:122px;align-items:center}
+.clubmail-hero__crest{width:64px;height:64px;object-fit:contain;flex:none}
+.clubmail-hero__copy{margin-inline-end:auto}
+.clubmail-sidebar{display:flex;flex-direction:column}
+.clubmail-sidebar>a,.clubmail-sidebar>button{flex:none}
+.clubmail-sidebar i,.clubmail-card__icon i{color:#315681}
+.clubmail-sidebar .active i,.clubmail-sidebar .clubmail-btn--primary i{color:#fff}
+.clubmail-category-scroll{margin-top:7px;border-top:1px solid var(--mail-line)}
+.clubmail-category-scroll h2{margin:9px 6px 5px;font-size:13px;text-transform:uppercase}
+.clubmail-category-scroll details{border:0;margin:4px 0;padding:0}
+.clubmail-category-scroll summary{background:#e3eefb;border-radius:6px;font-size:13px}
+.clubmail-category-scroll details a{margin-inline-start:8px}
+.clubmail-card__icon img.mail-avatar-portrait{width:100%;height:100%;object-fit:cover;object-position:center 20%;border-radius:6px}
+@media(max-width:760px){
+  .clubmail-hero__crest{display:none}
+  .clubmail-hero{min-height:94px;align-items:start}
+  .clubmail-sidebar{display:none}
+  .clubmail.folders-open .clubmail-sidebar{display:flex}
+}
+
+.clubmail-impact{margin:10px 0;padding:13px;border:1px solid #d0deef;border-radius:10px;background:#edf4fc}
+.clubmail-impact h3{margin:0 0 10px;font-size:1rem}
+.clubmail-impact dl{margin:8px 0}
+.clubmail-impact dl>div{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:7px 0;border-top:1px solid #d0deef}
+.clubmail-impact dl dd{text-align:right;margin:0;font-weight:600}
+.clubmail-impact p{margin:6px 0;color:#405775}
+.clubmail-impact-amount{display:block;font-size:1.55rem;margin-bottom:8px}
+.mail-value-down{color:#ad112e}
+.mail-value-up{color:#08734b}
+.clubmail-meter{display:grid;grid-template-columns:1fr auto;gap:4px;margin-bottom:10px}
+.clubmail-impact progress{display:block;width:100%;grid-column:1/-1;height:9px;accent-color:#186f56}
+.clubmail-meter:first-of-type progress{accent-color:#657d9b}
+.clubmail-building__image{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:7px;margin-bottom:10px}
+.clubmail-stadium-offer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;padding:8px;background:#fff;border:1px solid #d0deef;border-radius:7px;margin-top:6px}
+.clubmail-stadium-offer img,.clubmail-player-card img.clubmail-player-crest{width:25px;height:25px;object-fit:contain;vertical-align:middle;margin-inline-end:5px}
+.clubmail-player-card{gap:14px;background:#edf4fc}
+.clubmail-player-card>img{width:75px;height:95px;object-fit:cover;object-position:center 20%}
+.clubmail-player-card p{margin:3px 0 0;color:#405775}
+.clubmail-letter__sender-mark i{color:#315681}
+.clubmail-letter__sender-mark img.mail-avatar-portrait{object-fit:cover;height:100%;width:100%;object-position:center 20%}
+@media(max-width:420px){.clubmail-impact dl>div,.clubmail-stadium-offer{grid-template-columns:1fr}.clubmail-impact dl dd{text-align:left}}
+.clubmail .clubmail-sidebar > a:not(.active) > i[class^="icon-"],.clubmail .clubmail-sidebar > a:not(.active) > i[class^="icon-"]::before{color:#315681!important}
+.clubmail .clubmail-sidebar > a.active > i[class^="icon-"],.clubmail .clubmail-sidebar > a.active > i[class^="icon-"]::before{color:#fff!important}
+.clubmail-medical-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:8px;margin:9px 0}
+.clubmail-medical-grid .clubmail-player-card{margin:0}
+.clubmail-medical-status{display:grid;align-content:center;gap:8px;padding:12px;border:1px solid #edced4;border-radius:9px;background:#faedf0;color:#26202b}
+.clubmail-medical-status span,.clubmail-medical-status strong{display:block}
+.clubmail-medical-status span{font-size:12px;color:#51404c}
+.clubmail-medical-status strong{color:#a61932}
+@media(max-width:550px){.clubmail-medical-grid{grid-template-columns:1fr}}
+

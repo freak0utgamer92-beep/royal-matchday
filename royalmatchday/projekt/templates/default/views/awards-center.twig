@@ -1,0 +1,151 @@
+{% extends 'award-portal-base.twig' %}
+{% block page_title %}RMD Awards Center{% endblock %}
+{% block award_content %}
+{% if portalSection|default('') == 'overview' %}
+    {% include 'blocks/award_portal_overview.twig' %}
+{% elseif voteDesk is defined %}
+    {% include 'blocks/award_portal_voting.twig' %}
+{% elseif award_jury.ranked|default(false) %}
+    {% include 'blocks/award_ranked_ballot.twig' %}
+{% else %}
+<section class="rmd-awards" aria-labelledby="award-heading">
+    <header class="rmd-awards-hero">
+        <i class="icon-trophy" aria-hidden="true"></i>
+        <div><h1 id="award-heading">RMD <span>Awards</span> Center</h1><p>Deine Stimme für die Besten der Saison</p></div>
+    </header>
+    {{ viewHandler.renderBlock('messagesblock')|raw }}
+    {% if not awards_ready %}
+        <p class="rmd-awards-notice">Das Awards Center ist derzeit nicht verfügbar.</p>
+    {% else %}
+        {% if award_filters %}
+        <form class="rmd-awards-filters" method="get" action="{{ env.getConfig('context_root') }}/">
+            <input type="hidden" name="page" value="awards-center"><input type="hidden" name="tab" value="{{ award_tab }}">
+            {% if previewQuery %}<input type="hidden" name="award_preview" value="1">{% endif %}
+            {% for key, label in {league_id:'Liga', season_id:'Saison', country:'Land', category:'Award'} %}
+                {% if award_filters[key] is defined %}
+                <label>{{ label }}
+                    <select name="{{ key }}"><option value="">Alle</option>
+                        {% for id, option in award_filters[key] %}<option value="{{ id }}" {% if award_filter_values[key]|default('') == id %}selected{% endif %}>{{ option }}</option>{% endfor %}
+                    </select>
+                </label>
+                {% endif %}
+            {% endfor %}
+            <button type="submit">Filtern</button>
+        </form>
+        {% endif %}
+        {% if award_list|length > 1 %}
+        <nav class="rmd-awards-list" aria-label="Abstimmung auswählen">
+            {% for item in award_list %}<a href="{{ env.getInternalUrl('awards-center', 'id=' ~ item.id ~ previewQuery) }}" {% if award.id == item.id %}aria-current="page"{% endif %}>{{ item.title }} · {{ item.scope_label }}</a>{% endfor %}
+        </nav>
+        {% endif %}
+        {% if award %}
+        {% set voteUrl = env.getInternalUrl('awards-center','id=' ~ award.id ~ (previewQuery ? previewQuery : '&action=community-award-vote')) %}
+        <article class="rmd-award">
+            <header class="rmd-award-title">
+                <div><h2>{{ award.title }}</h2><p>{{ award.scope_label }}{% if award.season %} · {{ award.season }}{% endif %}</p></div>
+                {% if award_tab == 'active' %}
+                <div class="rmd-award-countdown"><span>Abstimmung endet in</span>
+                    {% for unit, value in award_countdown %}<div><strong>{{ value }}</strong><small>{{ unit }}</small></div>{% endfor %}
+                </div>
+                {% endif %}
+            </header>
+            <div class="rmd-award-info">
+                <p>{{ award.description }}</p>
+                <dl>
+                    <dt>Abstimmungszeitraum</dt><dd>{{ award.starts_at|date('d.m.Y H:i') }} – {{ award.ends_at|date('d.m.Y H:i') }}</dd>
+                    <dt>Teilnahmeberechtigt</dt><dd>{{ award.audience == 'all' ? 'Aktive Vereinsmanager' : 'Aktive Vereinsmanager im gewählten Bereich' }}</dd>
+                </dl>
+            </div>
+            {% if award_jury %}
+                <section class="rmd-award-rules" aria-label="Wahlregeln">
+                    <dl>
+                        <div><dt>Wahlmodus</dt><dd>{{ award_jury.mode }}</dd></div>
+                        <div><dt>Stimmberechtigte Manager</dt><dd>{{ award_jury.electorate }}</dd></div>
+                        {% if not award_jury.community_only %}<div><dt>Journalisten</dt><dd>{{ award_final ? award_final.jury_votes : award_jury.jury_count }}{% if not award_final and award_jury.reserve %} · {{ award_jury.reserve }} in Reserve{% endif %}</dd></div>{% endif %}
+                    </dl>
+                    {% if award_jury.ranked|default(false) %}<p>Die Wahl vergibt 5, 3 und 1 Punkt je Stimmzettel. Bei weniger als drei stimmberechtigten Managern ergänzt die Journalistenjury.</p>
+                    {% elseif award_jury.community_only %}<p>Gültige Managerstimmen entscheiden. Ohne gültige Stimme bleibt die Wahl ohne Sieger.</p>
+                    {% else %}<p>Geplante Gewichtung · {{ award_jury.manager_weight }} % Manager und {{ award_jury.jury_weight }} % Journalisten</p>{% endif %}
+                    <details>
+                        <summary>Wahlregeln und Interessenkonflikte</summary>
+                        {% if award_jury.ranked|default(false) %}
+                            <p>Bei Punktgleichheit zählen die Platzierungen auf den Stimmzetteln und anschließend die gespeicherte sportliche Wertung. Eigene Kandidaturen sind gesperrt. Ohne gültigen Stimmzettel entscheidet die sportliche Ersatzwertung.</p>
+                        {% elseif not award_jury.community_only %}<p>Eine Community-Wahl benötigt mindestens {{ award_jury.min_votes }} gültige Managerstimmen und {{ award_jury.min_turnout }} % Beteiligung. Darunter wird die Jury eingesetzt. Ab {{ award_jury.small_from }} gültigen Stimmen zählen die Manager {{ award_jury.small_weight }} %, ab {{ award_jury.medium_from }} zählen sie {{ award_jury.medium_weight }} %. Ohne gültige Managerstimmen entscheidet die Jury.</p>
+                        <p>Ohne verfügbare Jury entscheidet je nach festgelegter Regel {{ award_jury.missing_jury == 'manager' ? 'eine vorhandene Managerwertung' : (award_jury.missing_jury == 'sport' ? 'die sportliche Ersatzwertung' : 'keine der Wählergruppen') }}. Bei Gleichstand zählt die gespeicherte sportliche Wertung, danach die Nominierungs-ID.</p>{% else %}<p>Bei gleicher Stimmenzahl entscheidet die gespeicherte sportliche Wertung, danach die Nominierungs-ID.</p>{% endif %}
+                        {% if not award_jury.ranked|default(false) %}<p>Eigene Trainernominierungen sind gesperrt. Transferregel · {{ award_jury.transfer_conflict == 'both' ? 'Kauf und Verkauf gesperrt' : (award_jury.transfer_conflict == 'buyer' ? 'Eigener Kauf gesperrt' : 'Eigene Transfers sind wählbar') }}. Bei einem Managerwechsel bleibt eine bereits gültig abgegebene Stimme erhalten. Für neue Stimmen gelten die Liste bei Freigabe und die aktuelle Liga- oder Landeszuordnung.</p>{% endif %}
+                    </details>
+                    {% if award_tab == 'active' and not award_guest %}<p>{{ award_personal ? 'Deine Stimme wurde gespeichert.' : (award_eligible ? 'Du kannst abstimmen.' : 'Du kannst bei dieser Wahl keine Stimme abgeben.') }}</p>{% endif %}
+                </section>
+            {% endif %}
+            {% if award_final %}
+                <h3>Endergebnis</h3>
+                {% if award_final.method == 'undecidable' %}
+                    <p class="rmd-awards-notice">Die Abstimmung war nicht entscheidbar.</p>
+                {% elseif award_final.method == 'ranked' %}
+                    <p class="rmd-awards-notice">{{ award_final.manager_votes }} Manager-Stimmzettel · {{ award_final.jury_votes }} simulierte Jury-Stimmzettel</p>
+                {% elseif award_final.method == 'community' %}
+                    <p class="rmd-awards-notice">{{ award_final.manager_votes }} gültige Community-Stimmen</p>
+                {% elseif award_final.method == 'sport' %}
+                    <p class="rmd-awards-notice">Entscheidung nach sportlicher Ersatzregel.</p>
+                {% else %}
+                    <p class="rmd-awards-notice">Endgültige Gewichtung · {{ award_final.manager_weight }} % Manager und {{ award_final.jury_weight }} % Journalisten · {{ award_final.manager_votes }} gültige Managerstimmen</p>
+                {% endif %}
+            {% endif %}
+            {% if award_tab == 'active' and not award_eligible and (not award_jury or award_guest) %}
+                <p class="rmd-awards-notice">{{ award_guest ? 'Melde dich zur Teilnahme an.' : 'Du bist für diese Abstimmung nicht stimmberechtigt.' }}</p>
+            {% endif %}
+            {% if award_tab != 'upcoming' %}
+                <h3>Die Nominierten</h3>
+                <div class="rmd-award-candidates">
+                    {% for candidate in award_candidates %}
+                    <section class="rmd-award-candidate">
+                        {% if candidate.logo_url %}<img src="{{ candidate.logo_url }}" alt="" width="58" height="58">{% else %}<i class="icon-user" aria-hidden="true"></i>{% endif %}
+                        <h4>{{ candidate.name_snapshot }}</h4>
+                        {% if candidate.details_snapshot %}<p>{{ candidate.details_snapshot }}</p>{% endif %}
+                        {% if candidate.reason %}<p>{{ candidate.reason }}</p>{% endif %}
+                        {% if candidate.score and award_final.method == 'ranked' %}
+                            <strong>{{ candidate.score.points }} Punkte{% if candidate.winner %} · Gewonnen{% endif %}</strong>
+                        {% elseif candidate.score %}
+                            {% if award_final.method == 'weighted' or award_final.method == 'managers_without_jury' or award_final.method == 'community' %}
+                                <strong>{{ candidate.score.total|number_format(1, ',', '.') }} %{% if candidate.winner %} · Gewonnen{% endif %}</strong>
+                                <div class="rmd-award-score" aria-hidden="true">
+                                    <span style="width:{{ candidate.score.manager_points|number_format(4, '.', '') }}%"></span><span style="width:{{ candidate.score.jury_points|number_format(4, '.', '') }}%"></span>
+                                </div>
+                                <small>Managerwertung {{ candidate.score.manager_share|number_format(1, ',', '.') }} % · Journalistenwertung {{ candidate.score.jury_share|number_format(1, ',', '.') }} %</small>
+                            {% elseif candidate.winner %}<strong>Gewonnen · Sportliche Ersatzwertung</strong>{% endif %}
+                            {% if candidate.prize_booked|default(0) %}<p>Vereinsprämie · {{ candidate.prize_booked|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</p>{% endif %}
+                        {% elseif candidate.votes is defined %}
+                            <strong>{{ candidate.votes }} {{ candidate.votes == 1 ? 'Stimme' : 'Stimmen' }}{% if candidate.winner %} · Gewonnen{% endif %}</strong>
+                            {% if candidate.prize_booked|default(0) %}<p>Vereinsprämie · {{ candidate.prize_booked|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</p>{% endif %}
+                        {% elseif award_tab == 'active' %}
+                            {% if candidate.own %}
+                                <span class="rmd-award-disabled"><i class="icon-lock" aria-hidden="true"></i> {{ candidate.conflict_reason }}</span>
+                            {% elseif candidate.id == award_personal and not award_jury.ranked|default(false) %}
+                                <span class="rmd-award-disabled">Deine Stimme</span>
+                            {% elseif award_eligible and not award_jury.ranked|default(false) and (not award_personal or award.allow_change) %}
+                                <form method="post" action="{{ voteUrl }}">
+                                    <input type="hidden" name="csrf" value="{{ award_csrf }}">
+                        {% if previewQuery %}<input type="hidden" name="preview_persona" value="{{ previewPersona }}">{% endif %}
+                                    <input type="hidden" name="award_id" value="{{ award.id }}">
+                                    <input type="hidden" name="candidate_id" value="{{ candidate.id }}">
+                                    <button type="submit" aria-label="{{ award_personal ? 'Stimme ändern auf' : 'Stimme abgeben für' }} {{ candidate.name_snapshot }}">{{ award_personal ? 'Stimme ändern' : 'Jetzt abstimmen' }}</button>
+                                </form>
+                            {% endif %}
+                        {% endif %}
+                    </section>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% if not award_final and (award_tab != 'winners' or award_candidates[0].votes is not defined) %}
+                <p class="rmd-awards-notice">Ergebnisse werden frühestens am {{ award.publish_at|date('d.m.Y') }} um {{ award.publish_at|date('H:i') }} Uhr veröffentlicht. Bei einer fmTV-Gala erscheint das Ergebnis nach der Enthüllung.</p>
+            {% elseif not award_final and not award_candidates[0].votes %}
+                <p class="rmd-awards-notice">Es wurden keine Stimmen abgegeben.</p>
+            {% endif %}
+        </article>
+        {% else %}
+            <p class="rmd-awards-notice">Für diese Auswahl gibt es keine Awards.</p>
+        {% endif %}
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

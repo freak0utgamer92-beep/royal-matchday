@@ -1,0 +1,37 @@
+{% set qs = mc_quick_stats|default({}) %}
+{% set rows = [
+	{'label':'Expected Goals (xG) lite','home':qs.xg_home|default('0,00'),'guest':qs.xg_guest|default('0,00'),'homeBar':qs.xg_home|default('0')|replace({',':'.'}),'guestBar':qs.xg_guest|default('0')|replace({',':'.'})},
+	{'label':'Ballbesitz','home':qs.possession_home|default(50) ~ '%','guest':qs.possession_guest|default(50) ~ '%','homeBar':qs.possession_home|default(50),'guestBar':qs.possession_guest|default(50)},
+	{'label':'Schüsse','home':qs.shots_home|default(0),'guest':qs.shots_guest|default(0),'homeBar':qs.shots_home|default(0),'guestBar':qs.shots_guest|default(0)},
+	{'label':'Torschüsse','home':qs.shots_on_target_home|default(0),'guest':qs.shots_on_target_guest|default(0),'homeBar':qs.shots_on_target_home|default(0),'guestBar':qs.shots_on_target_guest|default(0)},
+	{'label':'Großchancen','home':qs.chances_home|default(0),'guest':qs.chances_guest|default(0),'homeBar':qs.chances_home|default(0),'guestBar':qs.chances_guest|default(0)},
+	{'label':'Ecken','home':qs.corners_home|default(0),'guest':qs.corners_guest|default(0),'homeBar':qs.corners_home|default(0),'guestBar':qs.corners_guest|default(0)},
+	{'label':'Gelbe Karten','home':qs.yellow_cards_home|default(0),'guest':qs.yellow_cards_guest|default(0),'homeBar':qs.yellow_cards_home|default(0),'guestBar':qs.yellow_cards_guest|default(0)},
+	{'label':'Rote Karten','home':qs.red_cards_home|default(0),'guest':qs.red_cards_guest|default(0),'homeBar':qs.red_cards_home|default(0),'guestBar':qs.red_cards_guest|default(0)},
+	{'label':'Pässe angekommen','home':qs.pass_completed_home|default(0) ~ ' / ' ~ qs.pass_attempts_home|default(0),'guest':qs.pass_completed_guest|default(0) ~ ' / ' ~ qs.pass_attempts_guest|default(0),'homeBar':qs.pass_completed_home|default(0),'guestBar':qs.pass_completed_guest|default(0)},
+	{'label':'Passgenauigkeit','home':qs.passes_home|default(0) ~ '%','guest':qs.passes_guest|default(0) ~ '%','homeBar':qs.passes_home|default(0),'guestBar':qs.passes_guest|default(0)},
+	{'label':'Ballgewinne im Zweikampf','home':qs.duels_home|default(0),'guest':qs.duels_guest|default(0),'homeBar':qs.duels_home|default(0),'guestBar':qs.duels_guest|default(0)},
+	{'label':'Laufduelle gewonnen','home':qs.sprint_duels_home|default(0),'guest':qs.sprint_duels_guest|default(0),'homeBar':qs.sprint_duels_home|default(0),'guestBar':qs.sprint_duels_guest|default(0)},
+	{'label':'Dribblings erfolgreich','home':qs.dribbles_home|default(0),'guest':qs.dribbles_guest|default(0),'homeBar':qs.dribbles_home|default(0),'guestBar':qs.dribbles_guest|default(0)},
+	{'label':'Fouls','home':qs.fouls_home|default(0),'guest':qs.fouls_guest|default(0),'homeBar':qs.fouls_home|default(0),'guestBar':qs.fouls_guest|default(0)},
+	{'label':'Abseits','home':qs.offsides_home|default(0),'guest':qs.offsides_guest|default(0),'homeBar':qs.offsides_home|default(0),'guestBar':qs.offsides_guest|default(0)},
+	{'label':'Paraden','home':qs.saves_home|default(0),'guest':qs.saves_guest|default(0),'homeBar':qs.saves_home|default(0),'guestBar':qs.saves_guest|default(0)},
+	{'label':'Schussblocks','home':qs.blocks_home|default(0),'guest':qs.blocks_guest|default(0),'homeBar':qs.blocks_home|default(0),'guestBar':qs.blocks_guest|default(0)},
+	{'label':'Flanken / Hereingaben','home':qs.crosses_home|default(0),'guest':qs.crosses_guest|default(0),'homeBar':qs.crosses_home|default(0),'guestBar':qs.crosses_guest|default(0)},
+	{'label':'Freistöße','home':qs.free_kicks_home|default(0),'guest':qs.free_kicks_guest|default(0),'homeBar':qs.free_kicks_home|default(0),'guestBar':qs.free_kicks_guest|default(0)},
+	{'label':'Einwürfe','home':qs.throw_ins_home|default(0),'guest':qs.throw_ins_guest|default(0),'homeBar':qs.throw_ins_home|default(0),'guestBar':qs.throw_ins_guest|default(0)},
+	{'label':'Konter','home':qs.counterattacks_home|default(0),'guest':qs.counterattacks_guest|default(0),'homeBar':qs.counterattacks_home|default(0),'guestBar':qs.counterattacks_guest|default(0)},
+	{'label':'Angriffsszenen','home':qs.attacks_home|default(0),'guest':qs.attacks_guest|default(0),'homeBar':qs.attacks_home|default(0),'guestBar':qs.attacks_guest|default(0)}
+] %}
+<div class="matchstats-modern mc-unified-statistics">
+	<div class="ms-section">Spielstatistiken</div>
+	{% for row in rows %}
+		{% set total = row.homeBar + row.guestBar %}
+		{% set homePct = total > 0 ? (row.homeBar / total * 100)|round : 50 %}
+		<div class="ms-row{% if loop.index <= 6 %} ms-row--top{% endif %}">
+			<div class="ms-left-value">{{ row.home }}</div>
+			<div class="ms-mid"><div class="ms-vs">{{ row.label }}</div><div class="ms-dual"><div class="ms-fill-home" style="width:{{ homePct }}%"></div><div class="ms-fill-guest" style="width:{{ 100 - homePct }}%"></div></div></div>
+			<div class="ms-right-value">{{ row.guest }}</div>
+		</div>
+	{% endfor %}
+</div>

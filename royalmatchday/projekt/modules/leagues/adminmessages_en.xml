@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="category_league_navlabel">Football Leagues</message>
+
+	<message id="entity_league_prize_money">League Prize Money</message>
+	<message id="entity_league_prize_money_league_id">League</message>
+	<message id="entity_league_prize_money_rank">Rank</message>
+	<message id="entity_league_prize_money_amount">Prize money (€)</message>
+
+	<message id="entity_league_promote_target_league_id">Promotion: target league</message>
+	<message id="entity_league_promote_count">Promoted teams (count)</message>
+	<message id="entity_league_relegate_target_league_id">Relegation: target league</message>
+	<message id="entity_league_relegate_count">Relegated teams (count)</message>
+	<message id="entity_league_visibility_mode">League mode</message>
+	<message id="entity_league_league_level">League hierarchy / tier</message>
+	<message id="entity_league_simulation_depth">Simulation mode</message>
+	<message id="entity_league_national_cup_eligible">Enter national cup</message>
+	<message id="entity_league_international_eligible">Enter international competitions</message>
+	<message id="entity_league_public_transfer_access">Allow transfers with public clubs</message>
+	<message id="entity_league_background_promote_count">Extra: background promoted teams</message>
+	<message id="entity_league_background_relegate_count">Extra: background relegated teams</message>
+	<message id="entity_league_visibility_mode_active">Public league</message>
+	<message id="entity_league_visibility_mode_background">Background league</message>
+	<message id="entity_league_visibility_mode_disabled">Disabled</message>
+
+	<message id="league_prize_money_bulk_navlabel">League Prize Money</message>
+	<message id="league_prize_money_navlabel">League Prize Money</message>
+	<message id="league-prize-money-bulk_navlabel">League Prize Money</message>
+	<message id="sanctions_navlabel">Sanctions</message>
+	<message id="league_news_admin_navlabel">League news entries</message>
+	<message id="league_storyline_admin_navlabel">Dynamic storylines</message>
+	<message id="competition_auto_news_admin_navlabel">Auto previews/reviews</message>
+	<message id="license-fees_navlabel">License Fees Overview</message>
+	<message id="economy-report_navlabel">Economy &amp; Finance Report</message>
+	<message id="league_international_qualification_navlabel">International qualification</message>
+</messages>

@@ -1,0 +1,67 @@
+{% set ctx = env.getConfig("context_root") %}
+{% set rows = central.standings|default([]) %}
+
+<div class="lch-modern-table" role="table" aria-label="Komplette Tabelle">
+	<div class="lch-modern-table__head" role="row">
+		<span>#</span>
+		<span>Verein</span>
+		<span>Form</span>
+		<span>SP</span>
+		<span>S</span>
+		<span>U</span>
+		<span>N</span>
+		<span>Tore</span>
+		<span>TD</span>
+		<span>PKT</span>
+	</div>
+	{% for team in rows %}
+	{% set zone = team.row_zone|default('mid') %}
+	{% set accent = team.zone_accent|default('transparent') %}
+	<div class="lch-modern-table__row lch-modern-table__row--{{ zone|e('html_attr') }}" style="--zone-color: {{ accent|e('html_attr') }};" role="row">
+		<div class="lch-modern-rank" role="cell" title="{{ team.marker_label|default('')|e }}">
+			<span>{{ team.rank|default(loop.index) }}</span>
+			{% if team.zone_tag|default('')|length > 0 %}<small class="lch-modern-zone-tag lch-modern-zone-tag--{{ zone|e('html_attr') }}">{{ team.zone_tag|e }}</small>{% endif %}
+		</div>
+		<a class="lch-modern-team" role="cell" href="{{ env.getInternalUrl('team', 'id=' ~ team.id) }}" title="{{ team.name|default('Vereinsprofil')|e('html_attr') }} öffnen">
+			{% if team.bild|default('')|length > 0 %}
+			<img class="lch-modern-logo" src="{{ ctx }}/uploads/club/{{ team.bild|e('html_attr') }}" alt="">
+			{% else %}
+			<span class="lch-modern-logo lch-modern-logo--empty">{{ team.name|default('?')|slice(0,1) }}</span>
+			{% endif %}
+			<div class="lch-modern-team__text">
+				<strong>{{ team.name|default('') }}</strong>
+				{% if loop.first %}
+				<small>👑 Tabellenführer</small>
+				{% elseif team.manager_name|default('')|length > 0 %}
+				<small>{{ team.manager_name }}</small>
+				{% endif %}
+			</div>
+		</a>
+		<div class="lch-modern-form" role="cell">
+			{% for result in team.form_letters|default([])|slice(0,5) %}
+				{% if result == 'W' %}
+					{% set badge = 'S' %}
+				{% elseif result == 'D' %}
+					{% set badge = 'U' %}
+				{% else %}
+					{% set badge = 'N' %}
+				{% endif %}
+				<span class="lch-modern-form__badge is-{{ result|lower }}">{{ badge }}</span>
+			{% else %}
+				<span class="lch-modern-form__empty">—</span>
+			{% endfor %}
+		</div>
+		<div class="lch-modern-num" role="cell">{{ team.sa_spiele|default(0) }}</div>
+		<div class="lch-modern-num" role="cell">{{ team.sa_siege|default(0) }}</div>
+		<div class="lch-modern-num" role="cell">{{ team.sa_unentschieden|default(0) }}</div>
+		<div class="lch-modern-num" role="cell">{{ team.sa_niederlagen|default(0) }}</div>
+		<div class="lch-modern-goals" role="cell">⚽ {{ team.sa_tore|default(0) }}:{{ team.sa_gegentore|default(0) }}</div>
+		<div class="lch-modern-diff {% if team.goal_diff|default(0) > 0 %}is-positive{% elseif team.goal_diff|default(0) < 0 %}is-negative{% endif %}" role="cell">
+			{{ team.goal_diff_label|default(team.goal_diff|default(0)) }}
+		</div>
+		<div class="lch-modern-points" role="cell">{{ team.sa_punkte|default(0) }}</div>
+	</div>
+	{% else %}
+	<div class="lch-modern-empty">Für diese Liga ist noch keine Tabelle vorhanden.</div>
+	{% endfor %}
+</div>

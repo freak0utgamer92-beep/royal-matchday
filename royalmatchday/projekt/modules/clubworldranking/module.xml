@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="users" version="1.0.0" />
+		<dependency module="leagues" version="1.0.0" />
+		<dependency module="season" version="1.0.0" />
+	</dependencies>
+
+	<admin>
+		<adminpage id="club_world_ranking_admin" permissionrole="r_daten" navcategory="league" filename="club-world-ranking-admin" />
+	</admin>
+
+	<settings>
+		<setting id="club_world_ranking_enabled" category="game" type="boolean" default="1" />
+	</settings>
+
+	<pages>
+		<page
+			id="club-world-ranking"
+			template="club-world-ranking"
+			model="ClubWorldRankingModel"
+			navitem="true"
+			navweight="3.20"
+			parentItem="leagues"
+			role="user,guest"
+			navitemOnlyForConfigEnabled="club_world_ranking_enabled" />
+		<page
+			id="club-country-ranking"
+			template="club-country-ranking"
+			model="ClubCountryRankingModel"
+			navitem="true"
+			navweight="3.21"
+			parentItem="leagues"
+			role="user,guest"
+			navitemOnlyForConfigEnabled="club_world_ranking_enabled" />
+	</pages>
+
+</module>

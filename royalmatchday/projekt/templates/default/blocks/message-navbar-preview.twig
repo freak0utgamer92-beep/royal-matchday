@@ -1,0 +1,19 @@
+<div data-mail-preview-results data-unread="{{ mail_preview_unread }}">
+	{% for letter in mail_preview %}
+	<a class="rmd-mail-preview-item{% if not letter.seen %} unread{% endif %}" href="{{ env.getInternalUrl('messages','mid=' ~ letter.message_id) }}">
+		{% include 'blocks/mail-message-avatar.twig' with {letter:letter, className:'rmd-mail-preview-mark'} %}
+		<span class="rmd-mail-preview-item-copy">
+			<span class="rmd-mail-preview-line"><span>{{ letter.sender_name|e }}</span><time>{{ env.getFormattedDatetime(letter.date) }}</time></span>
+			<b>{{ letter.subject|default('Ohne Betreff')|e }}</b>
+			{% if letter.inbox_action_required %}<small class="rmd-mail-preview-action">Entscheidung erforderlich</small>{% endif %}
+			{% if letter.inbox_preview %}<small class="rmd-mail-preview-excerpt">{{ letter.inbox_preview|e }}</small>{% endif %}
+		</span>
+	</a>
+	{% else %}<p>{{ mail_preview_filter == 'action' ? 'Keine offenen Entscheidungen.' : (mail_preview_filter == 'all' ? 'Dein Posteingang ist leer.' : 'Keine ungelesenen Nachrichten.') }}</p>{% endfor %}
+	{% if mail_preview_unread %}
+	<form method="post" action="{{ env.getInternalActionUrl('update-mailbox','','messages') }}">
+		<input type="hidden" name="mailbox_csrf" value="{{ mail_preview_token }}">
+		<button type="submit" name="operation" value="read-all">Alle als gelesen markieren</button>
+	</form>
+	{% endif %}
+</div>

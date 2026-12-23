@@ -1,0 +1,68 @@
+{% if evolutionHistory|default([]) %}
+<section class="pp-card">
+	<h2>Spielerentwicklung</h2>
+	{% set recent = evolutionHistory|first %}
+	<p>Basisstärke {{ recent.current|strength }}
+		{% if recent.career_start is defined and recent.career_start is not null %} · Ausgangsstärke {{ recent.career_start|strength }} · Seit Beginn {{ ((recent.current|round(1)) - (recent.career_start|round(1)))|strength_delta }}{% endif %}
+		{% if recent.current_potential is defined %} · Potenzial {{ recent.current_potential|strength }}{% endif %}
+	</p>
+	{% set points = [] %}
+	{% for period in evolutionHistory|reverse %}
+		{% if loop.first %}{% set points = points|merge([{ label: 'Erste Erfassung', value: period.start }]) %}{% endif %}
+		{% for update in period.updates|default([]) %}
+			{% set points = points|merge([{ label: update.at|date('d.m.Y'), value: update.strength }]) %}
+		{% endfor %}
+	{% endfor %}
+	{% if points|length > 1 %}
+		<canvas width="640" height="180" style="width:100%;height:auto;max-width:640px" data-evolution-chart="{{ points|json_encode|e('html_attr') }}"
+			role="img" aria-label="Verlauf der veröffentlichten Basisstärke"></canvas>
+		<script src="{{ env.getConfig('context_root') }}/js/player-evolution-history.js?v=3.0.1" defer></script>
+	{% endif %}
+	{% for season in evolutionHistory %}
+	<details{% if loop.first %} open{% endif %}>
+		<summary>{{ season.label }} · {{ season.delta > 0 ? 'Positive Entwicklung' : (season.delta < 0 ? 'Rückentwicklung' : 'Stabil') }}</summary>
+		<dl>
+			<dt>Erste Erfassung am {{ season.from|date('d.m.Y') }}</dt><dd>{{ season.start|strength }}</dd>
+			<dt>Zuletzt erfasste Stärke</dt><dd>{{ season.current|strength }}</dd>
+			<dt>Seit erster Erfassung</dt><dd>{{ season.delta|strength_delta }}</dd>
+			{% if season.archived_at is defined %}
+			<dt>Beim Saisonabschluss erfasst</dt><dd>{{ season.archived_at|date('d.m.Y') }}</dd>
+			{% endif %}
+			{% if season.versus_previous is not null %}
+			<dt>Zur letzten erfassten Saison</dt><dd>{{ season.versus_previous|strength_delta }}</dd>
+			{% endif %}
+			<dt>Erfasste Pflichtspielminuten</dt><dd>Profis {{ season.minutes.pro|default(0) }} · Reserve {{ season.minutes.reserve|default(0) }} · Jugend {{ season.minutes.youth|default(0) }}</dd>
+			{% if season.average_performance is not null %}
+			<dt>Ø individuelle Wettkampfleistung</dt><dd>{{ season.average_performance }} / 100</dd>
+			{% endif %}
+			{% if season.injured_weeks is defined %}
+			<dt>Bei der Wochenprüfung verletzt</dt><dd>{{ season.injured_weeks }} Wochen</dd>
+			{% endif %}
+			{% if season.age_effect|default(0) != 0 %}
+			<dt>Altersbedingter Einfluss</dt><dd>{{ season.age_effect > 0 ? 'Natürliche Entwicklung' : 'Altersbedingter Abbau' }}</dd>
+			{% endif %}
+		</dl>
+		{% if season.updates|default([]) %}
+		<h3>Offizielle Entwicklungsupdates</h3>
+		<table class="table"><thead><tr><th>Update</th><th>Datum</th><th>Stärke</th></tr></thead><tbody>
+			{% for update in season.updates %}<tr><th scope="row">{{ update.label }}</th><td>{{ update.at|date('d.m.Y') }}</td><td>{{ update.strength|strength }}
+				{% if update.strength_before is defined %} ({{ ((update.strength|round(1)) - (update.strength_before|round(1)))|strength_delta }}){% endif %}
+				{% if update.potential|default(0) > 0 %} · Potenzial {{ update.potential|strength }}{% endif %}
+			</td></tr>{% endfor %}
+		</tbody></table>
+		{% elseif season.months %}
+		<h3>Monatsverlauf</h3>
+		<table class="table"><thead><tr><th>Monat</th><th>Stärke</th></tr></thead><tbody>
+			{% for month, value in season.months %}<tr><th scope="row">{{ (month ~ '-01')|date('m/Y') }}</th><td>{{ value|strength }}</td></tr>{% endfor %}
+		</tbody></table>
+		{% endif %}
+		{% if season.attributes %}
+		<h3>Attributveränderungen</h3>
+		<table class="table"><thead><tr><th>Attribut</th><th>Von</th><th>Auf</th><th>Änderung</th></tr></thead><tbody>
+			{% for attribute in season.attributes %}<tr><th scope="row">{{ attribute.label }}</th><td>{{ attribute.before }}</td><td>{{ attribute.after }}</td><td>{{ attribute.delta > 0 ? '+' : '' }}{{ attribute.delta }}</td></tr>{% endfor %}
+		</tbody></table>
+		{% endif %}
+	</details>
+	{% endfor %}
+</section>
+{% endif %}

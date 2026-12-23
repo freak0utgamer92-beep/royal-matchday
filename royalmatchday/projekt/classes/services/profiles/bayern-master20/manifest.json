@@ -1,0 +1,65 @@
+{
+  "id": "bayern-master20",
+  "team_id": 1,
+  "title": "FC Bayern · Masterkarte 2.0",
+  "regions": {
+    "stadium": {
+      "canonical_site_id": 5,
+      "revisions": [
+        98,
+        107
+      ]
+    },
+    "training": {
+      "canonical_site_id": 13,
+      "revisions": [
+        99
+      ]
+    },
+    "youth": {
+      "canonical_site_id": 14,
+      "revisions": [
+        62,
+        99
+      ]
+    }
+  },
+  "assets": {
+    "training": {
+      "name": "FC Bayern Säbener Str Luftbild.png",
+      "kind": "image",
+      "file": "training.php",
+      "width": 1672,
+      "height": 941,
+      "bytes": 3883730,
+      "sha256": "adec523a50aebaeece49bfb79647362f294c1b82b5d8c31e5d8e02269905d175"
+    },
+    "youth": {
+      "name": "FC Bayern Campus Luftbild.png",
+      "kind": "image",
+      "file": "youth.php",
+      "width": 1672,
+      "height": 941,
+      "bytes": 3538948,
+      "sha256": "e1bc5cc176b5090b48ded2e7d642e811f87c3bf8f1336e9cdeb640d102233cb1"
+    },
+    "overview": {
+      "name": "Vereinsgelände FC Bayern Übersicht.png",
+      "kind": "reference",
+      "file": "overview.php",
+      "width": 1672,
+      "height": 941,
+      "bytes": 3912628,
+      "sha256": "e21a9e1f48d78dd5dde53106884d1683febcb471538eb789817eacb18751e342"
+    },
+    "stadium_context": {
+      "name": "Allianz Arena Luftbild.png",
+      "kind": "reference",
+      "file": "stadium_context.php",
+      "width": 1672,
+      "height": 941,
+      "bytes": 4018198,
+      "sha256": "8e48a3890a3318eb9a63f250fe2e91aa6c68088b9e3f86c8a401989a2e9f2e1b"
+    }
+  }
+}

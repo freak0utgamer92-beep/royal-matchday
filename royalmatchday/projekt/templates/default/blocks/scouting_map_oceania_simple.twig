@@ -1,0 +1,70 @@
+{# OFC map with clickable flag pins. expects: env, i18n, countries, countryPoints, skin #}
+{# Blank_Map_Oceania.svg — pins placed on land (738×527 aspect) #}
+{% set available = countries|default([]) %}
+{% set pts = countryPoints|default({}) %}
+{% set pinCoords = {
+	'PapuaNeuguinea':[329,193],
+	'Salomonen':[417,197],
+	'Fidschi':[544,255],
+	'Tahiti':[666,221],
+	'Neuseeland':[530,414]
+} %}
+{% macro country_label(i18n, key) %}
+	{% if i18n.hasMessage("option_" ~ key) %}{{ i18n.getMessage("option_" ~ key) }}{% else %}{{ key }}{% endif %}
+{% endmacro %}
+{% import _self as m %}
+
+<svg class="scoutmap-svg scoutmap-ofc" viewBox="0 0 980 520" role="img" aria-label="Ozeanien Karte (Scouting)" xmlns="http://www.w3.org/2000/svg">
+	<rect x="0" y="0" width="980" height="520" rx="18" fill="#080808"/>
+	<image href="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Blank_Map_Oceania.svg/960px-Blank_Map_Oceania.svg.png"
+		x="154" y="20" width="673" height="480" preserveAspectRatio="xMidYMid meet" />
+
+	{% set imgX = 154 %}
+	{% set imgY = 20 %}
+	{% set imgW = 673 %}
+	{% set imgH = 480 %}
+	{% set minX = 18.0 %}
+	{% set maxX = 96.0 %}
+	{% set minY = 35.0 %}
+	{% set maxY = 84.0 %}
+
+	{% for country in available %}
+		{% if pinCoords[country] is defined or pts[country] is defined %}
+			{% if pinCoords[country] is defined %}
+				{% set x = pinCoords[country][0] %}
+				{% set y = pinCoords[country][1] %}
+			{% else %}
+				{% set px = pts[country][0] %}
+				{% set py = pts[country][1] %}
+				{% set nx = (px - minX) / (maxX - minX) %}
+				{% set ny = (py - minY) / (maxY - minY) %}
+				{% set x = imgX + (nx * imgW) %}
+				{% set y = imgY + (ny * imgH) %}
+			{% endif %}
+			{% set flag = skin.getImage("flags/players/" ~ country ~ ".png") %}
+			{% set label = m.country_label(i18n, country)|trim %}
+			{% set abbr = label|slice(0,2)|upper %}
+			<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=' ~ country ~ '&duration=' ~ scoutDuration) }}"
+			   class="scoutmap-pinlink" aria-label="{{ label }}">
+				<g class="scoutmap-pin" transform="translate({{ x }}, {{ y }})">
+					<title>{{ label }}</title>
+					<circle class="scoutmap-pin-ring" cx="0" cy="0" r="13"/>
+					<circle class="scoutmap-pin-core" cx="0" cy="0" r="11"/>
+					{% if flag %}
+						<clipPath id="clip_ofc_{{ country|replace({' ': '_'}) }}">
+							<circle cx="0" cy="0" r="9"/>
+						</clipPath>
+						<image href="{{ flag }}" x="-9" y="-9" width="18" height="18"
+							clip-path="url(#clip_ofc_{{ country|replace({' ': '_'}) }})" />
+					{% else %}
+						<text x="0" y="4" class="scoutmap-pin-fallback">{{ abbr }}</text>
+					{% endif %}
+				</g>
+			</a>
+		{% endif %}
+	{% endfor %}
+
+	<g class="scoutmap-text">
+		<text x="24" y="42" class="scoutmap-sub">Klicke auf eine Länderflagge, um den Scout zu senden.</text>
+	</g>
+</svg>

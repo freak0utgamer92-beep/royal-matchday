@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+
+    <message id="league-news_navlabel">League and cup news</message>
+    <message id="league-news-details_navlabel">League news article</message>
+    <message id="league-news-edit_navlabel">Write league news</message>
+    <message id="league_news_home_liga_title">League and cup news</message>
+    <message id="league_news_home_social_title">Social feed</message>
+    <message id="league_news_home_club_title">Club news</message>
+    <message id="league_news_home_soon">Coming soon …</message>
+    <message id="league_news_home_time_suffix"></message>
+    <message id="league_news_list_title">League news</message>
+    <message id="league_news_list_write">New article</message>
+    <message id="league_news_list_empty">No league news yet.</message>
+    <message id="league_news_select_league_intro">Please choose a league to view its official news.</message>
+    <message id="league_news_select_league_placeholder">— Select league —</message>
+    <message id="league_news_meta_author">League head: %s</message>
+    <message id="league_news_meta_competition">Competition: %s</message>
+    <message id="league_news_meta_phase">Matchday / phase: %s</message>
+    <message id="league_news_edit_title">Create or edit league news</message>
+    <message id="league_news_field_title">Title</message>
+    <message id="league_news_field_league">League</message>
+    <message id="league_news_field_category">Category</message>
+    <message id="league_news_field_phase">Matchday / phase (optional)</message>
+    <message id="league_news_field_phase_hint">e.g. “Matchday 5 preview” or “Matchday 5 review”</message>
+    <message id="league_news_editor_add_text">+ Text</message>
+    <message id="league_news_editor_add_team">+ Club</message>
+    <message id="league_news_editor_add_match">+ Match</message>
+    <message id="league_news_editor_add_list">+ List</message>
+    <message id="league_news_editor_add_div">+ Divider</message>
+    <message id="league_news_editor_remove">Remove</message>
+    <message id="league_news_block_text">Text</message>
+    <message id="league_news_block_team_row">Club row</message>
+    <message id="league_news_block_match">Match highlight</message>
+    <message id="league_news_block_list">List</message>
+    <message id="league_news_block_divider">Divider</message>
+    <message id="league_news_save">Save</message>
+    <message id="league_news_saved">League news has been saved.</message>
+    <message id="league_news_deleted">League news has been deleted.</message>
+    <message id="league_news_delete">Delete</message>
+    <message id="league_news_delete_confirm">Really delete this article?</message>
+    <message id="league_news_edit_action">Edit</message>
+    <message id="league_news_error_invalid_blocks">Could not read content. Please reload the page and try again.</message>
+    <message id="league_news_error_no_blocks">Please add at least one valid content block.</message>
+    <message id="league_news_cat_spieltag_vorschau">Matchday preview</message>
+    <message id="league_news_cat_spieltag_bericht">Matchday report</message>
+    <message id="league_news_cat_transfer_analyse">Transfer analysis</message>
+    <message id="league_news_cat_saison_analyse">Season analysis</message>
+    <message id="league_news_cat_sonder">Special notice</message>
+
+    <message id="league_news_standings_title">Table</message>
+    <message id="league_news_standings_caption_preview">Standings before matchday %d (finished league matches only).</message>
+    <message id="league_news_standings_caption_review">Standings after matchday %d.</message>
+    <message id="league_news_standings_col_rank">#</message>
+    <message id="league_news_standings_col_team">Club</message>
+    <message id="league_news_standings_col_played">P</message>
+    <message id="league_news_standings_col_w">W</message>
+    <message id="league_news_standings_col_d">D</message>
+    <message id="league_news_standings_col_l">L</message>
+    <message id="league_news_standings_col_goals">Goals</message>
+    <message id="league_news_standings_col_diff">GD</message>
+    <message id="league_news_standings_col_pts">Pts</message>
+
+    <message id="league_news_cup_draw_followup_heading">Draw</message>
+    <message id="league_news_cup_draw_followup_intro">Following the completed round, the draw was held for: %s. The pairings below are the newly scheduled fixtures (match results are still pending).</message>
+
+</messages>

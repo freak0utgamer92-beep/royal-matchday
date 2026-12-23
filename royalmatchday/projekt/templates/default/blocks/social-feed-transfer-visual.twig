@@ -1,0 +1,32 @@
+{% set state = post.visual_state|default('rumor') %}
+{% if post.visual_background_url|default('') and post.player_asset.id|default(0) > 0 and post.target_club_asset.id|default(0) > 0 and post.asset_validation_ok|default(false) %}
+<a class="sf-transfer-card sf-transfer-card--{{ state|e('html_attr') }} sf-transfer-card--tpl{{ post.visual_asset_variant|default(1) }}" href="{{ env.getInternalUrl('social-feed', 'post=' ~ post.id) }}" style="--sf-transfer-bg:url('{{ post.visual_background_url|e('html_attr') }}');--sf-source:{{ post.source_club_asset.primary_rgb|default('35, 87, 217')|e('html_attr') }};--sf-target:{{ post.target_club_asset.primary_rgb|default('35, 87, 217')|e('html_attr') }};">
+	<span class="sf-transfer-card__status">{% if state == 'confirmed' %}Transfer bestätigt{% elseif state == 'failed' %}Transfer gescheitert{% else %}Transfergerücht{% endif %}</span>
+	<span class="sf-transfer-card__club sf-transfer-card__club--source">
+		<span class="sf-club-ring">{% if post.source_club_asset.logo_url|default('') %}<img src="{{ post.source_club_asset.logo_url|e('html_attr') }}" alt="{{ post.source_club_asset.name|default('')|e('html_attr') }}">{% else %}<b>{{ post.source_club_asset.name|default('?')|slice(0,2)|upper|e }}</b>{% endif %}</span>
+		<small>{{ post.source_club_asset.name|default('Aktueller Verein')|e }}</small>
+	</span>
+	<span class="sf-transfer-card__player">
+		{% if post.player_asset.picture_url|default('') %}<img src="{{ post.player_asset.picture_url|e('html_attr') }}" alt="{{ post.player_asset.name|e('html_attr') }}">{% else %}<b>{{ post.player_asset.name|slice(0,2)|upper|e }}</b>{% endif %}
+		<strong>{{ post.player_asset.name|e }}</strong>
+		<small>{{ post.player_asset.position|default('')|e }}{% if post.player_asset.nation|default('') %} · {{ post.player_asset.nation|e }}{% endif %}</small>
+	</span>
+	<span class="sf-transfer-card__direction" aria-hidden="true">{% if state == 'failed' %}×{% else %}››{% endif %}</span>
+	<span class="sf-transfer-card__club sf-transfer-card__club--target">
+		<span class="sf-club-ring">{% if post.target_club_asset.logo_url|default('') %}<img src="{{ post.target_club_asset.logo_url|e('html_attr') }}" alt="{{ post.target_club_asset.name|default('')|e('html_attr') }}">{% else %}<b>{{ post.target_club_asset.name|default('?')|slice(0,2)|upper|e }}</b>{% endif %}</span>
+		<small>{{ post.target_club_asset.name|default('Möglicher Verein')|e }}</small>
+	</span>
+	<span class="sf-transfer-card__shade" aria-hidden="true"></span>
+</a>
+{% elseif post.visual_background_url|default('') %}
+<a class="sf-generic-card sf-generic-card--{{ state|e('html_attr') }} sf-generic-card--v{{ post.visual_variant|default(1) }} sf-generic-card--tpl{{ post.visual_asset_variant|default(1) }}" href="{{ env.getInternalUrl('social-feed', 'post=' ~ post.id) }}" style="--sf-generic-bg:url('{{ post.visual_background_url|e('html_attr') }}')">
+ <span class="sf-generic-card__shade"></span>
+ <b class="sf-generic-card__status">{% if state=='injury' %}UPDATE{% elseif state=='coach' %}TRAINER{% elseif state=='match-report' %}SPIELBERICHT{% elseif state=='analysis' %}ANALYSE{% elseif state=='column' %}KOLUMNE{% elseif state=='highlights' %}HIGHLIGHT{% else %}NEWS{% endif %}</b>
+ {% if post.player_asset.picture_url|default('') %}<img class="sf-generic-card__player" src="{{ post.player_asset.picture_url|e('html_attr') }}" alt="{{ post.player_asset.name|default('')|e('html_attr') }}">{% endif %}
+ <span class="sf-generic-card__clubs">
+  {% if post.source_club_asset.logo_url|default('') %}<span class="sf-generic-ring"><img src="{{ post.source_club_asset.logo_url|e('html_attr') }}" alt="{{ post.source_club_asset.name|default('')|e('html_attr') }}"></span>{% endif %}
+  {% if post.target_club_asset.logo_url|default('') %}<i>›</i><span class="sf-generic-ring"><img src="{{ post.target_club_asset.logo_url|e('html_attr') }}" alt="{{ post.target_club_asset.name|default('')|e('html_attr') }}"></span>{% endif %}
+ </span>
+ <strong class="sf-generic-card__caption">{% if post.player_asset.name|default('') %}{{ post.player_asset.name }}{% else %}{{ post.source_club_asset.name|default(post.verein_name)|default(env.getConfig('projectname')) }}{% endif %}</strong>
+</a>
+{% endif %}

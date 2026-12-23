@@ -1,0 +1,65 @@
+{% set ctx = env.getConfig('context_root') %}
+{% set f = alltimeFilters|default({}) %}
+{% set records = alltimeRecords|default({}) %}
+{% set pager = alltimePagination|default({}) %}
+
+<section class="at-records" aria-label="Historische Rekorde">
+	{% set recordItems = [
+		{'row':records.leader|default(null),'class':'is-gold','icon':'icon-trophy','label':'Rekordmeister der Ewigen Tabelle','value':records.leader.score|default(0)|number_format(0, ',', '.') ~ ' Punkte'},
+		{'row':records.most_goals|default(null),'class':'is-blue','icon':'icon-futbol','label':'Meiste Tore','value':records.most_goals.goals|default(0)|number_format(0, ',', '.') ~ ' Tore'},
+		{'row':records.best_average|default(null),'class':'is-gold','icon':'icon-signal','label':'Bester Punkteschnitt','value':records.best_average.points_average|default(0)|number_format(2, ',', '.') ~ ' Punkte/Spiel'},
+		{'row':records.most_matches|default(null),'class':'is-blue','icon':'icon-gamepad','label':'Meiste Spiele','value':records.most_matches.matches|default(0)|number_format(0, ',', '.') ~ ' Spiele'}
+	] %}
+	{% for item in recordItems %}
+	<article class="at-record {{ item.class }}">
+		<i class="{{ item.icon }} at-record__icon"></i>
+		<div class="at-record__copy"><span>{{ item.label }}</span>{% if item.row %}<strong>{{ item.row.name|e }}</strong><b>{{ item.value }}</b>{% else %}<strong>Noch keine Daten</strong><b>–</b>{% endif %}</div>
+		{% if item.row and item.row.picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ item.row.picture|e('html_attr') }}" alt="">{% endif %}
+	</article>
+	{% endfor %}
+</section>
+
+<section class="at-ranking">
+	<nav class="at-tabs" aria-label="Tabellenansicht">
+		<a href="{{ env.getInternalUrl('alltimetable', alltimeTypeLinks.classic) }}"{% if f.type == 'classic' %} class="is-active"{% endif %}>Klassisch</a>
+		<a href="{{ env.getInternalUrl('alltimetable', alltimeTypeLinks.average) }}"{% if f.type == 'average' %} class="is-active"{% endif %}>Punkteschnitt</a>
+		<a href="{{ env.getInternalUrl('alltimetable', alltimeTypeLinks.wins) }}"{% if f.type == 'wins' %} class="is-active"{% endif %}>Siege</a>
+		<a href="{{ env.getInternalUrl('alltimetable', alltimeTypeLinks.goals) }}"{% if f.type == 'goals' %} class="is-active"{% endif %}>Tore</a>
+		<a href="{{ env.getInternalUrl('alltimetable', alltimeTypeLinks.home) }}"{% if f.type == 'home' %} class="is-active"{% endif %}>Heimtabelle</a>
+		<a href="{{ env.getInternalUrl('alltimetable', alltimeTypeLinks.away) }}"{% if f.type == 'away' %} class="is-active"{% endif %}>Auswärtstabelle</a>
+		<span class="at-tabs__help"><i class="icon-info-sign"></i>{% if f.type == 'average' %} Mindestens {{ alltimeMinimumMatches }} Spiele{% elseif f.type == 'home' %} Nur Heimspiele{% elseif f.type == 'away' %} Nur Auswärtsspiele{% else %} Ligaübergreifend{% endif %}</span>
+	</nav>
+
+	<div class="at-table-wrap">
+		<table class="at-table">
+			<thead><tr><th>#</th><th>Verein</th><th>Land</th><th>Aktuelle Liga</th><th>Sp.</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Diff.</th><th>Punkte</th><th>Ø Pkt.</th></tr></thead>
+			<tbody>
+			{% for team in alltimeRows|default([]) %}
+			{% set cc = team.country_code|default('')|trim %}
+			{% if cc|length %}{% set flag = skin.getImage('flags/players/' ~ cc ~ '.png') %}{% else %}{% set flag = skin.getImage('flags/players/' ~ (team.country|default(''))|replace({' ':'','ä':'a','ö':'o','ü':'u','Ä':'A','Ö':'O','Ü':'U'}) ~ '.png') %}{% endif %}
+			<tr class="{% if team.display_rank <= 3 %}is-top is-top-{{ team.display_rank }}{% endif %}{% if team.status != 1 %} is-former{% endif %}">
+				<td><span class="at-rank">{% if team.display_rank == 1 %}<i>🥇</i>{% elseif team.display_rank == 2 %}<i>🥈</i>{% elseif team.display_rank == 3 %}<i>🥉</i>{% endif %}{{ team.display_rank }}</span></td>
+				<td><div class="at-club">{% if team.picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ team.picture|e('html_attr') }}" alt="">{% else %}<span>{{ team.name|slice(0,2)|upper|e }}</span>{% endif %}<div>{% if team.status == 1 %}<a href="{{ env.getInternalUrl('team', 'id=' ~ team.id) }}">{{ team.name|e }}</a>{% else %}<strong>{{ team.name|e }}</strong>{% endif %}<small>{% if team.status == 1 %}Aktiver Verein{% else %}Historischer Verein{% endif %}</small></div></div></td>
+				<td><span class="at-country">{% if team.country|default('')|length %}<img src="{{ flag }}" alt="">{{ team.country|e }}{% else %}–{% endif %}</span></td>
+				<td>{% if team.status == 1 and team.current_league|default('')|length %}<span class="at-league">{{ team.current_league|e }}</span>{% else %}<span class="at-historic">Historischer Verein</span>{% endif %}</td>
+				<td>{{ team.matches|number_format(0, ',', '.') }}</td><td>{{ team.wins|number_format(0, ',', '.') }}</td><td>{{ team.draws|number_format(0, ',', '.') }}</td><td>{{ team.defeats|number_format(0, ',', '.') }}</td>
+				<td class="at-nowrap">{{ team.goals|number_format(0, ',', '.') }} : {{ team.goals_received|number_format(0, ',', '.') }}</td><td class="{% if team.goals_diff > 0 %}is-positive{% elseif team.goals_diff < 0 %}is-negative{% endif %}">{% if team.goals_diff > 0 %}+{% endif %}{{ team.goals_diff|number_format(0, ',', '.') }}</td>
+				<td class="at-points">{{ team.score|number_format(0, ',', '.') }}</td><td>{{ team.points_average|number_format(2, ',', '.') }}</td>
+			</tr>
+			{% else %}<tr><td colspan="12" class="at-empty"><i class="icon-search"></i><b>Keine Vereine gefunden</b><span>Bitte ändere die gewählten Filter.</span></td></tr>{% endfor %}
+			</tbody>
+		</table>
+	</div>
+
+	{% if pager.pages|default(1) > 1 %}
+	<footer class="at-pager">
+		<span>Zeige {{ pager.from }} bis {{ pager.to }} von {{ pager.total }} Vereinen</span>
+		<nav>
+			{% if pager.page > 1 %}<a href="{{ env.getInternalUrl('alltimetable', pager.query ~ (pager.query|length ? '&' : '') ~ 'at_page=' ~ (pager.page - 1)) }}">‹</a>{% endif %}
+			{% for item in pager.items %}{% if item.gap|default(false) %}<span>…</span>{% else %}<a{% if item.active %} class="is-active"{% endif %} href="{{ env.getInternalUrl('alltimetable', pager.query ~ (pager.query|length ? '&' : '') ~ 'at_page=' ~ item.page) }}">{{ item.page }}</a>{% endif %}{% endfor %}
+			{% if pager.page < pager.pages %}<a href="{{ env.getInternalUrl('alltimetable', pager.query ~ (pager.query|length ? '&' : '') ~ 'at_page=' ~ (pager.page + 1)) }}">›</a>{% endif %}
+		</nav>
+		<span>Seite {{ pager.page }} von {{ pager.pages }}</span>
+	</footer>
+	{% endif %}
+</section>

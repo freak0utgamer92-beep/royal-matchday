@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="clubs" version="1.0.0" />
+		<dependency module="matches" version="1.0.0" />
+		<dependency module="office" version="1.0.0" />
+	</dependencies>
+
+	<admin>
+		<adminpage id="fan-ecosystem-admin" permissionrole="r_admin" navcategory="website" filename="fan-ecosystem-admin" />
+	</admin>
+
+	<actions>
+		<action id="manage-fan-center" controller="ManageFanCenterController" role="user"/>
+	</actions>
+
+	<pages>
+		<page
+			id="fan-ecosystem"
+			model="FanEcosystemModel"
+			template="fan_ecosystem"
+			navitem="true"
+			navweight="13"
+			parentItem="office"
+			role="user" />
+	</pages>
+
+	<plugins>
+		<eventlistener event="MatchCompletedEvent" class="FanEcosystemPlugin" method="onMatchCompleted" />
+	</plugins>
+
+</module>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+    
+  <admin>
+    <adminpage id="public-website" permissionrole="r_admin" navcategory="settings" filename="public-website"/> 
+	<adminpage id="imprint" permissionrole="r_admin" navcategory="settings" filename="imprint"/>
+	<adminpage id="frontend-navigation" permissionrole="r_admin" navcategory="settings" filename="frontend-navigation"/>
+	<adminpage id="rmd-community-awards" permissionrole="r_admin" navcategory="league" filename="rmd-community-awards"/>
+	<adminpage id="rmd-team-roles" permissionrole="r_admin" navcategory="settings" filename="rmd-team-roles"/>
+	<adminpage id="rmd-admin-calendar" permissionrole="r_admin" navcategory="settings" filename="rmd-admin-calendar"/>
+	<adminpage id="rmd-admin-notes" permissionrole="r_admin" navcategory="settings" filename="rmd-admin-notes"/>
+	<adminpage id="rmd-module-help" permissionrole="authenticated" navcategory="settings" filename="rmd-module-help" visible="false"/>
+	<adminpage id="rmd-data-quality" permissionrole="r_admin" navcategory="settings" filename="rmd-data-quality"/>
+	<adminpage id="rmd-team-tasks" permissionrole="r_admin" navcategory="settings" filename="rmd-team-tasks"/>
+	<adminpage id="rmd-team-reviews" permissionrole="r_admin" navcategory="settings" filename="rmd-team-reviews"/>
+	<adminpage id="rmd-season-execution" permissionrole="r_admin" navcategory="settings" filename="rmd-season-execution"/>
+	<adminpage id="rmd-test-season-center" permissionrole="r_admin" navcategory="league" filename="rmd-test-season-center"/>
+	<adminpage id="rmd-import-reviews" permissionrole="r_admin" navcategory="settings" filename="rmd-import-reviews"/>
+  </admin>
+  
+  <settings>
+      <setting id="rmd_project_name" category="frontend" type="text" default="Royal Matchday" />
+      <setting id="rmd_project_shortname" category="frontend" type="text" default="RMD" />
+      <setting id="project_logo" category="frontend" type="text" default="" />
+      <setting id="project_favicon" category="frontend" type="text" default="" />
+      <setting id="project_display_version" category="frontend" type="text" default="Beta 0.9.0" />
+      <setting id="discord_url" category="frontend" type="text" default="" />
+      <setting id="rmd_spotlight_official_news" category="frontend" type="boolean" default="1" />
+
+      <setting id="skin" category="frontend" type="text" default="DefaultBootstrapSkin" />
+      <setting id="entries_per_page" category="frontend" type="number" default="20" />
+      <setting id="head_code" category="frontend" type="textarea" />
+      <setting id="navigation_label_language" category="frontend" type="text" default="" />
+      <setting id="home_live_matches_max_per_category" category="frontend" type="number" default="50" />
+      <setting id="today_matches_refresh_ms" category="frontend" type="number" default="60000" />
+  </settings>
+  
+    <blocks>
+
+        <block
+            id="global-search"
+            template="global_search"
+            includepages="none"
+            area="custom"
+            weight="-10"
+            role="user,guest" />
+
+        <block
+            id="global-search-ajax"
+            template="global_search_json"
+            model="GlobalSearchAjaxModel"
+            includepages="none"
+            area="custom"
+            role="user,guest" />
+
+        <block
+            id="messagesblock"
+            template="messagesblock"
+            includepages="all"
+            area="custom"
+            weight="0"
+            role="user,guest" />
+        
+        <block
+            id="latest-results-summary"
+            template="results-list-smallblock"
+            model="LatestResultsBlockModel"
+            includepages="none"
+            area="custom"
+            weight="0"
+            role="user,guest" />
+
+        <block
+            id="home-club-matches"
+            template="home_club_matches_sidebar"
+            model="HomeClubMatchesBlockModel"
+            includepages="none"
+            area="custom"
+            weight="5"
+            role="user" />
+
+        <block
+            id="home-dashboard-sidebar"
+            template="home_dashboard_sidebar"
+            model="HomeDashboardSidebarBlockModel"
+            includepages="none"
+            area="custom"
+            weight="-20"
+            role="user" />
+
+        <block
+            id="home-today-matches"
+            template="home_today_matches"
+            model="HomeTodayMatchesModel"
+            includepages="home"
+            area="custom"
+            weight="1"
+            role="guest,user" />
+
+        <block
+            id="home-social-feed"
+            template="home_social_feed"
+            model="HomeSocialFeedModel"
+            includepages="home"
+            area="custom"
+            weight="2"
+            role="guest,user" />
+
+        <block
+            id="home-news-bottom"
+            template="home_news_bottom"
+            model="HomeNewsBottomModel"
+            includepages="home"
+            area="custom"
+            weight="3"
+            role="guest,user" />
+        
+    </blocks>
+    
+    <pages>
+        
+        <page
+            id="home"
+            navitem="true"
+            navweight="0"
+            template="home"
+            model="HomeDashboardModel"
+            role="guest,user">
+            <param id="week" type="number" required="false" min="-12" max="12" />
+            <css file="home-dashboard.css?v=25" />
+        </page>
+        
+        <page
+            id="imprint"
+            template="imprint"
+            model="ImprintModel"
+            role="user,guest" />
+
+        <page id="awards-center" model="CommunityAwardsModel" template="awards-center"
+            navitem="true" navweight="20" role="guest,user" />
+        <page id="team-center" model="TeamCenterModel" template="team-center" role="user" />
+    </pages>
+
+    <actions>
+        <action id="community-award-vote" controller="CommunityAwardVoteController" role="user">
+            <param id="award_id" type="number" required="true" min="1" max="2147483647" />
+            <param id="candidate_id" type="number" required="true" min="1" max="2147483647" />
+        </action>
+        <action id="team-center-complete-task" controller="TeamCenterCompleteTaskController" role="user">
+            <param id="task_id" type="number" required="true" min="1" max="2147483647" />
+        </action>
+        <action id="team-center-submit-import" controller="TeamCenterSubmitImportController" role="user">
+            <param id="task_id" type="number" required="true" min="1" max="2147483647" />
+        </action>
+        <action id="team-center-nominate-award" controller="TeamCenterNominateAwardController" role="user">
+            <param id="award_id" type="number" required="true" min="1" max="2147483647" />
+            <param id="subject_id" type="number" required="true" min="1" max="2147483647" />
+            <param id="club_id" type="number" required="true" min="0" max="2147483647" />
+        </action>
+        <action id="team-center-gala-date" controller="TeamCenterGalaDateController" role="user">
+            <param id="ceremony_id" type="number" required="true" min="1" max="2147483647" />
+        </action>
+        <action id="team-center-vote-review" controller="TeamCenterVoteReviewController" role="user">
+            <param id="review_id" type="number" required="true" min="1" max="2147483647" />
+        </action>
+        <action id="team-center-submit-editorial" controller="TeamCenterSubmitEditorialController" role="user">
+            <param id="review_id" type="number" required="true" min="1" max="2147483647" />
+        </action>
+    </actions>
+  
+</module>

@@ -1,0 +1,160 @@
+{% extends "views/help-center-shell.twig" %}
+{% import "macros/help-center.twig" as ui %}
+{% set hc_active = hc_view == 'contact' ? 'create' : hc_view %}
+{% block hc_title %}{{ hc_view == 'contact' ? 'Kontakt zu Royal Matchday' : 'RMD Help Center' }}{% endblock %}
+{% block hc_subtitle %}{{ hc_view == 'contact' ? 'Du benötigst keinen Spielaccount, um uns zu kontaktieren.' : 'Deine zentrale Anlaufstelle rund um Royal Matchday.' }}{% endblock %}
+{% block hc_body %}
+ {% set action = env.getInternalActionUrl('support-help','view=' ~ hc_view,'help-center') %}
+ {% set contact = env.getInternalUrl('help-center','view=contact') %}
+ {% set create = hc_user ? env.getInternalUrl('support-ticket-create') : contact %}
+ {% if hc_view == 'overview' %}
+  {% set links = [
+   ['Meine Anfragen','Tickets, Antworten und Bearbeitungsstand','icon-inbox',env.getInternalUrl('support-tickets')],
+   ['Kontakt aufnehmen','Ein neues Anliegen einreichen','icon-envelope',create],
+   ['Wissensdatenbank','Anleitungen und Spielmechaniken','icon-book',env.getInternalUrl('help-center','view=knowledge')],
+   ['Systemstatus','Bekannte Störungen und ihre Bearbeitung','icon-signal',env.getInternalUrl('help-center','view=status')],
+   ['Ideen & Feedback','Royal Matchday mitgestalten','icon-lightbulb',env.getInternalUrl('help-center','view=ideas')],
+   ['RMD Support-Assistent','Passende Hilfe zu Spielfunktionen','icon-comments',env.getInternalUrl('help-center','view=assistant')]
+  ] %}
+  <div class="hc-tiles">
+  {% for item in links %}{% if hc_user or not loop.first %}
+   <a class="hc-tile" href="{{ item[3] }}"><i class="{{ item[2] }}" aria-hidden="true"></i><span><strong>{{ item[0] }}</strong><small>{{ item[1] }}</small></span><i class="icon-angle-right" aria-hidden="true"></i></a>
+  {% endif %}{% endfor %}
+  </div>
+  {% include 'blocks/help-center-incidents.twig' %}
+  <div class="hc-columns">
+   {% if hc_user %}
+    {% set recent %}
+    {% for row in hc_recent %}<a class="hc-row" href="{{ env.getInternalUrl('support-ticket-detail','id=' ~ row.id) }}"><span><small>RMD-{{ row.id }}</small><strong>{{ row.title }}</strong></span><span class="hc-tag {{ row.status }}">{{ i18n.getMessage('support_ticket_status_' ~ row.status) }}</span></a>
+    {% else %}<p>Du hast noch keine Anfragen.</p><a href="{{ create }}">Neue Anfrage erstellen</a>{% endfor %}
+    {% endset %}
+    {{ ui.card('Letzte Aktivitäten','icon-time',recent) }}
+   {% endif %}
+   {% set team %}<p>Royal Matchday ist ein Community-Projekt. Die Bearbeitungsdauer richtet sich nach dem Umfang und der Dringlichkeit deines Anliegens.</p><p>Du wirst benachrichtigt, sobald eine Antwort vorliegt.</p>{% endset %}
+   {{ ui.card('Das RMD-Team ist für dich da','icon-headphones',team) }}
+  </div>
+ {% elseif hc_view == 'contact' %}
+  {% include 'blocks/help-center-incidents.twig' %}
+  <div class="hc-contact-grid">
+   {% set intro %}<p>Wir helfen bei Fragen zum Projekt, beim Einstieg und bei Problemen mit dem Account.</p><ul><li>Allgemeine Anfragen, Kooperationen und Feedback</li><li>Vertrauliche Bearbeitung durch das zuständige Team</li><li>Kontakt auch ohne Registrierung</li></ul><a href="{{ env.getInternalUrl('help-center','view=renew') }}">Zugang zu einer bestehenden Anfrage anfordern</a>{% endset %}
+   {{ ui.card('Dein direkter Kontakt zum RMD-Team','icon-envelope',intro) }}
+   <form class="hc-card hc-form" action="{{ action }}" method="post" enctype="multipart/form-data">
+    <h2>Deine Anfrage</h2><div class="hc-body">
+    {{ ui.hidden(hc_csrf,'submit') }}<input type="hidden" name="help_form" value="{{ hc_form }}">
+    <div class="hc-pair"><label>Name (optional)<input name="sender" maxlength="100" autocomplete="name"></label>
+    <label>E-Mail-Adresse<input required name="email" type="email" maxlength="254" autocomplete="email"></label></div>
+    <label>Art der Anfrage<select name="kind" required><option value="">Kategorie wählen</option>{% for key,label in hc_categories %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+    <label>Betreff<input name="subject" required minlength="3" maxlength="180"></label>
+    <label>Deine Nachricht<textarea name="body" required minlength="10" maxlength="8000" rows="6"></textarea></label>
+    <label class="hc-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <label class="hc-upload">Datei anhängen (optional) <small>JPG, PNG, WebP oder PDF · {{ hc_attachment_limit }} MB</small><input type="file" name="attachment" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+    <label class="hc-check"><input type="checkbox" name="privacy" value="1" required><span>Ich habe {% if env.getConfig('privacypolicy_url') %}<a href="{{ env.getConfig('privacypolicy_url') }}">die Datenschutzhinweise</a>{% else %}den Hinweis zur Datenverarbeitung{% endif %} zur Kenntnis genommen. Die E-Mail-Adresse dient zur Bestätigung und Bearbeitung deiner Anfrage.</span></label>
+    <button class="hc-button">Anfrage absenden</button>
+    </div>
+   </form>
+  </div>
+ {% elseif hc_view in ['sent','renewed'] %}
+  {% set message %}<p>{{ hc_view == 'sent' ? 'Wir haben dir einen Bestätigungslink gesendet. Sobald du deine Adresse bestätigst, erhält das Team deine Anfrage.' : 'Wenn Referenz und E-Mail-Adresse übereinstimmen, erhältst du einen neuen Zugangslink.' }}</p>{% endset %}
+  {{ ui.card(hc_view == 'sent' ? 'Schau in dein E-Mail-Postfach' : 'Zugangslink angefordert','icon-envelope',message) }}
+ {% elseif hc_view in ['verify','access','renew'] %}
+  <form class="hc-card hc-form" method="post" action="{{ env.getInternalActionUrl('support-help','','help-center') }}">
+   <h2>{{ hc_view == 'verify' ? 'E-Mail-Adresse bestätigen' : 'Zugang zur Anfrage' }}</h2>
+   <div class="hc-body">{{ ui.hidden(hc_csrf,hc_view) }}
+   {% if hc_view == 'renew' %}
+    <label>Referenznummer (Ziffern hinter RMD-)<input type="number" min="1" name="ticket" required></label>
+    <label>E-Mail-Adresse<input type="email" name="email" required maxlength="254"></label>
+    <button class="hc-button">Zugangslink anfordern</button>
+   {% elseif hc_token %}
+    <input type="hidden" name="token" value="{{ hc_token }}">
+    <button class="hc-button">{{ hc_view == 'verify' ? 'Adresse bestätigen' : 'Anfrage öffnen' }}</button>
+   {% else %}<a href="{{ env.getInternalUrl('help-center','view=renew') }}">Neuen Zugangslink anfordern</a>{% endif %}
+   </div>
+  </form>
+ {% elseif hc_view == 'guest' %}
+  {% if hc_ticket %}
+   {% if hc_received %}<p class="hc-notice"><i class="icon-ok" aria-hidden="true"></i> Deine Anfrage ist eingegangen.</p>{% endif %}
+   <section class="hc-card">
+    <h2>RMD-{{ hc_ticket.id }} · {{ hc_ticket.title }}</h2>
+    <div class="hc-body"><p class="hc-muted">Eingegangen am {{ hc_ticket.created_at|date('d.m.Y · H:i') }} · {{ i18n.getMessage('support_ticket_status_' ~ hc_ticket.status) }}</p>
+    {% for msg in hc_messages %}
+     <article class="hc-message {{ msg.is_staff ? 'hc-staff' : '' }}"><header><strong>{{ msg.is_staff ? 'RMD Support' : 'Du' }}</strong><time>{{ msg.created_at|date('d.m.Y · H:i') }}</time></header><p>{{ msg.body }}</p>{{ ui.files(hc_files,env,hc_ticket.id,msg.id) }}</article>
+    {% endfor %}
+    {% if hc_ticket.status not in ['geschlossen','abgelehnt'] %}
+     <form class="hc-form" action="{{ action }}" method="post" enctype="multipart/form-data">{{ ui.hidden(hc_csrf,'guest_reply') }}
+      <label>Deine Antwort<textarea name="body" required minlength="2" maxlength="8000" rows="4"></textarea></label>
+      <label class="hc-upload">Anhang (optional)<input type="file" name="attachment" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+      <button class="hc-button">Antwort senden</button>
+     </form>
+    {% endif %}
+    </div>
+   </section>
+  {% else %}<p class="hc-notice">Öffne deinen Zugangslink aus der E-Mail. <a href="{{ env.getInternalUrl('help-center','view=renew') }}">Neuen Link anfordern</a></p>{% endif %}
+ {% elseif hc_view in ['knowledge','assistant'] %}
+  {% if hc_view == 'assistant' %}{% include 'blocks/help-center-incidents.twig' %}{% endif %}
+  <section class="hc-card"><h2>{{ hc_view == 'assistant' ? 'RMD Support-Assistent' : 'Wissensdatenbank' }}</h2>
+   <div class="hc-body">
+    <form class="hc-search" method="get"><input type="hidden" name="page" value="help-center"><input type="hidden" name="view" value="{{ hc_view }}">
+     <label>{{ hc_view == 'assistant' ? 'Deine Frage oder ein Stichwort' : 'Artikel suchen' }}<input type="search" name="q" value="{{ hc_search }}" maxlength="100"></label>
+     {% if hc_view == 'assistant' %}
+      <label>Betroffener Bereich<select name="topic"><option value="">Alle Bereiche</option>{% for topic in hc_topics %}<option{% if topic == hc_topic %} selected{% endif %}>{{ topic }}</option>{% endfor %}</select></label>
+     {% endif %}
+     <button class="hc-button">Suchen</button>
+    </form>
+    {% if hc_view == 'knowledge' %}
+    <div class="hc-chip-list">{% for topic in hc_topics %}<a href="{{ env.getInternalUrl('help-center','view=knowledge&topic=' ~ topic|url_encode) }}"{% if topic == hc_topic %} aria-current="true"{% endif %}>{{ topic }}</a>{% endfor %}</div>
+    {% endif %}
+    {% for article in hc_articles %}
+     <details class="hc-article"><summary>{{ article.title }}</summary><p class="hc-muted">{{ article.topic }} · aktualisiert {{ article.updated_at|date('d.m.Y') }}</p><p>{{ article.body }}</p></details>
+    {% else %}
+     <p>{{ hc_view == 'assistant' and not hc_search ? 'Der Assistent durchsucht veröffentlichte Hilfeartikel.' : 'Für diese Auswahl gibt es keine veröffentlichten Artikel.' }}</p>
+     <a class="hc-button hc-secondary" href="{{ create }}">Anfrage erstellen</a>
+    {% endfor %}
+    {% if hc_view == 'assistant' %}
+     <p>Du kannst auch den Support-Chat öffnen.</p>{% include 'blocks/supportbot-widget.twig' %}
+    {% endif %}
+   </div>
+  </section>
+ {% elseif hc_view == 'status' %}
+  <section class="hc-card"><h2>Systemkomponenten</h2><div class="hc-body">
+   {% for component in hc_components %}
+    {% set latest = (hc_incidents|filter(row => row.component == component)|first) %}
+    <div class="hc-row"><strong>{{ component }}</strong><span class="hc-tag {{ latest.status|default('') }}">{{ hc_statuses[latest.status|default('')]|default('Kein veröffentlichter Status') }}</span></div>
+   {% endfor %}</div>
+  </section>
+  <section class="hc-card"><h2>Veröffentlichte Meldungen</h2><div class="hc-body">
+   {% for row in hc_incidents %}
+    <article class="hc-article"><h3>{{ row.title }}</h3><p class="hc-muted">{{ row.component }} · {{ hc_statuses[row.status]|default(row.status) }} · {{ row.updated_at|date('d.m.Y H:i') }}</p><p>{{ row.body }}</p>
+    {% if hc_user and row.status in ['degraded','outage','monitoring'] %}
+     <form method="post" action="{{ action }}">{{ ui.hidden(hc_csrf,'subscribe') }}<input type="hidden" name="subject_id" value="{{ row.id }}">
+      {% if row.subscribed|default(false) %}<input type="hidden" name="remove" value="1"><button class="hc-button hc-secondary">Updates abbestellen</button>{% else %}<button class="hc-button hc-secondary">Updates abonnieren</button>{% endif %}
+     </form>
+    {% endif %}
+    </article>
+   {% else %}<p>Es sind derzeit keine Störungsmeldungen veröffentlicht.</p>{% endfor %}
+  </div></section>
+ {% elseif hc_view == 'ideas' %}
+  <div class="hc-columns">
+   <section class="hc-card"><h2>Community-Ideen</h2><div class="hc-body">
+    {% for idea in hc_ideas %}
+     <article class="hc-article"><h3>{{ idea.title }}</h3><p class="hc-muted">{{ hc_idea_statuses[idea.status] }} · {{ idea.votes }} {{ idea.votes == 1 ? 'Stimme' : 'Stimmen' }} · {{ idea.created_at|date('d.m.Y') }}</p><p>{{ idea.body }}</p>
+     {% if hc_user %}<form method="post" action="{{ action }}">{{ ui.hidden(hc_csrf,'vote') }}<input type="hidden" name="subject_id" value="{{ idea.id }}">
+      {% if idea.voted %}<input type="hidden" name="remove" value="1">{% endif %}
+      <button class="hc-button hc-secondary">{{ idea.voted ? 'Stimme zurückziehen' : 'Abstimmen' }}</button>
+     </form>{% endif %}</article>
+    {% else %}<p>Es gibt noch keine freigegebenen Ideen.</p>{% endfor %}
+   </div></section>
+   {% if hc_user %}
+    <div><form class="hc-card hc-form" method="post" action="{{ action }}"><h2>Idee einreichen</h2><div class="hc-body">{{ ui.hidden(hc_csrf,'idea') }}
+    <label>Titel<input name="subject" required minlength="3" maxlength="180"></label>
+    <label>Vorschlag<textarea name="body" rows="5" required minlength="10" maxlength="8000"></textarea></label>
+    <label class="hc-check"><input type="checkbox" name="public_idea" value="1"><span>Die Idee darf nach Moderation veröffentlicht werden.</span></label>
+    <button class="hc-button">Vorschlag senden</button></div></form>
+    {% if hc_own_ideas %}<section class="hc-card"><h2>Meine eingereichten Community-Ideen</h2><div class="hc-body">
+     {% for idea in hc_own_ideas %}<a class="hc-row" href="{{ env.getInternalUrl('support-ticket-detail','id=' ~ idea.ticket_id) }}"><strong>{{ idea.title }}</strong><span>{{ idea.approved ? hc_idea_statuses[idea.status] : 'Wartet auf Freigabe' }}</span></a>{% endfor %}
+    </div></section>{% endif %}
+    </div>
+   {% endif %}
+  </div>
+ {% endif %}
+{% endblock %}
+

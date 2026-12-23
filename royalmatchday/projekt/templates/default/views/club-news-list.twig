@@ -1,0 +1,53 @@
+{% extends 'layoutwithoutsidebar.twig' %}
+{% block page_title %}Vereinsnews{% endblock %}
+{% block page_container_class %}{{ " rmd-media-container rmd-cn-container" }}{% endblock %}
+{% block page_head_assets %}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-club-news.css?v=2"><link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/royal-media.css?v=5">{% endblock %}
+{% block page_content %}
+<div class="royal-media royal-media--embedded">
+{% include 'views/royal-media-header.twig' with {media_section:'clubnews', media_discover:false} %}
+<div class="rm-embedded-content">
+
+{% set base = 'team=' ~ cn_list_verein_id %}
+{% set filters = base ~ (cn_list_category ? '&cat=' ~ cn_list_category : '') ~ (cn_list_drafts ? '&drafts=1' : '') %}
+<main class="rmd-cn-list">
+    <header class="rmd-cn-list-head">
+        {% if cn_list_club.logo_url %}<img src="{{ cn_list_club.logo_url }}" alt="">{% endif %}
+        <div><h1>Vereinsnews</h1><p>{{ cn_list_club.team_name }}</p></div>
+        {% if cn_can_write %}<a class="rmd-cn-primary" href="{{ env.getInternalUrl('club-news-edit',base) }}">Vereinsnews erstellen</a>{% endif %}
+    </header>
+    <div class="rmd-cn-filter">
+        <a href="{{ env.getInternalUrl('club-news-list',base) }}"{% if not cn_list_drafts and not cn_list_category %} aria-current="page"{% endif %}>Veröffentlicht</a>
+        {% if cn_can_write %}<a href="{{ env.getInternalUrl('club-news-list',base ~ '&drafts=1') }}"{% if cn_list_drafts %} aria-current="page"{% endif %}>Entwürfe</a>{% endif %}
+        {% if not cn_list_drafts %}{% for cat in cn_categories %}
+            <a href="{{ env.getInternalUrl('club-news-list',base ~ '&cat=' ~ cat) }}"{% if cn_list_category==cat %} aria-current="page"{% endif %}>{{ i18n.getMessage('club_news_cat_' ~ cat) }}</a>
+        {% endfor %}{% endif %}
+    </div>
+    <div class="rmd-cn-news-grid">
+        {% for item in cn_news_list %}
+            {% set read = env.getInternalUrl('club-news-details','id=' ~ item.id) %}
+            {% set edit = env.getInternalUrl('club-news-edit',base ~ '&newsid=' ~ item.id) %}
+            <article>
+                {% if item.hero_image %}<a href="{{ cn_list_drafts ? edit : read }}"><img class="rmd-cn-news-cover" src="{{ item.hero_image }}" alt="" loading="lazy"></a>{% endif %}
+                <div class="rmd-cn-news-copy">
+                    <div class="rmd-cn-news-meta">{% if cn_list_club.logo_url %}<img src="{{ cn_list_club.logo_url }}" alt="" loading="lazy">{% endif %}<span>{{ cn_list_club.team_name }}{% if item.author_nick %} · {{ item.author_nick }}{% endif %}</span><small>{{ item.date_formatted }}</small></div>
+                    <h2><a href="{{ cn_list_drafts ? edit : read }}">{{ item.title }}</a></h2>
+                    {% if item.excerpt %}<p>{{ item.excerpt|slice(0,200) }}{% if item.excerpt|length > 200 %}…{% endif %}</p>{% endif %}
+                    {% if cn_can_write %}<a href="{{ edit }}">Bearbeiten</a>
+                    {% if cn_list_drafts %}<form method="post" action="{{ env.getInternalUrl('club-news-list',base) }}" onsubmit="return confirm('Entwurf löschen?')">
+                        <input type="hidden" name="action" value="delete-club-news"><input type="hidden" name="news_id" value="{{ item.id }}">
+                        <input type="hidden" name="club_news_csrf" value="{{ cn_csrf }}"><button type="submit">Löschen</button>
+                    </form>{% endif %}{% endif %}
+                </div>
+            </article>
+        {% else %}<p>{{ cn_list_drafts ? 'Keine Entwürfe vorhanden.' : 'Keine veröffentlichten Vereinsnews vorhanden.' }}</p>{% endfor %}
+    </div>
+    {% if cn_list_total_pages > 1 %}
+        <nav class="rmd-cn-filter" aria-label="Seitennavigation">
+            {% if cn_list_page>1 %}<a href="{{ env.getInternalUrl('club-news-list',filters ~ '&p=' ~ (cn_list_page-1)) }}">Zurück</a>{% endif %}
+            <span>Seite {{ cn_list_page }} von {{ cn_list_total_pages }}</span>
+            {% if cn_list_page<cn_list_total_pages %}<a href="{{ env.getInternalUrl('club-news-list',filters ~ '&p=' ~ (cn_list_page+1)) }}">Weiter</a>{% endif %}
+        </nav>
+    {% endif %}
+</main>
+</div></div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% import "macros/playerlists.twig" as playerlists %}
+{% import "macros/match_pitch_report.twig" as pitch %}
+
+{# Spielfeld immer anzeigen — auch ohne Spielerzeilen (z. B. keine Aufstellung / nicht berechnet) #}
+{# Für Spielfeld und Detailansicht dieselbe echte Matchbank verwenden.
+   Die Formations-Tabelle kann unvollständig oder älter sein und führte sonst
+   zu abweichenden Ersatzspielern. #}
+{{ pitch.matchPitchVisual(match, home_pitch_nodes|default([]), guest_pitch_nodes|default([]), home_bench_players|default([]), guest_bench_players|default([]), home_formation_label|default(''), guest_formation_label|default(''), home_substitution_timeline|default([]), guest_substitution_timeline|default([]), home_lineup_summary|default({}), guest_lineup_summary|default({})) }}
+
+{% if all_players_stats_blocks|default([])|length > 0 %}
+{{ pitch.matchPitchSharedStatsDumps(match, all_players_stats_blocks) }}
+{{ pitch.matchPitchPlayerModal() }}
+{% endif %}
+
+{% set hasTableData = (home_players|default([])|length > 0) or (guest_players|default([])|length > 0)
+	or (home_bench_players|default([])|length > 0) or (guest_bench_players|default([])|length > 0) %}
+
+{{ pitch.matchPitchDetailComparison(match, home_players|default([]), home_bench_players|default([]), home_formation_label|default(''), home_lineup_summary|default({}), home_substitution_timeline|default([]), 'home', guest_players|default([]), guest_bench_players|default([]), guest_formation_label|default(''), guest_lineup_summary|default({}), guest_substitution_timeline|default([]), 'guest', hasTableData) }}

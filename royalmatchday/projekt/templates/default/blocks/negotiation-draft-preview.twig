@@ -1,0 +1,24 @@
+<section class="tn-card tn-draft-preview" id="tn-draft-title-panel" aria-labelledby="tn-draft-title" hidden data-tn-preview>
+  <h2 class="tn-head" id="tn-draft-title">Dokumentenvorschau</h2>
+  <div class="tn-document-sheet">
+    <div class="tn-document-brand"><img src="{{ctx}}/img/royal-matchday-logo.png" alt="Royal Matchday"> <small>Virtuelles Spieldokument</small></div>
+    <button type="button" class="tn-enlarge" data-tn-expand="tn-draft-title-panel">Vorschau vergrößern</button>
+    <h3>{{ step == 3 ? 'Spielervertrag' : (offer_mode == 'loan' ? 'Leihvereinbarung' : 'Transfervereinbarung') }}</h3>
+    <p class="tn-document-state">Entwurf{% if o %} · Vorgang {{o.id}}{% endif %}</p>
+    <div class="tn-document-parties">
+      {% if step == 3 and buyer.bild|default('') %}<img src="{{ctx}}/uploads/club/{{buyer.bild}}" alt="">{% elseif step != 3 and seller.bild|default('') %}<img src="{{ctx}}/uploads/club/{{seller.bild}}" alt="">{% endif %}
+      <span>{{ step == 3 ? buyer.name : seller.name ~ ' → ' ~ buyer.name }}</span>
+      {% if step == 3 and player.player_picture|default('') %}<img src="{{ctx}}/uploads/player/{{player.player_picture}}" alt="">{% elseif buyer.bild|default('') %}<img src="{{ctx}}/uploads/club/{{buyer.bild}}" alt="">{% endif %}
+    </div>
+    <dl><dt>Spieler</dt><dd>{{pname}}</dd>
+      {% if step == 3 %}<dt>Vertragsbeginn</dt><dd>{{negotiation_terms.buy_obligation_enabled|default(false) ? 'Bei Vollzug der Kaufpflicht' : 'Mit dem Wechsel'}}</dd>{% endif %}
+    </dl>
+    <dl data-tn-draft-fields></dl>
+    <div class="tn-signatures"><span>{{step == 3 ? buyer.name : seller.name}}<br><small>Bestätigung ausstehend</small></span><span>{{step == 3 ? pname : buyer.name}}<br><small>Bestätigung ausstehend</small></span></div>
+  </div>
+  <div class="tn-draft-finance" data-tn-draft-finance>
+    <h3>Finanzielle Auswirkungen</h3>
+    <dl data-tn-costs></dl>
+    <div data-tn-payment-plan></div>
+  </div>
+</section>

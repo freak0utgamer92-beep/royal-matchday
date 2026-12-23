@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="settings_tab_stadium">Stadien</message>
+    <message id="settings_label_stadium_max_side">Max. Nebentribüne</message>
+	<message id="settings_label_stadium_max_side_help">Maximale Anzahl an Plätze auf den Nebentribünen.</message>
+	
+	<message id="settings_label_stadium_max_grand">Max. Haupttribüne</message>
+	<message id="settings_label_stadium_max_grand_help">Maximale Anzahl an Plätze auf der Haupttribüne.</message>
+
+	<message id="settings_label_stadium_max_vip">Max. VIP Logen</message>
+	<message id="settings_label_stadium_max_vip_help">Maximale Anzahl an VIP-Logen.</message>
+	
+	<message id="settings_label_stadium_cost_standing">Ausbaukosten Stehplatz Nebentribüne</message>
+	<message id="settings_label_stadium_cost_standing_help">pro Platz. Diese Kosten werden zu den individuellen Preisen der unterschiedlichen Bauträger addiert.</message>
+	<message id="settings_label_stadium_cost_seats">Ausbaukosten Sitzplatz Nebentribüne</message>
+	<message id="settings_label_stadium_cost_seats_help">pro Platz</message>
+	<message id="settings_label_stadium_cost_standing_grand">Ausbaukosten Stehplatz Haupttribüne</message>
+	<message id="settings_label_stadium_cost_standing_grand_help">pro Platz</message>
+	<message id="settings_label_stadium_cost_seats_grand">Ausbaukosten Sitzplatz Haupttribüne</message>
+	<message id="settings_label_stadium_cost_seats_grand_help">pro Platz</message>
+	<message id="settings_label_stadium_cost_vip">Ausbaukosten VIP Loge</message>
+	<message id="settings_label_stadium_cost_vip_help">pro Platz</message>
+	
+	<message id="settings_label_stadium_construction_delay">Bauverzögerung in Tagen</message>
+	<message id="settings_label_stadium_construction_delay_help">Mögliche Verzögerung bei der Fertigstellung eines Stadionausbaus wenn ein unzuverlässiger Bauträger gewählt wurde. Sollte mindestens so hoch sein, dass bei der zukünftigen Wahl des Bauträgers auch teurere (aber dafür zuverlässigere) Anbieter interessant sind.</message>
+
+	<message id="settings_label_stadium_hide_builders_reliability">Zuverlässigkeit von Bauträgern bei Angeboten ausblenden.</message>
+	
+	<message id="settings_label_stadium_maintenanceinterval_pitch">Wartungsintervall Rasen</message>
+	<message id="settings_label_stadium_maintenanceinterval_pitch_help">Heimspiele. Nach wievielen Heimspielen die Rasenqualität sinkt.</message>
+	
+	<message id="settings_label_stadium_maintenanceinterval_videowall">Wartungsintervall Videowand</message>
+	<message id="settings_label_stadium_maintenanceinterval_videowall_help">Heimspiele</message>
+	
+	<message id="settings_label_stadium_maintenanceinterval_seatsquality">Wartungsintervall Sitze</message>
+	<message id="settings_label_stadium_maintenanceinterval_seatsquality_help">Heimspiele</message>
+	
+	<message id="settings_label_stadium_maintenanceinterval_vipquality">Wartungsintervall VIP Logen</message>
+	<message id="settings_label_stadium_maintenanceinterval_vipquality_help">Heimspiele</message>
+	
+	<message id="settings_label_stadium_pitch_price">Wartungskosten Rasen</message>
+	<message id="settings_label_stadium_pitch_price_help">Kosten für Ausbau zur ersten Stufe. Für weitere Stufen greift der unten angegebene Zuschlag.</message>
+	
+	<message id="settings_label_stadium_videowall_price">Wartungskosten Videowand</message>
+	<message id="settings_label_stadium_seatsquality_price">Wartungskosten Sitze (pro Sitz)</message>
+	<message id="settings_label_stadium_vipquality_price">Wartungskosten VIP Logen (pro Loge)</message>
+	
+	<message id="settings_label_stadium_maintenance_priceincrease_per_level">Wartungskostenzuschlag pro Stufe</message>
+	<message id="settings_label_stadium_maintenance_priceincrease_per_level_help">Prozent; Kumulierter Aufschlag zu den Wartungskosten. Beispiel: 10% bedeutet einen Aufschlag von 40% bei Ausbau zu Stufe 5 (Kosten Stufe 1 + 10% + 10% + 10% + 10%). 0 für keinen Zuschlag.</message>
+
+	<message id="settings_label_stadium_pitch_effect">Auswirkung Rasenzustand</message>
+	<message id="settings_label_stadium_pitch_effect_help">Wieviel Prozentpunkte pro fehlender Stufe das eigene Team bei Heimspielen an Technikstärke verliert.</message>
+	
+	<message id="settings_label_stadium_videowall_effect">Auswirkung Videowand</message>
+	<message id="settings_label_stadium_videowall_effect_help">Wieviel Prozentpunkte mehr Zuschauer pro Stufe zu Heimspielen kommen.</message>
+	
+	<message id="settings_label_stadium_seatsquality_effect">Auswirkung Sitzzustand</message>
+	<message id="settings_label_stadium_seatsquality_effect_help">Wieviel Prozentpunkte weniger Zuschauer pro fehlender Stufe zu Heimspielen kommen.</message>
+
+	<!-- Select options -->
+	<message id="option_naming">Namensrechte</message>
+	<message id="option_ads">Bandenwerbung</message>
+
+	<!-- Stadium sponsoring (office -> stadium) -->
+	<message id="settings_label_stadium_sponsoring_naming_enabled">Namensrechte aktivieren</message>
+	<message id="settings_label_stadium_sponsoring_ads_enabled">Bandenwerbung aktivieren</message>
+	<message id="settings_label_stadium_sponsoring_offer_valid_days">Angebote gültig (Tage)</message>
+	<message id="settings_label_stadium_sponsoring_naming_min_capacity">Min. Kapazität für Namensrechte</message>
+	<message id="settings_label_stadium_sponsoring_ads_min_capacity">Min. Kapazität für Bandenwerbung</message>
+	<message id="settings_label_stadium_sponsoring_fan_penalty_min">Fan-Popularität Malus: Minimum</message>
+	<message id="settings_label_stadium_sponsoring_fan_penalty_max">Fan-Popularität Malus: Maximum</message>
+	
+	<message id="settings_label_stadium_vipquality_effect">Auswirkung Zustand VIP Logen</message>
+	<message id="settings_label_stadium_vipquality_effect_help">Wieviel Prozentpunkte weniger Zuschauer pro fehlender Stufe zu Heimspielen kommen.</message>
+	<message id="stadium-final-hosting_navlabel">Finalstadion-Bewerbungen</message>
+	<message id="settings_label_stadium_final_enabled">Finalstadion-Bewerbung aktiv</message>
+	<message id="settings_label_stadium_final_nc_capacity_min">Nationalpokal – Mindestkapazität</message>
+	<message id="settings_label_stadium_final_nc_infra_min">Nationalpokal – Mindeststufe Infrastruktur</message>
+	<message id="settings_label_stadium_final_nc_bid_fee">Nationalpokal – Bewerbungsgebühr</message>
+	<message id="settings_label_stadium_final_nc_prize">Nationalpokal – Gastgeberprämie</message>
+	<message id="settings_label_stadium_final_ecl_capacity_min">Conference League – Mindestkapazität</message>
+	<message id="settings_label_stadium_final_ecl_infra_min">Conference League – Mindeststufe Infrastruktur</message>
+	<message id="settings_label_stadium_final_ecl_bid_fee">Conference League – Bewerbungsgebühr</message>
+	<message id="settings_label_stadium_final_ecl_prize">Conference League – Gastgeberprämie</message>
+	<message id="settings_label_stadium_final_cl_capacity_min">CL Mindestkapazität</message>
+	<message id="settings_label_stadium_final_cl_infra_min">CL Mindestinfra</message>
+	<message id="settings_label_stadium_final_cl_bid_fee">CL Bewerbungsgebühr</message>
+	<message id="settings_label_stadium_final_cl_prize">CL Ausrichterprämie</message>
+	<message id="settings_label_stadium_final_el_capacity_min">EL Mindestkapazität</message>
+	<message id="settings_label_stadium_final_el_infra_min">EL Mindestinfra</message>
+	<message id="settings_label_stadium_final_el_bid_fee">EL Bewerbungsgebühr</message>
+	<message id="settings_label_stadium_final_el_prize">EL Ausrichterprämie</message>
+	<message id="settings_label_stadium_final_sc_capacity_min">Supercup Mindestkapazität</message>
+	<message id="settings_label_stadium_final_sc_infra_min">Supercup Mindestinfra</message>
+	<message id="settings_label_stadium_final_sc_bid_fee">Supercup Bewerbungsgebühr</message>
+	<message id="settings_label_stadium_final_sc_prize">Supercup Ausrichterprämie</message>
+	<message id="stadium-sponsoring-pool_navlabel">Stadion-Sponsor-Pool</message>
+	<message id="stadium-sponsoring-bulk-import_navlabel">Stadion-Sponsoring Bulk-Import</message>
+	<message id="stadium_sponsor_bulk_intro">Stadion-Sponsoren per Copy &amp; Paste in den Sponsor-Pool importieren. Bei identischem Name + Typ kann optional aktualisiert werden.</message>
+	<message id="stadium_sponsor_bulk_label_default_type">Standard-Typ</message>
+	<message id="stadium_sponsor_bulk_label_default_active">Standard: aktiv</message>
+	<message id="stadium_sponsor_bulk_label_update_existing">Bestehende Einträge aktualisieren (Name + Typ)</message>
+	<message id="stadium_sponsor_bulk_label_payload">Eingabetext</message>
+	<message id="stadium_sponsor_bulk_label_template">Copy-Paste-Template</message>
+	<message id="stadium_sponsor_bulk_submit">Import starten</message>
+	<message id="stadium_sponsor_bulk_result">Import abgeschlossen. Neu: %d, Aktualisiert: %d, Übersprungen: %d</message>
+	<message id="stadium_sponsor_bulk_error">Import fehlgeschlagen: %s</message>
+	<message id="stadiumbuilder-bulk-import_navlabel">Stadionbauträger Bulk-Import</message>
+	<message id="stadium_builder_bulk_intro">Stadionbauträger per Copy &amp; Paste importieren. Bei identischem Namen können vorhandene Einträge optional aktualisiert werden.</message>
+	<message id="stadium_builder_bulk_label_update_existing">Bestehende Einträge aktualisieren (Name)</message>
+	<message id="stadium_builder_bulk_label_payload">Eingabetext</message>
+	<message id="stadium_builder_bulk_label_template">Copy-Paste-Template</message>
+	<message id="stadium_builder_bulk_submit">Import starten</message>
+	<message id="stadium_builder_bulk_result">Import abgeschlossen. Neu: %d, Aktualisiert: %d, Übersprungen: %d</message>
+	<message id="stadium_builder_bulk_error">Import fehlgeschlagen: %s</message>
+    <message id="stadium-center_navlabel">Stadionverwaltung</message>
+    <message id="settings_label_stadium_center_classic_block_share">Stadionzentrale · Gesperrter Anteil am betroffenen Bereich im klassischen Ausbau</message>
+    <message id="settings_label_stadium_center_maintenance_factor">Stadionzentrale · Wartungskosten als Anteil vergleichbarer Aufwertungskosten</message>
+</messages>

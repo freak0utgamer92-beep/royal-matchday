@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="friendly-matches_navlabel">Freundschaftsspiele</message>
+	<message id="friendlymatch_tab_my">Meine Anfragen</message>
+	<message id="friendlymatch_tab_incoming">Eingehende Anfragen</message>
+	<message id="friendlymatch_tab_open">Offene Spiele</message>
+	<message id="friendlymatch_tab_schedule">Spielplan</message>
+	<message id="friendlymatch_tab_tournaments">Turniere</message>
+	<message id="friendlymatch_create_direct">Direkte Einladung</message>
+	<message id="friendlymatch_create_open">Offene Anfrage (Matchmaking)</message>
+	<message id="friendlymatch_opponent">Gegnerverein</message>
+	<message id="friendlymatch_team">Team</message>
+	<message id="friendlymatch_team_first">Profiteam</message>
+	<message id="friendlymatch_team_reserve">Reserveteam</message>
+	<message id="friendlymatch_team_national_a">Nationalmannschaft A-Team</message>
+	<message id="friendlymatch_team_national_u19">Nationalteam U19</message>
+	<message id="friendlymatch_scope_label">Bereich</message>
+	<message id="friendlymatch_scope_club">Verein</message>
+	<message id="friendlymatch_scope_national">Nationalteam</message>
+	<message id="friendlymatch_scope_pick">Auswahl</message>
+	<message id="friendlymatch_help_national_u19_only">Nationalteam U19 (nur gegen U19)</message>
+	<message id="friendlymatch_mode">Modus</message>
+	<message id="friendlymatch_mode_direct">Direkt</message>
+	<message id="friendlymatch_mode_open">Offen</message>
+	<message id="friendlymatch_status">Status</message>
+	<message id="friendlymatch_status_pending">Ausstehend</message>
+	<message id="friendlymatch_status_accepted">Angenommen</message>
+	<message id="friendlymatch_status_declined">Abgelehnt</message>
+	<message id="friendlymatch_status_expired">Abgelaufen</message>
+	<message id="friendlymatch_status_cancelled">Storniert</message>
+	<message id="friendlymatch_accept">Annehmen</message>
+	<message id="friendlymatch_decline">Ablehnen</message>
+	<message id="friendlymatch_cancel">Abbrechen</message>
+
+	<message id="friendlymatch_create_success">Freundschaftsspiel-Anfrage wurde erstellt.</message>
+	<message id="friendlymatch_accept_success">Freundschaftsspiel angenommen.</message>
+	<message id="friendlymatch_accept_success_details">Das Spiel wurde im Spielplan eingetragen.</message>
+	<message id="friendlymatch_decline_success">Freundschaftsspiel-Anfrage wurde abgelehnt.</message>
+	<message id="friendlymatch_cancel_success">Freundschaftsspiel-Anfrage wurde storniert.</message>
+
+	<message id="friendlymatch_direct_notification">Freundschaftsspiel-Anfrage von {club} | Datum: {date} | Uhrzeit: {time} | Team: {teamType}</message>
+	<message id="friendlymatch_accept_notification">Freundschaftsspiel-Anfrage angenommen durch {club} | Datum: {date} | Uhrzeit: {time} | Team: {teamType}</message>
+	<message id="friendlymatch_decline_notification">Freundschaftsspiel-Anfrage abgelehnt durch {club} | Datum: {date} | Uhrzeit: {time} | Team: {teamType}</message>
+	<message id="friendlymatch_cancel_notification">Freundschaftsspiel-Anfrage storniert durch {club} | Datum: {date} | Uhrzeit: {time} | Team: {teamType}</message>
+	<message id="friendlymatch_expired_notification">Freundschaftsspiel-Anfrage gegen {club} abgelaufen | Datum: {date} | Uhrzeit: {time}</message>
+	<message id="friendlymatch_expired_open_notification">Offene Freundschaftsspiel-Anfrage abgelaufen | Datum: {date} | Uhrzeit: {time}</message>
+
+	<message id="friendlymatch_err_invalid_date">Ungültiges Datum oder Uhrzeit.</message>
+	<message id="friendlymatch_err_invalid_opponent">Bitte einen gültigen Gegnerverein wählen.</message>
+	<message id="friendlymatch_err_invalid_request">Ungültige Anfrage.</message>
+	<message id="friendlymatch_err_request_not_found">Anfrage wurde nicht gefunden oder ist nicht mehr offen.</message>
+	<message id="friendlymatch_err_not_allowed">Für diese Anfrage sind Sie nicht berechtigt.</message>
+	<message id="friendlymatch_err_open_decline_not_supported">Offene Anfragen können nur angenommen werden.</message>
+	<message id="friendlymatch_err_no_reserve_team">Für dieses Team existiert kein Reserveteam.</message>
+	<message id="friendlymatch_err_min_lead">Mindestvorlauf nicht erfüllt. Mindestens %d Minuten im Voraus planen.</message>
+	<message id="friendlymatch_err_max_future_days">Zu weit in der Zukunft. Maximal %d Tage erlaubt.</message>
+	<message id="friendlymatch_err_blocked_timeslot">Zu dieser Zeit sind keine Freundschaftsspiele erlaubt.</message>
+	<message id="friendlymatch_err_competition_buffer">Nicht möglich: %s ist am %s um %s Uhr angesetzt. Rund um Wettbewerbsspiele sind Freundschaftsspiele für alle Vereine %d Minuten davor und danach gesperrt.</message>
+	<message id="friendlymatch_err_team_already_booked">Dieses Team hat zu diesem Zeitpunkt bereits ein Spiel.</message>
+	<message id="friendlymatch_err_too_many_open_requests">Maximal %d offene Anfragen pro Team erlaubt.</message>
+	<message id="friendlymatch_err_too_many_friendlies_per_day">Maximal %d Freundschaftsspiele pro Tag mit einer Nationalmannschaft erlaubt.</message>
+	<message id="friendlymatch_err_national_tournament_active">Während des laufenden Endturniers „%s“ dürfen keine Nationalmannschafts-Freundschaftsspiele angesetzt werden.</message>
+	<message id="friendlymatch_err_no_matchmaking_opponent">Für den gewählten Termin und Stärke-Bereich wurde kein verfügbarer Gegner gefunden. Bitte erweitere die Kriterien oder wähle einen anderen Termin.</message>
+	<message id="friendlytournament_col_name">Turnier</message>
+	<message id="friendlytournament_col_start">Start</message>
+	<message id="friendlytournament_col_deadline">Anmeldeschluss</message>
+	<message id="friendlytournament_col_participants">Teilnehmer</message>
+	<message id="friendlytournament_col_action">Aktion</message>
+	<message id="friendlytournament_join">Teilnahme bestätigen</message>
+	<message id="friendlytournament_leave">Teilnahme zurückziehen</message>
+	<message id="friendlytournament_deadline_passed">Anmeldung geschlossen</message>
+	<message id="friendlytournament_empty">Derzeit sind keine Turniere verfügbar.</message>
+	<message id="friendlytournament_join_success">Teilnahme am Turnier bestätigt.</message>
+	<message id="friendlytournament_leave_success">Teilnahme am Turnier zurückgezogen.</message>
+	<message id="friendlytournament_joined_already">Dein Verein ist bereits angemeldet.</message>
+	<message id="friendlytournament_err_not_found">Turnier nicht gefunden.</message>
+	<message id="friendlytournament_err_deadline_passed">Anmeldeschluss ist bereits erreicht.</message>
+	<message id="friendlytournament_err_full">Das Turnier ist bereits vollständig belegt.</message>
+	<message id="friendlymatch_ai_create_success">Das Freundschaftsspiel gegen den KI-Verein wurde fest vereinbart.</message>
+	<message id="friendlymatch_err_ai_offer_expired">Dieses KI-Angebot ist nicht mehr verfügbar. Bitte lade den Gegnerpool neu.</message>
+	<message id="friendlymatch_err_ai_booking_failed">Das KI-Freundschaftsspiel konnte nicht angelegt werden.</message>
+</messages>

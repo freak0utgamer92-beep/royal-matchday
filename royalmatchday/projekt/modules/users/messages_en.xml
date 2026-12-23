@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="highscore_navlabel">Highscore</message>
+	<message id="highscore_legacy_hint">Match points (win/loss). Long-term prestige and world ranking:</message>
+	<message id="highscore_title">Users Highscore Ranking</message>
+	
+	<message id="highscore_rank">Rank</message>
+	<message id="highscore_user">User</message>
+	<message id="highscore_registration_date">Registration Date</message>
+	<message id="highscore_score">Score</message>
+	
+	<message id="user_navlabel">User Profile</message>
+	
+	<message id="user_tab_profile">Profile</message>
+	
+	<message id="user_visit_website">visit</message>
+	
+	<message id="user_changepicture_button">Upload picture</message>
+	
+	<message id="history_tab">History</message>
+	<message id="history_no_records">The user has not completed any season, yet.</message>
+	<message id="career_tab">Career</message>
+	<message id="career_type">Scope</message>
+	<message id="career_type_club">Club</message>
+	<message id="career_type_nationalteam">National Team</message>
+	<message id="career_date_from">From</message>
+	<message id="career_date_to">To</message>
+	<message id="career_present">Present</message>
+	<message id="career_no_records">No career entries available.</message>
+	<message id="career_details">Details</message>
+	<message id="career_less">Less</message>
+	<message id="career_rank">League rank</message>
+	<message id="career_cup_round">Cup round</message>
+	<message id="career_international">International competition</message>
+	<message id="career_points">Points</message>
+	<message id="career_points_league_only">league only</message>
+	<message id="career_titles">Titles</message>
+	<message id="career_competition">Competition</message>
+</messages>

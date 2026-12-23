@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="awards-center_navlabel">Awards</message>
+    <message id="home_navlabel">Home</message>
+    
+    <message id="errorpage_title">Error</message>
+    <message id="errorpage_spiel_schema_hint">For cup/schema errors (pokalname), administrators can inspect the live database mapping:</message>
+    <message id="errorpage_spiel_schema_diag_link">Admin: match / cup schema diagnostics</message>
+    
+    <message id="error_page_not_found">The requested page does not exist (anymore). Plese check the entered address.</message>
+    
+    <message id="error_double_submit">You just executed this action a couple of seconds ago. Please try it soon again.</message>
+    
+    <message id="validation_error_box_title">Invalid Input</message>
+    <message id="validation_error_box_message">Please correct the marked fields.</message>
+    <message id="validation_error_required">must be provided.</message>
+    <message id="validation_error_min_length">must have a minimum length of %d characters.</message>
+    <message id="validation_error_max_length">must not be longer than %d characters.</message>
+    <message id="validation_error_not_a_number">must be a number.</message>
+    <message id="validation_error_email">is not a valid e-mail address.</message>
+    <message id="validation_error_password">is too unsafe. It must contain both letters and numbers.</message>
+    <message id="validation_error_min_number">must be at least %d.</message>
+    <message id="validation_error_max_number">must not be higher than %d.</message>
+    
+    <message id="validation_error_not_a_url">must be a valid URL (starting with http://...).</message>
+    <message id="validation_error_invaliddate">must match pattern '%s'.</message>
+    
+    <message id="home_title">%s</message>
+	<message id="home_teaser">Become the manager of a virtual football club, lead your team against other users and win the championship!</message>
+	<message id="home_teaser_link_register">Register Now</message>
+	
+	<message id="button_save">Save</message>
+	<message id="button_cancel">Cancel</message>
+	<message id="button_reset">Reset</message>
+	<message id="button_more">More</message>
+	<message id="button_refresh">Refresh</message>
+	<message id="button_display">Display</message>
+	<message id="button_submit">Submit</message>
+	<message id="button_close">Close</message>
+	<message id="button_edit">Edit</message>
+	<message id="button_choose">Choose</message>
+	<message id="button_confirm">Confirm</message>
+	<message id="button_delete">Delete</message>
+	<message id="button_back">Back</message>
+	
+	<message id="saved_message_title">Successfully saved.</message>
+	
+	<message id="imprint_navlabel">Imprint</message>
+	<message id="imprint_title">Imprint</message>
+	
+	<message id="results_block_title">Latest Results</message>
+	
+	<message id="home_club_matches_wettbewerb">Competition</message>
+	<message id="home_club_matches_title">Your matches at a glance</message>
+	<message id="home_club_matches_pro">First team</message>
+	<message id="home_club_matches_reserve">Reserves</message>
+	<message id="home_club_matches_youth">Youth</message>
+	<message id="home_club_matches_next_label">Next match</message>
+	<message id="home_club_matches_last_label">Last result</message>
+	<message id="home_club_matches_none">None at the moment.</message>
+	<message id="home_club_matches_no_reserve_team">No reserve team set up.</message>
+	<message id="home_club_matches_matchtype_youth">Youth</message>
+	<message id="home_club_matches_youth_unavailable">Youth module is disabled.</message>
+	<message id="home_today_matches_league">Today's league matches</message>
+	<message id="home_today_matches_cup">Today's cup matches</message>
+	<message id="home_today_matches_cl">Today's CL matches</message>
+	<message id="home_today_matches_el">Today's EL matches</message>
+	<message id="home_today_matches_friendly">Today's friendly matches</message>
+	<message id="home_today_match_squad_mixed">First team / reserves</message>
+	<message id="home_today_matches_national">Today's national team matches</message>
+	<message id="home_today_matches_none">No matches later today.</message>
+	<message id="home_live_matches_title">Current live matches</message>
+	<message id="home_live_matches_none">No live matches right now.</message>
+	<message id="home_live_matches_matchday">Matchday</message>
+	<message id="home_live_matches_type_league">League</message>
+	<message id="home_live_matches_type_cup">Cup</message>
+	<message id="home_live_matches_type_cl">CL</message>
+	<message id="home_live_matches_type_el">EL</message>
+	<message id="home_live_matches_type_friendly">Friendly</message>
+	<message id="home_live_matches_type_national">National</message>
+	<message id="home_live_matches_friendly_default_comp">Friendly match</message>
+	<message id="home_live_matches_national_default_comp">National team</message>
+	<message id="home_live_matches_comp_unknown">Competition</message>
+	<message id="home_live_matches_kickoff">LIVE / Kick-off</message>
+	<message id="home_live_matches_section_other">Other live matches (friendlies, national teams, …)</message>
+	<message id="home_live_matches_filter_competition">Live competitions</message>
+	<message id="home_dashboard_live_title">Live matches</message>
+	<message id="home_dashboard_today_title">Today's matches</message>
+	<message id="home_dashboard_filter_all">All competitions</message>
+	<message id="home_dashboard_filter_competition">Competition</message>
+	<message id="home_dashboard_live_limit">Count</message>
+	<message id="home_dashboard_live_games_suffix">matches</message>
+	<message id="home_dashboard_live_all">Show all live matches</message>
+	<message id="home_dashboard_today_all">Show all today's matches</message>
+	<message id="home_dashboard_admin_news_title">News</message>
+	<message id="home_dashboard_league_news_title">League &amp; cup news</message>
+	<message id="home_dashboard_badge_important">Important</message>
+	<message id="home_dashboard_badge_update">Update</message>
+	<message id="home_dashboard_badge_info">Info</message>
+	<message id="today_matches_link_all_league">All league matches</message>
+	<message id="today_matches_link_all_cup">All cup matches</message>
+	<message id="today_matches_link_all_cl">All CL matches</message>
+	<message id="today_matches_link_all_el">All EL matches</message>
+	<message id="today_matches_link_all_friendly">All friendlies</message>
+	<message id="today_matches_link_all_national">All national team matches</message>
+	<message id="today_matches_page_title_league">All league matches today</message>
+	<message id="today_matches_page_title_cup">All cup matches today</message>
+	<message id="today_matches_page_title_cl">All Champions League matches today</message>
+	<message id="today_matches_page_title_el">All Europa League matches today</message>
+	<message id="today_matches_page_title_friendly">All friendly matches today</message>
+	<message id="today_matches_page_title_national">All national team matches today</message>
+	<message id="today_matches_page_intro">All fixtures scheduled for %s — results after full time and kick-off times for upcoming games.</message>
+	<message id="today_matches_empty">No matches of this type today.</message>
+	<message id="today_matches_label_live">Live</message>
+	<message id="today_matches_label_finished">Full time</message>
+	<message id="today_matches_refresh_notice">This page auto-refreshes while matches are live.</message>
+	<message id="today_matches_tab_league">League</message>
+	<message id="today_matches_tab_cup">Cup</message>
+	<message id="today_matches_tab_cl">CL</message>
+	<message id="today_matches_tab_el">EL</message>
+	<message id="today_matches_tab_friendly">Friendly</message>
+	<message id="today_matches_tab_national">National</message>
+	<message id="today_matches_filter_all">All leagues</message>
+	<message id="today_matches_filter_youth">Youth league</message>
+	<message id="today_matches_league_filter_label">Filter by league</message>
+	<message id="today_matches_youth_league_filter_label">Filter youth league</message>
+	<message id="today_matches_filter_all_cups">All cups</message>
+	<message id="today_matches_cup_filter_label">Filter by cup</message>
+	<message id="today-matches_navlabel">Today's matches</message>
+	
+	<message id="fanshop_message_subject_format">Merchandise (%s)</message>
+	<message id="fanshop_sender_name">Fan officer</message>
+	<message id="fanshop_team_fallback">your club</message>
+	<message id="fanshop_msg_intro_screen">In your last match for %s you sold fan merchandise.</message>
+	<message id="fanshop_msg_sold_header">The following items were sold:</message>
+	<message id="fanshop_msg_sold_item">%d × %s</message>
+	<message id="fanshop_msg_revenue_line">Revenue from this match: %s.</message>
+	<message id="fanshop_msg_no_sales_screen">No fan merchandise was sold in this match.</message>
+	<message id="fanshop_msg_low_intro_screen">Please review stock for the following items, as some levels may run low:</message>
+	<message id="fanshop_msg_low_item">%s (%d)</message>
+	
+	<message id="unit_percent">Per cent</message>
+
+	<message id="global_search_label">Search</message>
+	<message id="global_search_placeholder">Search club or player…</message>
+	<message id="global_search_type_team">Club</message>
+	<message id="global_search_type_player">Player</message>
+	<message id="global_search_empty">No matches</message>
+</messages>

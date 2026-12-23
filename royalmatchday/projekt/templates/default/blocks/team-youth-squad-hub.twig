@@ -1,0 +1,41 @@
+{% import "macros/messagebox.twig" as messagebox %}
+{% set kpi = squad_kpi|default({}) %}
+{% set line = squad_line|default('') %}
+{% set ajaxBase = squad_ajax_base|default('teamid=' ~ team_id|default(0)) %}
+
+<div class="thub-squad thub-squad--youth thub-squad--compact">
+	<div class="msq-kpi-row thub-squad-kpi thub-squad-kpi--compact">
+		<div class="msq-kpi"><span class="msq-kpi-v">{{ kpi.count|default(0) }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_squad_size") }}</span></div>
+		<div class="msq-kpi"><span class="msq-kpi-v">{{ kpi.avg_strength|default(0)|strength }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_avg_strength") }}</span></div>
+		<div class="msq-kpi"><span class="msq-kpi-v">{{ kpi.avg_age|default(0) }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_avg_age") }}</span></div>
+	</div>
+
+	<div class="msq-toolbar thub-squad-toolbar thub-squad-toolbar--compact">
+		<div class="msq-chips thub-line-chips msq-chips--inline">
+			<a class="msq-chip ajaxLink{% if line == '' %} msq-chip--active{% endif %}" href="#youthplayers"
+				data-ajaxtarget="youthplayerslist" data-ajaxblock="youthplayers_of_team" data-ajaxquerystr="{{ ajaxBase }}">{{ i18n.getMessage("myteam_squad_chip_all") }}</a>
+			<a class="msq-chip ajaxLink{% if line == 'goaly' %} msq-chip--active{% endif %}" href="#youthplayers"
+				data-ajaxtarget="youthplayerslist" data-ajaxblock="youthplayers_of_team" data-ajaxquerystr="{{ ajaxBase }}&line=goaly">{{ i18n.getMessage("player_position_goaly") }}</a>
+			<a class="msq-chip ajaxLink{% if line == 'defense' %} msq-chip--active{% endif %}" href="#youthplayers"
+				data-ajaxtarget="youthplayerslist" data-ajaxblock="youthplayers_of_team" data-ajaxquerystr="{{ ajaxBase }}&line=defense">{{ i18n.getMessage("player_position_defense") }}</a>
+			<a class="msq-chip ajaxLink{% if line == 'midfield' %} msq-chip--active{% endif %}" href="#youthplayers"
+				data-ajaxtarget="youthplayerslist" data-ajaxblock="youthplayers_of_team" data-ajaxquerystr="{{ ajaxBase }}&line=midfield">{{ i18n.getMessage("player_position_midfield") }}</a>
+			<a class="msq-chip ajaxLink{% if line == 'striker' %} msq-chip--active{% endif %}" href="#youthplayers"
+				data-ajaxtarget="youthplayerslist" data-ajaxblock="youthplayers_of_team" data-ajaxquerystr="{{ ajaxBase }}&line=striker">{{ i18n.getMessage("player_position_striker") }}</a>
+		</div>
+	</div>
+
+	<p class="msq-count muted">
+		{{ i18n.getMessage("myteam_squad_filtered_count", [players_filtered_count|default(0), players_total|default(0)]) }}
+	</p>
+
+	{% if players is defined and players|length > 0 %}
+	<div class="tm-card-list msq-card-list thub-card-list thub-card-list--compact">
+		{% for player in players %}
+			{% include "blocks/team-profile-youth-player-row.twig" with { row_index: loop.index } %}
+		{% endfor %}
+	</div>
+	{% else %}
+		{{ messagebox.box(i18n.getMessage("youthteam_no_players_in_team"), "", "info") }}
+	{% endif %}
+</div>

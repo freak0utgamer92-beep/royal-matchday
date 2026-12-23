@@ -1,0 +1,1050 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.2">
+    
+	<settings>
+		<setting id="youth_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_league_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_league_promotion_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_league_promotion_teams" category="youth" type="number" default="2" />
+		<setting id="youth_scouting_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_matchrequests_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_min_age_professional" category="youth" type="number" default="15" />
+		<setting id="youth_salary_per_strength" category="youth" type="number" default="50" />
+		
+		<setting id="youth_scouting_break_hours" category="youth" type="number" default="24" />
+		<setting id="youth_scouting_success_probability" category="youth" type="number" default="55" />
+		<setting id="youth_scouting_min_strength" category="youth" type="number" default="5" />
+		<setting id="youth_scouting_max_strength" category="youth" type="number" default="64" />
+		<setting id="youth_scouting_standard_deviation" category="youth" type="number" default="5" />
+		<setting id="youth_scouting_min_age" category="youth" type="number" default="14" />
+		<setting id="youth_scouting_expertise_potential_factor" category="youth" type="number" default="0.20" />
+		<setting id="youth_scouting_wondertalent_probability" category="youth" type="number" default="1" />
+		<setting id="youth_scouting_archetype_rohdiamant_pct" category="youth" type="number" default="60" />
+		<setting id="youth_scouting_archetype_soforthilfe_pct" category="youth" type="number" default="20" />
+		<setting id="youth_scouting_archetype_fehleinschaetzung_pct" category="youth" type="number" default="19" />
+		<setting id="youth_scouting_report_error_min" category="youth" type="number" default="2" />
+		<setting id="youth_scouting_report_error_max" category="youth" type="number" default="9" />
+		<setting id="youth_scouting_region_bonus_pct" category="youth" type="number" default="6" />
+		<setting id="youth_scouting_always_find_player" category="youth" type="boolean" default="0" />
+		<setting id="youth_scouting_days_short" category="youth" type="number" default="3" />
+		<setting id="youth_scouting_days_medium" category="youth" type="number" default="7" />
+		<setting id="youth_scouting_days_long" category="youth" type="number" default="14" />
+		<setting id="youth_scouting_days_intensive" category="youth" type="number" default="21" />
+		<setting id="youth_scouting_short_min_finds" category="youth" type="number" default="1" />
+		<setting id="youth_scouting_short_max_finds" category="youth" type="number" default="1" />
+		<setting id="youth_scouting_medium_min_finds" category="youth" type="number" default="1" />
+		<setting id="youth_scouting_medium_max_finds" category="youth" type="number" default="2" />
+		<setting id="youth_scouting_long_min_finds" category="youth" type="number" default="2" />
+		<setting id="youth_scouting_long_max_finds" category="youth" type="number" default="3" />
+		<setting id="youth_scouting_intensive_min_finds" category="youth" type="number" default="3" />
+		<setting id="youth_scouting_intensive_max_finds" category="youth" type="number" default="4" />
+		
+		<setting id="youth_professionalmove_matches" category="youth" type="number" default="30" />
+		<setting id="youth_professionalmove_technique" category="youth" type="number" default="50" />
+		<setting id="youth_professionalmove_stamina" category="youth" type="number" default="60" />
+		<setting id="youth_professionalmove_freshness" category="youth" type="number" default="100" />
+		<setting id="youth_professionalmove_satisfaction" category="youth" type="number" default="100" />
+		
+		<setting id="youth_matchrequest_max_open_requests" category="youth" type="number" default="2" />
+		<setting id="youth_matchrequest_max_futuredays" category="youth" type="number" default="14" />
+		<setting id="youth_matchrequest_allowedtimes" category="youth" type="tags" default="14:00,15:00" />
+		<setting id="youth_matchrequest_accept_hours_in_advance" category="youth" type="number" default="2" />
+		
+		<setting id="youth_match_maxperday" category="youth" type="number" default="1" />
+		
+		<setting id="youth_strengthchange_verygood" category="youth" type="number" default="2" />
+		<setting id="youth_strengthchange_good" category="youth" type="number" default="1" />
+		<setting id="youth_strengthchange_bad" category="youth" type="number" default="-1" />
+		<setting id="youth_strengthchange_verybad" category="youth" type="number" default="-2" />
+		<setting id="youth_dev_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_dev_match_cap" category="youth" type="number" default="3" />
+		<setting id="youth_dev_season_cap" category="youth" type="number" default="8" />
+		<setting id="youth_dev_min_minutes_for_gain" category="youth" type="number" default="15" />
+		<setting id="youth_dev_no_play_penalty" category="youth" type="number" default="-1" />
+		<setting id="youth_dev_talent_surge_pct" category="youth" type="number" default="5" />
+		<setting id="youth_dev_form_drop_pct" category="youth" type="number" default="10" />
+		<setting id="youth_dev_camp_bonus_per_camp_pct" category="youth" type="number" default="5" />
+		<setting id="youth_dev_camp_bonus_max_pct" category="youth" type="number" default="25" />
+		<setting id="youth_dev_weight_skill_pct" category="youth" type="number" default="50" />
+		<setting id="youth_dev_weight_potential_pct" category="youth" type="number" default="25" />
+		<setting id="youth_dev_weight_tactic_pct" category="youth" type="number" default="10" />
+		<setting id="youth_dev_weight_random_pct" category="youth" type="number" default="15" />
+		<setting id="youth_dev_minutes_low_cap" category="youth" type="number" default="59" />
+		<setting id="youth_dev_minutes_full_cap" category="youth" type="number" default="90" />
+		<setting id="youth_dev_softcap_from_strength" category="youth" type="number" default="70" />
+		<setting id="youth_dev_softcap_factor_pct" category="youth" type="number" default="70" />
+		<setting id="youth_dev_decay_window_days" category="youth" type="number" default="7" />
+		<setting id="youth_dev_decay_threshold_matches" category="youth" type="number" default="3" />
+		<setting id="youth_dev_decay_per_extra_match_pct" category="youth" type="number" default="15" />
+		<setting id="youth_dev_wonderkid_pct" category="youth" type="number" default="0.5" />
+		<setting id="youth_dev_wonderkid_potential_boost" category="youth" type="number" default="10" />
+		<setting id="youth_camp_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_camp_max_active" category="youth" type="number" default="5" />
+		<setting id="youth_academy_player_daily_cost" category="youth" type="number" default="1500" />
+		<setting id="youth_academy_level2_cost" category="youth" type="number" default="3000000" />
+		<setting id="youth_academy_level3_cost" category="youth" type="number" default="8000000" />
+		<setting id="youth_academy_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_weight_talent" category="youth" type="number" default="20" />
+		<setting id="youth_academy_weight_potential" category="youth" type="number" default="20" />
+		<setting id="youth_academy_weight_performance" category="youth" type="number" default="15" />
+		<setting id="youth_academy_weight_training" category="youth" type="number" default="15" />
+		<setting id="youth_academy_weight_match" category="youth" type="number" default="10" />
+		<setting id="youth_academy_weight_random" category="youth" type="number" default="5" />
+		<setting id="youth_academy_weight_trainer" category="youth" type="number" default="10" />
+		<setting id="youth_academy_weight_director" category="youth" type="number" default="5" />
+		<setting id="youth_academy_talent_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_talent_1_pct" category="youth" type="number" default="20" />
+		<setting id="youth_academy_talent_2_pct" category="youth" type="number" default="35" />
+		<setting id="youth_academy_talent_3_pct" category="youth" type="number" default="37" />
+		<setting id="youth_academy_talent_4_pct" category="youth" type="number" default="7" />
+		<setting id="youth_academy_talent_5_pct" category="youth" type="number" default="1" />
+		<setting id="youth_academy_wonderkid_pct" category="youth" type="number" default="1" />
+		<setting id="youth_academy_wonderkid_boost" category="youth" type="number" default="10" />
+		<setting id="youth_academy_jump_pct" category="youth" type="number" default="5" />
+		<setting id="youth_academy_stagnation_pct" category="youth" type="number" default="10" />
+		<setting id="youth_academy_decline_pct" category="youth" type="number" default="3" />
+		<setting id="youth_academy_potential_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_potential_min" category="youth" type="number" default="45" />
+		<setting id="youth_academy_potential_max" category="youth" type="number" default="92" />
+		<setting id="youth_academy_potential_loss" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_potential_gain" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_potential_change_season" category="youth" type="number" default="2" />
+		<setting id="youth_academy_potential_loss_max" category="youth" type="number" default="5" />
+		<setting id="youth_academy_potential_gain_max" category="youth" type="number" default="3" />
+		<setting id="youth_academy_max_level" category="youth" type="number" default="3" />
+		<setting id="youth_academy_max_locations" category="youth" type="number" default="5" />
+		<setting id="youth_academy_capacity_level1" category="youth" type="number" default="14" />
+		<setting id="youth_academy_capacity_level2" category="youth" type="number" default="20" />
+		<setting id="youth_academy_capacity_level3" category="youth" type="number" default="26" />
+		<setting id="youth_academy_observation_slots" category="youth" type="number" default="5" />
+		<setting id="youth_academy_scout_max_orders" category="youth" type="number" default="3" />
+		<setting id="youth_academy_scout_duration_days" category="youth" type="number" default="7" />
+		<setting id="youth_academy_scout_cost" category="youth" type="number" default="250000" />
+		<setting id="youth_academy_scout_random" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_scout_goalkeeper" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_scout_defense" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_scout_midfield" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_scout_attack" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_scout_quality_bonus" category="youth" type="number" default="15" />
+		<setting id="youth_academy_matches_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_matches_per_week" category="youth" type="number" default="1" />
+		<setting id="youth_academy_match_min_players" category="youth" type="number" default="7" />
+		<setting id="youth_academy_match_ai_fill" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_match_development_bonus" category="youth" type="number" default="15" />
+		<setting id="youth_academy_match_experience_bonus" category="youth" type="number" default="10" />
+		<setting id="youth_academy_match_form_bonus" category="youth" type="number" default="5" />
+		<setting id="youth_academy_match_home_bonus" category="youth" type="number" default="2" />
+		<setting id="youth_academy_match_away_bonus" category="youth" type="number" default="2" />
+		<setting id="youth_academy_progress_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_progress_base" category="youth" type="number" default="1" />
+		<setting id="youth_academy_progress_max" category="youth" type="number" default="8" />
+		<setting id="youth_academy_progress_age_bonus" category="youth" type="number" default="20" />
+		<setting id="youth_academy_progress_talent_bonus" category="youth" type="number" default="25" />
+		<setting id="youth_academy_progress_potential_bonus" category="youth" type="number" default="15" />
+		<setting id="youth_academy_progress_trainer_bonus" category="youth" type="number" default="20" />
+		<setting id="youth_academy_progress_match_bonus" category="youth" type="number" default="15" />
+		<setting id="youth_academy_progress_training_bonus" category="youth" type="number" default="10" />
+		<setting id="youth_academy_progress_no_training" category="youth" type="number" default="5" />
+		<setting id="youth_academy_trainer_influence" category="youth" type="number" default="100" />
+		<setting id="youth_academy_trainer_position_bonus" category="youth" type="number" default="20" />
+		<setting id="youth_academy_trainer_assessment" category="youth" type="number" default="15" />
+		<setting id="youth_academy_director_influence" category="youth" type="number" default="100" />
+		<setting id="youth_academy_director_scout_bonus" category="youth" type="number" default="20" />
+		<setting id="youth_academy_director_interval_bonus" category="youth" type="number" default="10" />
+		<setting id="youth_academy_position_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_position_max_active" category="youth" type="number" default="5" />
+		<setting id="youth_academy_position_base_days" category="youth" type="number" default="180" />
+		<setting id="youth_academy_position_talent_bonus" category="youth" type="number" default="20" />
+		<setting id="youth_academy_position_trainer_bonus" category="youth" type="number" default="20" />
+		<setting id="youth_academy_position_director_bonus" category="youth" type="number" default="5" />
+		<setting id="youth_academy_position_abort_loss" category="youth" type="number" default="25" />
+		<setting id="youth_academy_position_max_secondary" category="youth" type="number" default="2" />
+		<setting id="youth_academy_position_unrealistic" category="youth" type="boolean" default="0" />
+		<setting id="youth_academy_min_age_youth" category="youth" type="number" default="15" />
+		<setting id="youth_academy_min_age_reserve" category="youth" type="number" default="17" />
+		<setting id="youth_academy_season_check" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_auto_recommend" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_readiness_youth" category="youth" type="number" default="60" />
+		<setting id="youth_academy_readiness_reserve" category="youth" type="number" default="80" />
+		<setting id="youth_academy_auto_transition" category="youth" type="boolean" default="0" />
+		<setting id="youth_academy_max_age" category="youth" type="number" default="18" />
+		<setting id="youth_academy_max_seasons" category="youth" type="number" default="3" />
+		<setting id="youth_academy_attributes_enabled" category="youth" type="boolean" default="1" />
+		<setting id="youth_academy_attribute_max_rise" category="youth" type="number" default="1" />
+		<setting id="youth_academy_attribute_offense_weight" category="youth" type="number" default="20" />
+		<setting id="youth_academy_attribute_defense_weight" category="youth" type="number" default="20" />
+		<setting id="youth_academy_attribute_mental_weight" category="youth" type="number" default="20" />
+		<setting id="youth_academy_attribute_athletic_weight" category="youth" type="number" default="20" />
+		<setting id="youth_academy_attribute_goalkeeper_weight" category="youth" type="number" default="20" />
+		<setting id="youth_academy_attribute_position_influence" category="youth" type="number" default="100" />
+		<setting id="youth_academy_attribute_out_of_position" category="youth" type="number" default="25" />
+		<setting id="youth_camp_build_days" category="youth" type="number" default="14" />
+		<setting id="youth_camp_generate_days" category="youth" type="number" default="7" />
+		<setting id="youth_camp_offer_days" category="youth" type="number" default="28" />
+
+		<setting id="youth_season_end_auto_promote" category="youth" type="boolean" default="1" />
+		<setting id="youth_season_end_pro_min_marktwert_eur" category="youth" type="number" default="1500000" />
+		<setting id="youth_season_end_pro_min_strength" category="youth" type="number" default="72" />
+		<setting id="youth_contract_offer_min_age" category="youth" type="number" default="16" />
+	</settings>
+	
+    <admin>
+		<adminpage
+			id="youth-academy-admin"
+			navcategory="league"
+			permissionrole="r_admin"
+			filename="youth-academy-admin" />
+		<adminpage
+			id="youthplayer-tm-create"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youthplayer-tm-create" />
+
+        <adminpage
+            id="youthplayer"
+            entity="youthplayer"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="youthplayer AS PlayerTab" >
+
+                <overview delete="true" edit="true">
+
+                    <column
+                        id="entity_youthplayer_lastname"
+                        field="PlayerTab.lastname"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_youthplayer_firstname"
+                        field="PlayerTab.firstname"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+
+                    <column
+                        id="entity_youthplayer_team_id"
+                        field="ClubTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_youthplayer_position"
+                        field="PlayerTab.position"
+                        type="text"
+                        sort="true" />
+                    
+                     <column
+                        id="entity_youthplayer_age"
+                        field="PlayerTab.age"
+                        type="number"
+                        sort="true" />
+                     
+                     <column
+                        id="entity_youthplayer_strength"
+                        field="PlayerTab.strength"
+                        type="number"
+                        sort="true" />
+                     
+                	<join type="INNER" jointable="verein AS ClubTab" joincondition="PlayerTab.team_id = ClubTab.id" />
+                </overview>
+
+                <editform>
+                    <field id="team_id" type="foreign_key" required="true" entity="club" jointable="verein" labelcolumns="name" youthdisplay="u19" />
+                    <field id="firstname" type="text" required="true" />
+					<field id="lastname" type="text" required="true" />
+					<field id="age" type="number" required="true" />
+					<field id="geburtstag" type="date" required="false" />
+					<field id="position" type="select" selection="Torwart,Abwehr,Mittelfeld,Sturm" required="true"  />
+					<field id="position_main" type="select" selection="T,LV,IV,RV,LM,DM,ZM,OM,RM,LS,MS,RS" required="false" />
+					<field id="position_second" type="select" selection="T,LV,IV,RV,LM,DM,ZM,OM,RM,LS,MS,RS" required="false" />
+					<field id="position_third" type="select" selection="T,LV,IV,RV,LM,DM,ZM,OM,RM,LS,MS,RS" required="false" />
+					<field id="nation" type="text" required="true"  />
+					<field id="groesse" type="number" required="false"  />
+					<field id="starker_fuss" type="select" selection="links,rechts,beidfuessig" required="false"  />
+					<field id="strength" type="percent" required="true" />
+					<field id="pa_1" type="percent" required="false" />
+					<field id="pa_2" type="percent" required="false" />
+					<field id="pa_3" type="percent" required="false" />
+					<field id="pa_4" type="percent" required="false" />
+					<field id="pa_5" type="percent" required="false" />
+					<field id="pa_6" type="percent" required="false" />
+					<field id="pa_7" type="percent" required="false" />
+					<field id="pa_8" type="percent" required="false" />
+					<field id="strength_last_change" type="number" required="false" default="0" />
+					
+					<field id="st_matches" type="number" default="0" />
+					<field id="st_goals" type="number" default="0" />
+					<field id="st_assists" type="number" default="0" />
+					<field id="st_cards_yellow" type="number" default="0" />
+					<field id="st_cards_yellow_red" type="number" default="0" />
+					<field id="st_cards_red" type="number" default="0" />
+					
+					<field id="transfer_fee" type="number" default="0" />
+					<field id="marktwert" type="number" default="0" />
+					<field id="potenzial" type="percent" required="false" />
+					<field id="potenzial_band_min" type="number" required="false" />
+					<field id="potenzial_band_max" type="number" required="false" />
+					<field id="potenzial_trend" type="number" required="false" />
+					<field id="potenzial_trait" type="text" required="false" />
+					<field id="talent_factor" type="number" required="false" />
+					<field id="form_rating" type="number" required="false" />
+					<field id="development_rate" type="number" required="false" min="1" max="200" />
+					
+                </editform>
+            </entity>
+        </adminpage>
+        
+        <adminpage
+            id="youthscout"
+            entity="youthscout"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="youthscout AS ScoutTab" >
+
+                <overview delete="true" edit="true">
+
+                    <column
+                        id="entity_youthscout_name"
+                        field="ScoutTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_youthscout_expertise"
+                        field="ScoutTab.expertise"
+                        type="percent"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_youthscout_fee"
+                        field="ScoutTab.fee"
+                        type="number"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_youthscout_speciality"
+                        field="ScoutTab.speciality"
+                        type="text"
+                        sort="true" />
+					<column
+						id="entity_youthscout_network"
+						field="ScoutTab.network"
+						type="percent"
+						sort="true" />
+					<column
+						id="entity_youthscout_experience"
+						field="ScoutTab.experience"
+						type="percent"
+						sort="true" />
+					<column
+						id="entity_youthscout_region"
+						field="ScoutTab.region"
+						type="text"
+						sort="true" />
+					<column
+						id="entity_youthscout_personality"
+						field="ScoutTab.personality"
+						type="text"
+						sort="true" />
+					<column
+						id="entity_youthscout_level"
+						field="ScoutTab.level"
+						type="number"
+						sort="true" />
+					<column
+						id="entity_youthscout_xp"
+						field="ScoutTab.xp"
+						type="number"
+						sort="true" />
+					<column
+						id="entity_youthscout_favorite_region"
+						field="ScoutTab.favorite_region"
+						type="text"
+						sort="true" />
+                    
+                </overview>
+
+                <editform>
+                    <field id="name" type="text" required="true" />
+					<field id="picture" type="file" required="false" />
+					<field id="expertise" type="percent" required="true" />
+					<field id="fee" type="number" required="true" />
+					<field id="speciality" type="select" selection="Torwart,Abwehr,Mittelfeld,Sturm" required="false"  />
+					<field id="network" type="percent" required="false" default="50" />
+					<field id="experience" type="percent" required="false" default="50" />
+					<field id="region" type="text" required="false" />
+					<field id="personality" type="select" selection="balanced,methodical,creative,instinctive,ambitious,patient,precise,konservativ,risikofreudig" required="false" default="balanced" />
+					<field id="level" type="number" required="false" default="1" />
+					<field id="xp" type="number" required="false" default="0" />
+					<field id="missions_completed" type="number" required="false" default="0" />
+					<field id="favorite_region" type="text" required="false" />
+					<field id="negotiation" type="percent" required="false" default="50" />
+					<field id="internationality" type="percent" required="false" default="50" />
+					<field id="people_knowledge" type="percent" required="false" default="50" />
+					<field id="potential_assessment" type="percent" required="false" default="50" />
+					<field id="position_knowledge" type="percent" required="false" default="50" />
+					<field id="talents_found" type="number" required="false" default="0" />
+					<field id="professionals_found" type="number" required="false" default="0" />
+					<field id="national_players_found" type="number" required="false" default="0" />
+					<field id="transfer_revenue" type="number" required="false" default="0" />
+                </editform>
+            </entity>
+        </adminpage>
+        
+        <adminpage
+            id="youthmatch"
+            entity="youthmatch"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="youthmatch AS MatchTab" >
+
+                <overview delete="true" edit="true">
+
+                    <column
+                        id="entity_youthmatch_matchdate"
+                        field="MatchTab.matchdate"
+                        type="timestamp"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_youthmatch_home_team_id"
+                        field="HomeTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_youthmatch_guest_team_id"
+                        field="GuestTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_youthmatch_simulated"
+                        field="MatchTab.simulated"
+                        type="boolean"
+                        sort="true"
+                        filter="true" />
+                    
+                    <join type="INNER" jointable="verein AS HomeTab" joincondition="HomeTab.id = MatchTab.home_team_id" />
+                    <join type="INNER" jointable="verein AS GuestTab" joincondition="GuestTab.id = MatchTab.guest_team_id" />
+                </overview>
+
+                <editform>
+                    <field id="matchdate" type="timestamp" required="true" />
+					<field id="home_team_id" type="foreign_key" entity="club" jointable="verein" labelcolumns="name" youthdisplay="u19" />
+					<field id="guest_team_id" type="foreign_key" entity="club" jointable="verein" labelcolumns="name" youthdisplay="u19" />
+					<field id="simulated" type="boolean" required="false" />
+					<field id="home_goals" type="number" required="false" />
+					<field id="guest_goals" type="number" required="false" />
+					<field id="youth_league_match" type="boolean" required="false" />
+					<field id="youth_league_id" type="foreign_key" required="false" entity="youth_league" jointable="youth_league" labelcolumns="name" />
+					<field id="youth_saison_id" type="number" required="false" />
+					<field id="youth_spieltag" type="number" required="false" />
+                </editform>
+            </entity>
+		</adminpage>
+
+		<adminpage
+			id="youth_league"
+			entity="youth_league"
+			navcategory="league"
+			permissionrole="r_daten" >
+			<entity dbtable="youth_league AS YL" >
+				<overview delete="true" edit="true">
+					<column id="entity_youth_league_land" field="YL.land" type="text" sort="true" filter="true" />
+					<column id="entity_youth_league_name" field="YL.name" type="text" sort="true" filter="true" />
+					<column id="entity_youth_league_level" field="YL.level" type="number" sort="true" />
+					<column id="entity_youth_league_sort_order" field="YL.sort_order" type="number" sort="true" />
+					<column id="entity_youth_league_relegate_down_count" field="YL.relegate_down_count" type="number" sort="true" />
+					<column id="entity_youth_league_promote_up_count" field="YL.promote_up_count" type="number" sort="true" />
+				</overview>
+				<editform>
+					<field id="land" type="text" required="true" />
+					<field id="name" type="text" required="true" />
+					<field id="level" type="number" required="true" />
+					<field id="sort_order" type="number" required="false" default="0" />
+					<field id="relegate_down_count" type="number" required="false" />
+					<field id="promote_up_count" type="number" required="false" />
+				</editform>
+			</entity>
+		</adminpage>
+
+		<adminpage
+			id="youth_league_membership"
+			entity="youth_league_membership"
+			navcategory="league"
+			permissionrole="r_daten" >
+			<entity dbtable="youth_league_membership AS Mem" >
+				<overview delete="true" edit="true">
+					<column id="entity_youth_league_membership_league" field="YL.name" type="text" sort="true" filter="true" />
+					<column id="entity_youth_league_membership_club" field="V.name" type="text" sort="true" filter="true" />
+					<join type="INNER" jointable="youth_league AS YL" joincondition="Mem.youth_league_id = YL.id" />
+					<join type="INNER" jointable="verein AS V" joincondition="Mem.verein_id = V.id" />
+				</overview>
+				<editform>
+					<field id="youth_league_id" type="foreign_key" required="true" entity="youth_league" jointable="youth_league" labelcolumns="name" />
+					<field id="verein_id" type="foreign_key" required="true" entity="club" jointable="verein" labelcolumns="name" youthdisplay="u19" />
+				</editform>
+			</entity>
+		</adminpage>
+
+		<adminpage
+			id="youth_league_generator"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-league-generator" />
+
+		<adminpage
+			id="youth_league_membership_bulk"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-league-membership-bulk" />
+			
+		<adminpage
+			id="youth_league_rebuild"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-league-rebuild" />
+
+		<adminpage
+			id="youth-match-diagnostics"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-match-diagnostics" />
+
+		<adminpage
+			id="youth-league-tablemarkers"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-league-tablemarkers" />
+
+		<adminpage
+			id="youth-skills-backfill"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-skills-backfill" />
+		<adminpage
+			id="u19-senior-backfill"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="u19-senior-backfill" />
+		<adminpage
+			id="youth-scout-portraits"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-scout-portraits" />
+		<adminpage
+			id="youth-scout-bulk-import"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-scout-bulk-import" />
+		<adminpage
+			id="youth-scout-sources"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-scout-sources" />
+		<adminpage
+			id="youth-scout-missions"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="youth-scout-missions" />
+
+		<adminpage
+			id="youthcamp"
+			entity="youthcamp"
+			navcategory="league"
+			permissionrole="r_daten" >
+			<entity dbtable="youthcamp">
+				<overview delete="true" edit="true">
+					<column id="entity_youthcamp_name" field="name" type="text" sort="true" filter="true" />
+					<column id="entity_youthcamp_country" field="country" type="text" sort="true" filter="true" />
+					<column id="entity_youthcamp_specialization" field="specialization" type="text" sort="true" filter="true" />
+					<column id="entity_youthcamp_quality" field="quality" type="number" sort="true" />
+					<column id="entity_youthcamp_academy_level_required" field="academy_level_required" type="number" sort="true" />
+					<column id="entity_youthcamp_build_cost" field="build_cost" type="number" sort="true" />
+					<column id="entity_youthcamp_daily_cost" field="daily_cost" type="number" sort="true" />
+					<column id="entity_youthcamp_active" field="active" type="boolean" sort="true" filter="true" />
+				</overview>
+				<editform>
+					<field id="name" type="text" required="true" />
+					<field id="country" type="text" required="true" />
+					<field id="region" type="text" required="false" />
+					<field id="specialization" type="text" required="true" default="Vielseitige Talente" />
+					<field id="position_group" type="select" selection="random,goalkeeper,defense,midfield,attack" required="true" default="random" />
+					<field id="quality" type="percent" required="true" default="70" />
+					<field id="reputation" type="percent" required="true" default="60" />
+					<field id="generation_weight" type="percent" required="true" default="100" />
+					<field id="academy_level_required" type="number" required="true" default="1" min="1" max="3" />
+					<field id="image" type="file" required="false" />
+					<field id="build_cost" type="number" required="true" />
+					<field id="daily_cost" type="number" required="true" />
+					<field id="active" type="boolean" required="false" />
+				</editform>
+			</entity>
+		</adminpage>
+    </admin>
+    
+    <pages>
+        <page
+            id="youth-team"
+            template="youth_team_v2"
+            model="MyYouthTeamModel"
+            navitem="true"
+            navweight="2"
+            role="user"
+            navitemOnlyForConfigEnabled="youth_enabled">
+            <css file="transfermarket-cards.css" />
+            <css file="myteam-squad.css" />
+            <css file="youth-squad-hub.css?v=1" />
+            
+            <page
+	            id="youthplayer-sell"
+	            template="youth_sell"
+	            navitem="false"
+	            role="user"/>
+            
+            <page
+	            id="youthplayer-fire"
+	            template="youth_fire"
+	            navitem="false"
+	            role="user"/>
+            
+            <page
+	            id="youthplayer-buy"
+	            template="youth_buy"
+	            model="YouthBuyYouthPlayerModel"
+	            navitem="false"
+	            role="user"/>
+
+			<page
+				id="youth-directtransfer-offer"
+				template="youth_directtransfer_offer"
+				model="YouthDirectTransferOfferModel"
+				navitem="false"
+				role="user"
+				navitemOnlyForConfigEnabled="youth_enabled"/>
+
+			<page
+				id="youth-transferoffers"
+				template="youth_transferoffers"
+				model="YouthTransferOffersReceivedModel"
+				navitem="false"
+				role="user"
+				navitemOnlyForConfigEnabled="youth_enabled"/>
+            
+            <page
+	            id="youthplayer-makeprofessional"
+	            template="youth_makeprofessional"
+	            model="YouthPlayerDetailsModel"
+	            navitem="false"
+	            role="user"/>
+            
+            <page
+	            id="youthplayer"
+	            template="player-details"
+	            model="YouthPlayerDetailsModel"
+	            navitem="false"
+	            role="user,guest">
+	            <css file="player-profile.css?v=20260518y"/>
+	            <script file="flot/jquery.flot.min.js" />
+	            <script file="charts.js" />
+            </page>
+            
+	        <page
+	            id="youth-scouting"
+	            template="youth_scouting"
+	            model="YouthScoutingModel"
+	            navitem="true"
+	            navweight="0"
+	            role="user"
+	            navitemOnlyForConfigEnabled="youth_scouting_enabled"/>
+
+	        <page
+	            id="youth-camp"
+	            template="youth_camp_legacy"
+	            model="YouthCampLegacyModel"
+	            navitem="true"
+	            navweight="1"
+	            role="user"
+	            navitemOnlyForConfigEnabled="youth_camp_enabled"/>
+
+	        <page
+	            id="youth-academy"
+	            template="youth_camp"
+	            model="YouthCampModel"
+	            navitem="true"
+	            navweight="2"
+	            role="user"
+	            navitemOnlyForConfigEnabled="youth_academy_enabled"/>
+	        
+	        <page
+	            id="youth-matchrequests"
+	            template="youth_matchrequests"
+	            model="YouthMatchRequestsModel"
+	            navitem="true"
+	            navweight="3"
+	            role="user"
+	            navitemOnlyForConfigEnabled="youth_matchrequests_enabled">
+                
+            	<page id="youth-matchrequests-create"
+            	    template="youth_matchrequests_create"
+            	    model="YouthMatchRequestsCreateModel"
+            	    role="user"/>    
+	        </page>
+	        
+            <page id="youth-international" template="youth_international" model="YouthInternationalModel"
+                navitem="true" navweight="3.1" role="user"/>
+	        <page
+	            id="youth-matches"
+	            template="youth_matches"
+	            model="YouthMatchesModel"
+	            navitem="true"
+	            navweight="3"
+	            role="user">
+	            <css file="youth_matches.css?v=4"/>
+            	
+	            <page
+		            id="youth-formation"
+		            template="formation"
+		            model="YouthMatchFormationModel"
+		            navitem="true"
+		            navweight="3.5"
+		            role="user">
+					<script file="jquery-ui-1.10.2.custom.min.js"/>
+		            <script file="formationws4.js?v=20261109-r02"/>
+		            <script file="tactic-analysis.js?v=20260916-tactic-dashboard"/>
+		            <!-- formation.min.js is intentionally not loaded to keep substitution limits in sync -->
+		            <script file="formation-presets.js?v=20261109-r02"/>
+	            <script file="formation-picker.js?v=20260918-actions"/>
+		            
+		            <script file="bootstrap-slider.js" />
+		            <script file="bootstrap-switch.js" />
+		            
+		            <css file="slider.css"/>
+	        	<css file="formation.css?v=20260916-tactic-dashboard"/>
+	        	<css file="formation-picker.css?v=20260918-footer"/>
+		        	<css file="bootstrap-switch.css"/>
+	            </page>
+	            
+	            <page
+		            id="youth-match"
+		            template="youth_match"
+		            model="YouthMatchReportModel"
+		            role="user,guest">
+		            <css file="match-scoreboard.v3.css"/>
+		            <css file="match-center.css?v=20260516y"/>
+		            <css file="match-report-pitch.css"/>
+		            <script file="match-report-pitch.js"/>
+		            <script file="match-center.js?v=20260811sprint1"/>
+	            </page>
+            	
+	        </page>
+
+	        <page
+	            id="youth-leagues"
+	            template="youth_leagues_overview"
+	            model="YouthLeaguesOverviewModel"
+	            navitem="true"
+	            navweight="4"
+	            role="user,guest"
+	            navitemOnlyForConfigEnabled="youth_league_enabled">
+	            <css file="youth_leagues_overview.css?v=20260916-youth-center"/>
+	        </page>
+
+	        <page
+	            id="youth-league-table"
+	            template="youth_league_table"
+	            model="YouthLeagueTableModel"
+	            navitem="false"
+	            role="user,guest"
+	            navitemOnlyForConfigEnabled="youth_league_enabled">
+	            <css file="youth_league_hub.css?v=7"/>
+	        </page>
+	        
+	        <page
+	            id="youth-marketplace"
+	            template="youth_marketplace"
+	            model="YouthMarketplaceModel"
+	            navitem="true"
+	            navweight="5"
+	            role="user"/>
+	  		
+         </page>
+
+    </pages> 
+    
+    <blocks>
+
+        <block
+            id="youth-playerdetails"
+            template="youth_playerdetails"
+            model="YouthPlayerDetailsModel"
+            includepages="youthplayer-buy,youthplayer-makeprofessional"
+            area="content_top"
+            weight="1"
+            role="user" />
+
+        <block
+            id="youth-directtransfer-offer-form"
+            template="directtransfer-offer-form"
+            model="YouthDirectTransferOfferModel"
+            includepages="none"
+            area="custom"
+            weight="0"
+            role="user" />
+        
+        <block
+            id="youthplayers_of_team"
+            template="youth_players_of_team"
+            model="YouthPlayersOfTeamModel"
+            includepages="none"
+            area="custom"
+            weight="0"
+            role="user,guest" />
+
+        <block
+            id="youth-match-result-players"
+            template="match_result_players"
+            model="YouthMatchPlayersModel"
+            includepages="none"
+            area="custom"
+            weight="0"
+            role="user,guest,admin" />
+
+        <block
+            id="youth-match-statistics"
+            template="match_result_statistics"
+            model="YouthMatchStatisticsModel"
+            includepages="none"
+            area="custom"
+            weight="0"
+            role="user,guest,admin" />
+        
+    </blocks>
+    
+	<actions>
+		<action id="sell-youthplayer" controller="SellYouthPlayerController" role="user" log="true">
+			<param id="transfer_fee" type="number" required="false" min="0" max="1000000000" />
+			<param id="loan_market_enabled" type="boolean" />
+			<param id="loan_market_fee" type="number" required="false" min="0" max="1000000000" />
+			<param id="loan_market_seasons" type="number" required="false" min="1" max="10" />
+			<param id="mode" type="text" required="false" />
+			<param id="id" type="number" required="true" />
+		</action>
+		
+		<action id="remove-youthplayer-from-market" controller="RemoveYouthPlayerFromMarketController" role="user">
+			<param id="id" type="number" required="true" />
+		</action>
+
+		<action id="adjust-youth-player-position" controller="AdjustYouthPlayerPositionController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+			<param id="dir" type="text" required="true" />
+			<param id="return" type="text" required="false" />
+		</action>
+		
+		<action id="fire-youthplayer" controller="FireYouthPlayerController" role="user">
+			<param id="id" type="number" required="true" />
+		</action>
+		
+		<action id="buy-youthplayer" controller="BuyYouthPlayerController" role="user">
+			<param id="id" type="number" required="true" />
+		</action>
+
+		<action id="youth-directtransfer-offer" controller="YouthDirectTransferOfferController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+			<param id="amount" type="number" required="false" min="0" max="1000000000" />
+			<param id="contract_matches" type="number" min="1" max="6" />
+			<param id="contract_salary" type="number" min="0" max="1000000000" />
+			<param id="contract_goal_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_appearance_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_assist_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_title_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_clean_sheet_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_release_clause" type="number" min="0" max="300000000" />
+			<param id="exchangeplayer1" type="number" />
+			<param id="exchangeplayer2" type="number" />
+			<param id="resale_bonus_pct" type="number" min="0" max="100" />
+			<param id="performance_metric" type="text" max="16" />
+			<param id="performance_target" type="number" min="0" max="1000000" />
+			<param id="performance_bonus_amount" type="number" min="0" max="1000000000" />
+			<param id="loan_enabled" type="boolean" />
+			<param id="loan_seasons" type="number" min="1" max="2" />
+			<param id="loan_fee" type="number" min="0" max="1000000000" />
+			<param id="loan_salary_share_pct" type="number" min="0" max="100" />
+			<param id="loan_min_play_pct" type="number" min="0" max="100" />
+			<param id="loan_buy_option_price" type="number" min="0" max="1000000000" />
+			<param id="loan_buy_option_installment_seasons" type="number" min="1" max="5" />
+			<param id="loan_buy_obligation" type="boolean" />
+			<param id="loan_buy_obligation_price" type="number" min="0" max="1000000000" />
+			<param id="loan_buy_obligation_installment_seasons" type="number" min="1" max="5" />
+			<param id="installment_seasons" type="number" min="1" max="5" />
+			<param id="comment" type="text" max="255" />
+		</action>
+		<action id="youth-directtransfer-accept" controller="YouthDirectTransferAcceptController" role="user">
+			<param id="id" type="number" required="true" />
+		</action>
+		<action id="youth-directtransfer-reject" controller="YouthDirectTransferRejectController" role="user">
+			<param id="id" type="number" required="true" />
+			<param id="comment" type="text" max="255" />
+			<param id="allow_alternative" type="boolean" />
+		</action>
+
+		<action id="youth-trigger-release-clause" controller="YouthTriggerReleaseClauseController" role="user" log="true">
+			<param id="id" type="number" required="true" min="1" />
+			<param id="contract_salary" type="number" max="1000000000" />
+			<param id="contract_goal_bonus" type="number" max="1000000000" min="0" />
+			<param id="contract_appearance_bonus" type="number" max="1000000000" min="0" />
+			<param id="contract_assist_bonus" type="number" max="1000000000" min="0" />
+			<param id="contract_clean_sheet_bonus" type="number" max="1000000000" min="0" />
+			<param id="contract_title_bonus" type="number" max="1000000000" min="0" />
+			<param id="contract_release_clause" type="number" max="300000000" min="0" />
+			<param id="contract_matches" type="number" min="1" max="6" />
+		</action>
+		
+		<action id="move-youthplayer-to-professional" controller="MoveYouthPlayerToProfessionalController" role="user">
+			<param id="id" type="number" required="true" />
+			<param id="mainposition" type="text" required="true" />
+			<param id="target_squad" type="text" required="false" />
+		</action>
+		
+		<action id="move-player-to-youth" controller="MoveProfessionalPlayerToYouthController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+		</action>
+		
+		<action id="scout-youthplayer" controller="ScoutYouthPlayerController" role="user">
+			<param id="scoutid" type="number" required="true" />
+			<param id="country" type="text" required="true" />
+			<param id="duration" type="text" required="false" />
+			<param id="position_group" type="text" required="false" />
+			<param id="search_focus" type="text" required="false" />
+		</action>
+		<action id="resolve-scouting-report" controller="ResolveScoutingReportController" role="user">
+			<param id="missionid" type="number" required="true" />
+			<param id="decision" type="text" required="true" />
+			<param id="candidateid" type="number" required="false" />
+		</action>
+		
+		<action id="create-youthmatch-request" controller="CreateYouthMatchRequestController" role="user" log="true">
+			<param id="matchdate" type="number" required="true" />
+			<param id="reward" type="number" required="false" min="1" />
+		</action>
+		
+		<action id="cancel-youth-match-request" controller="CancelYouthMatchRequestController" role="user">
+			<param id="id" type="number" required="true" />
+		</action>
+		
+		<action id="accept-youth-match-request" controller="AcceptYouthMatchRequestController" role="user">
+			<param id="id" type="number" required="true" />
+		</action>
+		
+		<action id="save-youth-formation" controller="SaveYouthFormationController" role="user">
+            <param id="tactics_v2" type="text" max="65535" />
+			<param id="matchid" type="number" required="true" />
+			<param id="setup" type="text" required="true" />
+			<param id="formation_preset" type="text" required="false" />
+			<param id="offensive" type="number" required="false" />
+			<param id="freekickplayer" type="number" required="false" />
+			<param id="corner_left_player" type="number" required="false" />
+			<param id="corner_right_player" type="number" required="false" />
+			<param id="freekick_left_player" type="number" required="false" />
+			<param id="freekick_right_player" type="number" required="false" />
+			<param id="penalty_player" type="number" required="false" />
+			<param id="tactic_def" type="text" required="false" />
+			<param id="tactic_mid" type="text" required="false" />
+			<param id="tactic_att" type="text" required="false" />
+			<param id="press_def" type="number" required="false" />
+			<param id="press_mid" type="number" required="false" />
+			<param id="press_att" type="number" required="false" />
+			<param id="trainer_control" type="boolean" required="false" />
+			
+			<param id="player1" type="number" required="false" />
+			<param id="player2" type="number" required="false" />
+			<param id="player3" type="number" required="false" />
+			<param id="player4" type="number" required="false" />
+			<param id="player5" type="number" required="false" />
+			<param id="player6" type="number" required="false" />
+			<param id="player7" type="number" required="false" />
+			<param id="player8" type="number" required="false" />
+			<param id="player9" type="number" required="false" />
+			<param id="player10" type="number" required="false" />
+			<param id="player11" type="number" required="false" />
+			<param id="bench1" type="number" />
+			<param id="bench2" type="number" />
+			<param id="bench3" type="number" />
+			<param id="bench4" type="number" />
+			<param id="bench5" type="number" />
+			<param id="bench6" type="number" />
+			<param id="bench7" type="number" />
+			<param id="bench8" type="number" />
+			<param id="bench9" type="number" />
+			
+			<param id="sub1_out" type="number" />
+			<param id="sub1_in" type="number" />
+			<param id="sub1_minute" type="number" />
+			<param id="sub1_condition" type="text" />
+			
+			<param id="sub2_out" type="number" />
+			<param id="sub2_in" type="number" />
+			<param id="sub2_minute" type="number" />
+			<param id="sub2_condition" type="text" />
+			
+			<param id="sub3_out" type="number" />
+			<param id="sub3_in" type="number" />
+			<param id="sub3_minute" type="number" />
+			<param id="sub3_condition" type="text" />
+			
+			<param id="sub4_out" type="number" />
+			<param id="sub4_in" type="number" />
+			<param id="sub4_minute" type="number" />
+			<param id="sub4_condition" type="text" />
+			
+			<param id="sub5_out" type="number" />
+			<param id="sub5_in" type="number" />
+			<param id="sub5_minute" type="number" />
+			<param id="sub5_condition" type="text" />
+			<param id="templatename" type="text" required="false" max="24" />
+		</action>
+
+		<action id="build-youthcamp" controller="BuildYouthCampController" role="user" log="true">
+			<param id="campid" type="number" required="true" />
+			<param id="returnpage" type="text" required="false" max="24" />
+		</action>
+		<action id="close-youthcamp" controller="CloseYouthCampController" role="user">
+			<param id="teamcampid" type="number" required="true" />
+		</action>
+		<action id="reopen-youthcamp" controller="ReopenYouthCampController" role="user">
+			<param id="teamcampid" type="number" required="true" />
+		</action>
+		<action id="accept-youthcamp-player" controller="AcceptYouthCampPlayerController" role="user">
+			<param id="offerid" type="number" required="true" />
+			<param id="returnpage" type="text" required="false" max="24" />
+		</action>
+		<action id="reject-youthcamp-player" controller="RejectYouthCampPlayerController" role="user">
+			<param id="offerid" type="number" required="true" />
+			<param id="returnpage" type="text" required="false" max="24" />
+		</action>
+		<action id="manage-youth-academy" controller="ManageYouthAcademyController" role="user">
+			<param id="operation" type="text" required="true" max="32" />
+			<param id="offerid" type="number" required="false" />
+			<param id="playerid" type="number" required="false" />
+			<param id="teamcampid" type="number" required="false" />
+			<param id="focus" type="text" required="false" max="32" />
+			<param id="target_position" type="text" required="false" max="10" />
+			<param id="scouting_focus" type="text" required="false" max="20" />
+			<param id="level" type="number" required="false" />
+			<param id="returnpage" type="text" required="false" max="24" />
+		</action>
+		
+	</actions>
+    
+</module>

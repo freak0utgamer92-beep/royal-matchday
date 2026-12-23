@@ -1,0 +1,16 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ player.player_firstname }} {{ player.player_lastname }}
+{% endblock %}
+
+{% block page_content %}
+
+<link rel="stylesheet" href="{{ env.getConfig("context_root") }}/css/player-profile.css?v=20260814y3" media="all" type="text/css" />
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/player-profile-v2.css?v=20260814y3" />
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/ftg-blue-overrides.css?v=20260814y3" />
+
+{% include "blocks/youth_player_profile_content.twig" %}
+{% if player.position_ratings %}{% include "blocks/position_ratings.twig" %}{% endif %}
+
+{% endblock %}

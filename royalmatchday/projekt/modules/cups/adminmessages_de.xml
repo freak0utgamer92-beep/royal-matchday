@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	
+	<message id="validation_error_uniquecupname">Es gibt bereits einen Pokal oder Pokalspiele mit dem angegebenen Namen.</message> 
+	<message id="national-cup-config_navlabel">National-Cup Konfiguration</message>
+	<message id="settings_label_national_cup_round_kickoff_times">Pokal-Anstoßzeiten je Wettbewerb/Runde</message>
+	<message id="competition-management_navlabel">Wettbewerbe</message>
+	<message id="managecuprounds_navlabel">Pokalrunden verwalten</message>
+	<message id="fix-cup-matches_navlabel">Pokal-Daten Reparatur</message>
+	<message id="fix_cup_matches_active_cup_seasons_title">Aktive Pokal-Saisons (für Nutzer sichtbar)</message>
+	<message id="fix_cup_matches_active_cup_seasons_body">Die Dropdown-Listen bei Punkt 8 und 9 zeigen Pokalnamen mit der zugehörigen Saison-ID — genau die laufenden nationalen Pokale, die im Spiel angezeigt werden. Diese Saisonen und Wettbewerbe sind produktiv und müssen bestehen bleiben: keine saison- oder Pokal-Datensätze löschen. Die Aktionen auf dieser Seite ändern höchstens einzelne Spiele (spiel), fehlende saison_id auf Folgerunden-Spielen, cup_round_pending und Routing — nicht die aktive Saison des Pokals selbst.</message>
+	<message id="fix_cup_matches_active_cup_seasons_short">Diese Saison-IDs bleiben — nur Spiele/Pfade reparieren.</message>
+	<message id="cup-match-diagnostics_navlabel">Pokal-Diagnose</message>
+	<message id="spiel-cup-schema-diagnostics_navlabel">Spiel / Cup-Schema</message>
+	<message id="cup_match_diagnostics_title">Pokal-Diagnose (Duplikate &amp; Phantom-Paarungen)</message>
+	<message id="cup_match_diagnostics_intro">Auswertung nur für Spieltyp „Pokalspiel“. Ligaspiele werden nicht geprüft. Offen = noch nicht berechnet (berechnet = Nein / leer). Rot: sichere Bereinigung identischer Paar-Duplikate. Gelb: heuristische Phantom-Bereinigung (ein Spiel pro Mannschaft/Runde nach Datum/spiel.id) — nur bei eindeutig falschen Mehrfachzeilen nutzen.</message>
+	<message id="cup_match_diagnostics_three_kinds">(1) Identische Paar-Duplikate: gleiche Saison, Pokal, Runde, Heim- und Gast-ID mehrfach — oft sicher bereinigbar, wenn alle noch offen sind. (2) Phantom-Mehrfachbelegung: dieselbe Mannschaft mit mehreren verschiedenen Gegnern in derselben Runde — nicht automatisch löschbar, da unklar ist, welches Spiel stimmt. (3) Unvollständige Zeilen ohne Gegner — ggf. manuell oder über Reparatur.</message>
+	<message id="cup_match_diagnostics_expectations_title">Warum nach einer Reparatur „fast alles“ noch da steht</message>
+	<message id="cup_match_diagnostics_expectations_purge7">Die Aktion „Punkt 7 — Unberechnete Rematches löschen“ auf der Seite Pokal-Daten Reparatur entfernt nur unberechnete Spiele, bei denen dieselben zwei Vereins-IDs wie in einem bereits gewerteten Qualifikationsspiel erneut in einer späteren Runde vorkommen. Das sind oft nur wenige Zeilen (z. B. 2). Die langen Listen „Mehrfach als Heim/Gast“ bleiben deshalb fast unverändert: dort hat dieselbe Mannschaft meist verschiedene Gegner (Phantom), nicht dasselbe Quali-Paar.</message>
+	<message id="cup_match_diagnostics_expectations_red">Die rote Taste „Exakt-Duplikate entfernen“ wirkt nur auf die Tabelle „Identisches Paar mehrfach“ und nur, wenn in der Paar-Gruppe kein Spiel als berechnet/abgeschlossen zählt. Phantom-Mehrfachbelegungen mit verschiedenen Gegnern werden damit nicht angefasst.</message>
+	<message id="cup_match_diagnostics_dedupe_btn">Exakt-Duplikate entfernen (nur offen)</message>
+	<message id="cup_match_diagnostics_dedupe_confirm_label">Ja: identische offene Paar-Duplikate löschen (kleinste spiel.id je Gruppe behalten)</message>
+	<message id="cup_match_diagnostics_dedupe_help">Es werden nur Gruppen bereinigt, in denen dasselbe Paar mehrfach vorkommt und keines der Spiele als berechnet (abgeschlossen) markiert ist. Pro Gruppe bleibt die kleinste spiel.id. Abhängige Daten werden per CASCADE mit entfernt, wo die Datenbank das vorsieht.</message>
+	<message id="cup_match_diagnostics_flash_deleted">%d überzählige Zeilen gelöscht (%d Paar-Gruppen mit identischem offenen Duplikat).</message>
+	<message id="cup_match_diagnostics_demo_blocked">Im Demo-Admin-Login sind Löschaktionen deaktiviert.</message>
+	<message id="cup_match_diagnostics_confirm_required">Bitte die Checkbox bestätigen, bevor gelöscht wird.</message>
+	<message id="cup_match_diagnostics_phantom_intro"><strong>Heuristische Phantom-Bereinigung (Vorsicht):</strong> Für jede Mannschaft, die in den Tabellen „Mehrfach als Heim“ oder „Mehrfach als Gast“ auftaucht, werden alle weiteren offenen Pokalspiele derselben Saison/Pokal/Runde gelöscht — es bleibt nur das Spiel mit dem frühesten Datum und bei gleichem Datum die kleinste spiel.id (entspricht der Reihenfolge in „Aufstellung“ / nächstes Spiel). Wenn die Datenbank mehrere echte, unterschiedliche Auslosungen enthält, kann das falsch sein — nur nutzen, wenn die Extra-Zeilen eindeutig Phantom-Duplikate sind.</message>
+	<message id="cup_match_diagnostics_phantom_confirm_label">Ja: Phantom-Zeilen nach dieser Regel löschen (nicht rückgängig)</message>
+	<message id="cup_match_diagnostics_phantom_btn">Phantom bereinigen (1 Spiel pro Team/Runde)</message>
+	<message id="cup_match_diagnostics_phantom_help">Betrifft nur Zeilen aus den beiden Multi-Tabellen oben und nur offene Pokalspiele mit gültigen Heim- und Gast-IDs. Danach zuerst <strong>Punkt 2</strong> (Mehrfach-Vereine) und <strong>Punkt 9</strong> auf der Pokal-Reparatur-Seite ausführen, sonst bleiben widersprüchliche Ansetzungen stehen.</message>
+	<message id="cup_match_diagnostics_phantom_confirm_required">Bitte die Phantom-Checkbox bestätigen.</message>
+	<message id="cup_match_diagnostics_phantom_flash">%d überzählige Phantom-Zeilen gelöscht (%d Mannschaft/Runden-Kombinationen bereinigt).</message>
+	<message id="cup_match_diagnostics_section_multi_home_fixhint">Mehrere verschiedene Gegner: die rote Aktion entfernt diese Zeilen nicht. Überzählige Spiele bewusst in der Spiele-Verwaltung löschen oder die Pokal-Generierung reparieren; anschließend ggf. „Pokal-Daten Reparatur“ ausführen.</message>
+	<message id="cup_match_diagnostics_section_multi_guest_fixhint">Siehe Hinweis bei „Mehrfach als Heim“ — keine automatische Löschung, um kein zufällig „falsches“ Spiel zu behalten.</message>
+	<message id="cup_match_diagnostics_section_dup_pair_dedupe_hint">Die rote Aktion bereinigt nur Gruppen, in denen kein Spiel des Paares bereits als berechnet/abgeschlossen markiert ist (sonst wird nichts automatisch gelöscht). Die Tabelle darunter zeigt alle Dubletten inkl. gemischter Zustände.</message>
+	<message id="cup_match_diagnostics_repair_hint">Zur automatischen Bereinigung (Routing, Freilos, Namen) die Pokal-Daten-Reparatur nutzen.</message>
+	<message id="cup_match_diagnostics_section_multi_home">Mehrfach als Heim in derselben Pokalrunde (offen)</message>
+	<message id="cup_match_diagnostics_section_multi_home_help">Eine Mannschaft sollte in einer Runde nur ein offenes Heimspiel in diesem Wettbewerb haben. Mehrere Zeilen = typisches Phantom-/Duplikat-Problem.</message>
+	<message id="cup_match_diagnostics_section_multi_guest">Mehrfach als Gast in derselben Pokalrunde (offen)</message>
+	<message id="cup_match_diagnostics_section_multi_guest_help">Entspricht z. B. vier verschiedenen Heimmannschaften gegen dieselbe Gastmannschaft in „Runde 1“.</message>
+	<message id="cup_match_diagnostics_section_dup_pair">Identisches Paar mehrfach (alle Zustände)</message>
+	<message id="cup_match_diagnostics_section_dup_pair_help">Gleiche Saison, Pokalname, Runde, Heim- und Gast-ID — mehr als eine Zeile in spiel.</message>
+	<message id="cup_match_diagnostics_section_incomplete">Offene Pokalspiele ohne Gegner (Heim oder Gast = 0)</message>
+	<message id="cup_match_diagnostics_section_incomplete_help">Kann Routing und Freilos blockieren; max. 400 Zeilen angezeigt.</message>
+	<message id="cup_match_diagnostics_col_saison_id">saison_id</message>
+	<message id="cup_match_diagnostics_col_team">Mannschaft</message>
+	<message id="cup_match_diagnostics_col_team_id">verein_id</message>
+	<message id="cup_match_diagnostics_col_rows">Treffer</message>
+	<message id="cup_match_diagnostics_col_match_ids">spiel.id</message>
+	<message id="cup_match_diagnostics_none">Keine Auffälligkeiten in dieser Kategorie.</message>
+	<message id="cup_match_diagnostics_footnote">Nach module.xml-Änderung ggf. Admin-Cache leeren. Löschen oder Zusammenführen von Zeilen nur bewusst in der Spiele-Verwaltung bzw. über die Reparatur-Seite.</message>
+	
+	<message id="managecuprounds_infoalert_title">Erst alle Runden erstellen!</message>
+	<message id="managecuprounds_infoalert_msg">Damit das System automatisch Spiele in den Gewinner- oder Verliererrunden generieren kann, müssen vor der Simulation von Spielen alle Runden erstellt werden.</message>
+	
+	<message id="managecuprounds_label_create">Neue Runde erstellen</message>
+	
+	<message id="managecuprounds_label_name">Name</message>
+	<message id="managecuprounds_label_firstround_date">Datum Hinspiel</message>
+	<message id="managecuprounds_label_secondround_date">Datum Rückspiel</message>
+	<message id="managecuprounds_label_create_secondround">Es soll ein Rückspiel ausgetragen werden.</message>
+	<message id="managecuprounds_label_round_generation">Spiele generieren?</message>
+	<message id="managecuprounds_label_groupmatches">Besteht aus Gruppenspielen.</message>
+	<message id="managecuprounds_label_finalround">Ist Finale (Siegesprämien werden nach Spielende ausbezahlt).</message>
+	<message id="managecuprounds_label_previous_round">Vorherige Runde</message>
+	
+	<message id="managecuprounds_show_matches">Spiele anzeigen</message>
+	<message id="managecuprounds_add_match">Spiel hinzufügen</message>
+	<message id="managecuprounds_generate_matches">Aus Mannschaften generieren</message>
+	<message id="managecuprounds_manage_groups">Gruppen verwalten</message>
+	
+	<message id="managecuprounds_next_round_winners">Gewinner spielt in</message>
+	<message id="managecuprounds_next_round_loosers">Verlierer spielt in</message>
+	
+	<message id="option_self">Manuell Spiele hinzufügen</message>
+	<message id="option_winners_from">Automatisch Gewinner aus vorheriger Runde</message>
+	<message id="option_loosers_from">Automatisch Verlierer aus vorheriger Runde</message>
+	<message id="option_generate_from_groups">Aus Gruppenphase generieren</message>
+	
+	<message id="managecuprounds_generate_navlabel">Pokalrunde: Spiele generieren</message>
+	<message id="managecuprounds_generate_formlabel">Teilnehmende Mannschaften auswählen</message>
+	<message id="managecuprounds_generate_submitbutton">Spiele generieren</message>
+	<message id="managecuprounds_generate_success">Spiele erfolgreich generiert!</message>
+	<message id="managecuprounds_generate_success_overviewlink">Zur Rundenübersicht</message>
+	
+	<message id="managecuprounds_generate_noroundspossible">Kein K.O.-Rundenpokal möglich mit ausgewählter Anzahl an Teams!</message>
+	<message id="managecuprounds_generate_possiblerounds">Mögliche K.O.-Runden</message>
+	
+	<message id="managecuprounds_groups_navlabel">Pokalrunde: Gruppen verwalten</message>
+	<message id="managecuprounds_groups_back">Zurück zur Rundenübersicht</message>
+	<message id="managecuprounds_groups_nextrounds">Folgerunden</message>
+	<message id="managecuprounds_groups_label_create">Neue Gruppe erstellen</message>
+	<message id="managecuprounds_group_label_name">Gruppenname</message>
+	<message id="managecuprounds_group_label_teams">Vereine in der Gruppe</message>
+	<message id="managecuprounds_groups_label_selectteams">Wählen Sie die Teams für diese Gruppe aus.</message>
+	<message id="managecuprounds_groups_addteam">Team hinzufügen</message>
+	
+	<message id="managecuprounds_groups_open_generate_matches_popup">Spiele erzeugen</message>
+	
+	<message id="managecuprounds_groups_generate_title">Spielplan erstellen</message>
+	<message id="managecuprounds_groups_generate_submit">Erzeugen</message>
+	<message id="managecuprounds_groups_generate_alert">Achtung: Bisher angesetzte Spiele werden gelöscht!</message>
+	<message id="managecuprounds_groups_created_matches">angesetzte Spiele.</message>
+	<message id="settings_label_national_cup_country_names">Pokalnamen pro Land</message>
+	<message id="settings_label_national_cup_country_names_help">Format: Deutschland:DFB-Pokal;England:FA Cup;Argentinien:Copa Argentina (Ländercodes wie DE/EN/AR weiterhin möglich)</message>
+	<message id="settings_label_national_cup_competitions">Länderübergreifende Pokal-Wettbewerbe</message>
+	<message id="settings_label_national_cup_competitions_help">Format: Wettbewerbsname|Land1,Land2; Beispiel: Copa Libertadores|Brasilien,Argentinien (Ländercodes weiterhin möglich)</message>
+	<message id="settings_label_national_cup_show_debug">Nationaler Pokal: Debug-Zeile</message>
+	<message id="settings_label_national_cup_show_debug_help">Zeigt auf der Seite „Nationaler Pokal“ Debug (Saison, Zähler, SQL) sowie eine Pipeline-Diagnose (Rohzeilen vs. Sanitize, Elim/Survivor, Saison-Union) und schreibt bei Aufruf generated/nationalcup_pipeline_last.json.</message>
+	<message id="settings_label_national_cup_winner_prize_display">Nationaler Pokal: Preisgeld (Legacy, eine Zeile)</message>
+	<message id="settings_label_national_cup_winner_prize_display_help">Optional: alter Freitext. Wird nur genutzt, wenn „Siegesprämie“ leer ist. Besser die drei Beträge darunter pflegen.</message>
+	<message id="settings_label_national_cup_prize_winner">Nationaler Pokal: Siegesprämie (Anzeige)</message>
+	<message id="settings_label_national_cup_prize_winner_help">Freitext, z. B. 2.500.000 € — erscheint in der Preisgeld-Tabelle.</message>
+	<message id="settings_label_national_cup_prize_runnerup">Nationaler Pokal: Prämie 2. Platz</message>
+	<message id="settings_label_national_cup_prize_runnerup_help">Freitext für die zweite Zeile der Preisgeld-Tabelle.</message>
+	<message id="settings_label_national_cup_prize_per_round">Nationaler Pokal: Prämie pro Runde</message>
+	<message id="settings_label_national_cup_prize_per_round_help">Freitext für die dritte Zeile der Preisgeld-Tabelle.</message>
+	
+	<message id="spiel_cup_schema_diag_title">Diagnose: Tabelle spiel und Cup-Felder</message>
+	<message id="spiel_cup_schema_diag_intro">Zeigt die tatsächlich erkannten Spalten von spiel, die Ergebnisse der Live-Probes (cup_id, pokalname, …), die SELECT-Ausdrücke für Pokalname/-runde wie der Spielplan sie nutzt, sowie einen Dry-Run (WHERE 1=0), der dieselbe FROM-Klausel testet.</message>
+	<message id="spiel_cup_schema_diag_cache_hint">Beim Speichern von module.xml: im Admin „Cache leeren“, damit dieser Menüpunkt erscheint. Nach Datenbank-Migrationen ggf. PHP-FPM neu starten, falls alte Dateien im OPcache hängen.</message>
+	<message id="spiel_cup_schema_diag_section_db">Datenbank</message>
+	<message id="spiel_cup_schema_diag_col_database">DATABASE()</message>
+	<message id="spiel_cup_schema_diag_col_spiel_cols">Anzahl Spalten (spiel)</message>
+	<message id="spiel_cup_schema_diag_section_probe">Live-Probe: Spalte in SELECT verwendbar?</message>
+	<message id="spiel_cup_schema_diag_section_matchlist">Im Spielplan-FROM: M.&lt;Spalte&gt; selektierbar?</message>
+	<message id="spiel_cup_schema_diag_matchlist_help">Prüft <code>SELECT M.`…` FROM</code> dieselbe FROM-Klausel wie Spielplan/Sidebar (inkl. Cup-JOINs, falls <code>cup_id</code>). Wenn hier „nein“ steht, obwohl die einfache Probe oben „ja“ zeigt, passt das Schema nicht zum erwarteten Join-Kontext.</message>
+	<message id="spiel_cup_schema_diag_probe_help">Für cup_id, cup_round_id, pokalname, pokalrunde, pokalgruppe wird per SELECT … FROM spiel LIMIT 0 geprüft, ob MySQL die Spalte akzeptiert.</message>
+	<message id="spiel_cup_schema_diag_probe_usable">verwendbar</message>
+	<message id="spiel_cup_schema_diag_section_select">appendSpielCupSelectColumns (wie im Spielplan)</message>
+	<message id="spiel_cup_schema_diag_select_help">Wenn hier noch M.pokalname steht, die Live-DB diese Spalte aber nicht hat, liegt ein Schema-/Cache-Problem vor — siehe Dry-Run unten.</message>
+	<message id="spiel_cup_schema_diag_section_group">appendSpielCupGroupColumn</message>
+	<message id="spiel_cup_schema_diag_section_from">FROM inkl. Cup-JOINs</message>
+	<message id="spiel_cup_schema_diag_section_dry">Dry-Run (keine Daten, nur Parser)</message>
+	<message id="spiel_cup_schema_diag_dry_ok">MySQL akzeptiert die SELECT/FROM-Kombination (WHERE 1=0).</message>
+	<message id="spiel_cup_schema_diag_dry_fail">MySQL-Fehler:</message>
+	<message id="spiel_cup_schema_diag_dry_skip">Dry-Run nicht ausgeführt (keine mysqli-Verbindung).</message>
+	<message id="spiel_cup_schema_diag_section_allcols">Alle Spaltennamen (spiel, sortiert)</message>
+	<message id="spiel_cup_schema_diag_allcols_help">Aus information_schema bzw. SHOW COLUMNS — kleingeschrieben wie intern verwendet.</message>
+	
+</messages>

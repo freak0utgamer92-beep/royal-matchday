@@ -1,0 +1,47 @@
+{% import 'views/stockmarket.twig' as sm %}
+<section class="sm-card" data-stock-history>
+    <header class="sm-card-head"><h2>Börsenchronik</h2></header>
+    <div class="sm-card-body">
+        <form class="sm-filters" method="get" action="{{ root }}/">
+            <input type="hidden" name="page" value="stockmarket"><input type="hidden" name="stock_tab" value="history">
+            {% if publicClub %}<input type="hidden" name="stock_club" value="{{ clubId }}">{% endif %}
+            <label>Saison<select name="stock_season"><option value="all"{% if not selectedSeason %} selected{% endif %}>Alle Saisons</option>
+                {% for season in seasons %}<option value="{{ season.id }}"{% if selectedSeason and season.id==selectedSeason.id %} selected{% endif %}>{{ season.name }}</option>{% endfor %}
+            </select></label>
+            <button type="submit" class="sm-button">Saison anzeigen</button>
+        </form>
+        <div class="sm-filters">
+            <label>Ereignistyp<select data-history-filter="type"><option value="">Alle Ereignisse</option>{% for type,label in kinds %}<option value="{{ type }}">{{ label }}</option>{% endfor %}</select></label>
+            <label>Von<input type="date" data-history-filter="from"></label><label>Bis<input type="date" data-history-filter="to"></label>
+        </div>
+        <div class="sm-scroll" tabindex="0" role="region" aria-label="Historische Börsenereignisse">
+            <table><thead><tr><th>Datum und Uhrzeit</th><th>Kurs</th><th>Veränderung</th><th>Ereignistyp</th><th>Beschreibung</th>{% if not publicClub %}<th>Liquidität</th>{% endif %}</tr></thead>
+            <tbody>{% for row in timeline if selectedSeason is empty or (selectedSeason.start and row.time>=selectedSeason.start and (not selectedSeason.end or row.time<selectedSeason.end)) %}
+                <tr data-history-type="{{ row.type }}" data-history-date="{{ row.time|date('Y-m-d') }}"><td>{{ row.time|date('d.m.Y H:i') }}</td>
+                    <td>{{ sm.number(row.price,0,cur) }}</td><td>{{ sm.change(row.change) }}</td>
+                    <td>{{ kinds[row.type] }}</td><td><strong>{{ row.label }}</strong>{% if row.detail %}<br>{{ row.detail }}{% endif %}</td>
+                    {% if not publicClub %}<td>{{ sm.number(row.cash,0,cur) }}</td>{% endif %}
+                </tr>
+            {% endfor %}</tbody></table>
+        </div>
+        <p class="sm-empty" data-history-empty hidden>Für den gewählten Zeitraum liegen keine Börsenereignisse vor.</p>
+    </div>
+</section>
+<section class="sm-card">
+    <header class="sm-card-head"><h2>{{ selectedSeason ? 'Saisonübersicht · ' ~ selectedSeason.name : 'Gesamtübersicht' }}</h2></header>
+    <dl class="sm-kpis sm-card-body">
+        {{ sm.line('Anfangskurs',sm.number(seasonSummary.start,0,cur)) }}
+        {{ sm.line('Letzter Kurs',sm.number(seasonSummary.last,0,cur)) }}
+        {{ sm.line('Höchstkurs',sm.number(seasonSummary.high,0,cur)) }}
+        {{ sm.line('Tiefstkurs',sm.number(seasonSummary.low,0,cur)) }}
+        {{ sm.line('Durchschnittskurs',sm.number(seasonSummary.average,0,cur)) }}
+        {{ sm.line('Volatilität',sm.number(seasonSummary.volatility,2,'%')) }}
+        {{ sm.line('Entwicklung',sm.change(seasonSummary.change)) }}
+    </dl>
+    {% if not publicClub and seasonOperations is not empty %}
+        <dl class="sm-lines sm-card-body">{% for kind,label in {placement:'Kapitalzuflüsse netto',buyback:'Rückkäufe einschließlich Gebühren',dividend:'Ausschüttungen'} %}
+            {% set entries=seasonOperations|filter(record=>record.kind==kind) %}
+            {% if entries %}{{ sm.line(label,sm.number(entries|reduce((sum,record)=>sum+record.values.cash,0),0,cur)) }}{% endif %}
+        {% endfor %}</dl>
+    {% endif %}
+</section>

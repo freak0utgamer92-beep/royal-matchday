@@ -1,0 +1,45 @@
+{% import "macros/matchday_preview.twig" as ui %}
+<section class="rmd-md-card">
+ {{ ui.heading('Begegnungsbilanz','icon-exchange') }}
+ <div class="rmd-md-body">
+  <div class="rmd-md-compare-head">{% for team in sides %}<div>{{ ui.crest(team.logo,'rmd-md-sm') }}<strong>{{ team.name }}</strong></div>{% endfor %}</div>
+  {% if not matchday.h2h.matches %}
+    <h3>Das erste Aufeinandertreffen</h3><p class="rmd-md-muted">Für diese beiden Mannschaften sind bisher keine direkten Begegnungen erfasst.</p>
+  {% else %}
+   <dl class="rmd-md-kpis"><div><dt>Begegnungen</dt><dd>{{ matchday.h2h.matches }}</dd></div><div><dt>Siege {{ sides.home.name }}</dt><dd>{{ matchday.h2h.wins }}</dd></div><div><dt>Remis</dt><dd>{{ matchday.h2h.draws }}</dd></div><div><dt>Siege {{ sides.guest.name }}</dt><dd>{{ matchday.h2h.losses }}</dd></div><div><dt>Torverhältnis</dt><dd>{{ matchday.h2h.goals }}:{{ matchday.h2h.against }}</dd></div></dl>
+   {% set latest = matchday.h2hRows[0] %}
+   <dl class="rmd-md-facts">
+    <div><dt>Letzte Begegnung</dt><dd><a href="{{ env.getInternalUrl(matchday.fixtureRoute,'id=' ~ latest.id) }}">{{ latest.date|date('d.m.Y') }} · {{ latest.home_goals }}:{{ latest.guest_goals }}</a></dd></div>
+    {% for side, team in sides %}
+    <div><dt>Längste ungeschlagene Serie · {{ team.name }}</dt><dd>{{ matchday.h2hStreaks[side] }} Spiele</dd></div>
+    {% endfor %}
+   </dl>
+   {% if matchday.h2hScorers %}
+   <h3>Erfolgreichste Torschützen</h3>
+   <dl class="rmd-md-facts">{% for p in matchday.h2hScorers %}<div><dt>{{ p.name }}</dt><dd>{{ p.goals }} {{ p.goals == 1 ? 'Tor' : 'Tore' }}</dd></div>{% endfor %}</dl>
+   {% endif %}
+   {% if matchday.h2hBiggest %}<p><strong>Deutlichstes Ergebnis</strong> · {{ matchday.h2hBiggest.home_name }} {{ matchday.h2hBiggest.home_goals }}:{{ matchday.h2hBiggest.guest_goals }} {{ matchday.h2hBiggest.guest_name }}</p>{% endif %}
+  {% endif %}
+ </div>
+</section>
+{% if matchday.h2h.matches %}
+<section class="rmd-md-card" data-h2h>
+ {{ ui.heading('Begegnungshistorie','icon-calendar') }}
+ <div class="rmd-md-body rmd-md-filters">
+  <label>Wettbewerb <select data-history-filter="competition"><option value="">Alle Begegnungen</option><option value="current">Aktueller Wettbewerb</option></select></label>
+  {% if matchday.season %}<label>Saison <select data-history-filter="season"><option value="">Alle Saisons</option><option value="current">Saison dieser Begegnung</option><option value="previous">Frühere Saisons</option></select></label>{% endif %}
+  <label>Spielort für {{ sides.home.name }} <select data-history-filter="venue"><option value="">Heim und auswärts</option><option value="home">Heim</option><option value="guest">Auswärts</option></select></label>
+ </div>
+ <div class="rmd-md-scroll" tabindex="0" role="region" aria-label="Direkte Begegnungen">
+  <table><thead><tr><th>Datum</th><th>Wettbewerb</th><th>Begegnung</th><th>Spielort</th><th>Ergebnis</th></tr></thead><tbody>
+   {% for game in matchday.h2hRows %}{{ ui.matchrow(game,env,matchday.fixtureRoute,matchday.season,matchday.competitionKey,matchday.leagueId) }}{% endfor %}
+  </tbody></table>
+ </div>
+ <p data-history-empty class="rmd-md-empty" hidden>Keine Begegnungen für diese Auswahl.</p>
+ <div class="rmd-md-body rmd-md-page-actions">
+  <button type="button" data-history-prev>Zurück</button><span data-history-info></span><button type="button" data-history-next>Weiter</button>
+ </div>
+</section>
+{% endif %}
+<p class="rmd-md-related"><a href="{{ env.getInternalUrl('royal-football-database','section=heritage') }}">Football Heritage</a><a href="{{ env.getInternalUrl('royal-football-database','section=records') }}">Rekordbuch</a></p>
+

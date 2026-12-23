@@ -1,0 +1,208 @@
+{# Büro: Profis | Reserve | Jugend — nächstes Spiel (wie Sidebar-Cards), letztes Spiel, dann Vorherige Begegnungen #}
+{% if office_dashboard_tiers is defined %}
+<style>
+.office-dash-wrap { margin: 0 0 20px; }
+.office-dash-wrap > h4 { margin: 0 0 12px; color: #d4af37; border-bottom: 1px solid rgba(212,175,55,.35); padding-bottom: 6px; }
+.office-dash-wrap .row-fluid { margin-bottom: 14px; }
+.office-dash-wrap .odm-tier-card {
+	padding: 10px 12px; border: 1px solid rgba(122,15,15,.85); border-radius: 4px;
+	background: rgba(18, 7, 7, 0.55); min-height: 1px;
+}
+.office-dash-wrap .odm-tier-card h5 { margin: 0 0 8px; font-size: 14px; color: #f0e6dc; font-weight: 700; }
+.office-dash-wrap .home-match-datetime { font-size: 12px; margin: 2px 0 4px; color: #c9b49f; }
+.office-dash-wrap .home-match-logos {
+	text-align: left; margin: 4px 0; line-height: 38px; vertical-align: middle;
+}
+.office-dash-wrap .home-match-logo { max-width: 34px; max-height: 34px; vertical-align: middle; margin-right: 6px; border-radius: 3px; }
+.office-dash-wrap .home-match-logo-ph {
+	display: inline-block; width: 34px; height: 34px; line-height: 34px; margin-right: 6px;
+	background: rgba(255,255,255,.08); color: #d8c5b2; font-weight: bold; text-align: center; vertical-align: middle; border-radius: 3px;
+	font-size: 11px;
+}
+.office-dash-wrap .home-match-score { font-size: 15px; font-weight: bold; margin: 0 6px; vertical-align: middle; }
+.office-dash-wrap .home-match-comp { font-size: 11px; color: #c9b49f; margin: 4px 0 0; line-height: 1.3; }
+.office-dash-wrap .home-match-section-title {
+	font-weight: 600; margin: 8px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #b89a78;
+}
+.office-dash-wrap .odm-lineupdot {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	border-radius: 999px;
+	margin-right: 6px;
+	vertical-align: -1px;
+	box-shadow: 0 0 0 1px rgba(0,0,0,.55), 0 0 8px rgba(255,255,255,.06);
+}
+.office-dash-wrap .odm-lineupdot.is-set { background: #2ecc71; }
+.office-dash-wrap .odm-lineupdot.is-missing { background: #e74c3c; }
+.office-dash-wrap .home-match-section-title:first-child { margin-top: 0; }
+.office-dash-wrap .home-match-result-link {
+	display: block; color: inherit !important; text-decoration: none !important; margin: 0 -2px;
+	padding: 4px 2px; border-radius: 3px;
+}
+.office-dash-wrap .home-match-result-link:hover { background: rgba(255,255,255,.06); }
+.office-dash-wrap .office-dash-actions .btn { margin: 8px 6px 0 0; }
+.office-dash-wrap .office-dash-prev-head { margin: 0 0 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #b89a78; font-weight: 600; }
+@media (min-width: 980px) {
+	.office-dash-wrap .row-fluid .span4.odm-prev-col { min-height: 120px; }
+}
+</style>
+<div class="office-dash-wrap box" style="border-color: rgba(122,15,15,.65); margin-top: 0;">
+	<h4>{{ i18n.getMessage('office_dashboard_secondary_matches_title') }}</h4>
+
+	<div class="row-fluid">
+	{% for tier in office_dashboard_tiers %}
+		<div class="span4 odm-tier-card" id="{{ tier.id }}Card">
+			<h5>{{ i18n.getMessage(tier.titleKey) }}</h5>
+			{% if tier.unavailableKey %}
+				<p class="muted" style="margin:0">{{ i18n.getMessage(tier.unavailableKey) }}</p>
+			{% else %}
+				<div class="home-match-section-title">{{ i18n.getMessage('home_club_matches_next_label') }}</div>
+				{% if tier.next_card %}
+					<span class="odm-lineupdot {% if tier.lineup_set_for_match|default(false) %}is-set{% else %}is-missing{% endif %}" title="{% if tier.lineup_set_for_match|default(false) %}{% if tier.lineup_auto_for_match|default(false) %}Aufgestellt (Auto){% else %}Aufgestellt{% endif %}{% else %}Nicht aufgestellt{% endif %}"></span>
+					{% if tier.is_youth %}
+						{# Jugend: Team-Namen wie in youthmatch #}
+						<p class="home-match-datetime">{{ env.getFormattedDatetime(tier.next_card.timestamp) }}</p>
+						{% if tier.next_match %}
+							<p class="muted" style="margin:0;font-size:12px;line-height:1.35;">
+								<a href="{{ env.getInternalUrl('team', 'id=' ~ tier.next_match.home_id) }}">{{ tier.next_match.home_team }}</a>
+								 –
+								<a href="{{ env.getInternalUrl('team', 'id=' ~ tier.next_match.guest_id) }}">{{ tier.next_match.guest_team }}</a>
+							</p>
+						{% endif %}
+					{% elseif tier.next_match %}
+						<p class="home-match-datetime">{{ env.getFormattedDatetime(tier.next_match.match_date) }} | {{ i18n.getMessage('matchtype_' ~ tier.next_match.match_type) }}</p>
+						<p class="muted" style="margin:0;font-size:12px;line-height:1.35;">
+							<a href="{{ env.getInternalUrl('team', 'id=' ~ tier.next_match.match_home_id) }}">{{ tier.next_match.match_home_name }}</a>
+							–
+							{% if tier.next_match.match_cup_pending_queue|default('') == '1' %}
+								<span class="muted">{{ tier.next_match.match_guest_name|default(i18n.getMessage('next_match_cup_pending_opponent')) }}</span>
+							{% else %}
+								<a href="{{ env.getInternalUrl('team', 'id=' ~ tier.next_match.match_guest_id) }}">{{ tier.next_match.match_guest_name }}</a>
+							{% endif %}
+						</p>
+					{% endif %}
+					<div class="home-match-logos">
+						{% if tier.next_card.home_picture|length %}
+							<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ tier.next_card.home_picture }}" alt="" class="home-match-logo"/>
+						{% else %}
+							<span class="home-match-logo-ph">?</span>
+						{% endif %}
+						<span class="home-match-score">:</span>
+						{% if tier.next_card.guest_picture|length %}
+							<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ tier.next_card.guest_picture }}" alt="" class="home-match-logo"/>
+						{% else %}
+							<span class="home-match-logo-ph">?</span>
+						{% endif %}
+					</div>
+					<p class="home-match-comp">{{ tier.next_card.competition }}</p>
+				{% else %}
+					<p class="muted" style="margin:0">{{ i18n.getMessage('home_club_matches_none') }}</p>
+				{% endif %}
+
+				{# Wie blocks/nextmatch_with_formationlink: Aufstellung für Profis/Reserve immer; Spieldetails nur bei nächstem Spiel. Jugend-Aufstellung nur mit matchid. #}
+				{% set odmNextId = (tier.next_card and tier.next_card.match_id > 0) ? tier.next_card.match_id : 0 %}
+				{% if tier.is_youth %}
+					{% if odmNextId > 0 %}
+					<p class="office-dash-actions">
+						<a href="{{ env.getInternalUrl(tier.detail_page, 'id=' ~ odmNextId) }}" class="btn">{{ i18n.getMessage('match_navlabel') }}</a>
+						<a href="{{ env.getInternalUrl(tier.formation_page, 'matchid=' ~ odmNextId) }}" class="btn">{{ i18n.getMessage('formation_navlabel') }}</a>
+					</p>
+					{% endif %}
+				{% else %}
+					<p class="office-dash-actions">
+						{% if odmNextId > 0 %}
+						<a href="{{ env.getInternalUrl(tier.detail_page, 'id=' ~ odmNextId) }}" class="btn">{{ i18n.getMessage('match_navlabel') }}</a>
+						{% endif %}
+						{% if tier.formation_query|length %}
+						<a href="{{ env.getInternalUrl(tier.formation_page, tier.formation_query) }}" class="btn">{{ i18n.getMessage('formation_navlabel') }}</a>
+						{% else %}
+						<a href="{{ env.getInternalUrl(tier.formation_page) }}" class="btn">{{ i18n.getMessage('formation_navlabel') }}</a>
+						{% endif %}
+					</p>
+				{% endif %}
+
+				<div class="home-match-section-title">{{ i18n.getMessage('home_club_matches_last_label') }}</div>
+				{% if tier.last %}
+					{% if tier.last.match_id > 0 %}
+						{% if tier.is_youth %}
+							{% set lastReportUrl = env.getInternalUrl('youth-match', 'id=' ~ tier.last.match_id) %}
+						{% else %}
+							{% set lastReportUrl = env.getInternalUrl('match', 'id=' ~ tier.last.match_id) %}
+						{% endif %}
+						<a href="{{ lastReportUrl }}" class="home-match-result-link" title="{{ i18n.getMessage('match_navlabel') }}">
+							<p class="home-match-datetime">{{ env.getFormattedDatetime(tier.last.timestamp) }}</p>
+							<div class="home-match-logos">
+								{% if tier.last.home_picture|length %}
+									<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ tier.last.home_picture }}" alt="" class="home-match-logo"/>
+								{% else %}
+									<span class="home-match-logo-ph">?</span>
+								{% endif %}
+								<span class="home-match-score">{{ tier.last.home_goals }}:{{ tier.last.guest_goals }}</span>
+								{% if tier.last.guest_picture|length %}
+									<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ tier.last.guest_picture }}" alt="" class="home-match-logo"/>
+								{% else %}
+									<span class="home-match-logo-ph">?</span>
+								{% endif %}
+							</div>
+							<p class="home-match-comp">{{ tier.last.competition }}</p>
+						</a>
+					{% else %}
+						<p class="home-match-datetime">{{ env.getFormattedDatetime(tier.last.timestamp) }}</p>
+						<div class="home-match-logos">
+							{% if tier.last.home_picture|length %}
+								<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ tier.last.home_picture }}" alt="" class="home-match-logo"/>
+							{% else %}
+								<span class="home-match-logo-ph">?</span>
+							{% endif %}
+							<span class="home-match-score">{{ tier.last.home_goals }}:{{ tier.last.guest_goals }}</span>
+							{% if tier.last.guest_picture|length %}
+								<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ tier.last.guest_picture }}" alt="" class="home-match-logo"/>
+							{% else %}
+								<span class="home-match-logo-ph">?</span>
+							{% endif %}
+						</div>
+						<p class="home-match-comp">{{ tier.last.competition }}</p>
+					{% endif %}
+				{% else %}
+					<p class="muted" style="margin:0">{{ i18n.getMessage('home_club_matches_none') }}</p>
+				{% endif %}
+			{% endif %}
+		</div>
+	{% endfor %}
+	</div>
+
+	<div class="row-fluid">
+	{% for tier in office_dashboard_tiers %}
+		<div class="span4 odm-prev-col">
+			<div class="odm-tier-card" style="padding-top:8px;margin:0;">
+				{% if tier.unavailableKey %}
+					<h6 class="office-dash-prev-head">{{ i18n.getMessage('next_match_block_previous_matches') }}</h6>
+					<p class="muted" style="margin:0;font-size:12px">{{ i18n.getMessage(tier.unavailableKey) }}</p>
+				{% else %}
+					<h6 class="office-dash-prev-head">{{ i18n.getMessage('next_match_block_previous_matches') }}</h6>
+					{% if tier.previous_matches|length > 0 %}
+					<table class="table" style="margin:0;font-size:12px">
+					{% for pm in tier.previous_matches %}
+						<tr>
+							<td style="vertical-align:middle;line-height:1.25">{{ pm.home_team }} — {{ pm.guest_team }}</td>
+							<td style="vertical-align:middle;white-space:nowrap">
+								{% if tier.is_youth %}
+									<a href="{{ env.getInternalUrl('youth-match', 'id=' ~ pm.id) }}">{{ pm.home_goals }} — {{ pm.guest_goals }}</a>
+								{% else %}
+									<a href="{{ env.getInternalUrl('match', 'id=' ~ pm.id) }}">{{ pm.home_goals }} — {{ pm.guest_goals }}</a>
+								{% endif %}
+							</td>
+						</tr>
+					{% endfor %}
+					</table>
+					{% else %}
+					<p class="muted" style="margin:0;font-size:12px">{{ i18n.getMessage('next_match_block_no_previous_matches') }}</p>
+					{% endif %}
+				{% endif %}
+			</div>
+		</div>
+	{% endfor %}
+	</div>
+</div>
+{% endif %}

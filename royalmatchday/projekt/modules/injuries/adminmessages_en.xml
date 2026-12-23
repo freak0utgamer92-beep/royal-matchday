@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_tab_injuries">Injuries</message>
+	<message id="settings_label_injury_global_frequency_multiplier">Global injury frequency (multiplier)</message>
+	<message id="settings_label_injury_training_probability_pct">Training injury probability (%)</message>
+	<message id="settings_label_injury_training_multiplier">Training impact (multiplier)</message>
+	<message id="settings_label_injury_match_stamina_factor">Match: stamina factor (injury risk)</message>
+	<message id="settings_label_injury_match_load_factor">Match: load factor (minutes/match phase)</message>
+	<message id="settings_label_injury_doctor_risk_reduction_pct">Doctor: risk reduction (%)</message>
+	<message id="settings_label_injury_doctor_duration_reduction_pct">Doctor: duration reduction (base, %)</message>
+	<message id="settings_label_injury_doctor_duration_reduction_cap_pct">Doctor: duration reduction (cap, %)</message>
+	<message id="settings_label_injury_freshness_duration_enabled">Freshness: duration mix (1=on, 0=off)</message>
+	<message id="settings_label_injury_freshness_high_threshold">Freshness: “fresh” threshold (0–100)</message>
+	<message id="settings_label_injury_freshness_low_threshold">Freshness: “exhausted” threshold (0–100)</message>
+	<message id="settings_label_injury_freshness_high_reduction_pct">Freshness: max. reduction when fresh (%)</message>
+	<message id="settings_label_injury_freshness_low_increase_pct">Freshness: max. extension when exhausted (%)</message>
+	<message id="settings_label_injury_freshness_bone_max_reduction_pct">Freshness: max. reduction for bone/tendon (%)</message>
+	<message id="settings_label_injury_freshness_knock_max_matches">Knock: max. absence (matches)</message>
+	<message id="settings_label_injury_freshness_knock_eligible_rolled_max">Knock: only if injury type would be at most this many matches</message>
+	<message id="settings_label_injury_match_freshness_risk_divisor">Match: freshness risk divisor (higher = less impact)</message>
+	<message id="settings_label_injury_match_freshness_risk_weight">Match: freshness risk weight (1.0 = default)</message>
+	<message id="settings_label_injury_freshness_major_min_matches">Major injury from (matches, no freshness shortening)</message>
+	<message id="settings_label_injury_match_noncontact_minute_roll_pct">Match: non-contact injury check per minute (%)</message>
+	<message id="settings_label_injury_match_noncontact_base_risk">Match: non-contact base risk</message>
+	<message id="settings_label_injury_match_noncontact_luck_floor">Match: non-contact minimum risk (even when fresh)</message>
+	<message id="settings_label_injury_match_noncontact_risk_multiplier">Match: non-contact risk multiplier</message>
+	<message id="settings_label_injury_match_noncontact_sprint_roll_pct">Match: non-contact after run/dribble (%)</message>
+</messages>

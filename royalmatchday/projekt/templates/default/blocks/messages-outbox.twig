@@ -1,0 +1,35 @@
+{% import "macros/paginator.twig" as pagination %}
+{% if messages|length > 0 %}
+  	
+  	<table class="table table-striped">
+  		<thead>
+  			<tr>
+  				<th>{{ i18n.getMessage("messages_date") }}</th>
+  				<th>{{ i18n.getMessage("messages_sender") }}</th>
+  				<th>{{ i18n.getMessage("messages_subject") }}</th>
+  				<th>&nbsp;</th>
+  			</tr>
+  		</thead>
+  		<tbody>
+  		{% for message in messages %}
+  			<tr>
+  				<td>{{ env.getFormattedDatetime(message.date) }}</td>
+  				<td><a href="{{ env.getInternalUrl("user", "id=" ~ message.sender_id) }}">{{ message.sender_name }}</a></td>
+  				<td>
+  				{% if not message.seen %}<strong>{% endif %}
+  				<a href="{{ env.getInternalUrl("messages", "tab=outbox&omid=" ~ message.message_id) }}">{{ message.subject }}</a>
+  				{% if not message.seen %}</strong>{% endif %}
+  				</td>
+				<td><form method="post" action="{{ env.getInternalActionUrl('delete-message','id=' ~ message.message_id,'messages') }}">
+                    <input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}">
+                    <button type="submit" class="btn" title="In den Papierkorb"><i class="icon-trash" aria-hidden="true"></i> Papierkorb</button>
+                </form></td>
+  			</tr>
+  		{% endfor %}
+  		</tbody>
+  	</table>
+  	
+  	{{ pagination.paginator(paginator, "outboxlist") }}
+{% else %}
+  	<p>{{ i18n.getMessage("messages_empty_outbox") }}</p>
+{% endif %}

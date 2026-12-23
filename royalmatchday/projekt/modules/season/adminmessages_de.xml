@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="category_season_navlabel">Saisons</message>
+	<message id="season_navlabel">Liga-Saisons (technisch)</message>
+	<message id="complete-season_navlabel">Saison beenden</message>
+    <message id="season_complete_title">Saisons beenden</message>
+	<message id="season_complete_introduction">Durch auswählen einer Saison wird diese als "beendet" markiert, Statistiken aktualisiert und Sponsorenprämien ausbezahlt. Für folgende Saisons gibt es keine Ligaspiele mehr zu berechnen:</message>
+    <message id="season_complete_noseasons">Keine beendbare Saison vorhanden.</message>
+	<message id="season_complete_submit">Saison beenden</message>
+    <message id="season_complete_label_playerdisableage">Spielerrentenalter</message>
+	<message id="season_complete_label_playerdisableage_help">Spieler ab diesem Alter werden deaktiviert.</message>
+	
+	<message id="season_complete_label_target_missed_firemanager">Manager automatisch feuern, wenn das Saisonziel nicht erreicht wurde.</message>
+	<message id="season_complete_label_target_missed_popularityreduction">Verlust Fanbeliebtheit</message>
+	<message id="season_complete_label_target_missed_popularityreduction_help">bei Nichterreichen des Saisonziels. 0 für keine Auswirkungen.</message>
+	
+	<message id="season_complete_label_target_missed_penalty">Strafzahlung</message>
+	<message id="season_complete_label_target_missed_penalty_help">bei Nichterreichen des Saisonziels. 0 für keine Auswirkungen.</message>
+	
+	<message id="season_complete_label_target_accomplished_reward">Prämie bei Zielerreichung</message>
+	<message id="season_complete_label_target_accomplished_reward_help">bei Erreichen des Saisonziels. 0 für keine Auswirkungen.</message>
+	<message id="season_complete_label_reserve_promote_rank_from">Reserve-Aufstieg: Platz von</message>
+	<message id="season_complete_label_reserve_promote_rank_from_help">Optional: Startplatz für Aufstieg in Reserveligen.</message>
+	<message id="season_complete_label_reserve_promote_rank_to">Reserve-Aufstieg: Platz bis</message>
+	<message id="season_complete_label_reserve_promote_rank_to_help">Optional: Endplatz für Aufstieg in Reserveligen.</message>
+	<message id="season_complete_label_reserve_promote_target_league">Reserve-Aufstieg: Zielliga</message>
+	<message id="season_complete_label_reserve_promote_target_league_help">Optional: Reserveliga für Aufsteiger.</message>
+	<message id="season_complete_label_reserve_relegate_rank_from">Reserve-Abstieg: Platz von</message>
+	<message id="season_complete_label_reserve_relegate_rank_from_help">Optional: Startplatz für Abstieg in Reserveligen.</message>
+	<message id="season_complete_label_reserve_relegate_rank_to">Reserve-Abstieg: Platz bis</message>
+	<message id="season_complete_label_reserve_relegate_rank_to_help">Optional: Endplatz für Abstieg in Reserveligen.</message>
+	<message id="season_complete_label_reserve_relegate_target_league">Reserve-Abstieg: Zielliga</message>
+	<message id="season_complete_label_reserve_relegate_target_league_help">Optional: Reserveliga für Absteiger.</message>
+	<message id="season_complete_label_reserve_rank1_reward">Reserve-Prämie Platz 1</message>
+	<message id="season_complete_label_reserve_rank1_reward_help">Wird nur bei Reserveligen für den Meister ausgezahlt.</message>
+	<message id="season_complete_label_reserve_rank2_reward">Reserve-Prämie Platz 2</message>
+	<message id="season_complete_label_reserve_rank2_reward_help">Wird nur bei Reserveligen ausgezahlt.</message>
+	<message id="season_complete_label_reserve_rank3_reward">Reserve-Prämie Platz 3</message>
+	<message id="season_complete_label_reserve_rank3_reward_help">Wird nur bei Reserveligen ausgezahlt.</message>
+	
+	<message id="schedulegenerator_navlabel">Spielplan generieren</message>
+	<message id="schedulegenerator_label">Eine komplette Saison erzeugen</message>
+	
+	<message id="schedulegenerator_label_league">Liga</message>
+	<message id="schedulegenerator_label_seasonname">Name der neuen Saison</message>
+	<message id="schedulegenerator_label_rounds">Anzahl Runden</message>
+	<message id="schedulegenerator_label_rounds_help">2 bedeutet Hin- und Rückrunde</message>
+	<message id="schedulegenerator_label_firstmatchday">Datum des ersten Spieltages</message>
+	<message id="schedulegenerator_label_timebreak">Pause zwischen zwei Spieltagen</message>
+	<message id="schedulegenerator_label_timebreak_help">in Tagen. Die Spiele finden immer zur selben Uhrzeit vom ersten Spieltag statt.</message>
+	
+	<message id="schedulegenerator_label_timebreak_rounds">Winterpause zwischen Hin- und Rückrunde</message>
+	<message id="schedulegenerator_label_timebreak_rounds_help">in Tagen.</message>
+	
+	<message id="schedulegenerator_err_noteams">In der Liga sind keine Teams vorhanden.</message>
+	<message id="schedulegenerator_err_invalidrounds">Die Anzahl an Runden muss zwischen 1 und 10 liegen.</message>
+	<message id="schedulegenerator_err_invalidtimebreak">Die Anzahl an Tagen zwischen zwei Runden muss zwischen 1 und 50 liegen.</message>
+	<message id="rmd-standard-times_navlabel">Standard-Spielzeiten</message>
+	<message id="season-scheduler_navlabel">Season Scheduler</message>
+	<message id="season-cycles_navlabel">Saisonzyklen</message>
+	<message id="season-game-diagnostics_navlabel">Saison- &amp; Spielplan-Diagnose</message>
+	<message id="season-cleanup_navlabel">Saison sicher löschen</message>
+	<message id="season_scheduler_title">Season Scheduler Engine</message>
+	<message id="season_scheduler_intro">Zentraler Generator: mehrere Ligen in einem Lauf erzeugen, jeweils mit eigener Startzeit.</message>
+	<message id="season_scheduler_form_title">Saison zentral generieren</message>
+	<message id="season_scheduler_submit">Saison automatisch generieren</message>
+	<message id="season_scheduler_league_times_title">Ligastarts pro Liga</message>
+	<message id="season_scheduler_league_times_help">Liga auswählen und für jede Liga Startdatum + Uhrzeit setzen.</message>
+	<message id="generator_success">Daten wurden erfolgreich generiert.</message>
+	<message id="back_label">Zurück</message>
+	<message id="reserve-seasons_navlabel">Reserve-Saisons</message>
+	<message id="reserve_seasons_title">Reserve-Saisons verwalten</message>
+	<message id="reserve_seasons_intro">Hier können Sie für Reserveligen eigene Saisons und Spielpläne erstellen.</message>
+	<message id="reserve_seasons_no_leagues">Es sind keine Reserveligen vorhanden.</message>
+	<message id="reserve_seasons_form_title">Neue Reserve-Saison anlegen</message>
+	<message id="reserve_seasons_create_button">Reserve-Saison erzeugen</message>
+	<message id="reserve_seasons_generated_success">Reserve-Saison und Spielplan wurden erfolgreich erzeugt.</message>
+	<message id="reserve_seasons_overview_title">Übersicht Reserveligen</message>
+	<message id="reserve_seasons_err_not_reserve_league">Die ausgewählte Liga ist keine Reserveliga.</message>
+	<message id="reserve_seasons_err_open_season_exists">Für diese Reserveliga existiert bereits eine offene Saison.</message>
+
+	<message id="leaguecup-fix-schedule_navlabel">Liga/Pokal-Termine</message>
+	<message id="leaguecup_fix_schedule_title">Ligaspiele von Pokal-Tagen verschieben</message>
+	<message id="leaguecup_fix_schedule_intro">Noch nicht berechnete Ligaspiele werden tageweise nach vorn geschoben, wenn Heim- oder Gastmannschaft am selben Kalendertag bereits ein Pokalspiel (national oder international) in derselben Saison hat.</message>
+	<message id="leaguecup_fix_schedule_label_season">Saison</message>
+	<message id="leaguecup_fix_schedule_submit">Verschiebung ausführen</message>
+	<message id="leaguecup_fix_schedule_result">Geprüft: %d Ligaspiele. Verschoben: %d.</message>
+	<message id="leaguecup_fix_schedule_err_noseason">Bitte eine Saison auswählen.</message>
+	<message id="leaguecup_fix_schedule_placeholder">— Saison wählen —</message>
+
+	<message id="season-visibility_navlabel">Saison-Sichtbarkeit</message>
+	<message id="season_visibility_scouting_reserve_title">Reservevereine im Scoutingpool</message>
+	<message id="season_visibility_scouting_reserve_intro">Zweite Mannschaften bleiben grundsätzlich aus Transfer- und Jugendscouting ausgeschlossen. Aktiviere eine Liga nur, wenn ihre Reservevereine gezielt gefunden werden dürfen.</message>
+	<message id="season_visibility_scouting_reserve_col">Reserve im Scouting zulassen</message>
+	<message id="season_visibility_scouting_reserve_save">Scouting-Ausnahmen speichern</message>
+	<message id="season_visibility_scouting_reserve_saved">Die Scouting-Ausnahmen je Liga wurden gespeichert.</message>
+	<message id="season_visibility_title">Saison-Sichtbarkeit (User vs. Hintergrund)</message>
+	<message id="season_visibility_intro">Pro Liga gilt als „sichtbar aktiv“ die jüngste offene Saison (höchste ID bei beendet = Nein). Weitere offene Saisons derselben Liga zählen als Hintergrund. Beendete Saisons sind Archiv. Die globale ID entspricht ClubWorldRanking / MAX(id) aller offenen Saisons.</message>
+	<message id="season_visibility_global_label">Globale „aktuelle“ Saison-ID</message>
+	<message id="season_visibility_global_hint">wird z. B. für Club-Weltrangliste genutzt, nicht zwingend pro Liga.</message>
+	<message id="season_visibility_dup_alert_title">Mehrfach offene Saisons</message>
+	<message id="season_visibility_dup_alert_body">Folgende Anzahl Ligen haben mehr als eine offene Saison (sollte bereinigt werden):</message>
+	<message id="season_visibility_dup_liga_ids">Betroffene liga_id:</message>
+	<message id="season_visibility_no_open_title">Ligen ohne offene Saison</message>
+	<message id="season_visibility_no_open_body">Für diese Ligen existiert aktuell keine Saison mit beendet = Nein.</message>
+	<message id="season_visibility_reserve_tag">Reserve</message>
+	<message id="season_visibility_col_status">Status (User)</message>
+	<message id="season_visibility_col_league">Liga</message>
+	<message id="season_visibility_col_land">Land</message>
+	<message id="season_visibility_col_reserve">Reserveliga</message>
+	<message id="season_visibility_col_league_mode">Liga-Modus</message>
+	<message id="season_visibility_col_simulation_depth">Simulation</message>
+	<message id="season_visibility_col_spiele">Spiele (gesamt)</message>
+	<message id="season_visibility_col_offen">Spiele (offen)</message>
+	<message id="season_visibility_status_visible">Sichtbar (aktiv)</message>
+	<message id="season_visibility_status_background">Hintergrund (parallel offen)</message>
+	<message id="season_visibility_status_config_background">Hintergrundliga</message>
+	<message id="season_visibility_status_disabled">Deaktiviert</message>
+	<message id="season_visibility_status_ended">Archiv (beendet)</message>
+	<message id="season_visibility_status_open_no_canon">Offen (ohne Zuordnung)</message>
+	<message id="season_visibility_status_unknown">Unklar</message>
+	<message id="season_visibility_mode_active">Aktiv</message>
+	<message id="season_visibility_mode_background">Hintergrund</message>
+	<message id="season_visibility_mode_disabled">Deaktiviert</message>
+	<message id="season_visibility_depth_full">Normale Simulation</message>
+	<message id="season_visibility_depth_table_stats_development">Tabelle + Statistiken + Entwicklung</message>
+	<message id="season_visibility_depth_table_stats">Tabelle + Statistiken</message>
+	<message id="season_visibility_depth_table_only">Nur Tabelle</message>
+	<message id="season_visibility_badge_global">global</message>
+	<message id="season_visibility_footnote">Nach Änderungen an module.xml ggf. Admin-Cache leeren (Einstellungen / Cache), damit der Menüpunkt erscheint.</message>
+	
+	
+</messages>

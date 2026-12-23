@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="category_season_navlabel">Seasons</message>
+	<message id="season_navlabel">League seasons (technical)</message>
+	<message id="complete-season_navlabel">Complete season</message>
+	<message id="season_complete_title">End seasons</message>
+	<message id="season_complete_introduction">A selected season will be tagged as "completed", statistics will be updated and sponsor premiums will be payed. There are no open league matches anymore for the following seasons:</message>
+    <message id="season_complete_noseasons">No season available that can be ended.</message>
+    
+    <message id="season_complete_submit">End season</message>
+    
+    <message id="season_complete_label_playerdisableage">Players retirement age</message>
+	<message id="season_complete_label_playerdisableage_help">Players from this age will be disabled.</message>
+	
+	<message id="season_complete_label_target_missed_firemanager">Fire managers of teams which have not exceeded the season target.</message>
+	<message id="season_complete_label_target_missed_popularityreduction">Popularity Reduction</message>
+	<message id="season_complete_label_target_missed_popularityreduction_help">in case of not accomplished the season target. 0 for no consequences.</message>
+	
+	<message id="season_complete_label_target_missed_penalty">Penalty</message>
+	<message id="season_complete_label_target_missed_penalty_help">in case of not accomplished the season target. 0 for no consequences.</message>
+	
+	<message id="season_complete_label_target_accomplished_reward">Reward for Accomplishment</message>
+	<message id="season_complete_label_target_accomplished_reward_help">in case of accomplished the season target. 0 for no consequences.</message>
+	<message id="season_complete_label_reserve_promote_rank_from">Reserve promotion: rank from</message>
+	<message id="season_complete_label_reserve_promote_rank_from_help">Optional start rank for promotions in reserve leagues.</message>
+	<message id="season_complete_label_reserve_promote_rank_to">Reserve promotion: rank to</message>
+	<message id="season_complete_label_reserve_promote_rank_to_help">Optional end rank for promotions in reserve leagues.</message>
+	<message id="season_complete_label_reserve_promote_target_league">Reserve promotion: target league</message>
+	<message id="season_complete_label_reserve_promote_target_league_help">Optional target reserve league for promoted teams.</message>
+	<message id="season_complete_label_reserve_relegate_rank_from">Reserve relegation: rank from</message>
+	<message id="season_complete_label_reserve_relegate_rank_from_help">Optional start rank for relegations in reserve leagues.</message>
+	<message id="season_complete_label_reserve_relegate_rank_to">Reserve relegation: rank to</message>
+	<message id="season_complete_label_reserve_relegate_rank_to_help">Optional end rank for relegations in reserve leagues.</message>
+	<message id="season_complete_label_reserve_relegate_target_league">Reserve relegation: target league</message>
+	<message id="season_complete_label_reserve_relegate_target_league_help">Optional target reserve league for relegated teams.</message>
+	<message id="season_complete_label_reserve_rank1_reward">Reserve reward rank 1</message>
+	<message id="season_complete_label_reserve_rank1_reward_help">Paid only for reserve leagues to the champion.</message>
+	<message id="season_complete_label_reserve_rank2_reward">Reserve reward rank 2</message>
+	<message id="season_complete_label_reserve_rank2_reward_help">Paid only for reserve leagues.</message>
+	<message id="season_complete_label_reserve_rank3_reward">Reserve reward rank 3</message>
+	<message id="season_complete_label_reserve_rank3_reward_help">Paid only for reserve leagues.</message>
+	
+	<message id="schedulegenerator_navlabel">Generate Schedule</message>
+	<message id="schedulegenerator_label">Create a whole new season</message>
+	
+	<message id="schedulegenerator_label_league">League</message>
+	<message id="schedulegenerator_label_seasonname">The new season's name</message>
+	<message id="schedulegenerator_label_rounds">Number of rounds</message>
+	<message id="schedulegenerator_label_rounds_help">2 means there will be a first and second round</message>
+	<message id="schedulegenerator_label_firstmatchday">Date of the first match day</message>
+	<message id="schedulegenerator_label_timebreak">Time break between two match days</message>
+	<message id="schedulegenerator_label_timebreak_help">in days. The matches are scheduled always at the same time of the first match day.</message>
+
+	<message id="schedulegenerator_label_timebreak_rounds">Additional break between two rounds</message>
+	<message id="schedulegenerator_label_timebreak_rounds_help">in days.</message>
+	
+	<message id="schedulegenerator_err_noteams">There are no teams in this league.</message>
+	<message id="schedulegenerator_err_invalidrounds">The number of rounds must be between 1 and 10.</message>
+	<message id="schedulegenerator_err_invalidtimebreak">The number of daysbetween mach days must be between 1 and 50.</message>
+	<message id="season-scheduler_navlabel">Season Scheduler</message>
+	<message id="season-cycles_navlabel">Season cycles</message>
+	<message id="season-game-diagnostics_navlabel">Season &amp; schedule diagnostics</message>
+	<message id="season-cleanup_navlabel">Safely delete season</message>
+	<message id="season_scheduler_title">Season Scheduler Engine</message>
+	<message id="season_scheduler_intro">Central generator: create multiple leagues in one run with an individual league start time.</message>
+	<message id="season_scheduler_form_title">Generate season centrally</message>
+	<message id="season_scheduler_submit">Generate season automatically</message>
+	<message id="season_scheduler_league_times_title">League starts per league</message>
+	<message id="season_scheduler_league_times_help">Select leagues and set start date + time for each selected league.</message>
+	<message id="generator_success">Records have been successfully generated.</message>
+	<message id="back_label">Back</message>
+	<message id="reserve-seasons_navlabel">Reserve Seasons</message>
+	<message id="reserve_seasons_title">Manage Reserve Seasons</message>
+	<message id="reserve_seasons_intro">Create dedicated seasons and schedules for reserve leagues.</message>
+	<message id="reserve_seasons_no_leagues">No reserve leagues found.</message>
+	<message id="reserve_seasons_form_title">Create new reserve season</message>
+	<message id="reserve_seasons_create_button">Create reserve season</message>
+	<message id="reserve_seasons_generated_success">Reserve season and schedule created successfully.</message>
+	<message id="reserve_seasons_overview_title">Reserve leagues overview</message>
+	<message id="reserve_seasons_err_not_reserve_league">Selected league is not a reserve league.</message>
+	<message id="reserve_seasons_err_open_season_exists">There is already an open season for this reserve league.</message>
+
+	<message id="leaguecup-fix-schedule_navlabel">League / cup dates</message>
+	<message id="leaguecup_fix_schedule_title">Shift league matches off cup days</message>
+	<message id="leaguecup_fix_schedule_intro">Unplayed league matches are moved forward day by day when either team already has a cup match (domestic or international) on the same calendar day in the same season.</message>
+	<message id="leaguecup_fix_schedule_label_season">Season</message>
+	<message id="leaguecup_fix_schedule_submit">Run shift</message>
+	<message id="leaguecup_fix_schedule_result">Scanned: %d league matches. Shifted: %d.</message>
+	<message id="leaguecup_fix_schedule_err_noseason">Please select a season.</message>
+	<message id="leaguecup_fix_schedule_placeholder">— Select season —</message>
+
+	<message id="season-visibility_navlabel">Season visibility</message>
+	<message id="season_visibility_scouting_reserve_title">Reserve clubs in scouting pool</message>
+	<message id="season_visibility_scouting_reserve_intro">Second teams remain excluded from transfer and youth scouting by default. Enable a league only when its reserve clubs should be discoverable.</message>
+	<message id="season_visibility_scouting_reserve_col">Allow reserves in scouting</message>
+	<message id="season_visibility_scouting_reserve_save">Save scouting exceptions</message>
+	<message id="season_visibility_scouting_reserve_saved">The per-league scouting exceptions have been saved.</message>
+	<message id="season_visibility_title">Season visibility (users vs. background)</message>
+	<message id="season_visibility_intro">Per league, the visible active season is the newest open one (highest id where completed = No). Any other open season for the same league counts as background. Completed seasons are archive. The global id matches Club World Ranking / MAX(id) across all open seasons.</message>
+	<message id="season_visibility_global_label">Global “current” season id</message>
+	<message id="season_visibility_global_hint">used e.g. for club world ranking, not necessarily per league.</message>
+	<message id="season_visibility_dup_alert_title">Multiple open seasons</message>
+	<message id="season_visibility_dup_alert_body">Number of leagues with more than one open season (should be cleaned up):</message>
+	<message id="season_visibility_dup_liga_ids">Affected liga_id:</message>
+	<message id="season_visibility_no_open_title">Leagues with no open season</message>
+	<message id="season_visibility_no_open_body">These leagues currently have no row with completed = No.</message>
+	<message id="season_visibility_reserve_tag">Reserve</message>
+	<message id="season_visibility_col_status">Status (users)</message>
+	<message id="season_visibility_col_league">League</message>
+	<message id="season_visibility_col_land">Country</message>
+	<message id="season_visibility_col_reserve">Reserve league</message>
+	<message id="season_visibility_col_league_mode">League mode</message>
+	<message id="season_visibility_col_simulation_depth">Simulation</message>
+	<message id="season_visibility_col_spiele">Matches (total)</message>
+	<message id="season_visibility_col_offen">Matches (open)</message>
+	<message id="season_visibility_status_visible">Visible (active)</message>
+	<message id="season_visibility_status_background">Background (parallel open)</message>
+	<message id="season_visibility_status_config_background">Background league</message>
+	<message id="season_visibility_status_disabled">Disabled</message>
+	<message id="season_visibility_status_ended">Archive (completed)</message>
+	<message id="season_visibility_status_open_no_canon">Open (unassigned)</message>
+	<message id="season_visibility_status_unknown">Unknown</message>
+	<message id="season_visibility_mode_active">Active</message>
+	<message id="season_visibility_mode_background">Background</message>
+	<message id="season_visibility_mode_disabled">Disabled</message>
+	<message id="season_visibility_depth_full">Normal simulation</message>
+	<message id="season_visibility_depth_table_stats_development">Table + stats + development</message>
+	<message id="season_visibility_depth_table_stats">Table + stats</message>
+	<message id="season_visibility_depth_table_only">Table only</message>
+	<message id="season_visibility_badge_global">global</message>
+	<message id="season_visibility_footnote">After changing module.xml, clear the admin config cache so the menu item appears.</message>
+</messages>

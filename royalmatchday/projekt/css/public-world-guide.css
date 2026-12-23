@@ -1,0 +1,153 @@
+.pw-container.pw-world-wide {
+    width:calc(100% - clamp(24px,4vw,64px));
+    max-width:none;
+}
+.pwg {
+    --pwg-positive:#157347;
+    --pwg-negative:#a91c38;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:clamp(16px,2.4vw,28px);
+}
+.pwg-hero {
+    padding:clamp(26px,4vw,56px) clamp(22px,4vw,64px);
+    color:white;
+    background:linear-gradient(100deg,#101c34 4%,#101c34e8 47%,#101c3485 100%),var(--pwg-cover) center 52% / cover;
+    border-radius:20px;
+}
+.pwg-kicker {
+    font-size:.8rem;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    margin:0 0 1rem;
+    color:#e4ecfc;
+}
+.pwg-hero h1 {
+    font-size:clamp(2rem,4.6vw,4.2rem);
+    line-height:1.04;
+    max-width:26ch;
+    letter-spacing:-.05em;
+    text-wrap:balance;
+    margin:0;
+}
+.pwg-intro {
+    margin:1.1rem 0 0;
+    max-width:62ch;
+    font-size:clamp(1rem,1.8vw,1.22rem);
+    color:#eef4fd;
+}
+.pwg-facts {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));
+    gap:12px;
+    margin:0;
+}
+.pwg-facts div {
+    display:flex;
+    flex-direction:column-reverse;
+    padding:14px 18px;
+    background:#f9fbff;
+    border:1px solid var(--border);
+    border-top:3px solid var(--red);
+    border-radius:12px;
+}
+.pwg-facts dt {color:var(--muted);font-size:.88rem}
+.pwg-facts dd {margin:0;font-size:clamp(1.35rem,3vw,2.05rem);font-weight:850;letter-spacing:-.04em}
+.pwg-chapter {
+    padding:clamp(18px,3.8vw,42px);
+    background:#f8fbff;
+}
+.pwg-chapter h2,.pwg-chapter h3 {line-height:1.18;letter-spacing:-.027em}
+.pwg-chapter h2 {margin:0 0 .85rem;font-size:clamp(1.52rem,3vw,2.45rem)}
+.pwg-chapter h3 {margin:.3rem 0 .55rem;font-size:clamp(1.06rem,2vw,1.36rem)}
+.pwg-chapter p {max-width:83ch;margin:.65rem 0;color:#354966}
+.pwg-chapter .pwg-lead {font-weight:760;color:var(--blue)}
+.pwg-cards {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));
+    gap:12px;
+    margin:1.25rem 0;
+}
+.pwg-cards>div {background:#fff;border:1px solid var(--border);border-radius:11px;padding:17px}
+.pwg-cards img {object-fit:contain;display:block;margin-bottom:.75rem}
+.pwg-table-wrap {
+    max-width:100%;
+    overflow:auto;
+    padding:0 0 .15rem;
+    margin:1.4rem 0;
+}
+.pwg-table {border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;background:white}
+.pwg-table caption {text-align:left;color:var(--ink);font-weight:800;font-size:1.02rem;padding:0 0 .55rem}
+.pwg-table th,.pwg-table td {border-bottom:1px solid var(--border);padding:.54rem .75rem;vertical-align:top;text-align:left}
+.pwg-table thead th {background:#e8f0fb;color:#213959}
+.pwg-table tbody th {font-weight:650}
+.pwg-table tbody tr:nth-child(even) {background:#f5f8fc}
+.pwg-table td:not(:first-child) {min-width:6ch}
+.pwg-competition-table {table-layout:fixed;min-width:540px}
+.pwg-competition-table .pwg-col-nation {width:23%}
+.pwg-competition-table .pwg-col-competition {width:39%}
+.pwg-competition-table td,.pwg-competition-table th {vertical-align:middle}
+.pwg-competition-cell {display:flex;align-items:center;gap:.55rem}
+.pwg-competition-mark {width:1.75rem;min-width:1.75rem;display:grid;place-items:center}
+.pwg-competition-mark .pw-flag {margin:0}
+.pwg-flag-scotland {display:inline-block;width:24px;height:16px;background:linear-gradient(34deg,transparent 44%,white 45% 55%,transparent 56%),linear-gradient(-34deg,transparent 44%,white 45% 55%,transparent 56%),#0065bd}
+.pwg-competition-mark .pw-world-logo {width:1.65rem;height:1.65rem;object-fit:contain;margin:0}
+.pwg-details {margin:.75rem 0;background:#f0f5fc;border:1px solid var(--border);border-radius:9px;padding:.7rem .95rem}
+.pwg-details summary {font-weight:760;color:var(--blue)}
+.pwg-details>p:last-child {margin-bottom:0}
+.pwg-figure {margin:1.3rem 0;max-width:42rem}
+.pwg-figure img {display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px}
+.pwg-figure figcaption {color:var(--muted);font-size:.85rem;margin-top:.4rem}
+.pwg-steps {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px 24px;padding-left:1.5rem}
+.pwg-steps li {padding:.25rem .25rem .35rem}
+.pwg-steps li::marker {color:var(--red);font-weight:800}
+.pwg-steps p {margin:.28rem 0}
+.pwg-callout {background:#eaf2fe;border-left:4px solid var(--blue);padding:1rem 1.15rem;border-radius:0 10px 10px 0;margin-top:1rem}
+.pwg-callout strong {font-size:clamp(1.05rem,2vw,1.4rem)}
+.pwg-callout p {margin:.3rem 0 0}
+.pwg-calculator,.pwg-season-examples {margin-top:1.8rem;border-top:1px solid var(--border);padding-top:1.45rem}
+.pwg-inputs,.pwg-results,.pwg-table-pair {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));margin:1rem 0}
+.pwg-inputs label {display:grid;align-content:space-between;gap:5px;font-weight:650;font-size:.92rem}
+.pwg-inputs :is(input,select) {min-width:0;width:100%;max-width:100%;padding:.55rem;border:1px solid #9aacc4;border-radius:7px;background:#fff;color:var(--ink);min-height:44px}
+.pwg-inputs select:disabled {background:#eff4fa;color:#354966;opacity:1}
+.pwg-results {gap:0;border-bottom:1px solid var(--border)}
+.pwg-results div {padding:.55rem .65rem;background:#edf4fd}
+.pwg-results dt {color:var(--muted);font-size:.85rem}
+.pwg-results dd {margin:0;font-weight:750}
+.pwg .pwg-total {
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:.65rem 1.55rem;
+    max-width:none;background:#e8f0fb;border:1px solid var(--border);border-radius:8px;
+    padding:.9rem 1rem;margin:1rem 0;font-weight:720;
+}
+.pwg-total p {margin:0}
+.pwg-total strong {color:var(--ink);font-size:1.2rem}
+.pwg .pwg-note {font-size:.88rem;color:#4e6080}
+.pwg-example summary {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;list-style:none}
+.pwg-example summary>span::before {content:'+ ';font-weight:850}
+.pwg-example[open] summary>span::before {content:'− '}
+.pwg-example summary small {display:block;color:var(--muted);font-weight:500;margin:.15rem 0 0 .9rem}
+.pwg-example summary strong {white-space:nowrap;font-variant-numeric:tabular-nums}
+.pwg-gain {color:var(--pwg-positive)}
+.pwg-loss {color:var(--pwg-negative)}
+.pwg-bars {margin:1.3rem 0;padding:1rem;background:white;border:1px solid var(--border);border-radius:10px}
+.pwg-bars figcaption {font-weight:800}
+.pwg-key {display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:.81rem}
+.pwg-key span::before {display:inline-block;content:'';width:.7rem;height:.7rem;border-radius:50%;margin-right:.35rem;background:#547292}
+.pwg-key span:nth-child(2)::before {background:var(--pwg-positive)}
+.pwg-key span:nth-child(3)::before {background:var(--pwg-negative)}
+.pwg-bar-row {margin-top:.7rem}
+.pwg-bar-line {display:grid;grid-template-columns:minmax(0,1fr) 8.5em;gap:.5rem;align-items:center;font-size:.82rem;font-variant-numeric:tabular-nums}
+.pwg-bar-line meter {width:100%;height:.8rem;appearance:none;display:block;--pwg-bar:#547292}
+.pwg-bar-line meter.pwg-positive {--pwg-bar:var(--pwg-positive)}
+.pwg-bar-line meter.pwg-negative {--pwg-bar:var(--pwg-negative)}
+.pwg-bar-line meter::-webkit-meter-bar {background:#eaf1fa;border:0;border-radius:2px}
+.pwg-bar-line meter::-webkit-meter-optimum-value {background:var(--pwg-bar);border-radius:2px}
+.pwg-bar-line meter::-moz-meter-bar {background:var(--pwg-bar);border-radius:2px}
+.pwg-visually-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (max-width:620px) {
+    .pwg-facts {grid-template-columns:repeat(2,minmax(0,1fr))}
+    .pwg-hero {background-position:center}
+    .pwg-table th,.pwg-table td {padding:.47rem .5rem;font-size:.9rem}
+    .pwg-example summary {display:grid;gap:4px}
+}

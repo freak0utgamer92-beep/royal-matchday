@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.1.0">
+
+	<dependencies>
+		<dependency module="users" version="1.0.0"/>
+		<dependency module="clubs" version="1.0.0"/>
+		<dependency module="office" version="1.0.0"/>
+	</dependencies>
+
+	<settings>
+		<setting id="fanshop_enabled" category="game" type="boolean" default="1"/>
+		<setting id="fanshop_store_enabled" category="game" type="boolean" default="1"/>
+		<setting id="fanshop_online_enabled" category="game" type="boolean" default="1"/>
+		<setting id="fanshop_collections_enabled" category="game" type="boolean" default="1"/>
+		<setting id="fanshop_editions_enabled" category="game" type="boolean" default="1"/>
+		<setting id="fanshop_presentations_enabled" category="game" type="boolean" default="1"/>
+		<setting id="fanshop_min_price" category="game" type="number" default="1"/>
+		<setting id="fanshop_max_price" category="game" type="number" default="120"/>
+		<setting id="fanshop_low_stock_threshold" category="game" type="number" default="5"/>
+		<setting id="fanshop_home_fan_share" category="game" type="number" default="62"/>
+		<setting id="fanshop_result_win_factor" category="game" type="number" default="112"/>
+		<setting id="fanshop_result_draw_factor" category="game" type="number" default="100"/>
+		<setting id="fanshop_result_loss_factor" category="game" type="number" default="88"/>
+		<setting id="fanshop_cup_bonus_factor" category="game" type="number" default="108"/>
+		<setting id="fanshop_cat_small_factor" category="game" type="number" default="112"/>
+		<setting id="fanshop_cat_clothing_factor" category="game" type="number" default="88"/>
+		<setting id="fanshop_cat_premium_factor" category="game" type="number" default="32"/>
+		<setting id="fanshop_automation_interval_hours" category="game" type="number" default="6"/>
+	</settings>
+
+	<admin>
+		<adminpage id="fanshop-diagnostics" navcategory="fanshop" permissionrole="r_daten" filename="fanshop-diagnostics"/>
+		<adminpage id="fanshop_product_category" entity="fanshop_product_category" navcategory="fanshop" permissionrole="r_daten">
+			<entity dbtable="fanshop_product_categories AS C">
+				<overview delete="false" edit="true" add="true">
+					<column id="entity_fanshop_product_category_name" field="C.name" type="text" sort="true" filter="true"/>
+					<column id="entity_fanshop_product_category_sort_order" field="C.sort_order" type="number" sort="true"/>
+					<column id="entity_fanshop_product_category_is_active" field="C.is_active" type="boolean" sort="true" filter="true"/>
+				</overview>
+				<editform>
+					<field id="name" type="text" required="true"/>
+					<field id="sort_order" type="number" default="0"/>
+					<field id="is_active" type="boolean" default="1"/>
+				</editform>
+			</entity>
+		</adminpage>
+
+		<adminpage id="fanshop_product" entity="fanshop_product" navcategory="fanshop" permissionrole="r_daten">
+			<entity dbtable="fanshop_products AS P">
+				<overview delete="false" edit="true" add="true">
+					<column id="entity_fanshop_product_name" field="P.name" type="text" sort="true" filter="true"/>
+					<column id="entity_fanshop_product_category_id" field="C.name" type="text" sort="true" filter="true"/>
+					<column id="entity_fanshop_product_unlock_fanshop_level" field="P.unlock_fanshop_level" type="number" sort="true"/>
+					<column id="entity_fanshop_product_production_cost" field="P.production_cost" type="number" sort="true"/>
+					<column id="entity_fanshop_product_default_price" field="P.default_price" type="number" sort="true"/>
+					<column id="entity_fanshop_product_base_popularity" field="P.base_popularity" type="number" sort="true"/>
+					<column id="entity_fanshop_product_is_active" field="P.is_active" type="boolean" sort="true" filter="true"/>
+					<join type="LEFT" jointable="fanshop_product_categories AS C" joincondition="C.id = P.category_id"/>
+				</overview>
+				<editform>
+					<field id="category_id" type="foreign_key" entity="fanshop_product_category" jointable="fanshop_product_categories" labelcolumns="name" required="true"/>
+					<field id="name" type="text" required="true"/>
+					<field id="description" type="textarea"/>
+					<field id="image" type="file"/>
+					<field id="unlock_fanshop_level" type="number" required="true" default="1"/>
+					<field id="production_cost" type="number" required="true" default="0"/>
+					<field id="production_time_hours" type="number" required="true" default="0"/>
+					<field id="default_price" type="number" required="true" default="0"/>
+					<field id="min_price" type="number" required="true" default="0"/>
+					<field id="max_price" type="number" required="true" default="120"/>
+					<field id="base_popularity" type="number" required="true" default="100"/>
+					<field id="saturation_loss_per_month" type="number" required="true" default="2"/>
+					<field id="storage_size" type="number" required="true" default="1"/>
+					<field id="is_player_product" type="boolean" default="0"/>
+					<field id="is_special_product" type="boolean" default="0"/>
+					<field id="sort_order" type="number" default="0"/>
+					<field id="is_active" type="boolean" default="1"/>
+				</editform>
+			</entity>
+		</adminpage>
+
+		<adminpage id="fanshop_collection" entity="fanshop_collection" navcategory="fanshop" permissionrole="r_daten">
+			<entity dbtable="fanshop_collections AS FC">
+				<overview delete="false" edit="true" add="true">
+					<column id="entity_fanshop_collection_name" field="FC.name" type="text" sort="true" filter="true"/>
+					<column id="entity_fanshop_collection_type" field="FC.type" type="text" sort="true" filter="true"/>
+					<column id="entity_fanshop_collection_unlock_fanshop_level" field="FC.unlock_fanshop_level" type="number" sort="true"/>
+					<column id="entity_fanshop_collection_cost" field="FC.cost" type="number" sort="true"/>
+					<column id="entity_fanshop_collection_sales_bonus_percent" field="FC.sales_bonus_percent" type="number" sort="true"/>
+					<column id="entity_fanshop_collection_is_active" field="FC.is_active" type="boolean" sort="true" filter="true"/>
+				</overview>
+				<editform>
+					<field id="name" type="text" required="true"/>
+					<field id="type" type="select" selection="Saison,Reset,Aktion" required="true"/>
+					<field id="unlock_fanshop_level" type="number" required="true" default="1"/>
+					<field id="cost" type="number" required="true" default="0"/>
+					<field id="duration_days" type="number" required="true" default="0"/>
+					<field id="popularity_reset" type="boolean" default="0"/>
+					<field id="sales_bonus_percent" type="number" required="true" default="0"/>
+					<field id="affected_category_id" type="foreign_key" entity="fanshop_product_category" jointable="fanshop_product_categories" labelcolumns="name" required="false" default="0"/>
+					<field id="is_active" type="boolean" default="1"/>
+				</editform>
+			</entity>
+		</adminpage>
+
+		<adminpage id="fanshop_special_edition" entity="fanshop_special_edition" navcategory="fanshop" permissionrole="r_daten">
+			<entity dbtable="fanshop_special_editions AS SE">
+				<overview delete="false" edit="true" add="true">
+					<column id="entity_fanshop_special_edition_name" field="SE.name" type="text" sort="true" filter="true"/>
+					<column id="entity_fanshop_special_edition_unlock_fanshop_level" field="SE.unlock_fanshop_level" type="number" sort="true"/>
+					<column id="entity_fanshop_special_edition_cost" field="SE.cost" type="number" sort="true"/>
+					<column id="entity_fanshop_special_edition_product_name" field="SE.product_name" type="text" sort="true" filter="true"/>
+					<column id="entity_fanshop_special_edition_demand_bonus_percent" field="SE.demand_bonus_percent" type="number" sort="true"/>
+					<column id="entity_fanshop_special_edition_is_active" field="SE.is_active" type="boolean" sort="true" filter="true"/>
+				</overview>
+				<editform>
+					<field id="name" type="text" required="true"/>
+					<field id="unlock_fanshop_level" type="number" required="true" default="1"/>
+					<field id="cost" type="number" required="true" default="0"/>
+					<field id="product_name" type="text" required="true"/>
+					<field id="duration_days" type="number" required="true" default="0"/>
+					<field id="demand_bonus_percent" type="number" required="true" default="0"/>
+					<field id="is_active" type="boolean" default="1"/>
+				</editform>
+			</entity>
+		</adminpage>
+
+		<adminpage id="fanshop_player_presentation" entity="fanshop_player_presentation" navcategory="fanshop" permissionrole="r_daten">
+			<entity dbtable="fanshop_player_presentation_templates AS PP">
+				<overview delete="false" edit="true" add="true">
+					<column id="entity_fanshop_player_presentation_name" field="PP.name" type="text" sort="true" filter="true"/>
+					<column id="entity_fanshop_player_presentation_unlock_fanshop_level" field="PP.unlock_fanshop_level" type="number" sort="true"/>
+					<column id="entity_fanshop_player_presentation_cost" field="PP.cost" type="number" sort="true"/>
+					<column id="entity_fanshop_player_presentation_popularity_bonus" field="PP.popularity_bonus" type="number" sort="true"/>
+					<column id="entity_fanshop_player_presentation_jersey_sales_bonus_percent" field="PP.jersey_sales_bonus_percent" type="number" sort="true"/>
+					<column id="entity_fanshop_player_presentation_is_active" field="PP.is_active" type="boolean" sort="true" filter="true"/>
+				</overview>
+				<editform>
+					<field id="name" type="text" required="true"/>
+					<field id="unlock_fanshop_level" type="number" required="true" default="5"/>
+					<field id="cost" type="number" required="true" default="250000"/>
+					<field id="popularity_bonus" type="number" required="true" default="10"/>
+					<field id="jersey_sales_bonus_percent" type="number" required="true" default="15"/>
+					<field id="duration_days" type="number" required="true" default="14"/>
+					<field id="is_active" type="boolean" default="1"/>
+				</editform>
+			</entity>
+		</adminpage>
+	</admin>
+
+	<actions>
+		<action id="manage-club-shop-sales" controller="ManageClubShopSalesController" role="user"/>
+		<action id="decide-club-shop-proposal" controller="DecideClubShopProposalController" role="user"/>
+		<action id="save-fanshop-media" controller="SaveFanshopMediaController" role="user"/>
+		<action id="save-fanshop-prices" controller="SaveFanshopPricesController" role="user">
+		</action>
+		<action id="fanshop-order-production" controller="FanshopOrderProductionController" role="user" log="true">
+			<param id="product_id" type="number" required="true" min="1" max="1000000"/>
+			<param id="quantity" type="number" required="true" min="1" max="999999"/>
+		</action>
+		<action id="save-fanshop-automation" controller="SaveFanshopAutomationController" role="user" log="true">
+			<param id="target_stock_percent" type="number" required="true" min="10" max="100"/>
+			<param id="price_strategy" type="text" required="true"/>
+			<param id="special_editions_mode" type="text" required="true"/>
+			<param id="collection_auto_threshold" type="number" required="true" min="30" max="95"/>
+			<param id="is_active" type="boolean" required="false"/>
+		</action>
+		<action id="fanshop-present-player" controller="FanshopPresentPlayerController" role="user" log="true">
+			<param id="player_id" type="number" required="true" min="1" max="10000000"/>
+		</action>
+		<action id="fanshop-renew-collection" controller="FanshopRenewCollectionController" role="user" log="true">
+		</action>
+		<action id="fanshop-create-special-edition" controller="FanshopCreateSpecialEditionController" role="user" log="true">
+		</action>
+	</actions>
+
+	<pages>
+		<page
+			id="fanshop"
+			template="fanshop"
+			model="FanshopModel"
+			parentItem="office"
+			navitem="true"
+			navweight="3"
+			role="user">
+		</page>
+	</pages>
+
+</module>

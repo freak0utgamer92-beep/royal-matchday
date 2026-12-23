@@ -1,0 +1,70 @@
+{% set assets = env.getConfig('context_root') %}
+<header class="award-portal-hero golden">
+    <div><p>RMD Global Awards</p><h1>The Golden Night</h1><p>Die internationale Award-Gala von Royal Matchday</p></div>
+    <img class="award-golden-mark" src="{{ assets }}/media/fmtv/ceremony-2/golden-intro.webp" alt="">
+</header>
+{% if goldenEvent %}
+    <div class="award-portal-spread">
+        <section class="award-portal-panel">
+            <h2>{{ goldenEvent.season }}</h2>
+            <dl class="award-portal-metrics">
+                <div><dt>Auszeichnungen</dt><dd>{{ goldenAwards|length }}</dd></div>
+                <div><dt>Gala-Termin</dt><dd>{{ goldenEvent.scheduled_at ? goldenEvent.scheduled_at|date('d.m.Y H:i') : 'In Vorbereitung' }}</dd></div>
+                <div><dt>Status</dt><dd>{{ goldenEvent.status }}</dd></div>
+            </dl>
+            {% if goldenEvent.scheduled_at > 'now'|date('U') %}<p data-award-deadline="{{ goldenEvent.scheduled_at }}"></p>{% endif %}
+            <p><a href="{{ env.getInternalUrl('halloffame','section=results&ceremony=' ~ goldenEvent.id ~ previewQuery) }}">Gala-Programm und veröffentlichte Ergebnisse →</a></p>
+            {% if goldenEvent.show_id %}<p><a href="{{ env.getInternalUrl('home','fmtv=' ~ goldenEvent.show_id) }}">Zur Sendung auf fmTV →</a></p>{% endif %}
+        </section>
+        <article class="award-portal-panel award-event"><img src="{{ assets }}/media/fmtv/ceremony-2/golden-wide.webp" alt=""><div><h2>Die Gala</h2><p>Internationale Jury-Auszeichnungen und Enthüllung der Weltelf.</p></div></article>
+    </div>
+    {% if goldenPodium|default([]) %}
+        <section class="award-portal-panel"><h2>Ballon d’Or · Das Podium</h2>
+            {% include 'blocks/award_result_podium.twig' with {ranking:goldenPodium} %}
+            <a href="{{ env.getInternalUrl('halloffame','section=results&scope=global&ceremony=' ~ goldenEvent.id ~ '&award=ballon_dor' ~ previewQuery) }}">Vollständige Rangliste →</a>
+        </section>
+    {% endif %}
+    <section class="award-portal-panel">
+        <h2>Die Auszeichnungen</h2>
+        <div class="award-portal-grid">
+            {% for item in goldenAwards %}
+                <article class="award-gallery-card">
+                    {% set trophy = item.trophy|default('') %}
+                    {% if trophy %}<img class="award-trophy-large" src="{{ assets }}/{{ trophy }}" alt="">{% endif %}
+                    <h3>{{ item.label }}</h3>
+                    <p>{{ item.mode == 'jury' ? 'Journalistenjury' ~ (item.jurors|default(0) ? ' · ' ~ item.jurors ~ ' Stimmzettel' : '') : (item.mode == 'eleven' ? 'Mannschaft der Saison' : 'Saisonwertung') }}</p>
+                    {% if item.nominees %}<a href="{{ env.getInternalUrl('halloffame','section=nominees&edition=gala-' ~ goldenEvent.id ~ '-' ~ item.code ~ previewQuery) }}">Nominierte ansehen und vergleichen</a>{% endif %}
+                    {% if item.released_at > 0 and item.released_at <= 'now'|date('U') %}<p><a href="{{ env.getInternalUrl('halloffame','section=detail&scope=global&ceremony=' ~ goldenEvent.id ~ '&award=' ~ item.code ~ previewQuery) }}#award-ergebnis">Ergebnis öffnen</a></p>{% endif %}
+                </article>
+            {% else %}<p>Das Gala-Programm ist in Vorbereitung.</p>{% endfor %}
+        </div>
+    </section>
+    {% for item in goldenAwards if item.nominees %}
+        <details class="award-portal-panel" id="golden-{{ item.code }}"{% if item.code == 'ballon_dor' %} open{% endif %}>
+            <summary><strong>{{ item.label }} · {{ item.nominees|length }} Nominierte</strong></summary>
+            <div class="award-portal-grid">
+                {% for person in item.nominees %}
+                    <article class="award-gallery-card">
+                        {% if person.portrait_url %}<img src="{{ person.portrait_url }}" alt="" loading="lazy">
+                        {% elseif previewQuery and person.demo_portrait|default(false) %}<span class="award-demo-holder award-nominee-portrait">{% include "blocks/award_demo_face.twig" with {demoFace:person.demo_portrait} %}</span>{% endif %}
+                        <h3>{% if person.profile_id and not previewQuery %}<a href="{{ env.getInternalUrl(person.profile_page,'id=' ~ person.profile_id) }}">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}</h3>
+                        <p>{% if person.crest_url %}<img class="award-crest" src="{{ person.crest_url }}" alt="">{% endif %}{% if person.flag_symbol|default('') %}<svg class="award-flag" aria-label="{{ person.nation }}" role="img" viewBox="0 0 4 3"><use href="{{ person.flag_symbol }}"></use></svg> {% endif %}{{ person.club|default('') }}{% if person.position|default('') %} · {{ person.position }}{% endif %}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        </details>
+    {% endfor %}
+{% else %}<p class="award-portal-panel">Die nächste Golden Night ist noch nicht angesetzt.</p>{% endif %}
+
+{% if goldenCatalogue|default([]) %}
+    {% include 'blocks/award_portal_catalogue.twig' with {title:'Globale Award-Kategorien',catalogue:goldenCatalogue} %}
+{% endif %}
+{% if goldenForecast|default(null) %}
+    <section class="award-portal-panel" id="ballon-dor-prognose">
+        <h2>Redaktionelle Leistungsprognose</h2>
+        <p>{{ goldenForecast.season }} · Stand {{ goldenForecast.week_key|date('d.m.Y') }}</p>
+        <ol class="award-portal-list">{% for row in goldenForecast.ranking %}
+            <li>{{ row.name }} · {{ row.club }} <strong>{{ row.score|number_format(1,',','.') }}</strong></li>
+        {% endfor %}</ol>
+    </section>
+{% endif %}

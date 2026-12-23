@@ -1,0 +1,181 @@
+{% extends "base.twig" %}
+
+{% block page_title %}{{ pad_display_name|e }} – {{ i18n.getMessage("player_auction_detail_title") }}{% endblock %}
+
+{% block page_columns %}
+<main class="pad-shell" id="contentArea">
+	<div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+	{{ block("page_content") }}
+</main>
+{% endblock %}
+
+{% block page_content %}
+{% set ctx = env.getConfig("context_root") %}
+{% set cd = pad_countdown|default({}) %}
+{% set stats = pad_card_stats|default({}) %}
+{% set uv = pad_undercover_visibility|default({}) %}
+{% set currency = env.getConfig("game_currency", "€") %}
+{% set auctionType = auction.auction_type|default('standard') %}
+{% if auctionType == 'deadline' %}{% set auctionTypeLabel = 'Deadline-Auktion' %}{% elseif auctionType == 'hold24' %}{% set auctionTypeLabel = '24H-Gebot halten' %}{% elseif auctionType == 'undercover' %}{% set auctionTypeLabel = 'Undercover-Auktion' %}{% else %}{% set auctionTypeLabel = 'Live-Auktion' %}{% endif %}
+
+<div class="pad-page"
+	data-pad-auction-id="{{ auction.id }}"
+	data-pad-poll-url="{{ pad_poll_url|e('html_attr') }}"
+	data-pad-history-url="{{ pad_history_url|e('html_attr') }}"
+	data-pad-outbid-msg="{{ i18n.getMessage('player_auction_outbid_toast')|e('html_attr') }}"
+	data-pad-player-name="{{ pad_display_name|e('html_attr') }}"
+	data-pad-current-high="{{ high_amount|default(0) }}"
+	data-pad-currency="{{ currency|e('html_attr') }}"
+	data-pa-time-offset="{{ env.getConfig('time_offset')|default(0) }}">
+
+	<header class="pad-toolbar">
+		<nav class="pad-breadcrumbs" aria-label="Brotkrümelnavigation">
+			<a class="pad-back" href="{{ env.getInternalUrl('transfer-auctions') }}"><i class="icon-chevron-left"></i> {{ i18n.getMessage("player_auction_back_list") }}</a>
+			<span>Auktionshaus</span><i class="icon-chevron-right"></i><span>Spieler-Auktionen</span><i class="icon-chevron-right"></i><strong>Auktionsdetails</strong>
+		</nav>
+		<div class="pad-toolbar__actions">
+			<button type="button" class="pad-watch-btn" data-pad-watch="{{ auction.id }}" title="{{ i18n.getMessage('player_auction_watch') }}"><i class="icon-star-empty"></i> {{ i18n.getMessage("player_auction_detail_watch_btn") }}</button>
+			<a class="pad-help-btn" href="{{ env.getInternalUrl('help') }}"><i class="icon-question-sign"></i> Hilfe</a>
+		</div>
+	</header>
+
+	<section class="pad-title-band">
+		<h1>{{ pad_display_name|upper|e }} – AUKTION</h1>
+		<span>{{ auctionTypeLabel|upper|e }}</span>
+	</section>
+
+	<div class="pad-primary-grid">
+		<section class="pad-player-card">
+			<div class="pad-player-card__top">
+				<div class="pad-player-card__photo">
+					{% if pad_auction_picture|default('')|length > 0 %}
+					<img src="{{ ctx }}/uploads/player_auction/{{ pad_auction_picture|e('html_attr') }}" alt="" />
+					{% elseif player.player_picture|default('')|length > 0 %}
+					<img src="{{ ctx }}/uploads/player/{{ player.player_picture|e('html_attr') }}" alt="" />
+					{% else %}
+					<span>{{ pad_display_name|slice(0,2)|upper }}</span>
+					{% endif %}
+				</div>
+				<div class="pad-player-card__identity">
+					<h2>{% if uv.player|default(true) %}<a href="{{ env.getInternalUrl('player', 'id=' ~ player.player_id) }}">{{ pad_display_name|e }}</a>{% else %}{{ pad_display_name|e }}{% endif %}</h2>
+					<p>{{ pad_position_label|e }}
+						{% if uv.is_undercover|default(false) and not uv.player|default(false) %} · {{ pad_undercover_age_range|e }} Jahre{% elseif player.player_age|default(0) > 0 %} · {{ player.player_age }} Jahre{% endif %}
+						{% if pad_nationality_file|default('')|length > 0 %}<img src="{{ skin.getImage('flags/players/' ~ pad_nationality_file ~ '.png') }}" alt="" />{% endif %}
+					</p>
+					<div class="pad-player-chips">
+						{% for position in [player.player_position_main|default(''), player.player_position_second|default(''), player.player_position_third|default('')] %}{% if position|length > 0 %}<span>{{ position|e }}</span>{% endif %}{% endfor %}
+						{% if player.player_groesse|default(0) > 0 %}<span>{{ player.player_groesse }} cm</span>{% endif %}
+						{% if player.player_starker_fuss|default('')|length > 0 %}<span>{% if i18n.hasMessage('option_' ~ player.player_starker_fuss) %}{{ i18n.getMessage('option_' ~ player.player_starker_fuss) }}{% else %}{{ player.player_starker_fuss|e }}{% endif %}</span>{% endif %}
+					</div>
+				</div>
+				<div class="pad-ovr-ring">
+					<span>GES</span>
+					<strong>{% if uv.is_undercover|default(false) and not uv.strength|default(false) %}{{ pad_undercover_strength_range|e }}{% else %}{{ player.player_strength|default(0)|strength }}{% endif %}</strong>
+				</div>
+			</div>
+
+			<div class="pad-economy-grid">
+				<div><span>Marktwert</span><strong>{% if uv.is_undercover|default(false) and not uv.strength|default(false) %}Verdeckt{% else %}{{ format_market_value(player.player_marketvalue|default(0), currency) }}{% endif %}</strong></div>
+				<div><span>Gehalt pro Saison</span><strong>{% if uv.is_undercover|default(false) and not uv.strength|default(false) %}Verdeckt{% else %}{{ player.player_contract_salary|default(0)|number_format(0, ',', ' ') }} {{ currency }}{% endif %}</strong></div>
+				<div><span>Restlaufzeit (Saisons)</span><strong>{% if uv.is_undercover|default(false) and not uv.player|default(false) %}Verdeckt{% else %}{{ player.player_contract_matches|default(0) }}{% endif %}</strong></div>
+			</div>
+
+			{% if stats|length > 0 %}
+			<div class="pad-main-stats">
+				{% set barDefs = {'off':'Offensive','def':'Defensive','pas':'Technik','tem':'Tempo','for':'Mentalität'} %}
+				{% for key, label in barDefs %}{% if stats[key] is defined %}
+				<div class="pad-stat"><span>{{ label }}</span><div><i style="width:{{ stats[key] }}%"></i></div><strong>{{ stats[key] }}</strong></div>
+				{% endif %}{% endfor %}
+			</div>
+			{% endif %}
+		</section>
+
+		<section class="pad-live-card">
+			<header class="pad-live-card__head"><strong>{{ auctionTypeLabel|upper|e }}</strong><span class="pad-live-status pad-live-status--{{ auction.status|e('html_attr') }}"><i></i>{{ i18n.getMessage(user_status_key) }}</span></header>
+			<div class="pad-live-card__core">
+				<div class="pad-live-card__price">
+					<span>Aktuelles Höchstgebot</span>
+					<strong id="padHighAmount">{% if high_amount|default(0) > 0 %}{{ high_amount|number_format(0, ',', ' ') }} {{ currency }}{% else %}Noch kein Gebot{% endif %}</strong>
+					<div id="padLiveBidChange" class="pad-live-bid-change" hidden></div>
+					<div class="pad-live-card__leader" id="padLeaderRow">
+						{% if leading_team_name|default('')|length > 0 %}
+						{% if leading_team_logo|default('')|length > 0 %}<img src="{{ ctx }}/uploads/club/{{ leading_team_logo|e('html_attr') }}" alt="" />{% endif %}<span>{{ leading_team_name|e }}</span>
+						{% if user_is_leading|default(false) %}<b>Sie führen</b>{% elseif pad_my_last_bid|default(0) > 0 %}<b class="is-outbid">Sie wurden überboten</b>{% endif %}
+						{% endif %}
+					</div>
+					<p id="padBidCount">{{ pad_bid_count|default(0) }} Gebote</p>
+					<small>Startpreis: {{ min_effective|number_format(0, ',', ' ') }} {{ currency }} <em></em> Gebotsschritt: {{ min_effective|number_format(0, ',', ' ') }} – {{ max_effective|number_format(0, ',', ' ') }} {{ currency }}</small>
+				</div>
+
+				<div class="pad-countdown pad-countdown--{{ cd.urgency|default('gold') }}{% if cd.scheduled|default(false) %} pad-countdown--scheduled{% endif %}" id="padCountdown" data-pa-countdown="{{ cd.target_ts|default(0) }}" data-pa-scheduled="{% if cd.scheduled|default(false) %}1{% else %}0{% endif %}">
+					<span>{% if cd.scheduled|default(false) %}Auktion startet in{% else %}Auktion endet in{% endif %}</span>
+					<div class="pad-countdown__grid">
+						<div><b data-pad-cd="days">{{ cd.days|default(0) }}</b><small>Tage</small></div><i>:</i>
+						<div><b data-pad-cd="hours">{{ '%02d'|format(cd.hours_display|default(0)) }}</b><small>Std</small></div><i>:</i>
+						<div><b data-pad-cd="minutes">{{ '%02d'|format(cd.minutes_display|default(0)) }}</b><small>Min</small></div><i>:</i>
+						<div><b data-pad-cd="seconds">{{ '%02d'|format(cd.seconds_display|default(0)) }}</b><small>Sek</small></div>
+					</div>
+					<p>{% if cd.scheduled|default(false) %}Start: {{ pad_start_ts_formatted|e }} · {% endif %}Ende: {{ pad_end_ts_formatted|e }}</p>
+				</div>
+			</div>
+
+			<div class="pad-bid-area" id="padBidCard">
+				{% if can_bid and not pad_is_own_player|default(false) %}
+				<form method="post" id="padBidForm" data-pad-min="{{ next_min_bid }}" data-pad-max="{{ next_max_bid }}" data-pad-min-step="{{ min_effective }}" data-pad-max-step="{{ max_effective }}" data-pad-budget="{{ pad_team_budget|default(0) }}" data-pad-confirm="{{ i18n.getMessage('player_auction_confirm_bid')|e('html_attr') }}">
+					<label for="padAmount">Ihr Gebot</label>
+					<div class="pad-bid-area__controls">
+						<input type="text" name="amount" id="padAmount" inputmode="numeric" data-number-format autocomplete="off" value="{{ pad_suggested_bid|default(next_min_bid)|number_format(0, ',', ' ') }}" required />
+						<button type="button" data-pad-preset="min">Minimum</button><button type="button" data-pad-preset="max">Maximum</button>
+						<div class="pad-bid-budget"><span>Budget verfügbar</span><strong>{{ pad_team_budget|default(0)|number_format(0, ',', ' ') }} {{ currency }}</strong></div>
+					</div>
+					<p id="padBudgetWarn" hidden>{{ i18n.getMessage("player_auction_err_budget") }}</p>
+					<p id="padBidError" class="pad-bid-error" role="alert" hidden></p>
+					<button class="pad-bid-submit" type="submit">{% if pad_my_last_bid|default(0) > 0 %}Gebot erhöhen{% else %}Gebot abgeben{% endif %}</button>
+					<input type="hidden" name="page" value="transfer-auction-detail" /><input type="hidden" name="id" value="{{ auction.id }}" /><input type="hidden" name="action" value="player-auction-bid" /><input type="hidden" name="auction_id" value="{{ auction.id }}" />
+				</form>
+				{% elseif pad_is_own_player|default(false) %}<p class="pad-bid-note">{{ i18n.getMessage("player_auction_err_own_player") }}</p>{% else %}<p class="pad-bid-note">{{ i18n.getMessage(user_status_key) }}</p>{% endif %}
+			</div>
+		</section>
+	</div>
+
+	<div class="pad-detail-grid">
+		<section class="pad-panel pad-panel--attrs">
+			<h2>Positionsattribute</h2>
+			{% set attrCats = pad_attribute_categories|default([]) %}
+			{% if attrCats|length > 0 %}
+			<label for="padAttrCategory">Attribut-Kategorie</label>
+			<select id="padAttrCategory">{% for cat in attrCats %}<option value="pad-attr-{{ cat.id|e('html_attr') }}">{{ cat.label|e }} · {{ cat.average }}%</option>{% endfor %}</select>
+			<div class="pad-attr-panels">{% for cat in attrCats %}<div class="pad-attr-panel{% if loop.first %} is-active{% endif %}" id="pad-attr-{{ cat.id|e('html_attr') }}" data-pad-attr-panel><ul>{% for attr in cat.items %}<li><span>{{ attr.label|e }}</span><div><i style="width:{{ attr.value|default(0) }}%"></i></div><strong>{{ attr.value|default(0) }}%</strong></li>{% endfor %}</ul></div>{% endfor %}</div>
+			{% else %}<p class="pad-empty-copy">{{ i18n.getMessage("player_auction_detail_no_attributes") }}</p>{% endif %}
+		</section>
+
+		<section class="pad-panel pad-panel--info">
+			<h2>Spielerinfo</h2>
+			{% if uv.is_undercover|default(false) and not uv.player|default(false) %}<p class="pad-empty-copy">Weitere Spielerdaten werden später enthüllt.</p>{% else %}
+			<dl>
+				{% if player.player_groesse|default(0) > 0 %}<div><dt>Größe (cm)</dt><dd>{{ player.player_groesse }} cm</dd></div>{% endif %}
+				{% if player.player_starker_fuss|default('')|length > 0 %}<div><dt>Starker Fuß</dt><dd>{% if i18n.hasMessage('option_' ~ player.player_starker_fuss) %}{{ i18n.getMessage('option_' ~ player.player_starker_fuss) }}{% else %}{{ player.player_starker_fuss|e }}{% endif %}</dd></div>{% endif %}
+				{% if player.player_nationality|default('')|length > 0 %}<div><dt>Nationalität (Land)</dt><dd>{% if i18n.hasMessage('option_' ~ player.player_nationality) %}{{ i18n.getMessage('option_' ~ player.player_nationality) }}{% else %}{{ player.player_nationality|e }}{% endif %}</dd></div>{% endif %}
+				<div><dt>Fitness</dt><dd>{{ player.player_strength_freshness|default(0) }}%</dd></div><div><dt>Moral</dt><dd>{{ pad_moral_label|e }}</dd></div><div><dt>Erfahrung</dt><dd class="pad-stars">{% for i in 1..5 %}{% if i <= pad_experience_stars|default(1) %}★{% else %}☆{% endif %}{% endfor %}</dd></div>
+			</dl>{% endif %}
+		</section>
+
+		<section class="pad-panel pad-panel--history">
+			<header><h2>Gebotsverlauf</h2><button type="button" id="padHistoryRefresh"><i class="icon-refresh"></i> Aktualisieren</button></header>
+			<div class="pad-history-head"><span>Zeitpunkt</span><span>Manager / Verein</span><span>Gebot</span></div>
+			<ul id="padHistoryList">
+			{% if pad_bid_history|default([])|length > 0 %}{% for bid in pad_bid_history|slice(0, 12) %}<li class="pad-history-row{% if loop.first %} pad-history-row--new{% endif %}{% if bid.is_you %} pad-history-row--you{% endif %}"><span class="pad-history-row__time">{{ bid.date_label|e }}</span><span class="pad-history-row__team">{% if bid.team_logo|default('')|length > 0 %}<img src="{{ ctx }}/uploads/club/{{ bid.team_logo|e('html_attr') }}" alt="" />{% endif %}<b>{{ bid.manager_name|default('')|e }}</b>{% if bid.manager_name|default('')|length > 0 and bid.team_name|default('')|length > 0 %}<em>·</em>{% endif %}{{ bid.team_name|e }}</span><strong class="pad-history-row__amt">{{ bid.amount_label|e }}</strong></li>{% endfor %}
+			{% else %}<li class="pad-history-empty"><i class="icon-legal"></i><strong>Noch keine Gebote abgegeben.</strong><span>Sei der Erste, der ein Gebot abgibt.</span></li>{% endif %}
+			</ul>
+		</section>
+	</div>
+
+	<section class="pad-auction-info">
+		<h2>Auktionsinformationen</h2>
+		<div><article><i class="icon-link"></i><span>Auktions-ID<strong>AU-{{ '%06d'|format(auction.id) }}</strong></span></article><article><i class="icon-user"></i><span>Eingestellt von<strong>{{ player.team_name|default('Vereinslos')|e }}</strong></span></article><article><i class="icon-calendar"></i><span>Eingestellt am<strong>{{ pad_start_ts_formatted|e }}</strong></span></article><article><i class="icon-signal"></i><span>Auktionstyp<strong>{{ auctionTypeLabel|e }}</strong></span></article></div>
+	</section>
+
+	<div id="padOutbidToast" class="pa-outbid-toast" role="alert" hidden></div>
+	<div id="padLiveBidToast" class="pa-live-bid-toast" role="status" aria-live="polite" hidden><i class="icon-legal"></i><span><small>Neues Gebot</small><strong></strong><em></em></span></div>
+</div>
+{% endblock %}

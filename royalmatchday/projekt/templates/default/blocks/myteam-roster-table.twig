@@ -1,0 +1,81 @@
+{% import "macros/messagebox.twig" as messagebox %}
+{% set kpi = squad_kpi|default({}) %}
+{% set roles = squad_role_stats|default({}) %}
+{% set contracts = squad_contract_stats|default({}) %}
+{% set filters = squad_filter_values|default({}) %}
+{% set line = squad_line|default('') %}
+{% set sp = squad_page|default('myteam') %}
+
+<div class="msq-roster-layout"><section class="msq-roster-shell">
+	<header class="msq-roster-kpis">
+		<div class="msq-roster-kpi"><b>{{ kpi.count|default(0) }}</b><span>Spieler im Kader</span></div>
+		<div class="msq-roster-kpi"><b>{{ kpi.avg_strength|default(0)|strength }}</b><span>Kaderdurchschnitt</span></div>
+		<div class="msq-roster-kpi"><b>{{ kpi.avg_age|default(0)|number_format(1, ',', '.') }}</b><span>Ø Alter</span></div>
+		<div class="msq-roster-kpi"><b>{{ kpi.salary_season_total|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</b><span>Gehalt / Saison</span></div>
+		<div class="msq-roster-kpi"><b>{{ kpi.contracts_expiring|default(0) }}</b><span>Verträge laufen aus</span></div>
+		<div class="msq-roster-kpi"><b>{{ format_market_value(kpi.sum_market_value|default(0), env.getConfig("game_currency", "€"), ' ') }}</b><span>Kaderwert</span></div>
+	</header>
+	<div class="msq-roster-statusbar">
+		<span><strong>Kaderlimit:</strong> {{ kpi.count|default(0) }} / {{ kpi.squad_limit|default(50) }}</span>
+		<span><strong>Verletzte Spieler:</strong> {{ kpi.injured_count|default(0) }}</span>
+		<span><strong>Spieler ohne Einsatz:</strong> {{ kpi.players_without_appearance|default(0) }}</span>
+		<span><strong>Auswertung:</strong> letzte 10 Pflichtspiele</span>
+	</div>
+
+	<nav class="msq-roster-tabs" aria-label="Positionsgruppen">
+		<a class="{% if line == '' %}is-active{% endif %}" href="{{ env.getInternalUrl(sp) }}">Alle Spieler</a>
+		<a class="{% if line == 'goaly' %}is-active{% endif %}" href="{{ env.getInternalUrl(sp, 'line=goaly') }}">Torhüter</a>
+		<a class="{% if line == 'defense' %}is-active{% endif %}" href="{{ env.getInternalUrl(sp, 'line=defense') }}">Verteidiger</a>
+		<a class="{% if line == 'midfield' %}is-active{% endif %}" href="{{ env.getInternalUrl(sp, 'line=midfield') }}">Mittelfeldspieler</a>
+		<a class="{% if line == 'striker' %}is-active{% endif %}" href="{{ env.getInternalUrl(sp, 'line=striker') }}">Stürmer</a>
+	</nav>
+
+	<form class="msq-roster-filters" method="get" action="{{ env.getInternalUrl(sp) }}">
+		<input type="hidden" name="page" value="{{ sp }}">
+		{% if line|length %}<input type="hidden" name="line" value="{{ line|e('html_attr') }}">{% endif %}
+		<select name="pm"><option value="">Alle Positionen</option>{% for pos in ['TW','LV','IV','RV','DM','ZM','LM','OM','RM','ST','LS','RS'] %}<option value="{{ pos }}"{% if filter_pm|default('') == pos %} selected{% endif %}>{{ pos }}</option>{% endfor %}</select>
+		<select name="nationality"><option value="">Alle Nationalitäten</option>{% for nation in squad_nationalities|default([]) %}<option value="{{ nation|e('html_attr') }}"{% if filters.nationality|default('') == nation %} selected{% endif %}>{{ nation }}</option>{% endfor %}</select>
+		<select name="contract"><option value="">Alle Verträge</option><option value="expiring"{% if filters.contract|default('') == 'expiring' %} selected{% endif %}>Läuft aus</option><option value="1"{% if filters.contract|default('') == '1' %} selected{% endif %}>1 Saison</option><option value="2"{% if filters.contract|default('') == '2' %} selected{% endif %}>2 Saisons</option><option value="3plus"{% if filters.contract|default('') == '3plus' %} selected{% endif %}>3+ Saisons</option></select>
+		<select name="strength_band"><option value="">Alle Stärken</option><option value="under55"{% if filters.strength_band|default('') == 'under55' %} selected{% endif %}>unter 55</option><option value="55to69"{% if filters.strength_band|default('') == '55to69' %} selected{% endif %}>55–69</option><option value="70to79"{% if filters.strength_band|default('') == '70to79' %} selected{% endif %}>70–79</option><option value="80plus"{% if filters.strength_band|default('') == '80plus' %} selected{% endif %}>80+</option></select>
+		<select name="role"><option value="">Alle Einsatzrollen</option><option value="starter"{% if filters.role|default('') == 'starter' %} selected{% endif %}>Stammspieler</option><option value="rotation"{% if filters.role|default('') == 'rotation' %} selected{% endif %}>Rotationsspieler</option><option value="squad"{% if filters.role|default('') == 'squad' %} selected{% endif %}>Ergänzungsspieler</option><option value="none"{% if filters.role|default('') == 'none' %} selected{% endif %}>Keine Rolle</option><option value="provisional"{% if filters.role|default('') == 'provisional' %} selected{% endif %}>Noch nicht bewertet</option></select>
+		<select name="sort"><option value="">Nach Position</option><option value="strength"{% if filters.sort|default('') == 'strength' %} selected{% endif %}>Nach Stärke</option><option value="age"{% if filters.sort|default('') == 'age' %} selected{% endif %}>Nach Alter</option><option value="marketvalue"{% if filters.sort|default('') == 'marketvalue' %} selected{% endif %}>Nach Marktwert</option><option value="contract"{% if filters.sort|default('') == 'contract' %} selected{% endif %}>Nach Vertrag</option><option value="role"{% if filters.sort|default('') == 'role' %} selected{% endif %}>Nach Einsatzrolle</option></select>
+		<label class="msq-roster-search"><input type="search" name="sq" value="{{ filters.sq|default('')|e('html_attr') }}" placeholder="Spieler suchen …"><span>⌕</span></label>
+		<button type="submit" class="btn btn-primary">Filtern</button>
+	</form>
+	<p class="msq-roster-count">{{ players_filtered_count|default(0) }} von {{ players_total|default(0) }} Spielern</p>
+
+	{% if players is defined and players|length > 0 %}
+	<div class="msq-roster-table-wrap"><table class="msq-roster-table">
+		<thead><tr><th>Spieler</th><th>Pos.</th><th>Alter</th><th>Stärke</th><th>Seit Saisonerfassung</th><th>Gehalt / Saison</th><th>Vertrag</th><th>Einsatzrolle</th><th>Einsatzdaten</th><th>Marktwert</th><th>Aktion</th></tr></thead>
+		<tbody>{% for player in players %}
+			{% set main_pos = player.position_main|default(player.position|default('')) %}{% set playerName = player_display_name(player.pseudonym|default(''),player.firstname|default(''),player.lastname|default('')) %}{% set seasons = player.contract_matches|default(0) %}
+			<tr>
+				<td class="msq-roster-playercell"><a class="msq-roster-avatar" href="{{ env.getInternalUrl(squad_profile_page|default('player'), 'id=' ~ player.id) }}">{% if player.picture|default('')|length > 0 %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ player.picture|e('html_attr') }}" alt="">{% else %}<span>{{ player.firstname|default('')|slice(0,1) }}{{ player.lastname|default('')|slice(0,1) }}</span>{% endif %}</a><div><a class="msq-roster-name" href="{{ env.getInternalUrl(squad_profile_page|default('player'), 'id=' ~ player.id) }}">{{ playerName }}</a><small>{% if player.player_nationality_filename|default('')|length > 0 %}<img src="{{ skin.getImage('flags/players/' ~ player.player_nationality_filename ~ '.png') }}" alt="">{% endif %}{{ player.player_nationality|default(player.nation|default('')) }}</small><small>Hauptposition: {{ main_pos }}{% if player.position_second|default('')|length > 0 %} · Nebenposition: {{ player.position_second }}{% endif %}</small></div></td>
+				<td><span class="msq-roster-pos">{{ main_pos }}</span></td><td>{{ player.age|default(0) }}</td>
+				<td><span class="msq-roster-strength msq-roster-strength--{{ player.squad_circle_tier|default('average') }}">{{ player.strength|default(0)|strength }}</span></td>
+				<td>{% if player.season_strength_delta is defined %}{{ player.season_strength_delta|strength_delta }}{% else %}–{% endif %}</td>
+				<td class="msq-roster-money">{{ player.contract_salary|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				<td><span class="msq-contract msq-contract--{% if seasons <= 0 %}expired{% elseif seasons == 1 %}one{% elseif seasons == 2 %}two{% else %}long{% endif %}">{% if seasons <= 0 %}Läuft nach dieser Saison aus{% elseif seasons == 1 %}noch 1 Saison{% else %}noch {{ seasons }} Saisons{% endif %}</span></td>
+				<td><span class="msq-role msq-role--{{ player.squad_usage_role|default('provisional') }}">{{ player.squad_usage_role_label|default('Noch nicht bewertet') }}</span><small class="msq-role-hint">{{ player.squad_usage_role_hint|default('') }}</small></td>
+				<td><span class="msq-usage" title="Letzte {{ player.squad_usage_matches|default(0) }} Pflichtspiele: {{ player.squad_usage_starts|default(0) }} Startelf, {{ player.squad_usage_subs|default(0) }} eingewechselt, {{ player.squad_usage_bench|default(0) }} Bank, {{ player.squad_usage_not_in_squad|default(0) }} nicht nominiert, {{ player.squad_usage_minutes|default(0) }} Minuten">{{ player.squad_usage_starts|default(0) }} Start | {{ player.squad_usage_subs|default(0) }} Einw. | {{ player.squad_usage_bench|default(0) }} Bank</span><small>{{ player.squad_usage_minutes|default(0) }} Minuten</small></td>
+				<td class="msq-roster-money">{{ format_market_value(player.marketvalue|default(0), env.getConfig("game_currency", "€"), ' ') }}</td>
+				<td>{% include "blocks/myteam-player-actions.twig" with { squad_can_manage: true } %}</td>
+			</tr>
+		{% endfor %}</tbody>
+	</table></div>
+	{% else %}{{ messagebox.box(i18n.getMessage("myteam_squad_no_filter_results"), "", "info") }}{% endif %}
+
+</section>
+<aside class="msq-role-sidebar">
+	<section class="msq-side-intro"><h2>Kaderkonzept</h2><p>Alle wichtigen Spielerdaten auf einen Blick. Die Einsatzrolle zeigt automatisch, wie der Spieler zuletzt tatsächlich eingesetzt wurde.</p></section>
+	<section><h2>Rollen und Logik</h2>
+		<article class="msq-role-card msq-role-card--starter"><i>★</i><div><b>Stammspieler <em>{{ roles.starter|default(0) }}</em></b><span>Startet fast immer von Anfang an.</span><small>Feldspieler ab 70 %, Torhüter ab 80 % Startelfquote.</small></div></article>
+		<article class="msq-role-card msq-role-card--rotation"><i>↻</i><div><b>Rotationsspieler <em>{{ roles.rotation|default(0) }}</em></b><span>Wechselt regelmäßig zwischen Startelf und Bank.</span><small>30–69 % Startelfquote oder häufige Einsätze.</small></div></article>
+		<article class="msq-role-card msq-role-card--squad"><i>●</i><div><b>Ergänzungsspieler <em>{{ roles.squad|default(0) }}</em></b><span>Kommt gelegentlich zum Einsatz.</span><small>Geringe Startquote, aber Einsätze oder Bankplätze.</small></div></article>
+		<article class="msq-role-card msq-role-card--none"><i>−</i><div><b>Keine Rolle <em>{{ roles.none|default(0) }}</em></b><span>Zuletzt ohne sportliche Berücksichtigung.</span><small>Keine Einsätze und höchstens ein Bankplatz.</small></div></article>
+		{% if roles.provisional|default(0) > 0 %}<article class="msq-role-card msq-role-card--provisional"><i>?</i><div><b>Noch nicht bewertet <em>{{ roles.provisional }}</em></b><span>Die Datengrundlage ist noch zu klein.</span><small>Ab fünf Pflichtspielen wird die Rolle belastbar.</small></div></article>{% endif %}
+	</section>
+	<section class="msq-side-logic"><h2>Einsatzlogik</h2><dl><div><dt>Startet fast immer</dt><dd>7–10 Starts</dd></div><div><dt>Wechselt sich ab</dt><dd>3–6 Starts</dd></div><div><dt>Erhält wenige Einsätze</dt><dd>1–2 Starts</dd></div><div><dt>Nicht berücksichtigt</dt><dd>0 Einsätze</dd></div></dl></section>
+	<section class="msq-side-contracts"><h2>Verträge</h2><dl><div><dt>3+ Saisons</dt><dd>{{ contracts.long|default(0) }}</dd></div><div><dt>2 Saisons</dt><dd>{{ contracts.two|default(0) }}</dd></div><div><dt>1 Saison</dt><dd>{{ contracts.one|default(0) }}</dd></div><div><dt>Läuft aus</dt><dd>{{ contracts.expiring|default(0) }}</dd></div></dl></section>
+	<section class="msq-side-actions"><h2>Aktionen</h2><p>Der Aktionsbutton jeder Zeile enthält weiterhin sämtliche verfügbaren Spielerfunktionen. Nicht mögliche Aktionen werden automatisch ausgeblendet oder deaktiviert.</p></section>
+</aside></div>

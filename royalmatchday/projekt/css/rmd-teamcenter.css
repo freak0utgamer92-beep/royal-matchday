@@ -1,0 +1,10 @@
+.rmd-teamcenter { max-width: 1280px; margin: 0 auto; padding: 1rem; color: #172a46; }
+.rmd-teamcenter__hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.4rem; border-radius: .9rem; color: #fff; background: #101c34; }
+.rmd-teamcenter__hero h1 { margin: 0; color: inherit; }
+.rmd-teamcenter__hero a { color: #d7e7fc; text-decoration: underline; }
+.rmd-teamcenter__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.rmd-teamcenter__grid section { padding: 1rem; border: 1px solid #c9d6e8; border-radius: .9rem; background: #e9f1fb; }
+.rmd-teamcenter__grid article { margin: .75rem 0; padding: 1rem; border-radius: .65rem; background: #fff; overflow-wrap: anywhere; }
+.rmd-teamcenter__grid h3 { margin-top: 0; }
+.rmd-teamcenter__body { white-space: pre-line; }
+@media (max-width: 760px) { .rmd-teamcenter__grid { grid-template-columns: 1fr; } }

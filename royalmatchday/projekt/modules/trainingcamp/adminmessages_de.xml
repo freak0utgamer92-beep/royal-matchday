@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="trainingcamp_navlabel">Trainingslager</message>
+	<message id="trainingcamp-history-admin_navlabel">Trainingslager-Historie</message>
+	<message id="trainingcamp_history_admin_navlabel">Trainingslager-Historie</message>
+	
+	<message id="settings_label_trainingcamp_min_days">Mindestdauer Trainingslager</message> 
+	<message id="settings_label_trainingcamp_min_days_help">in Tagen</message> 
+	
+	<message id="settings_label_trainingcamp_max_days">Höchstdauer Trainingslager</message> 
+	<message id="settings_label_trainingcamp_max_days_help">in Tagen</message> 
+	
+	<message id="settings_label_trainingcamp_booking_max_days_in_future">Späteste Buchung</message> 
+	<message id="settings_label_trainingcamp_booking_max_days_in_future_help">in Tagen; Bis zu wievielen Tagen in der Zukunft ein Trainingslager gebucht werden kann.</message> 
+	<message id="settings_label_trainingcamp_training_effect_min_pct">Trainingslager: Trainingsboost Minimum (%)</message>
+	<message id="settings_label_trainingcamp_training_effect_max_pct">Trainingslager: Trainingsboost Maximum (%)</message>
+	<message id="settings_label_trainingcamp_form_bonus_min_pct">Trainingslager: Formbonus Minimum (%)</message>
+	<message id="settings_label_trainingcamp_form_bonus_max_pct">Trainingslager: Formbonus Maximum (%)</message>
+	<message id="settings_label_trainingcamp_freshness_load_min_pct">Trainingslager: Frische-Belastung Minimum (%)</message>
+	<message id="settings_label_trainingcamp_freshness_load_max_pct">Trainingslager: Frische-Belastung Maximum (%)</message>
+	<message id="settings_label_trainingcamp_injury_risk_min_pct">Trainingslager: Verletzungsrisiko Minimum (%)</message>
+	<message id="settings_label_trainingcamp_injury_risk_max_pct">Trainingslager: Verletzungsrisiko Maximum (%)</message>
+	<message id="settings_label_trainingcamp_duration_scale_min_pct">Trainingslager: Dauerskalierung Minimum (%)</message>
+	<message id="settings_label_trainingcamp_duration_scale_max_pct">Trainingslager: Dauerskalierung Maximum (%)</message>
+	<message id="settings_label_trainingcamp_friendly_training_effect_pct">Trainingslager: Friendly-Trainingswirkung (%)</message>
+	<message id="settings_label_trainingcamp_location_bonus_enabled">Trainingslager: Standortboni aktivieren</message>
+</messages>

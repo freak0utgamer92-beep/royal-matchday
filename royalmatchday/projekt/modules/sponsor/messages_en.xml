@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="sponsor_navlabel">Sponsor</message>
+    <message id="sponsor_contractduraction_info">Choose a sponsor for the next %d seasons.</message>
+    <message id="sponsor_no_offers">There is currently no company interested in sponsoring your team.</message>
+    
+    <message id="sponsor_choose_tooearly">You may choose a new sponsor only after the %dth match day.</message>
+    <message id="sponsor_choose_tooearly_unlock">Sponsors unlock from league match day %d or after your first cup match.</message>
+    <message id="sponsor_unlock_status">Your progress: %d completed league match day(s), %d cup match(es) — unlock from match day %d or after your first cup match.</message>
+    <message id="sponsor_all_slots_full">All sponsor slots are filled. Cancel a contract to see new offers.</message>
+    
+    <message id="sponsor_choose_novalidsponsor">The selected sponsor does not want to collaborate any more. Probably another team was faster than you.</message>
+    <message id="sponsor_choose_stillcontract">You still have a contract with a sponsor. This contract must end first.</message>
+    <message id="sponsor_choose_success">Congratulations, you have a new sponsor now!</message>
+    <message id="sponsor_interest_push">%d new sponsor candidates are interested in your open slots.</message>
+    <message id="sponsor_momentum_up">New sponsor interest: your sporting momentum increases offer values.</message>
+    <message id="sponsor_momentum_down">Sponsor concern: current form lowers potential contract values.</message>
+	<message id="sponsor_contract_extend_success">Sponsor contract extended.</message>
+	<message id="sponsor_contract_extension_negotiation_started">A contract renewal negotiation has been opened.</message>
+    <message id="sponsor_contract_cancel_success">Sponsor contract cancelled.</message>
+    <message id="sponsor_contract_not_found">Sponsor contract not found.</message>
+	<message id="sponsor_negotiation_not_found">The sponsor negotiation was not found or has already ended.</message>
+	<message id="sponsor_negotiation_started">The sponsor negotiation has been opened.</message>
+	<message id="sponsor_negotiation_counter_received">The sponsor submitted a counteroffer and remains open to talks.</message>
+	<message id="sponsor_negotiation_final_offer_received">The sponsor presented its final counteroffer.</message>
+	<message id="sponsor_negotiation_cancelled">The negotiation was ended. The offer remains available until it expires.</message>
+    <message id="sponsor_notification_new_offers">New sponsor offers available ({count}).</message>
+    
+    <message id="sponsor_championship_bonus_subject">Sponsor premium for won championship</message>
+    <message id="sponsor_base_season_subject">Sponsor base amount per season</message>
+    <message id="sponsor_cancel_penalty_subject">Penalty payment for sponsor cancellation</message>
+
+    <message id="sponsor_pyramid_title">Sponsor pyramid</message>
+    <message id="sponsor_pyramid_hint">Click a logo to jump to that contract (extend or terminate).</message>
+    <message id="sponsor_pyramid_row_main">Main sponsor</message>
+    <message id="sponsor_pyramid_row_mid">Shirt sponsor / kit supplier</message>
+    <message id="sponsor_pyramid_row_premium">Premium sponsors</message>
+    <message id="sponsor_pyramid_row_side">Secondary sponsors</message>
+    <message id="sponsor_overview_income_title">Sponsorship income overview (per season)</message>
+    <message id="sponsor_overview_col_type">Type</message>
+    <message id="sponsor_overview_col_base">Base amount</message>
+    <message id="sponsor_overview_col_championship">Championship</message>
+    <message id="sponsor_overview_col_cl">UCL placement</message>
+    <message id="sponsor_overview_col_el">UEL placement</message>
+    <message id="sponsor_overview_total">Total</message>
+    <message id="sponsor_contract_terminate">Terminate</message>
+    <message id="sponsor_offer_decline">Decline</message>
+    <message id="sponsor_offer_decline_success">The sponsor offer has been declined.</message>
+
+    <message id="sponsor_negotiation_ui_open">Negotiate terms – each sponsor reacts differently.</message>
+    <message id="sponsor_negotiation_ui_good_a">The sponsor looks very pleased with how the talks are going.</message>
+    <message id="sponsor_negotiation_ui_good_b">Good vibes: a handshake could happen soon.</message>
+    <message id="sponsor_negotiation_ui_good_c">Clear signals—they are willing to cooperate.</message>
+    <message id="sponsor_negotiation_ui_mid_a">Still on the fence—keep aligning expectations.</message>
+    <message id="sponsor_negotiation_ui_mid_b">Demand and give don’t balance yet.</message>
+    <message id="sponsor_negotiation_ui_mid_c">Tense, but dialogue is still open.</message>
+    <message id="sponsor_negotiation_ui_bad_a">They refuse to feel cornered.</message>
+    <message id="sponsor_negotiation_ui_bad_b">Too many bold asks—trust is dropping.</message>
+	<message id="sponsor_negotiation_ui_bad_c">The sponsor remains available but insists on much closer terms.</message>
+</messages>

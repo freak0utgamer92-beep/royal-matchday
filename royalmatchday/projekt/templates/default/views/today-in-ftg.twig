@@ -1,0 +1,10 @@
+{% set suppress_global_sidebar = true %}
+{% extends 'base.twig' %}
+{% block page_container_class %} fw-container{% endblock %}
+{% block page_title %}Royal Football Database{% endblock %}
+{% block page_columns %}
+<main class="fw-game" id="contentArea">
+    <div id="messages">{{ viewHandler.renderBlock('messagesblock')|raw }}</div>
+    {{ footballWorld|raw }}
+</main>
+{% endblock %}

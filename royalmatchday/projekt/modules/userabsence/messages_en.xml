@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="absence_navlabel">Absence</message>
+    <message id="absence_intro">You do not have time for the game for the next couple of days? Please report your absence here and enter the name of a deputy who will manage your teams while you are absent.</message>
+    
+    <message id="absence_label_days">Days</message>
+    <message id="absence_label_days_help">(estimated)</message>
+    
+    <message id="absence_err_invaliddeputy">We could not find any user with the specified user name. Please check the spelling.</message>
+    <message id="absence_err_deputyisself">Sorry, you cannot deputise for yourself.</message>
+    
+    <message id="absence_report_success">Deputy request sent successfully.</message>
+    <message id="absence_err_openrequest">There is already an open or active absence.</message>
+    <message id="absence_err_invalidperiod">The selected period is invalid or longer than 31 days.</message>
+    <message id="absence_err_deputyunavailable">This manager is absent or already assigned as deputy during the selected period.</message>
+    <message id="absence_err_requestmissing">This deputy request is no longer available.</message>
+    <message id="absence_err_permission_denied">The represented manager did not grant permission for this action.</message>
+    <message id="absence_accept_success">Deputy request accepted.</message>
+    <message id="absence_decline_success">Deputy request declined.</message>
+    <message id="absence_cancel_success">Absence cancelled.</message>
+    
+    <message id="absence_profile_info">The user is absent until %s.</message>
+    
+    <message id="absence_reportinfo">You are reported as absent until %s. Your deputy is <strong>%s</strong>.</message>
+    <message id="absence_return_button">I am back again</message>
+    <message id="absence_return_success">Now you can manage your teams again!</message>
+    
+    <message id="absence_warning">You are currently reported as absent and cannot manage your teams.</message>
+    
+    <message id="absence_notification">{user} has reported his absence and appointed you as deputy for his teams.</message>
+    <message id="absence_request_notification">{user} requests you as deputy. Open the absence page to respond.</message>
+    <message id="absence_request_accepted_notification">{user} accepted your deputy request.</message>
+    <message id="absence_request_declined_notification">{user} declined your deputy request.</message>
+    <message id="absence_request_cancelled_notification">The planned deputy assignment was cancelled.</message>
+    <message id="absence_comeback_notification">{user} has returned from his absence and manages his teams again.</message>
+</messages>

@@ -1,0 +1,40 @@
+{% set money = env.getConfig('game_currency','€') %}
+{% set f = negotiation_forecast %}
+<section class="tn-card tn-finance" aria-labelledby="tn-forecast-title">
+  <h2 class="tn-head" id="tn-forecast-title">Transferkosten nach Saisons</h2>
+  <div class="tn-body">
+    <p><strong>{{ f.new_total|number_format(0,',','.') }}&nbsp;{{ money }}</strong> {% if f.loan_salary_unknown %} aus bezifferten Transferzahlungen. Der Anteil am Leihgehalt wird nach der Vereinseinigung angezeigt.{% else %} für das angezeigte Angebot einschließlich der vorgesehenen Saisongehälter.{% endif %}</p>
+    {% if negotiation_pad|default(false) %}
+      {% if negotiation_budget is not null %}
+      <div class="tn-budget{{ (f.rows|first).fee > negotiation_budget ? ' tn-budget-warning' : '' }}">
+        Transferbudget <strong>{{ negotiation_budget|number_format(0,',','.') }} {{money}}</strong>
+        {% if (f.rows|first).fee > negotiation_budget %} · Erste Zahlung übersteigt das aktuelle Budget.{% endif %}
+      </div>
+      {% endif %}
+      <div class="tn-forecast-grid">
+        {% for row in f.rows %}
+          <article>
+            <strong>{{ row.season == 1 ? 'Laufende Saison' : 'Saison +' ~ (row.season - 1) }}</strong>
+            <dl>{% for key,label in {fee:'Ablöse / Leihe',salary:'Gehalt',open:'Offene Raten',agreed:'Weitere Einigungen',income:'Rateneinnahmen',net:'Belastung',option:'Kaufoption'} %}
+              {% if key != 'option' or f.option %}<dt>{{label}}</dt><dd>{{attribute(row,key)|number_format(0,',','.')}} {{money}}</dd>{% endif %}
+            {% endfor %}</dl>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+    <div class="tn-forecast-scroll" role="region" aria-label="Saisontabelle" tabindex="0">
+      <table><thead><tr><th scope="col">Saison</th><th scope="col">Ablöse / Leihe</th><th scope="col">Gehalt</th><th scope="col">Offene Raten</th><th scope="col">Andere Einigungen</th><th scope="col">Rateneinnahmen</th><th scope="col">Belastung</th>{% if f.option %}<th scope="col">Kaufoption</th>{% endif %}</tr></thead>
+      <tbody>{% for row in f.rows %}
+        <tr><th scope="row">{{ row.season == 1 ? 'Laufend' : 'Saison +' ~ (row.season - 1) }}</th>
+        {% for key in ['fee','salary','open','agreed','income','net'] %}<td>{{ attribute(row,key)|number_format(0,',','.') }}&nbsp;{{ money }}</td>{% endfor %}
+        {% if f.option %}<td>{{ row.option|number_format(0,',','.') }}&nbsp;{{ money }}</td>{% endif %}</tr>
+      {% endfor %}</tbody></table>
+    </div>
+    {% endif %}
+    {% if f.bonus or f.resale or f.bonuses or f.option %}
+      <p>Zusätzliche Bedingungen{% if f.bonus %} · Leistungsbonus {{f.bonus|number_format(0,',','.')}}&nbsp;{{money}}{% endif %}{% if f.resale %} · Weiterverkaufsbeteiligung {{f.resale}}&nbsp;%{% endif %}{% if f.bonuses %} · Vertragsprämien laut Vertragsfassung{% endif %}{% if f.option %} · Optionsszenario bei Ausübung am Leihende{% endif %}</p>
+    {% endif %}
+    <p>Die Vorschau verwendet volle Vertragssaisons. Die tatsächliche Verbuchung richtet sich nach dem Abschluss, den Liga-Saisonwechseln und der Spielregel zur Gehaltszahlung.</p>
+    <a href="{{env.getInternalUrl('finances','tab=prognose')}}">Vereinsprognose öffnen</a>
+  </div>
+</section>

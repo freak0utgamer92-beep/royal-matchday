@@ -1,0 +1,65 @@
+{% import 'views/stadium.twig' as ui %}
+{% set query='stadium_tab=blocks&stadium_context=' ~ s.context ~ seasonQuery %}
+{% set rangeTitle='Bestandsplätze zuordnen' %}
+<div class="sz-section-lead"><div><h2>Tribünenverwaltung</h2><p>{{ s.blocks|length }} Bereiche · {{ ui.number(s.available) }} nutzbare Plätze</p></div>
+<a class="sz-button sz-primary" href="{{ env.getInternalUrl('stadium',query ~ '&stadium_block=new') }}#sz-edit-block">+ Neuer Block</a></div>
+{% if s.selected == 'new' or s.blocks[s.selected] is defined %}
+{% set item=s.blocks[s.selected]|default(null) %}
+{% set isCustom = not item or s.selected starts with 'block-' %}
+<section id="sz-edit-block" class="sz-panel"><header class="sz-head"><h2>{{ item ? item.name ~ ' bearbeiten' : 'Neuen Stadionblock anlegen' }}</h2></header>
+<form method="post" action="{{ env.getInternalUrl('stadium',query) }}" data-block-config>
+{{ ui.token(s,'block') }}<input type="hidden" name="block" value="{{ item ? item.id : '' }}">
+<label>Bezeichnung des Bereichs<input type="text" maxlength="65" name="name" value="{{ item.name|default('') }}" required></label>
+{% if isCustom %}
+<p>Weise dem Block vorhandene Plätze zu. Ohne Ausbau bleibt die Gesamtkapazität des Stadions gleich.</p>
+<div class="sz-form-grid">
+{% for key,label in s.fields %}
+<label>{{ label }}<input type="number" min="0" max="{{ s.pools[key] }}" step="1" name="counts[{{ key }}]" value="{{ item.counts[key]|default(0) }}" data-count></label>
+{% endfor %}
+</div><p><strong data-block-total>{{ ui.number(item.total|default(0)) }}</strong> zugeordnete Plätze</p>
+{% endif %}
+<div class="sz-actions"><button type="submit" class="sz-button sz-primary">Block speichern</button><a class="sz-button" href="{{ env.getInternalUrl('stadium',query) }}">Schließen</a></div>
+</form>
+{% if item and isCustom %}<form method="post" action="{{ env.getInternalUrl('stadium',query) }}">{{ ui.token(s,'remove') }}<input type="hidden" name="block" value="{{ item.id }}"><button class="sz-button sz-negative" data-confirm="Block auflösen und Plätze wieder den Standardbereichen zuordnen?">Block auflösen</button></form>{% endif %}
+</section>
+{% endif %}
+<section class="sz-panel"><header class="sz-head"><h2>Wettbewerbspreise nach Block</h2><a href="{{ env.getInternalUrl('tickets','tab=prices&ticket_context=' ~ s.context) }}">Allgemeine Eintrittspreise →</a></header>
+<nav class="sz-pills" aria-label="Wettbewerbe">{% for key,label in s.contexts %}<a href="{{ env.getInternalUrl('stadium','stadium_tab=blocks&stadium_context=' ~ key ~ seasonQuery ~ (s.selected ? '&stadium_block=' ~ s.selected|url_encode : '')) }}" {{ key == s.context ? 'aria-current="page"' : '' }}>{{ label }}</a>{% endfor %}</nav>
+<p>Leere Preisfelder übernehmen den Wettbewerbspreis. Individuelle Preise für ein bestimmtes Spiel haben Vorrang.</p>
+</section>
+<section class="sz-panel"><header class="sz-head"><h2>Gästekontingent</h2></header>
+<form class="sz-filter" method="post" action="{{ env.getInternalUrl('stadium',query) }}">{{ ui.token(s,'guest-mix') }}
+<label>Gästestehplätze <input type="number" name="guest_stands" min="0" max="{{ s.pools.guest_stands+s.pools.guest_seats }}" value="{{ s.layout.guest_stands }}" placeholder="{{ s.pools.guest_stands }}"></label>
+<button class="sz-button">Aufteilung speichern</button></form>
+<p>{{ ui.number(s.pools.guest_stands) }} Stehplätze und {{ ui.number(s.pools.guest_seats) }} Sitzplätze innerhalb des Gästekontingents. Ein leeres Feld setzt die Standardaufteilung wieder ein.</p></section>
+<div class="sz-cards">
+{% for id,block in s.blocks %}
+{% set availability=s.operatingBlocks[id] %}
+{% set past=s.bookedBlocks[id]|default(null) %}
+<section class="sz-panel">
+<header class="sz-head"><h2>{{ block.name }}</h2><a href="{{ env.getInternalUrl('stadium',query ~ '&stadium_block=' ~ id) }}#sz-edit-block" aria-label="{{ block.name }} bearbeiten">✎ Bearbeiten</a></header>
+<dl class="sz-list">{{ ui.row('Kapazität',ui.number(block.total)) }}{% if block.total != availability.total %}{{ ui.row('Derzeit nutzbar',ui.number(availability.total)) }}{% endif %}
+{{ ui.row('Ø Auslastung',ui.number(past.capacity|default(0) ? 100*past.sold/past.capacity : null,'%',1)) }}</dl>
+{% if past.capacity|default(0) %}<progress max="{{ past.capacity }}" value="{{ past.sold }}" aria-label="Historische Auslastung"></progress>{% endif %}
+{% if block.total %}
+<form method="post" action="{{ env.getInternalUrl('stadium',query) }}" data-block-prices>
+{{ ui.token(s,'price') }}<input type="hidden" name="block" value="{{ id }}"><input type="hidden" name="ticket_context" value="{{ s.context }}">
+<div class="sz-price-list">
+{% set potential=0 %}
+{% for type,count in block.counts %}{% if count %}
+{% set category=type starts with 'guest_' ? 'guest' : type %}
+{% set base=s.basePrices[category] %}
+{% set override=block.prices[s.context][type]|default(null) %}
+{% set usable=availability.counts[type]|default(0) %}
+{% set potential=potential+usable*(override is not null ? override : base) %}
+<label><span>{{ s.fields[type] }}<small>{{ ui.number(usable) }} Plätze verfügbar</small></span>
+<input type="number" min="{{ s.minPrice }}" max="{{ s.maxPrice }}" name="prices[{{ type }}]" step="1" value="{{ override }}" placeholder="{{ base }}" aria-label="{{ s.fields[type] }} Preis" data-count="{{ usable }}" data-base="{{ base }}"></label>
+{% endif %}{% endfor %}
+</div>
+<dl class="sz-list"><div><dt>Maximaler Erlös bei voller Belegung</dt><dd data-potential data-currency="{{ currency }}">{{ ui.number(potential,currency) }}</dd></div></dl>
+<button type="submit" class="sz-button sz-primary">Blockpreise speichern</button>
+</form>
+{% else %}<p>Dieser Bereich hat derzeit keine Plätze.</p>{% endif %}
+</section>
+{% endfor %}
+</div>

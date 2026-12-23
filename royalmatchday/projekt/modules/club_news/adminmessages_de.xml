@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<messages>
+    <message id="club-news-admin_navlabel">Vereinsnews (Moderation)</message>
+    <message id="club_news_admin_intro">Alle Vereinsnews löschen oder im Frontend bearbeiten (als User mit Verein).</message>
+    <message id="club_news_admin_empty">Keine Artikel.</message>
+    <message id="club_news_admin_col_date">Zeit</message>
+    <message id="club_news_admin_col_title">Titel</message>
+    <message id="club_news_admin_col_club">Verein</message>
+    <message id="club_news_admin_open">Öffnen</message>
+    <message id="club_news_admin_deleted">Artikel gelöscht.</message>
+</messages>

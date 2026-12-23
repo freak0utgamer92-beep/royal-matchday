@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="seasonpicker_currentmachday">Aktueller Spieltag</message>
+	<message id="seasonpicker_previous">Zurück</message>
+	<message id="seasonpicker_next">Vor</message>
+	
+	<message id="seasontarget_failed_penalty_subject">Strafe wegen Nichterreichen des Saisonziels</message>
+	<message id="seasontarget_accomplished_reward_subject">Prämie für Erreichen des Saisonziels</message>
+	<message id="season_reserve_reward_subject">Reserve-Prämie für Saisonplatzierung</message>
+	<message id="season_league_prize_money_subject">Preisgeld für Ligaplatzierung</message>
+    <message id="rmd_league_match_reward_subject">Ligaspielprämie</message>
+	<message id="infra_sanction_fine_subject">Verbandsstrafe wegen Vereinsgelände-Auflagen</message>
+	<message id="infra_sanction_distribution_subject">Bonus aus Verbandsstrafen</message>
+	<message id="federation_fund_distribution_subject">Ausschuettung aus der Verbandskasse</message>
+	
+</messages>

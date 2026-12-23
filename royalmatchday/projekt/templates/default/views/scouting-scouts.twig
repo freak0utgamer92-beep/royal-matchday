@@ -1,0 +1,347 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("scouting-scouts_title") }}
+{% endblock %}
+
+{% block page_content %}
+<div class="scouting-page scouting-scouts-page">
+	<div class="scouting-titlebar">
+		<h2>SCOUTING</h2>
+		<span class="scouting-title-caret"><i class="icon-chevron-down"></i></span>
+	</div>
+
+	{% include "views/scouting-navigation.twig" %}
+
+	<section class="scout-kpis">
+		{% for kpi in scouting_scout_kpis %}
+		<article class="scout-kpi scout-kpi--{{ kpi.tone }}">
+			<span class="scout-kpi-icon"><i class="{{ kpi.icon }}"></i></span>
+			<div>
+				<span class="scout-kpi-label">{{ kpi.label }}</span>
+				<strong>{{ kpi.value }}</strong>
+				<small>{{ kpi.hint }}</small>
+			</div>
+		</article>
+		{% endfor %}
+	</section>
+
+	<nav class="scout-tabs">
+		<a href="{{ env.getInternalUrl("scouting-scouts") }}" class="{{ scouting_current_tab == 'own' ? 'active' : '' }}">Eigene Scouts</a>
+		<a href="{{ env.getInternalUrl("scouting-scouts", "tab=market") }}" class="{{ scouting_current_tab == 'market' ? 'active' : '' }}">Scoutmarkt</a>
+		<a href="{{ env.getInternalUrl("scouting-scouts", "tab=development") }}" class="{{ scouting_current_tab == 'development' ? 'active' : '' }}">Entwicklung</a>
+		<a href="{{ env.getInternalUrl("scouting-scouts", "tab=history") }}" class="{{ scouting_current_tab == 'history' ? 'active' : '' }}">Historie</a>
+	</nav>
+
+	{% if scouting_current_tab == 'own' %}
+	<div class="scout-staff-layout">
+		<main class="scout-staff-main">
+			<section class="scout-staff-card">
+				<header class="scout-staff-head">
+					<h3>Eigene Scouts</h3>
+					<span>Sortierung: Status</span>
+				</header>
+				{% for scout in scouting_scouts %}
+				<article class="scout-staff-row">
+					<div class="scout-staff-profile">
+						<span class="scout-live-dot"></span>
+						<div class="scout-staff-avatar">{{ scout.initials }}</div>
+						<div>
+							<h4>{{ scout.name }}</h4>
+							<small>{{ scout.nationality }}</small>
+							<span>Spezialisierung</span>
+							<b>{{ scout.specialization }}</b>
+						</div>
+					</div>
+					<div class="scout-attribute-grid">
+						<span>Talentbewertung <b>{{ scout.talent_rating }}</b></span>
+						<span>Spieleranalyse <b>{{ scout.player_analysis }}</b></span>
+						<span>Jugendscouting <b>{{ scout.youth_rating }}</b></span>
+						<span>Genauigkeit <b>{{ scout.accuracy }}</b></span>
+						<span>Netzwerk <b>{{ scout.network }}</b></span>
+						<span>Erfahrung <b>{{ scout.experience }}</b></span>
+					</div>
+					<div class="scout-region-list">
+						<strong>Regionenkenntnis</strong>
+						{% for region in scout.regions|slice(0, 4) %}
+						<div class="scout-region-line"><span>{{ region.name }}</span><div class="scout-progress"><span style="width: {{ region.value }}%;"></span></div><b>{{ region.value }}%</b></div>
+						{% endfor %}
+					</div>
+					<div class="scout-staff-status scout-status--{{ scout.club_status }}">
+						{% if scout.club_status == 'mission' %}
+						<strong>Auf Mission</strong>
+						<span>{{ scout.top_region }}</span>
+						<small>Aktueller Auftrag #{{ scout.current_order_id }}</small>
+						{% else %}
+						<strong>Verfügbar</strong>
+						<span>Bereit für neuen Auftrag</span>
+						{% endif %}
+					</div>
+					<div class="scout-staff-actions">
+						<a class="btn" href="{{ env.getInternalUrl("scouting-scouts", "tab=development&scout=" ~ scout.club_scout_id) }}">Details</a>
+						<a class="btn btn-primary" href="{{ env.getInternalUrl("scouting-search-orders") }}">{{ scout.club_status == 'mission' ? 'Mission ändern' : 'Auftrag starten' }}</a>
+						<form method="post" action="{{ env.getInternalActionUrl("release-scouting-scout", "", "scouting-scouts") }}" onsubmit="return confirm('Scout wirklich entlassen?');">
+							<input type="hidden" name="id" value="{{ scout.club_scout_id }}" />
+							<button type="submit" class="btn scout-danger-btn">Entlassen</button>
+						</form>
+					</div>
+				</article>
+				{% endfor %}
+			</section>
+
+			<section class="scout-staff-card scout-development-strip">
+				<header class="scout-staff-head">
+					<h3>Scout Entwicklung</h3>
+					<a href="{{ env.getInternalUrl("scouting-scouts", "tab=development") }}">Entwicklung anzeigen</a>
+				</header>
+				{% for row in scouting_development|slice(0, 1) %}
+				<div class="scout-development-row">
+					<div class="scout-staff-avatar">{{ row.scout.initials }}</div>
+					<strong>{{ row.scout.name }}</strong>
+					<span>{{ row.region.name }} Erfahrung</span>
+					<div class="scout-progress"><span style="width: {{ row.region.value }}%;"></span></div>
+					<b>{{ row.region.value }}%</b>
+					<span>Beste Entdeckung: João Silva</span>
+				</div>
+				{% endfor %}
+			</section>
+		</main>
+
+		<aside class="scout-staff-rail">
+			<section class="scout-rail-card scout-network-card">
+				<h3>Scouting Netzwerk</h3>
+				<div class="scout-network-mini-map" aria-hidden="true">
+					<img src="{{ env.getConfig("context_root") }}/img/assets/scouting/scouting_world_map_clean.webp" alt="" />
+					{% for coverage in scouting_coverage %}
+					<span class="scout-network-badge scout-network-badge--{{ coverage.region|lower|replace({'ü':'ue','ä':'ae','ö':'oe','ß':'ss',' ':'-'}) }} scout-network-badge--{% if coverage.value >= 81 %}green{% elseif coverage.value >= 51 %}blue{% elseif coverage.value >= 21 %}orange{% else %}red{% endif %}" title="{{ coverage.region }} {{ coverage.value }}%">{{ coverage.region }} {{ coverage.value }}%</span>
+					{% endfor %}
+				</div>
+				<span>Weltweite Abdeckung</span>
+				<strong>{{ scouting_network_coverage }}%</strong>
+				<div class="scout-progress"><span style="width: {{ scouting_network_coverage }}%;"></span></div>
+				<a href="{{ env.getInternalUrl("scouting-regions") }}"><i class="icon-globe"></i> Regionen verwalten</a>
+			</section>
+			<section class="scout-rail-card">
+				<header><h3>Scoutmarkt</h3><a href="{{ env.getInternalUrl("scouting-scouts", "tab=market") }}">Alle anzeigen</a></header>
+				{% for scout in scouting_market_scouts|slice(0, 3) %}
+				<div class="scout-market-mini">
+					<div class="scout-staff-avatar">{{ scout.initials }}</div>
+					<div><strong>{{ scout.name }}</strong><small>{{ scout.nationality }} - {{ scout.specialization }}</small></div>
+					<b>{{ scout.salary|number_format(0, ',', '.') }} €</b>
+				</div>
+				{% endfor %}
+			</section>
+		</aside>
+	</div>
+	{% endif %}
+
+	{% if scouting_current_tab == 'market' %}
+	<div class="scout-staff-layout">
+		<main class="scout-staff-card">
+			<header class="scout-staff-head"><h3>Scoutmarkt</h3><span>Neue Scouts in 3 Tagen</span></header>
+			<section class="scout-market-toolbar">
+				<input type="search" placeholder="Scouts suchen..." />
+				<select><option>Alle Spezialisierungen</option></select>
+				<select><option>Alle Regionen</option></select>
+				<select><option>Sortierung: Qualität</option></select>
+			</section>
+			{% for scout in scouting_market_scouts %}
+			<article class="scout-staff-row scout-market-row">
+				<div class="scout-staff-profile">
+					<span class="scout-live-dot"></span>
+					<div class="scout-staff-avatar">{{ scout.initials }}</div>
+					<div><h4>{{ scout.name }}</h4><small>{{ scout.nationality }}</small><b>{{ scout.specialization }}</b></div>
+				</div>
+				<div class="scout-attribute-grid">
+					<span>Talent <b>{{ scout.talent_rating }}</b></span>
+					<span>Analyse <b>{{ scout.player_analysis }}</b></span>
+					<span>Jugend <b>{{ scout.youth_rating }}</b></span>
+					<span>Genauigkeit <b>{{ scout.accuracy }}</b></span>
+					<span>Netzwerk <b>{{ scout.network }}</b></span>
+					<span>Erfahrung <b>{{ scout.experience }}</b></span>
+				</div>
+				<div class="scout-region-list">
+					<strong>Regionenkenntnis</strong>
+					{% for region in scout.regions|slice(0, 4) %}
+					<div class="scout-region-line"><span>{{ region.name }}</span><div class="scout-progress"><span style="width: {{ region.value }}%;"></span></div><b>{{ region.value }}%</b></div>
+					{% endfor %}
+				</div>
+				<div class="scout-market-contract">
+					<span>Gehalt</span>
+					<strong>{{ scout.salary|number_format(0, ',', '.') }} € / Saison</strong>
+					<small>Vertrag {{ scout.contract_seasons }} Jahre</small>
+					<form method="post" action="{{ env.getInternalActionUrl("hire-scouting-scout", "", "scouting-scouts") }}">
+						<input type="hidden" name="id" value="{{ scout.id }}" />
+						<button type="submit" class="btn btn-primary">Scout verpflichten</button>
+					</form>
+				</div>
+			</article>
+			{% endfor %}
+		</main>
+		<aside class="scout-staff-rail">
+			<section class="scout-rail-card"><h3>Scoutmarkt Übersicht</h3><p>Gesamt verfügbar: <strong>{{ scouting_market_scouts|length }}</strong></p><p>Qualität hängt von Vereinsruf und Scoutingzentrum ab.</p></section>
+			<section class="scout-rail-card"><h3>Filter</h3><p class="scout-panel-empty">Filter sind vorbereitet. Die Liste ist aktuell aus dem Admin-Scoutmarkt gespeist.</p></section>
+		</aside>
+	</div>
+	{% endif %}
+
+	{% if scouting_current_tab == 'development' %}
+	<div class="scout-staff-layout">
+		<main class="scout-staff-card">
+			<header class="scout-staff-head scout-dev-toolbar">
+				<div>
+					<h3>Scout Entwicklung</h3>
+					<span>Regionserfahrung, Spezialisierung und Entwicklungspunkte</span>
+				</div>
+				<div class="scout-dev-filters">
+					<select><option>Letzte 12 Monate</option><option>Diese Saison</option><option>Alle Zeit</option></select>
+					<select><option>Alle Scouts</option></select>
+				</div>
+			</header>
+			<div class="scout-development-head">
+				<span>Scout</span>
+				<span>Gesamtentwicklung</span>
+				<span>Attribute</span>
+				<span>Region & Sprachen</span>
+				<span>Aktionen</span>
+			</div>
+			{% for row in scouting_development %}
+			<article class="scout-development-table-row{{ scouting_development_selected and row.scout.club_scout_id == scouting_development_selected.scout.club_scout_id ? ' is-selected' : '' }}">
+				<a class="scout-staff-profile" href="{{ env.getInternalUrl("scouting-scouts", "tab=development&scout=" ~ row.scout.club_scout_id) }}"><div class="scout-staff-avatar">{{ row.scout.initials }}</div><div><h4>{{ row.scout.name }}</h4><small>{{ row.scout.nationality }}</small><b>{{ row.scout.specialization }}</b></div></a>
+				<div class="scout-dev-trend">
+					<strong>Level {{ row.scout.level }}</strong>
+					<small>{{ row.scout.level_label }} · +{{ row.monthly }} / Monat</small>
+					<div class="scout-dev-spark"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+					<small>Ruf: {{ row.scout.reputation }} · XP: {{ row.scout.scout_xp }}</small>
+				</div>
+				<div class="scout-dev-attribute">
+					<strong>{{ row.attribute }}</strong>
+					<small>{{ row.before }} → {{ row.after }}</small>
+					<div class="scout-progress"><span style="width: {{ row.after }}%;"></span></div>
+				</div>
+				<div class="scout-dev-region">
+					<strong>{{ row.region.name }}</strong>
+					<small>Regionserfahrung</small>
+					<div class="scout-progress"><span style="width: {{ row.region.value }}%;"></span></div>
+					<small>Sprachen: {{ row.scout.languages }}</small>
+				</div>
+				<div class="scout-dev-actions">
+					<strong>{{ row.points }}</strong><small>Entwicklungspunkte</small>
+					<form method="post" action="{{ env.getInternalActionUrl("distribute-scouting-scout-point", "tab=development&scout=" ~ row.scout.club_scout_id, "scouting-scouts") }}">
+						<input type="hidden" name="id" value="{{ row.scout.club_scout_id }}" />
+						<select name="attribute">
+							<option value="talent_rating">Talentbewertung</option>
+							<option value="player_analysis">Spieleranalyse</option>
+							<option value="youth_rating">Jugendtalente</option>
+							<option value="accuracy">Genauigkeit</option>
+							<option value="network">Regionenkenntnis</option>
+							<option value="experience">Arbeitsgeschwindigkeit</option>
+						</select>
+						<button type="submit" class="btn btn-primary"{{ row.points < 1 ? ' disabled' : '' }}>Punkte verteilen</button>
+					</form>
+					<form method="post" action="{{ env.getInternalActionUrl("book-scouting-scout-course", "tab=development&scout=" ~ row.scout.club_scout_id, "scouting-scouts") }}">
+						<input type="hidden" name="id" value="{{ row.scout.club_scout_id }}" />
+						<select name="course">
+							{% for key, course in scouting_development_courses %}
+							<option value="{{ key }}">{{ course.label }} · {{ course.hint }}</option>
+							{% endfor %}
+						</select>
+						<button type="submit" class="btn">Weiterbildung</button>
+					</form>
+				</div>
+			</article>
+			{% endfor %}
+			<footer class="scout-dev-info">
+				<div><strong>Über die Entwicklung</strong><span>Scouts sammeln Erfahrung durch abgeschlossene Aufträge. Längere und schwierigere Missionen erhöhen Regionenkenntnis, Netzwerk und Genauigkeit stärker.</span></div>
+				<div><strong>Entwicklungspunkte verteilen</strong><span>Mit Entwicklungspunkten können Talentbewertung, Potentialanalyse, Marktwertanalyse, Geschwindigkeit und Regionenkenntnis gezielt ausgebaut werden.</span></div>
+			</footer>
+		</main>
+		<aside class="scout-staff-rail">
+			{% if scouting_development_selected %}
+			{% set row = scouting_development_selected %}
+			<section class="scout-rail-card scout-dev-detail">
+				<header><h3>Scout Details</h3></header>
+				<div class="scout-staff-profile"><div class="scout-staff-avatar">{{ row.scout.initials }}</div><div><h4>{{ row.scout.name }}</h4><small>{{ row.scout.nationality }}</small><b>{{ row.scout.specialization }}</b></div></div>
+				<div class="scout-dev-detail-grid">
+					<span>Level <b>{{ row.scout.level }}</b></span>
+					<span>XP <b>{{ row.scout.scout_xp }}</b></span>
+					<span>Spezialisierung <b>{{ row.scout.specialization }}</b></span>
+					<span>Sprachen <b>{{ row.scout.languages }}</b></span>
+					<span>Fundquote <b>{{ row.scout.network }}%</b></span>
+					<span>Punkte <b>{{ row.points }}</b></span>
+					<span>Ruf <b>{{ row.scout.reputation }}</b></span>
+					<span>Letzter Kurs <b>{{ row.scout.last_course|default('Noch keiner') }}</b></span>
+				</div>
+				<h4>Attributentwicklung</h4>
+				<div class="scout-dev-bars">
+					<span>Talentbewertung <div class="scout-progress"><span style="width: {{ row.scout.talent_rating }}%;"></span></div><b>{{ row.scout.talent_rating }}</b></span>
+					<span>Spieleranalyse <div class="scout-progress"><span style="width: {{ row.scout.player_analysis }}%;"></span></div><b>{{ row.scout.player_analysis }}</b></span>
+					<span>Jugendscouting <div class="scout-progress"><span style="width: {{ row.scout.youth_rating }}%;"></span></div><b>{{ row.scout.youth_rating }}</b></span>
+					<span>Genauigkeit <div class="scout-progress"><span style="width: {{ row.scout.accuracy }}%;"></span></div><b>{{ row.scout.accuracy }}</b></span>
+				</div>
+				<form method="post" action="{{ env.getInternalActionUrl("distribute-scouting-scout-point", "tab=development&scout=" ~ row.scout.club_scout_id, "scouting-scouts") }}" class="scout-inline-dev-form">
+					<input type="hidden" name="id" value="{{ row.scout.club_scout_id }}" />
+					<select name="attribute">
+						<option value="talent_rating">Talentbewertung</option>
+						<option value="player_analysis">Spieleranalyse</option>
+						<option value="youth_rating">Jugendtalente</option>
+						<option value="accuracy">Genauigkeit</option>
+						<option value="network">Regionenkenntnis</option>
+						<option value="experience">Arbeitsgeschwindigkeit</option>
+					</select>
+					<button type="submit" class="btn btn-primary scout-wide-btn"{{ row.points < 1 ? ' disabled' : '' }}>Punkte verteilen</button>
+				</form>
+			</section>
+			{% endif %}
+			<section class="scout-rail-card scout-course-card">
+				<header><h3>Kursangebot</h3></header>
+				{% for key, course in scouting_development_courses %}
+				<div class="scout-course-row">
+					<strong>{{ course.label }}</strong>
+					<span>{{ course.hint }}</span>
+					<small>{{ course.duration }} Tage · {{ course.cost|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</small>
+				</div>
+				{% endfor %}
+			</section>
+		</aside>
+	</div>
+	{% endif %}
+
+	{% if scouting_current_tab == 'history' %}
+	<div class="scout-staff-layout">
+		<main class="scout-staff-card">
+			<header class="scout-staff-head scout-dev-toolbar">
+				<div><h3>Scouthistorie</h3><span>Alle abgeschlossenen Aufträge und Ergebnisse</span></div>
+				<button type="button" class="btn">Exportieren</button>
+			</header>
+			<section class="scout-history-toolbar">
+				<input type="search" placeholder="Aufträge suchen..." />
+				<select><option>Alle Scouts</option></select>
+				<select><option>Alle Auftragstypen</option></select>
+				<select><option>Alle Regionen</option></select>
+				<select><option>Alle Ergebnisse</option></select>
+			</section>
+			<div class="scout-history-table">
+				<div class="scout-history-head"><span>Auftrag</span><span>Scout</span><span>Region / Land</span><span>Dauer</span><span>Abgeschlossen</span><span>Ergebnis</span><span>Top-Fund</span><span>Spieler</span><span>Berichte</span></div>
+				{% for item in scouting_history %}
+				<div class="scout-history-row">
+					<span><b>{{ item.title }}</b><small>17-22 Jahre · Potential 85+</small></span>
+					<span><b>{{ item.scout.name }}</b><small>{{ item.scout.nationality }}</small></span>
+					<span>{{ item.region }}<small>{{ item.country }}</small></span>
+					<span>{{ item.duration }} Tage</span>
+					<span>{{ item.date }}</span>
+					<span>{{ item.result }}</span>
+					<span>{{ item.player }}</span>
+					<span>{{ item.found }}</span>
+					<span>{{ item.reports }}</span>
+				</div>
+				{% endfor %}
+			</div>
+		</main>
+		<aside class="scout-staff-rail">
+			<section class="scout-rail-card"><h3>Auftrag Details</h3><p>Erfolgreich abgeschlossen</p><p>Spieler gefunden: <strong>28</strong></p><p>Scoutberichte erstellt: <strong>8</strong></p></section>
+		</aside>
+	</div>
+	{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+
+    <message id="social-feed_navlabel">Social feed</message>
+    <message id="social_feed_navlabel">Social feed</message>
+    <message id="social_feed_tab_all">All posts</message>
+    <message id="social_feed_tab_following">Following</message>
+    <message id="social_feed_login_for_following">Log in to follow clubs</message>
+    <message id="social_feed_search_label">Search</message>
+    <message id="social_feed_search_ph">Search clubs…</message>
+    <message id="social_feed_pick_club">Suggestions:</message>
+    <message id="social_feed_composer_label">New post</message>
+    <message id="social_feed_composer_ph">What is new?</message>
+    <message id="social_feed_post_as">Post as</message>
+    <message id="social_feed_actor_club">Club</message>
+    <message id="social_feed_actor_nationalteam">National team</message>
+    <message id="social_feed_link_url_label">Link (optional)</message>
+    <message id="social_feed_link_url_ph">https://… or /?page=…</message>
+    <message id="social_feed_link_label_optional">Link label (optional)</message>
+    <message id="social_feed_press_link_default">To the press release</message>
+    <message id="social_feed_max_chars">Maximum 500 characters.</message>
+    <message id="social_feed_post_btn">Post</message>
+    <message id="social_feed_empty">No social feed posts yet.</message>
+    <message id="social_feed_follow">Follow</message>
+    <message id="social_feed_unfollow">Unfollow</message>
+    <message id="social_feed_back_list">Back to overview</message>
+    <message id="social_feed_comments_title">Comments</message>
+    <message id="social_feed_your_comment">Your comment</message>
+    <message id="social_feed_comment_ph">Write a comment…</message>
+    <message id="social_feed_comment_btn">Comment</message>
+    <message id="social_feed_official_badge">Official</message>
+    <message id="social_feed_official_reply">Club reply</message>
+    <message id="social_feed_reply_ph">Official reply…</message>
+    <message id="social_feed_reply_btn">Reply</message>
+    <message id="social_feed_login_comment">Please log in to comment.</message>
+    <message id="social_feed_delete">Delete</message>
+    <message id="social_feed_delete_comment">Delete comment</message>
+    <message id="social_feed_delete_confirm_post">Really delete this post?</message>
+    <message id="social_feed_delete_confirm_cmt">Really delete this comment?</message>
+    <message id="social_feed_admin_ban">Ban user (24h)</message>
+    <message id="social_feed_admin_banned">User has been temporarily blocked from commenting.</message>
+    <message id="social_feed_saved_post">Your post is live.</message>
+    <message id="social_feed_saved_comment">Comment saved.</message>
+    <message id="social_feed_saved_reply">Official reply published.</message>
+    <message id="social_feed_deleted_post">Post deleted.</message>
+    <message id="social_feed_deleted_comment">Comment deleted.</message>
+    <message id="social_feed_err_empty">Please enter some text.</message>
+    <message id="social_feed_err_bad_link">The link is not valid. Use http(s) or a path starting with /.</message>
+    <message id="social_feed_err_wordblock">This text contains blocked words.</message>
+    <message id="social_feed_err_banned">You cannot comment right now.</message>
+    <message id="social_feed_err_no_club">You need a managed club to post.</message>
+    <message id="social_feed_err_reply_exists">An official reply already exists for this comment.</message>
+    <message id="social_feed_time_now">just now</message>
+    <message id="social_feed_time_minutes">%d min ago</message>
+    <message id="social_feed_time_hours">%d h ago</message>
+    <message id="social_feed_time_days">%d day(s) ago</message>
+    <message id="social_feed_home_more">Show more</message>
+    <message id="social-feed-reports_navlabel">Social feed — reports</message>
+    <message id="social_feed_admin_reports_intro">User-reported comments appear here. You can delete the comment or dismiss the report.</message>
+    <message id="social_feed_admin_reports_empty">No open reports.</message>
+    <message id="social_feed_admin_col_date">Time</message>
+    <message id="social_feed_admin_col_comment">Comment</message>
+    <message id="social_feed_admin_col_reporter">Reporter</message>
+    <message id="social_feed_admin_col_post">Thread</message>
+    <message id="social_feed_admin_open_thread">Open in feed</message>
+    <message id="social_feed_admin_dismiss">Dismiss</message>
+    <message id="social_feed_admin_dismiss_ok">Report marked as done.</message>
+    <message id="social_feed_report">Report</message>
+    <message id="social_feed_report_confirm">Report this comment for review?</message>
+    <message id="social_feed_report_sent">Thanks — your report was submitted for review.</message>
+    <message id="social_feed_err_report_own">You cannot report your own comment.</message>
+    <message id="social_feed_err_report_dup">You have already reported this comment.</message>
+
+</messages>

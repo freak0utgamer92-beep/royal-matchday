@@ -1,0 +1,41 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("youth_transferoffers_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+
+{% if youth_offers is defined and youth_offers|length > 0 %}
+<table class="table table-striped">
+	<thead>
+		<tr>
+			<th>{{ i18n.getMessage("transferoffer_label_amount") }}</th>
+			<th>{{ i18n.getMessage("entity_youthplayer") }}</th>
+			<th>{{ i18n.getMessage("youth_transferoffers_col_from") }}</th>
+			<th>{{ i18n.getMessage("entity_youthmatch_matchdate") }}</th>
+			<th></th>
+		</tr>
+	</thead>
+	<tbody>
+	{% for o in youth_offers %}
+		<tr>
+			<td>{{ o.offer_amount|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+			<td><a href="{{ env.getInternalUrl("youthplayer", "id=" ~ o.youthplayer_id) }}">{{ o.firstname }} {{ o.lastname }}</a></td>
+			<td>{{ o.sender_club_name }}</td>
+			<td>{{ env.getFormattedDatetime(o.submitted_date) }}</td>
+			<td>
+				<a class="btn btn-small btn-success" href="{{ env.getInternalActionUrl("youth-directtransfer-accept", "id=" ~ o.offer_id) }}">{{ i18n.getMessage("transferoffers_offer_reaction_accept") }}</a>
+				<a class="btn btn-small btn-danger" href="{{ env.getInternalActionUrl("youth-directtransfer-reject", "id=" ~ o.offer_id) }}">{{ i18n.getMessage("transferoffers_offer_reaction_reject") }}</a>
+			</td>
+		</tr>
+	{% endfor %}
+	</tbody>
+</table>
+{% else %}
+	<p>{{ i18n.getMessage("youth_transferoffers_empty") }}</p>
+{% endif %}
+
+<p><a href="{{ env.getInternalUrl("youth-marketplace") }}" class="btn">{{ i18n.getMessage("button_back") }}</a></p>
+
+{% endblock %}

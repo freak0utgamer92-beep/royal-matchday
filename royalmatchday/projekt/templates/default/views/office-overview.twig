@@ -1,0 +1,24 @@
+{% extends "base.twig" %}
+{% block page_title %}Mein Managerbüro{% endblock %}
+{% block footer_brand %}Royal Matchday{% endblock %}
+{% block page_head_assets %}
+{{ parent() }}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/club-management.css?v=1">
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/office-dashboard.css?v=20261128-office-layout">
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/office-player-metrics.css?v=1">
+{% endblock %}
+{% block page_columns %}
+<script defer src="{{ env.getConfig('context_root') }}/js/office-player-metrics.js?v=1"></script>
+<script defer src="{{ env.getConfig('context_root') }}/js/office-workspace.js?v=20261128-office-layout"></script>
+<section class="office-page ow-root" id="contentArea" data-office-workspace aria-label="Mein Managerbüro">
+    {% if office_workspace is defined %}
+    <script type="application/json" data-office-payload>{{ office_workspace_json|raw }}</script>
+    <div data-office-screen><h1>Mein Managerbüro</h1><p>Dein Arbeitsplatz wird geladen …</p></div>
+    {% if office_management %}{% include 'blocks/office-management.twig' with {management:office_management,env:env} only %}{% endif %}
+    {% if staff_activity %}<template data-office-reports><ul class="ow-staff-reports">
+        {% for report in staff_activity %}<li><strong>{{ report.event }}</strong> · {{ report.detail }}</li>{% endfor %}
+    </ul><a href="{{ env.getInternalUrl('mitarbeiter') }}#staff-activities">Alle Mitarbeiterberichte →</a></template>{% endif %}
+    <noscript>Bitte JavaScript aktivieren, um die Mannschafts-Tabs und persönlichen Ansichten zu bedienen. <a href="{{ env.getInternalUrl('myschedule') }}">Spielplan öffnen</a> · <a href="{{ env.getInternalUrl('myteam') }}">Kader öffnen</a></noscript>
+    {% else %}<h1>Mein Managerbüro</h1><p>Du verwaltest aktuell keinen Verein. Sobald dir ein Verein zugeordnet ist, steht hier dein persönlicher Arbeitsplatz zur Verfügung.</p>{% endif %}
+</section>
+{% endblock %}

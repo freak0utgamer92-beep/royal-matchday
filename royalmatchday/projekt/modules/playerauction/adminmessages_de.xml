@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+
+	<message id="player-auction-create_navlabel">Auktion mit neuem Spieler</message>
+	<message id="player_auction_create_intro">Hier legen Sie einen neuen Spieler inkl. Bild und Marktwert an und speichern gleichzeitig die Auktion. Alternativ: bestehenden Spieler unter „Spieler-Auktion“ zuordnen (Dropdown).</message>
+	<message id="player_auction_create_pa_intro">Positionsattribute (1–99 %): optional einzeln ausfüllen; leere Felder werden aus Marktwert-Korridor und Hauptposition automatisch erzeugt. Stärke, Technik und Kondition werden aus den Attributen abgeleitet.</message>
+	<message id="player_auction_create_legend_player">Neuer Spieler</message>
+	<message id="player_auction_create_legend_auction">Auktion</message>
+	<message id="player_auction_create_optional">optional</message>
+	<message id="player_auction_create_free_agent">Ohne Verein (vereinslos)</message>
+	<message id="player_auction_create_player_contract">Startvertrag am Spieler</message>
+	<message id="player_auction_create_auction_contract_hint">Vertrag für den Gewinner bei Zuschlag</message>
+	<message id="player_auction_create_err_names">Vorname und Nachname sind erforderlich.</message>
+	<message id="player_auction_create_err_birthday">Geburtsdatum ist ungültig (Format wie in den Systemeinstellungen, z. B. TT.MM.JJJJ).</message>
+	<message id="player_auction_create_marktwert_placeholder">z. B. 250000</message>
+	<message id="player_auction_create_marktwert_hint">Marktwert in Spielwährung (ganze Zahl). Leer lassen = 0.</message>
+	<message id="player_auction_create_position_main_empty">— Hauptposition wählen (optional) —</message>
+	<message id="player_auction_create_err_datetime">Start- oder Endzeit ist ungültig (Format wie in den Einstellungen).</message>
+	<message id="player_auction_create_err_end_before_start">Das Auktionsende muss nach dem Start liegen.</message>
+	<message id="player_auction_create_success">Spieler-ID %s und Auktions-ID %s wurden angelegt.</message>
+	<message id="player_auction_create_link_list">Zur Auktionsübersicht</message>
+	<message id="player_auction_create_another">Weitere Auktion anlegen</message>
+	<message id="player_auction_create_tm_url_label">Transfermarkt-Spielerlink</message>
+	<message id="player_auction_create_tm_url_hint">Link einfügen und auf „Aus TM übernehmen“ klicken. Werte werden vorbefüllt und können danach manuell angepasst werden.</message>
+	<message id="player_auction_create_tm_import_button">Aus TM übernehmen</message>
+	<message id="player_auction_create_tm_loaded">Transfermarkt-Daten wurden geladen und in das Formular übernommen.</message>
+
+	<message id="entity_player_auction_player_id_help">Neuen Spieler bequem über „Auktion mit neuem Spieler“ anlegen. Oder zuerst unter „Spieler“ anlegen / per +-Symbol neben der Auswahl – dann hier auswählen.</message>
+
+	<message id="option_scheduled">Geplant</message>
+	<message id="option_active">Aktiv</message>
+	<message id="option_paused">Pausiert</message>
+	<message id="option_processed">Abgeschlossen (verkauft)</message>
+	<message id="option_ended_unsold">Beendet (nicht verkauft)</message>
+	<message id="option_cancelled">Abgebrochen</message>
+
+	<message id="settings_label_playerauction_enabled">Spieler-Auktionen (Transfermenü) aktivieren</message>
+	<message id="settings_label_playerauction_enabled_help">Blendet die Seite „Auktionen“ unter dem Transfermarkt ein.</message>
+	<message id="settings_label_playerauction_default_min_bid">Standard-Mindestgebot</message>
+	<message id="settings_label_playerauction_default_min_bid_help">Mindest-Erhöhung pro Gebotsabgabe (z. B. 100.000 € über dem aktuellen Höchstgebot). 0 in der Auktion = dieser Standardwert.</message>
+	<message id="settings_label_playerauction_default_max_bid">Standard-Maximal-Gebotsschritt</message>
+	<message id="settings_label_playerauction_default_max_bid_help">Höchster Zuschlag pro Gebotsabgabe (z. B. 500.000 € über dem aktuellen Höchstgebot). 0 in der Auktion = dieser Standardwert.</message>
+	<message id="settings_label_playerauction_max_squad_players">Maximale Kadergrösse für Auktionskäufe</message>
+	<message id="settings_label_playerauction_max_squad_players_help">Gebote sind nur möglich, wenn danach die Kadergrösse diesen Wert nicht überschreitet.</message>
+
+	<message id="player_auction_bid_audit_navlabel">Auktionsgebote (Übersicht)</message>
+	<message id="player_auction_bid_audit_intro">Alle Gebote auf Spieler-Auktionen: Zeitpunkt, Betrag, Erhöhung zum vorherigen Höchstgebot derselben Auktion, bietender Verein und User. Grüne Zeile = Zuschlag an diesen Verein.</message>
+	<message id="player_auction_bid_audit_player">Spielername (Teilstring)</message>
+	<message id="player_auction_bid_audit_auction_id">Auktions-ID</message>
+	<message id="player_auction_bid_audit_team">Vereinsname (Teilstring)</message>
+	<message id="player_auction_bid_audit_team_id">Vereins-ID</message>
+	<message id="player_auction_bid_audit_date_from">Datum von</message>
+	<message id="player_auction_bid_audit_date_to">Datum bis</message>
+	<message id="player_auction_bid_audit_limit">Max. Treffer</message>
+	<message id="player_auction_bid_audit_chronological">Chronologisch (ältestes zuerst)</message>
+	<message id="player_auction_bid_audit_search">Suchen</message>
+	<message id="player_auction_bid_audit_reset">Filter zurücksetzen</message>
+	<message id="player_auction_bid_audit_total">Gebote gesamt (Filter)</message>
+	<message id="player_auction_bid_audit_truncated">Anzeige auf %d begrenzt</message>
+	<message id="player_auction_bid_audit_empty">Keine Gebote für diese Filter gefunden.</message>
+	<message id="player_auction_bid_audit_col_time">Zeitpunkt</message>
+	<message id="player_auction_bid_audit_col_player">Spieler</message>
+	<message id="player_auction_bid_audit_col_auction">Auktion</message>
+	<message id="player_auction_bid_audit_col_amount">Gebot</message>
+	<message id="player_auction_bid_audit_col_increment">Erhöhung</message>
+	<message id="player_auction_bid_audit_col_team">Verein</message>
+	<message id="player_auction_bid_audit_col_user">User</message>
+	<message id="player_auction_bid_audit_col_status">Auktionsstatus</message>
+	<message id="player_auction_bid_audit_footer">Ohne Filter werden die neuesten Gebote angezeigt. CSV-Export enthält dieselben Daten.</message>
+
+</messages>

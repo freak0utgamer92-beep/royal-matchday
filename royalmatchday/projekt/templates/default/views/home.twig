@@ -1,0 +1,198 @@
+{% extends "base.twig" %}
+
+{% import "macros/messagebox.twig" as msgbox %}
+
+{% block browser_title %}Startseite · {{ env.getConfig('projectname') }}{% endblock %}
+
+{% block page_head_assets %}
+{% endblock %}
+
+{% block page_header %}
+
+{% if blocks.content_top is defined %}
+	{% for uiBlock in blocks.content_top %}
+		<div id="{{ uiBlock.id }}_block">
+		{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+		</div>
+	{% endfor %}
+{% endif %}
+
+<div id="messages">
+{% if frontMessages is defined %}
+	{% for message in frontMessages %}
+		{{ msgbox.box(message.title, message.message, message.type) }}
+	{% endfor %}
+{% endif %}
+</div>
+
+<div class="hd3-dashboard{% if not env.user.id %} is-guest{% endif %}" data-manager-id="{{ env.user.id|default(0) }}" data-hidden-widgets="{{ home_hidden_widgets|default([])|json_encode|e('html_attr') }}" data-root="{{ env.getConfig('context_root') }}">
+  <div class="hd3-grid">
+    {% if not env.user.id %}<section class="hd3-panel hd3-login"><header><h3>Anmelden</h3></header>{{ viewHandler.renderBlock('login-form')|raw }}</section>{% endif %}
+    <aside class="hd3-left">
+      <section class="hd3-club-card rmd-club-card{% if not home_dashboard_club %} is-empty{% endif %}" style="--club-rgb:{{ home_dashboard_club.theme.primary_rgb|default('200, 16, 46')|e('html_attr') }}">
+        {% if home_dashboard_club.team_picture|default('') %}<img class="stadium-watermark" src="{{ env.getConfig('context_root') }}/uploads/club/{{ home_dashboard_club.team_picture }}" alt="">{% endif %}
+        {% if home_dashboard_club %}
+        <div class="hd3-club-copy">
+          <div class="rmd-club-heading">
+            {% if home_dashboard_club.team_picture|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ home_dashboard_club.team_picture }}" alt="">{% else %}<i class="icon-shield" aria-hidden="true"></i>{% endif %}
+            <div><h2>{{ home_dashboard_club.team_name }}</h2><p>{{ home_dashboard_club.team_league_name }}{% if home_dashboard_club.league_rank %} · <strong>{{ home_dashboard_club.league_rank }}. Platz</strong>{% endif %}</p></div>
+          </div>
+          {% if home_dashboard_status %}
+          {% set currency = env.getConfig('game_currency','€') %}
+          {% set currency = currency == 'EUR' ? '€' : currency %}
+          <dl>
+            <div><dt><i class="icon-money" aria-hidden="true"></i> Vereinswert</dt><dd>{{ home_dashboard_status.club_value is null ? '–' : (home_dashboard_status.club_value|number_format(0, ',', '.') ~ ' ' ~ currency) }}</dd></div>
+            <div><dt><i class="icon-briefcase" aria-hidden="true"></i> Budget</dt><dd>{{ home_dashboard_status.budget|number_format(0, ',', '.') }}&nbsp;{{ currency }}</dd></div>
+            <div><dt><i class="icon-heart" aria-hidden="true"></i> Fans</dt><dd>{{ home_dashboard_status.fans is null ? '–' : home_dashboard_status.fans|number_format(0, ',', '.') }}</dd></div>
+          </dl>
+          {% endif %}
+        </div>
+        {% else %}<div><h2>{% if env.user.id %}Mein Verein{% else %}{{ env.getConfig('projectname') }}{% endif %}</h2><p>{% if env.user.id %}Noch kein Profiverein zugeordnet{% else %}Melde dich an und übernimm deinen Verein.{% endif %}</p></div>{% endif %}
+      </section>
+      <div class="stadium-fixtures">
+        <section class="hd3-panel hd3-fixtures" data-rmd-widget="next"{% if 'next' in home_hidden_widgets|default([]) %} hidden{% endif %}>
+          <header><h3>Nächstes Spiel</h3><a href="{{ env.getInternalUrl('myschedule') }}">Alle Spiele →</a></header>
+          {% set match = home_dashboard_next_matches|first %}
+          {% if match %}
+          {% set opponentPicture = match.side == 'H' ? match.guest_picture : match.home_picture %}
+          <a href="{{ env.getInternalUrl('match','id=' ~ match.match_id) }}">
+            <div class="stadium-match-meta"><time><i class="icon-calendar" aria-hidden="true"></i> {{ match.date_label }} · {{ match.time }}</time><small>{% if match.competition_logo %}<img class="rmd-fixture-competition" src="{{ match.competition_logo }}" alt="">{% endif %}{{ match.competition|e }}{% if match.round %} · {{ match.round }}{% elseif match.matchday > 0 %} · {{ match.matchday }}. Spieltag{% endif %}</small></div>
+            <div class="stadium-opponent">
+              <span>{% if opponentPicture %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ opponentPicture }}" alt="">{% else %}<i class="icon-shield" aria-hidden="true"></i>{% endif %}</span>
+              <b>{{ (match.side == 'H' ? match.guest_name : match.home_name)|e }}</b>
+              <em title="{{ match.side == 'H' ? 'Heimspiel' : 'Auswärtsspiel' }}">{{ match.side }}</em>
+            </div>
+            <small data-kickoff="{{ match.date }}"></small>
+          </a>
+          {% if match.competition_url %}<a class="rmd-fixture-link" href="{{ match.competition_url }}">Wettbewerb →</a>{% endif %}
+          <a data-formation-shortcut hidden href="{{ env.getInternalUrl('formation') }}">Aufstellung öffnen →</a>
+          {% else %}<p class="hd3-empty">Keine kommenden Spiele.</p>{% endif %}
+        </section>
+        <section class="hd3-panel hd3-last-match" data-rmd-widget="last"{% if 'last' in home_hidden_widgets|default([]) %} hidden{% endif %}>
+          <header><h3>Letztes Spiel</h3></header>
+          {% if home_dashboard_last_match %}
+          <a href="{{ env.getInternalUrl('match','id=' ~ home_dashboard_last_match.match_id) }}">
+            <div class="stadium-match-meta"><time><i class="icon-calendar" aria-hidden="true"></i> {{ home_dashboard_last_match.date_label }} · {{ home_dashboard_last_match.time }}</time><small>{% if home_dashboard_last_match.competition_logo %}<img class="rmd-fixture-competition" src="{{ home_dashboard_last_match.competition_logo }}" alt="">{% endif %}{{ home_dashboard_last_match.competition|e }}{% if home_dashboard_last_match.round %} · {{ home_dashboard_last_match.round }}{% elseif home_dashboard_last_match.matchday %} · {{ home_dashboard_last_match.matchday }}. Spieltag{% endif %}</small></div>
+            <div class="stadium-opponent">
+              <span>{% if home_dashboard_last_match.opponent_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ home_dashboard_last_match.opponent_picture }}" alt="">{% else %}<i class="icon-shield" aria-hidden="true"></i>{% endif %}</span>
+              <b>{{ home_dashboard_last_match.opponent_name|e }}</b>
+              <strong>{{ home_dashboard_last_match.own_goals }} : {{ home_dashboard_last_match.opponent_goals }}</strong>
+              <em class="is-{{ home_dashboard_last_match.result_tone }}">{{ home_dashboard_last_match.result_tone == 'win' ? 'S' : (home_dashboard_last_match.result_tone == 'draw' ? 'U' : 'N') }}</em>
+            </div>
+          </a>
+          {% if home_dashboard_last_match.competition_url %}<a class="rmd-fixture-link" href="{{ home_dashboard_last_match.competition_url }}">Wettbewerb →</a>{% endif %}
+          {% else %}<p class="hd3-empty">Noch kein absolviertes Spiel.</p>{% endif %}
+          <footer><a class="stadium-primary" href="{{ env.getInternalUrl('myschedule') }}">Gesamten Spielplan anzeigen →</a></footer>
+        </section>
+      </div>
+      <section class="hd3-panel hd3-quick" data-rmd-widget="quick"{% if 'quick' in home_hidden_widgets|default([]) %} hidden{% endif %} data-hd3-quick><header><h3>Schnellzugriff</h3><button type="button" data-hd3-quick-edit title="Schnellzugriffe bearbeiten" aria-label="Schnellzugriffe bearbeiten">⚙</button></header><div data-hd3-quick-list></div></section>
+    </aside>
+    <div class="hd3-center">
+      <div data-rmd-spotlight-slot data-version="{{ home_spotlight_version }}">{% include "blocks/rmd_spotlight.twig" %}</div>
+      {% if home_dashboard_week|default([])|length %}
+      <section class="hd3-calendar" data-rmd-widget="calendar"{% if 'calendar' in home_hidden_widgets|default([]) %} hidden{% endif %} aria-label="Wochenkalender">
+        <header class="stadium-calendar-head">
+          <a href="{{ env.getInternalUrl('home', 'week=' ~ (home_calendar_offset - 1)) }}" aria-label="Vorherige Woche" {% if home_calendar_offset <= -12 %}hidden{% endif %}>‹</a>
+          <strong>{{ home_calendar_month|e }}</strong>
+          <a href="{{ env.getInternalUrl('home', 'week=' ~ (home_calendar_offset + 1)) }}" aria-label="Nächste Woche" {% if home_calendar_offset >= 12 %}hidden{% endif %}>›</a>
+          <a class="stadium-primary" href="{{ env.getInternalUrl('home') }}">Heute</a>
+          <a href="{{ env.user.id ? env.getInternalUrl('home','fmpad-calendar=1') : env.getInternalUrl('myschedule') }}"><i class="icon-calendar" aria-hidden="true"></i> <span>Kalender öffnen</span></a>
+        </header>
+        <div class="hd3-calendar__days">
+          {% for day in home_dashboard_week %}
+          {% set dayMatch = day.matches|first %}
+          {% set training = day.training|default(null) %}
+          {% set event = day.events|default([])|first %}
+          <a class="hd3-calendar__day{% if day.is_today %} is-today{% endif %}{% if dayMatch %} is-match{% elseif training %} is-training{% endif %}" href="{% if dayMatch and dayMatch.match_id %}{{ env.getInternalUrl('match','id=' ~ dayMatch.match_id) }}{% elseif event %}{{ event.url }}{% elseif training %}{{ env.getInternalUrl('training') }}{% else %}{{ env.getInternalUrl('myschedule') }}{% endif %}">
+            <strong>{{ day.label|e }}</strong>
+            {% if dayMatch %}<time>{{ dayMatch.time|e }}</time><span class="hd3-calendar__match">{% if dayMatch.home_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ dayMatch.home_picture }}" alt="">{% endif %}<b>:</b>{% if dayMatch.guest_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ dayMatch.guest_picture }}" alt="">{% endif %}</span><small title="{{ dayMatch.competition|e }}">{{ dayMatch.competition|e }}{% if day.extra %} +{{ day.extra }}{% endif %}</small>{% elseif event %}<time>{{ event.time }}</time><i class="icon-calendar" aria-hidden="true"></i><small title="{{ event.label }}">{{ event.label }}{% if day.extra %} +{{ day.extra }}{% endif %}</small>{% elseif training %}<time>{{ training.time|default('–') }}</time><i class="{{ training.kind == 'regeneration' ? 'icon-heart' : (training.kind == 'tactics' ? 'icon-list-alt' : (training.time ? 'icon-flag' : 'icon-moon')) }}" aria-hidden="true"></i><small>{{ training.label|e }}</small>{% else %}<i class="icon-calendar-empty" aria-hidden="true"></i><small>Kein Termin</small>{% endif %}
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+      {% if home_dashboard_media|default([])|length %}
+      <section class="hd3-media" data-rmd-widget="hero"{% if 'hero' in home_hidden_widgets|default([]) %} hidden{% endif %}>
+        <div class="hd3-slider" data-hd3-slider>
+          {% for item in home_dashboard_media %}<a class="hd3-slide{% if loop.first %} is-active{% endif %}" href="{{ item.target }}"{% if item.visual_background_url|default('') %} style="background-image:url('{{ item.visual_background_url|e('html_attr') }}')"{% elseif item.dashboard_background_url|default('') %} style="background-image:url('{{ item.dashboard_background_url|e('html_attr') }}')"{% endif %}{% if not loop.first %} hidden{% endif %}>{% if item.visual_player.picture_url|default('') and item.visual_asset_source|default('') != 'custom' %}<img class="stadium-hero-player" src="{{ item.visual_player.picture_url|e('html_attr') }}" alt="">{% endif %}<span>{{ item.dashboard_label|upper }}</span><h1>{{ item.title|e }}</h1><p>{{ item.subtitle|default('')|e }}</p><b>Zum Artikel →</b></a>{% endfor %}
+          <button type="button"{% if home_dashboard_media|length < 2 %} hidden{% endif %} class="hd3-slider-prev" aria-label="Vorheriger Artikel">‹</button><button type="button"{% if home_dashboard_media|length < 2 %} hidden{% endif %} class="hd3-slider-next" aria-label="Nächster Artikel">›</button><div class="hd3-slider-dots"{% if home_dashboard_media|length < 2 %} hidden{% endif %}>{% for item in home_dashboard_media %}<button type="button" data-slide="{{ loop.index0 }}" class="{% if loop.first %}is-active{% endif %}" aria-label="Meldung {{ loop.index }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}"></button>{% endfor %}</div>
+        </div>
+      </section>
+      {% else %}<section class="hd3-media hd3-media--empty" data-rmd-widget="hero"{% if 'hero' in home_hidden_widgets|default([]) %} hidden{% endif %}><a href="{{ env.getInternalUrl('media-center') }}"><span>ROYAL MEDIA</span><div><h2>Noch keine veröffentlichten Artikel</h2></div><b>Royal Media öffnen →</b></a></section>{% endif %}
+      {% if home_award_forecast|default(null) and home_award_forecast.ranking %}
+      <section class="hd3-award-forecast" aria-labelledby="home-award-forecast">
+        <h2 id="home-award-forecast">Ballon d’Or – Power Ranking</h2>
+        <p>Redaktionelle Prognose · {{ home_award_forecast.season }} · {{ home_award_forecast.week_key|date('d.m.Y') }}</p>
+        <ol>
+          {% for player in home_award_forecast.ranking|slice(0,3) %}
+            <li><span><strong>{{ player.name }}</strong> · {{ player.club }}</span><b>{{ player.score|number_format(1,',','.') }}</b></li>
+          {% endfor %}
+        </ol>
+        <a href="{{ env.getInternalUrl('halloffame','section=golden') }}#ballon-dor-prognose">Vollständige Prognose</a>
+      </section>
+      {% endif %}
+      {% include 'blocks/rmd_home_center.twig' %}
+    </div>
+    <aside class="hd3-right"><div data-rmd-widget="social"{% if 'social' in home_hidden_widgets|default([]) %} hidden{% endif %}>{{ viewHandler.renderBlock('home-social-feed')|raw }}</div>{% include 'blocks/stadium_forum.twig' %}</aside>
+  </div>
+</div>
+
+{% if env.user.id %}
+<details class="rmd-customize" data-rmd-customize>
+  <summary><i class="icon-cog" aria-hidden="true"></i> Meine Startseite anpassen</summary>
+  <div data-rmd-widget-options></div>
+  <p role="status" data-rmd-preference-status></p>
+  <button type="button" data-rmd-reset>Zurücksetzen</button>
+</details>
+{% endif %}
+<script defer src="{{ env.getConfig('context_root') }}/js/rmd-home.js?v=10"></script>
+<script>
+(function(){
+  var slider=document.querySelector('[data-hd3-slider]');
+  if(slider){var slides=slider.querySelectorAll('.hd3-slide'),dots=slider.querySelectorAll('[data-slide]'),index=0,timer=null,paused=false;
+    function show(next){index=(next+slides.length)%slides.length;for(var i=0;i<slides.length;i++){slides[i].classList.toggle('is-active',i===index);slides[i].hidden=i!==index;if(dots[i]){dots[i].classList.toggle('is-active',i===index);dots[i].setAttribute('aria-pressed',String(i===index));}}restart();}
+    function restart(){if(timer)clearInterval(timer);if(!paused&&slides.length>1&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(function(){show(index+1);},20000);}
+    slider.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(index+(e.key==='ArrowLeft'?-1:1));}});
+    slider.querySelector('.hd3-slider-prev').onclick=function(e){e.preventDefault();e.stopPropagation();show(index-1);};slider.querySelector('.hd3-slider-next').onclick=function(e){e.preventDefault();e.stopPropagation();show(index+1);};
+    for(var d=0;d<dots.length;d++)dots[d].onclick=function(e){e.preventDefault();e.stopPropagation();show(parseInt(this.getAttribute('data-slide'),10)||0);};
+    slider.onmouseenter=slider.onmouseleave=slider.onfocusin=function(){paused=slider.matches(':hover, :focus-within');restart();};slider.onfocusout=function(){setTimeout(slider.onfocusin,0);};restart();
+  }
+  var countdown=document.querySelector('[data-kickoff]');
+  if(countdown){
+    var shortcut=document.querySelector('[data-formation-shortcut]');
+    function updateCountdown(){
+      var minutes=Math.ceil((Number(countdown.dataset.kickoff)*1000-Date.now())/60000);
+      if(minutes<1){countdown.textContent='';shortcut.hidden=true;return;}
+      var days=Math.floor(minutes/1440),hours=Math.floor(minutes%1440/60);
+      countdown.textContent='Anpfiff in '+(days?days+' T. ':'')+(hours?hours+' Std. ':'')+(minutes%60)+' Min.';
+      shortcut.hidden=minutes>60;
+    }
+    updateCountdown();
+    setInterval(updateCountdown,30000);
+  }
+  var quick=document.querySelector('[data-hd3-quick]');if(!quick)return;var manager=document.querySelector('.hd3-dashboard').getAttribute('data-manager-id');var key='ftg-dashboard-quicklinks-'+manager;
+  var choices={lineup:['⚽','Aufstellung','formation'],tactics:['🧠','Taktik','formation'],transfers:['🔄','Transfermarkt','transfermarket'],training:['🏋','Training','training'],youth:['🌱','Jugendakademie','youth-academy'],finance:['💰','Finanzen','office-finances'],stadium:['🏟','Stadion','stadium'],schedule:['📅','Spielplan','alltimetable'],table:['📊','Tabelle','table'],scouting:['🔍','Scouting','scouting-center'],grounds:['⌂','Vereinsgelände','stadiumenvironment']};
+  var selected;try{selected=JSON.parse(localStorage.getItem(key)||'null');}catch(e){}if(!Array.isArray(selected))selected=['lineup','tactics','transfers','training','youth','scouting','grounds'];
+  function draw(){var list=quick.querySelector('[data-hd3-quick-list]');list.innerHTML='';selected.slice(0,7).forEach(function(id){if(!choices[id])return;var item=document.createElement('a');item.href='?page='+encodeURIComponent(choices[id][2]);item.innerHTML='<span>'+choices[id][0]+'</span><b>'+choices[id][1]+'</b><i>›</i>';list.appendChild(item);});}
+  function button(label,className,handler){var node=document.createElement('button');node.type='button';node.className=className||'';node.textContent=label;node.onclick=handler;return node;}
+  function openQuickEditor(){
+    var draft=selected.slice(0,7),shade=document.createElement('div');shade.className='hd3-quick-modal-shade';
+    var modal=document.createElement('section');modal.className='hd3-quick-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Schnellzugriffe bearbeiten');
+    modal.innerHTML='<header><div><h2>Schnellzugriffe bearbeiten</h2><p>Wähle bis zu sieben Seiten und bestimme ihre Reihenfolge.</p></div></header><div class="hd3-quick-editor"><div><h3>Deine Schnellzugriffe <small data-quick-count></small></h3><div data-quick-selected></div></div><div><h3>Verfügbare Seiten</h3><div data-quick-available></div></div></div><footer data-quick-actions></footer>';
+    shade.appendChild(modal);document.body.appendChild(shade);document.body.classList.add('hd3-modal-open');
+    function close(){document.body.classList.remove('hd3-modal-open');shade.remove();}
+    function render(){
+      var own=modal.querySelector('[data-quick-selected]'),available=modal.querySelector('[data-quick-available]');own.innerHTML='';available.innerHTML='';modal.querySelector('[data-quick-count]').textContent=draft.length+'/7';
+      draft.forEach(function(id,pos){var row=document.createElement('div');row.className='hd3-quick-selected-row';row.draggable=true;row.setAttribute('data-position',pos);row.innerHTML='<span class="hd3-drag" title="Ziehen und ablegen">≡</span><b>'+choices[id][0]+' '+choices[id][1]+'</b>';var actions=document.createElement('div');actions.appendChild(button('×','is-remove',function(){draft.splice(pos,1);render();}));actions.appendChild(button('↑','',function(){if(pos>0){draft.splice(pos-1,0,draft.splice(pos,1)[0]);render();}}));actions.lastChild.setAttribute('aria-label','Nach oben');actions.lastChild.disabled=pos===0;actions.appendChild(button('↓','',function(){if(pos<draft.length-1){draft.splice(pos+1,0,draft.splice(pos,1)[0]);render();}}));actions.lastChild.setAttribute('aria-label','Nach unten');actions.lastChild.disabled=pos===draft.length-1;row.appendChild(actions);row.ondragstart=function(e){e.dataTransfer.setData('text/plain',String(pos));row.classList.add('is-dragging');};row.ondragend=function(){row.classList.remove('is-dragging');};row.ondragover=function(e){e.preventDefault();};row.ondrop=function(e){e.preventDefault();var from=parseInt(e.dataTransfer.getData('text/plain'),10);if(isNaN(from)||from===pos)return;var moved=draft.splice(from,1)[0];draft.splice(pos,0,moved);render();};own.appendChild(row);});
+      Object.keys(choices).forEach(function(id){if(draft.indexOf(id)!==-1)return;var row=document.createElement('button');row.type='button';row.className='hd3-quick-option';row.disabled=draft.length>=7;row.innerHTML='<span>'+choices[id][0]+'</span><b>'+choices[id][1]+'</b><i>＋</i>';row.onclick=function(){if(draft.length<7){draft.push(id);render();}};available.appendChild(row);});
+    }
+    var actions=modal.querySelector('[data-quick-actions]');actions.appendChild(button('Abbrechen','hd3-quick-cancel',close));actions.appendChild(button('Auswahl speichern','hd3-quick-save',function(){selected=draft.slice(0,7);localStorage.setItem(key,JSON.stringify(selected));draw();close();}));
+    shade.onclick=function(e){if(e.target===shade)close();};document.addEventListener('keydown',function escape(e){if(e.key==='Escape'&&document.body.contains(shade)){close();document.removeEventListener('keydown',escape);}});render();
+  }
+  quick.querySelector('[data-hd3-quick-edit]').onclick=openQuickEditor;draw();
+})();
+</script>
+{% endblock %}
+
+{% block page_columns %}
+{% endblock %}

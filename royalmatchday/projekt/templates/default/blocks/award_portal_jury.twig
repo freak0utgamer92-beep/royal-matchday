@@ -1,0 +1,61 @@
+<section id="award-jury" class="award-portal-panel" data-jury-filter>
+    <h2>{{ awards.details.label }} · Jury & Stimmen</h2>
+    <p>{{ awards.selected.title }} · {{ awards.selected.season }}</p>
+    {% if awards.ballots %}
+        {% set report = awards.details.summary %}
+        {% set rankedPeople = {} %}
+        {% for person in report.ranking|default([]) if person.id|default(0) %}
+            {% set rankedPeople=rankedPeople|merge({('p' ~ person.id):person}) %}
+        {% endfor %}
+        <dl class="award-portal-metrics">
+            <div><dt>Veröffentlichte Stimmzettel</dt><dd>{{ awards.ballots|length }}</dd></div>
+            {% if report.types.journalist|default(0) %}<div><dt>Journalisten</dt><dd>{{ report.types.journalist }}</dd></div>{% endif %}
+            {% if report.types.manager|default(0) %}<div><dt>Manager</dt><dd>{{ report.types.manager }}</dd></div>{% endif %}
+            <div><dt>{{ report.single_vote|default(false) ? "Gewertete veröffentlichte Stimmen" : "Punkte auf diesen Stimmzetteln" }}</dt><dd>{{ report.published_points|default(report.points)|number_format(0,',','.') }}</dd></div>
+            <div><dt>Nominierte</dt><dd>{{ report.ranking|default([])|length }}</dd></div>
+            <div><dt>Ländergruppen</dt><dd>{{ report.countries|length }}</dd></div>
+        </dl>
+        <div class="award-portal-filters">
+            <label>Land<select data-jury-country><option value="">Alle Länder</option>{% for country in awards.details.summary.countries|keys %}<option value="{{ country }}">{{ country }}</option>{% endfor %}</select></label>
+            <label>Journalist oder Medium <input type="search" data-jury-search autocomplete="off"></label>
+            <label>Nominierter
+                <select data-jury-nominee><option value="">Alle Kandidaten</option>
+                    {% set nomineeNames = [] %}{% for ballot in awards.ballots %}{% for vote in ballot.choices if vote.name not in nomineeNames %}{% set nomineeNames=nomineeNames|merge([vote.name]) %}{% endfor %}{% endfor %}
+                    {% for name in nomineeNames|sort %}<option>{{ name }}</option>{% endfor %}
+                </select>
+            </label>
+            {% set hasManagers = false %}{% for ballot in awards.ballots if ballot.type|default('journalist') == 'manager' %}{% set hasManagers=true %}{% endfor %}
+            {% if hasManagers %}
+            <label>Stimmtyp<select data-jury-type><option value="">Alle Stimmen</option><option value="journalist">Journalisten</option><option value="manager">Manager</option></select></label>
+            {% endif %}
+        </div>
+        {% set countryAnalysis %}<div class="award-jury-analysis"><h3>Stimmen nach Ländern</h3>
+            <ul class="award-portal-list">{% for country,data in awards.details.summary.countries %}
+                <li>{% if data.flag|default('') %}<svg class="award-flag" aria-hidden="true" viewBox="0 0 4 3"><use href="{{ data.flag }}"></use></svg> {% endif %}<strong>{{ country }}</strong> {{ data.ballots }} Stimmzettel · {{ data.points }} Punkte
+                    <small>{% for name,count in data.first %}{{ name }} · {{ count }}× Platz 1{% if not loop.last %}, {% endif %}{% endfor %}</small></li>
+            {% endfor %}</ul>
+        </div>{% endset %}
+        <p class="award-vote-confirmed" data-jury-player hidden role="status"></p>
+        <p role="status" data-jury-count>{{ awards.ballots|length }} Stimmzettel</p>
+        <div class="award-jury-workbench"><section class="award-jury-directory"><h3>Juryübersicht</h3><div class="award-jury-cards">
+            {% for ballot in awards.ballots %}
+                {% set country = ballot.profile.country|default('') ?: 'Ohne Länderzuordnung' %}
+                <details data-jury-ballot data-country="{{ country }}" data-search="{{ ballot.profile.name }} {{ ballot.profile.newsroom|default('') }}"
+                    data-type="{{ ballot.type|default('journalist') }}" data-nominees="{% for vote in ballot.choices %}{{ vote.name }} {% endfor %}">
+                    <summary>{% if previewQuery and ballot.profile.demo_portrait|default(0) %}<span class="award-jury-face">{% include "blocks/award_demo_face.twig" with {demoFace:ballot.profile.demo_portrait} %}</span>{% elseif ballot.profile.picture|default('') %}<img class="award-crest" src="{{ env.getConfig('context_root') }}/uploads/{{ ballot.type|default('journalist') == 'manager' ? 'users' : 'media' }}/{{ ballot.profile.picture|url_encode }}" alt="" loading="lazy">{% endif %}<strong>{{ ballot.profile.name }}</strong><small>{{ ballot.type|default('journalist') == 'manager' ? 'Managerstimme' : (ballot.profile.newsroom|default('Journalistenstimme') ?: 'Journalistenstimme') }} · {% if ballot.profile.flag_symbol|default('') %}<svg class="award-flag" aria-hidden="true" viewBox="0 0 4 3"><use href="{{ ballot.profile.flag_symbol }}"></use></svg>{% endif %}{{ country }}</small></summary>
+                    <div data-jury-paper><ol class="award-portal-list">{% for vote in ballot.choices %}<li data-jury-vote="{{ vote.name }}" data-jury-points="{{ vote.points }}" data-jury-rank="{{ loop.index }}"><b>{{ loop.index }}.</b> {% if rankedPeople['p' ~ vote.id|default(0)] is defined %}{% include 'blocks/award_identity.twig' with {person:rankedPeople['p' ~ vote.id]} %}{% else %}{{ vote.name }}{% endif %} <strong>{{ vote.points }} {{ report.single_vote|default(false) ? "Stimme" : "Pkt." }}</strong></li>{% endfor %}</ol>
+                    <p>{{ report.single_vote|default(false) ? "Stimmen" : "Vergebene Punkte" }} · {% set points=0 %}{% for vote in ballot.choices %}{% set points=points+vote.points %}{% endfor %}{{ points }}</p></div>
+                </details>
+            {% endfor %}
+        </div><div class="award-jury-pager" data-jury-pagination hidden>
+            <button type="button" data-jury-step="-1">Zurück</button><span data-jury-page role="status"></span><button type="button" data-jury-step="1">Weiter</button>
+        </div></section>
+        <section class="award-jury-sheet" data-jury-sheet hidden><h3>Ausgewählter Stimmzettel</h3><div data-jury-current></div></section>
+        <aside>{{ countryAnalysis }}{% if awards.details.summary.ranking|default([]) %}
+            <h3>{{ report.single_vote|default(false) ? "Wertung der Erstplatzierten" : "Punkte der Erstplatzierten" }}</h3><ol class="award-portal-list">{% for row in awards.details.summary.ranking|slice(0,3) %}
+                <li>{{ row.name }} <strong>{{ row.value|default('') ?: (row.points is defined and row.points is not null ? row.points ~ " Pkt." : (row.vote_count|default(0) ~ " Stimmen")) }}</strong></li>
+            {% endfor %}</ol>
+            <a href="{{ env.getInternalUrl('halloffame','section=results&ceremony=' ~ awards.selected.id ~ '&award=' ~ awards.details.code ~ previewQuery) }}">Vollständige Rangliste →</a>
+        {% endif %}</aside></div>
+    {% else %}<p>Zu dieser Auszeichnung sind keine einzelnen Journalistenstimmzettel gespeichert.</p>{% endif %}
+</section>

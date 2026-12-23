@@ -1,0 +1,97 @@
+{% set detail = awards.details %}
+{% set summary = detail.summary|default({}) %}
+<article class="award-portal-panel" id="award-ergebnis">
+    <div class="award-result-title">
+        <div><p>{{ awards.selected.title }} · {{ awards.selected.season }}</p><h2>{{ detail.label }}</h2>
+        <p>{{ detail.mode == 'jury' ? 'Endergebnis der Journalistenjury' : (detail.mode == 'eleven' ? 'Offizielle Mannschaft der Saison' : 'Gespeichertes Saisonergebnis') }}</p></div>
+        {% if detail.icon %}<img src="{{ detail.icon }}" alt="">{% endif %}
+    </div>
+    {% if awards.selected.watch|default(false) %}<p><a class="award-action" href="{{ env.getInternalUrl('home','fmtv=' ~ awards.selected.show_id ~ (awards.selected.status == 'Wiederholung' ? '&fmtv_award=' ~ detail.code : '')) }}">{{ awards.selected.status == 'Wiederholung' ? 'Auszeichnung in der Wiederholung ansehen' : 'Zugehörige Gala auf fmTV' }} →</a></p>{% endif %}
+    {% if detail.result.lineup is defined %}
+        <p>Formation {{ detail.result.formation }}</p>
+        <div class="award-lineup-workbench">
+        {% include 'blocks/award_portal_pitch.twig' with {lineup:detail.result,pitchName:detail.label} %}
+        <aside class="award-lineup-summary"><h3>Mannschaft der Saison</h3>
+        {% if detail.lineupStats|default({}) %}
+            <h3>Saisonwerte der Aufstellung</h3>
+            <dl class="award-portal-metrics">{% for label,value in detail.lineupStats.values %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+        {% endif %}
+        </aside>
+        <div class="award-lineup-distributions">
+            {% for key,title in {clubRows:'Vertretene Vereine',nationRows:'Vertretene Nationalitäten'} if detail.lineupStats[key]|default([]) %}
+                <table class="award-distribution"><caption>{{ title }}</caption><thead><tr><th scope="col">{{ key == 'clubRows' ? 'Verein' : 'Nationalität' }}</th><th scope="col">Spieler</th></tr></thead>
+                    <tbody>{% for row in detail.lineupStats[key] %}<tr><th scope="row">
+                        {% if key == 'clubRows' and row.id and not previewQuery %}<a href="{{ env.getInternalUrl('team','id=' ~ row.id) }}">{% endif %}
+                        {% if row.image|default('') %}<img class="award-crest" src="{{ row.image }}" alt="" loading="lazy">{% endif %}
+                        {% if row.flag|default('') %}<svg class="award-flag" aria-hidden="true" viewBox="0 0 4 3"><use href="{{ row.flag }}"></use></svg>{% endif %}
+                        {{ row.name }}{% if key == 'clubRows' and row.id and not previewQuery %}</a>{% endif %}
+                    </th><td>{{ row.total }}</td></tr>{% endfor %}</tbody>
+                </table>
+            {% endfor %}
+        </div></div>
+        {% if detail.result.positionRankings|default({}) %}
+            <h3>Positionsranglisten</h3>
+            <div class="award-portal-spread">
+                {% for position,candidates in detail.result.positionRankings %}
+                    <details><summary>{{ position }} · {{ candidates|length }} Kandidaten</summary>
+                        <ol class="award-portal-list">{% for candidate in candidates %}<li>
+                            <b>{{ loop.index }}.</b>
+                            {% if candidate.player_id and not previewQuery %}<a href="{{ env.getInternalUrl('player','id=' ~ candidate.player_id) }}">{{ candidate.name }}</a>{% else %}{{ candidate.name }}{% endif %}
+                            <small>{{ candidate.club }} · {{ candidate.position_minutes }} Minuten auf gewerteten Positionen · Index {{ candidate.score|number_format(2,',','.') }}</small>
+                        </li>{% endfor %}</ol>
+                    </details>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% if detail.result.bench|default([]) %}
+            <h3>Ersatzbank</h3><ul class="award-portal-list">
+                {% for player in detail.result.bench %}<li>{{ player.position }} · {% if player.player_id and not previewQuery %}<a href="{{ env.getInternalUrl('player','id=' ~ player.player_id) }}">{{ player.name }}</a>{% else %}{{ player.name }}{% endif %}<small>{{ player.club }}</small></li>{% endfor %}
+            </ul>
+        {% endif %}
+    {% else %}
+        {% set ranking = summary.ranking|default([]) %}
+        {% if detail.result.shared_winners|default([]) %}<p>Geteilte Auszeichnung · {% for winner in detail.result.shared_winners %}{{ winner.name }}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+        {% if detail.result.winner|default(null) and ranking %}
+            {% include 'blocks/award_result_podium.twig' %}
+        {% elseif detail.result.winner|default(null) %}
+            <p><strong>{{ detail.result.winner.name }}</strong> · {{ detail.result.winner.club|default('') }}</p>
+        {% else %}<p>Für diese Auszeichnung wurde kein Gewinner ermittelt.</p>{% endif %}
+        {% if (detail.mode == 'jury' and awards.ballots) or (detail.mode == 'league_vote' and summary.points > 0) %}
+            <dl class="award-portal-metrics">
+                <div><dt>{{ detail.mode == "league_vote" ? "Veröffentlichte Stimmzettel" : "Gültige Stimmzettel" }}</dt><dd>{{ awards.ballots|length }}</dd></div>
+                <div><dt>Nominierte</dt><dd>{{ ranking|length }}</dd></div>
+                <div><dt>Vergebene Punkte</dt><dd>{{ summary.points|number_format(0,',','.') }}</dd></div>
+                <div><dt>Theoretisches Maximum pro Person</dt><dd>{{ summary.max_points|number_format(0,',','.') }}</dd></div>
+            </dl>
+            <p>Bei Punktgleichheit zählen die höheren Einzelplatzierungen, danach die gespeicherte sportliche Reihenfolge.</p>
+            {% if awards.ballots %}<p><a class="award-action" href="{{ env.getInternalUrl('halloffame','section=jury&ceremony=' ~ awards.selected.id ~ '&award=' ~ detail.code ~ previewQuery) }}#award-jury">Gespeicherte Stimmzettel ansehen →</a></p>{% endif %}
+        {% endif %}
+        {% if ranking %}
+            {% if detail.result.ranking_metric|default('') in ['golden_shoe','goals','assists','clean','scorers'] %}
+                <p>{{ {golden_shoe:'Ligatore × Saisonkoeffizient der jeweiligen Liga',goals:'Tore in den gewerteten Spielen',
+                    assists:'Vorlagen in den gewerteten Spielen',clean:'Spiele ohne Gegentor',scorers:'Tore und Vorlagen in den gewerteten Spielen'}[detail.result.ranking_metric] }}</p>
+            {% endif %}
+            {% include 'blocks/award_ranking_table.twig' with {rankedPoints:detail.mode in ['jury','league_vote'] and summary.points > 0,rankingId:'award-result'} %}
+
+        {% endif %}
+        {% if detail.mode in ['jury','league_vote'] and summary.points > 0 and ranking %}
+            <div class="award-portal-spread award-result-charts">
+                <section><h3>Punkte der Finalisten</h3>
+                    <ul class="award-bar-chart">{% for person in ranking|slice(0,5) %}
+                        <li><span>{{ person.name }}</span><meter min="0" max="{{ summary.max_points }}" value="{{ person.points }}">{{ person.points }}</meter><strong>{{ person.points }} Pkt.</strong></li>
+                    {% endfor %}</ul>
+                </section>
+                <section><h3>Punktevergabe nach Platz</h3>
+                    <details><summary>{{ summary.published_points|default(summary.points) }} Punkte aus veröffentlichten Stimmzetteln</summary>
+                    <ul class="award-portal-list">{% for item in summary.points_by_rank %}
+                        <li>{{ loop.index }}. Platz <strong>{{ item.points }} Pkt.</strong><small>{{ item.votes }} Stimmen à {{ item.value }} Pkt.</small></li>
+                    {% endfor %}</ul></details>
+                </section>
+            </div>
+        {% endif %}
+    {% endif %}
+    {% if awards.history|default([]) %}
+        <h3>Historische Gewinner</h3>
+        <ul class="award-portal-list">{% for item in awards.history %}<li><a href="{{ env.getInternalUrl('halloffame','section=detail&ceremony=' ~ item.ceremony ~ '&award=' ~ detail.code ~ previewQuery) }}#award-ergebnis">{{ item.season }}</a><strong>{{ item.name }}</strong><small>{{ item.club }}</small></li>{% endfor %}</ul>
+    {% endif %}
+</article>

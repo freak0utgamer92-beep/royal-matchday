@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="referee-season-ratings_navlabel">Schiri Saison-Auswertung</message>
+	<message id="referee-career_navlabel">Schiri Karriere &amp; Overrides</message>
+	<message id="referee_season_ratings_intro">Auswertungen pro Schiedsrichter und abgeschlossener Liga-Saison (Noten, VAR, Aktion).</message>
+	<message id="referee_season_ratings_filter_season">Saison</message>
+	<message id="referee_season_ratings_all">Alle</message>
+	<message id="referee_season_ratings_th_referee">Schiri</message>
+	<message id="referee_season_ratings_th_season">Saison</message>
+	<message id="referee_season_ratings_th_matches">Spiele</message>
+	<message id="referee_season_ratings_th_avg">Ø Note</message>
+	<message id="referee_season_ratings_th_wrong">Fehlentscheidungen</message>
+	<message id="referee_season_ratings_th_var">VAR (falsch/gesamt)</message>
+	<message id="referee_season_ratings_th_action">Aktion</message>
+	<message id="referee_season_ratings_th_levels">Stufe vor → nach</message>
+	<message id="referee_career_intro">Karrierestufe, Sperre und optional Saison-Auswertung erneut ausführen.</message>
+	<message id="referee_career_pick">Schiedsrichter</message>
+	<message id="referee_career_btn_load">Anzeigen</message>
+	<message id="referee_career_current">Aktuell</message>
+	<message id="referee_career_level_label">Karrierestufe setzen</message>
+	<message id="referee_career_suspend_days">Sperre (Tage ab jetzt)</message>
+	<message id="referee_career_btn_level">Stufe speichern</message>
+	<message id="referee_career_btn_suspend">Sperre setzen</message>
+	<message id="referee_career_btn_clear_susp">Sperre aufheben</message>
+	<message id="referee_career_reprocess_title">Saison neu verarbeiten</message>
+	<message id="referee_career_reprocess_help">Nur bei Bedarf: löscht die Auswertung dieser Saison und rechnet Auf-/Abstieg &amp; KI erneut (Saisonzähler werden korrigiert).</message>
+	<message id="referee_career_btn_reprocess">Neu verarbeiten</message>
+	<message id="referee_career_history">Letzte Saison-Auswertungen</message>
+	<message id="referee_career_ok">Gespeichert.</message>
+	<message id="referee_career_err_demo">Im Demo-Modus keine Änderungen möglich.</message>
+	<message id="referee-bulk-import_navlabel">Schiri Bulk-Import</message>
+	<message id="referee_bulk_intro">Schiedsrichter per Copy &amp; Paste im Blockformat importieren. Liga wird automatisch im Pool (referee_liga) verknüpft.</message>
+	<message id="referee_bulk_label_league">Liga</message>
+	<message id="referee_bulk_label_nation_default">Standard-Nationalität</message>
+	<message id="referee_bulk_label_update_existing">Vorhandene Schiedsrichter mit gleichem Namen aktualisieren</message>
+	<message id="referee_bulk_label_payload">Eingabetext</message>
+	<message id="referee_bulk_submit">Import starten</message>
+	<message id="referee_bulk_result">Import abgeschlossen: Neu %d, aktualisiert %d, übersprungen %d.</message>
+	<message id="referee_bulk_error">Importfehler: %s</message>
+	<message id="referee_seed_title">Schiedsrichter-Datenpaket 2026/27</message>
+	<message id="referee_seed_intro">Synchronisiert 266 Schiedsrichter aus 14 nationalen Ligapools. Wiederholte Läufe erhalten Karriereentwicklung, Einsatzzähler und aktuelle Heimatliga bereits importierter Schiedsrichter.</message>
+	<message id="referee_seed_submit">Datenpaket synchronisieren</message>
+	<message id="referee_seed_result">Datenpaket synchronisiert: Neu %d, übernommen %d, bereits vorhanden %d, wegen fehlender Liga übersprungen %d.</message>
+	<message id="referee_seed_missing">Noch nicht vorhandene Ligapools: %s</message>
+</messages>

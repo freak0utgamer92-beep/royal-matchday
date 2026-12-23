@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_tab_staff">Staff</message>
+
+	<message id="settings_label_staff_enabled">Enable staff system</message>
+	<message id="settings_label_staff_enabled_help">Turns the staff feature on/off.</message>
+
+	<message id="settings_label_staff_coach_training_bonus_pct">Co-Trainer training bonus (base)</message>
+	<message id="settings_label_staff_coach_training_bonus_pct_help">Strength determines the percent training bonus.</message>
+	<message id="settings_label_staff_coach_training_bonus_cap_pct">Co-Trainer training bonus (max)</message>
+
+	<message id="settings_label_staff_doctor_injury_reduction_pct">Team doctor injury reduction (base)</message>
+	<message id="settings_label_staff_doctor_injury_reduction_pct_help">Strength determines the percent reduction on remaining injury duration.</message>
+	<message id="settings_label_staff_doctor_injury_reduction_cap_pct">Team doctor injury reduction (max)</message>
+
+	<message id="settings_label_staff_analyst_match_bonus_pct">Tactical analyst match bonus (base)</message>
+	<message id="settings_label_staff_analyst_match_bonus_pct_help">Strength determines the percent match edge.</message>
+	<message id="settings_label_staff_analyst_match_bonus_cap_pct">Tactical analyst match bonus (max)</message>
+
+	<message id="settings_label_staff_youth_director_boost_base_pct">Youth director: effect base (%)</message>
+	<message id="settings_label_staff_youth_director_boost_base_pct_help">Scaled by strength/100; affects scouting, youth camp offers, youth match development, positive youth market-value growth.</message>
+	<message id="settings_label_staff_youth_director_boost_cap_pct">Youth director: effect cap (%)</message>
+	<message id="settings_label_staff_youth_director_boost_cap_pct_help">Recommended max 15.</message>
+
+	<message id="settings_label_staff_fan_officer_audience_base_pct">Fan officer: attendance/tickets base (%)</message>
+	<message id="settings_label_staff_fan_officer_audience_base_pct_help">Scaled by strength; adds up to cap popularity points in ticket demand calculation.</message>
+	<message id="settings_label_staff_fan_officer_audience_cap_pct">Fan officer: attendance/tickets cap (popularity points)</message>
+	<message id="settings_label_staff_fan_officer_audience_cap_pct_help">Recommended max 10.</message>
+	<message id="settings_label_staff_fan_officer_result_damp_base_pct">Fan officer: result reaction damping base (%)</message>
+	<message id="settings_label_staff_fan_officer_result_damp_base_pct_help">Softens strong fan popularity swings after matches.</message>
+	<message id="settings_label_staff_fan_officer_result_damp_cap_pct">Fan officer: result reaction damping cap (%)</message>
+
+	<message id="settings_label_staff_announcer_home_base_pct">Stadium announcer: home bonus base (%)</message>
+	<message id="settings_label_staff_announcer_home_base_pct_help">Scaled by strength; small match performance edge for home team only.</message>
+	<message id="settings_label_staff_announcer_home_cap_pct">Stadium announcer: home bonus cap (%)</message>
+	<message id="settings_label_staff_announcer_home_cap_pct_help">Recommended max 5.</message>
+
+	<message id="settings_label_staff_nationality_same_multiplier">Same nationality multiplier</message>
+	<message id="settings_label_staff_nationality_other_multiplier">Different nationality multiplier</message>
+
+	<message id="settings_label_staff_salary_factor_per_strength">Salary factor per strength</message>
+	<message id="settings_label_staff_salary_global_multiplier">Global salary multiplier</message>
+
+	<message id="settings_label_staff_weeks_per_season">Weeks per season (contract calc)</message>
+	<message id="settings_label_staff_market_refresh_days">Staff market refresh (days)</message>
+	<message id="settings_label_staff_market_size">Staff market size</message>
+</messages>
+

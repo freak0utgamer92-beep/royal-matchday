@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="office" version="1.0.0" />
+		<dependency module="leagues" version="1.0.0" />
+		<dependency module="matches" version="1.0.0" />
+		<dependency module="players" version="1.0.0" />
+	</dependencies>
+
+	<admin>
+		<adminpage id="newsmagazine-admin" permissionrole="r_admin" navcategory="website" filename="newsmagazine-admin" />
+	</admin>
+
+	<pages>
+		<page
+			id="newsmagazine"
+			model="NewsmagazineModel"
+			template="newsmagazine"
+			navitem="true"
+			navweight="14"
+			parentItem="office"
+			role="user" />
+	</pages>
+
+</module>

@@ -1,0 +1,558 @@
+/* Transfermarkt — Live-Feed „Neueste Transfers“ */
+
+.tm-layout--feed-active .tm-sidebar {
+	display: none;
+}
+
+.tm-layout--feed-active .tm-main {
+	flex: 1 1 100%;
+	max-width: 100%;
+}
+
+.tm-feed {
+	margin-top: 4px;
+}
+
+.tm-feed-hero {
+	position: relative;
+	margin-bottom: 14px;
+	border-radius: 10px;
+	overflow: hidden;
+	border: 1px solid rgba(255, 170, 90, 0.28);
+	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.tm-feed-hero__bg {
+	position: absolute;
+	inset: 0;
+	background:
+		linear-gradient(105deg, rgba(8, 4, 4, 0.92) 0%, rgba(40, 12, 12, 0.78) 45%, rgba(8, 4, 4, 0.9) 100%),
+		url('../img/formation_pitch_bg.png') center 30% / cover no-repeat;
+	filter: saturate(0.85);
+}
+
+.tm-feed-hero__content {
+	position: relative;
+	padding: 22px 20px 18px;
+}
+
+.tm-feed-hero__kicker {
+	margin: 0 0 4px;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #ffdfaa;
+}
+
+.tm-feed-hero__title {
+	margin: 0 0 6px;
+	font-size: 26px;
+	font-weight: 800;
+	line-height: 1.1;
+	color: #fff8f0;
+	text-transform: uppercase;
+}
+
+.tm-feed-hero__sub {
+	margin: 0;
+	font-size: 13px;
+	color: rgba(253, 232, 212, 0.82);
+}
+
+.tm-feed-hero__count {
+	margin: 10px 0 0;
+	display: inline-block;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 700;
+	color: #1a0a0a;
+	background: linear-gradient(180deg, #f0d080 0%, #c9a050 100%);
+}
+
+.tm-feed-filters {
+	margin-bottom: 14px;
+	padding: 12px 14px;
+	background: rgba(12, 4, 4, 0.88);
+	border: 1px solid rgba(255, 170, 90, 0.22);
+	border-radius: 8px;
+}
+
+.tm-feed-filters__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 10px 12px;
+}
+
+.tm-feed-filter {
+	flex: 1 1 160px;
+	min-width: 140px;
+	margin: 0;
+}
+
+.tm-feed-filter__label {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: rgba(253, 232, 212, 0.72);
+}
+
+.tm-feed-filter__select {
+	width: 100%;
+	margin: 0;
+	height: 32px;
+}
+
+.tm-feed-filters__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.tm-feed-filters__apply {
+	font-weight: 700;
+}
+
+.tm-feed-filters__reset {
+	color: #ffdfaa !important;
+}
+
+.tm-feed-advanced-toggle {
+	padding: 0;
+	color: #ffdfaa !important;
+	font-size: 12px;
+	font-weight: 700;
+}
+
+.tm-feed-advanced {
+	display: none;
+	margin-top: 10px;
+	padding-top: 10px;
+	border-top: 1px solid rgba(255, 170, 90, 0.18);
+}
+
+.tm-feed-advanced.is-open {
+	display: block;
+}
+
+.tm-feed-advanced__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+	gap: 10px 14px;
+}
+
+.tm-feed-advanced__range {
+	display: flex;
+	gap: 6px;
+}
+
+.tm-feed-advanced__range .input-small {
+	flex: 1 1 50%;
+	margin: 0;
+}
+
+.tm-feed-advanced__item--checks .checkbox {
+	margin: 4px 0 0;
+	color: #fde8d4;
+	font-size: 12px;
+}
+
+.tm-feed-table-wrap {
+	overflow-x: auto;
+	border-radius: 8px;
+	border: 1px solid rgba(255, 170, 90, 0.2);
+	background: rgba(8, 3, 3, 0.75);
+}
+
+.tm-feed-table {
+	margin: 0;
+	font-size: 13px;
+	color: #fde8d4;
+}
+
+.tm-feed-table thead th {
+	font-size: 10px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: #ffdfaa;
+	border-bottom: 1px solid rgba(255, 170, 90, 0.25) !important;
+	background: rgba(0, 0, 0, 0.35);
+	vertical-align: middle;
+}
+
+.tm-feed-table tbody td {
+	vertical-align: middle;
+	border-top-color: rgba(255, 170, 90, 0.12) !important;
+	padding: 10px 8px;
+}
+
+.tm-feed-row:hover {
+	background: rgba(255, 223, 170, 0.06);
+}
+
+.tm-feed-row__date {
+	white-space: nowrap;
+	font-weight: 600;
+	color: #c9a87a;
+	width: 96px;
+}
+
+.tm-feed-player {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.tm-feed-player:hover {
+	color: #ffdfaa;
+	text-decoration: none;
+}
+
+.tm-feed-player__photo-wrap {
+	position: relative;
+	flex-shrink: 0;
+}
+
+.tm-feed-player__photo {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 2px solid rgba(255, 200, 120, 0.45);
+	background: #2a1515;
+}
+
+.tm-feed-player__photo--empty {
+	display: block;
+}
+
+.tm-feed-player__flag {
+	position: absolute;
+	right: -2px;
+	bottom: -2px;
+	width: 18px;
+	height: 12px;
+	border-radius: 2px;
+	border: 1px solid rgba(0, 0, 0, 0.5);
+	object-fit: cover;
+}
+
+.tm-feed-player__name {
+	display: block;
+	font-weight: 800;
+	color: #fff8f0;
+	line-height: 1.2;
+}
+
+.tm-feed-player__sub {
+	display: block;
+	font-size: 11px;
+	color: rgba(253, 232, 212, 0.7);
+}
+
+.tm-feed-clubs {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.tm-feed-clubs__arrow {
+	font-size: 18px;
+	font-weight: 800;
+	color: #f0d080;
+	flex-shrink: 0;
+}
+
+.tm-feed-club__link {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: inherit;
+	text-decoration: none;
+	min-width: 0;
+}
+
+.tm-feed-club__link:hover {
+	color: #ffdfaa;
+	text-decoration: none;
+}
+
+.tm-feed-club__logo {
+	width: 32px;
+	height: 32px;
+	object-fit: contain;
+	flex-shrink: 0;
+}
+
+.tm-feed-club__logo--empty {
+	width: 32px;
+	height: 32px;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.08);
+}
+
+.tm-feed-club__name {
+	display: block;
+	font-weight: 700;
+	font-size: 12px;
+	line-height: 1.2;
+}
+
+.tm-feed-club__league {
+	display: block;
+	font-size: 10px;
+	color: rgba(253, 232, 212, 0.65);
+}
+
+.tm-feed-badge {
+	display: inline-block;
+	margin-bottom: 4px;
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-size: 10px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.tm-feed-badge--loan {
+	background: rgba(66, 133, 244, 0.25);
+	color: #90caf9;
+	border: 1px solid rgba(100, 181, 246, 0.45);
+}
+
+.tm-feed-badge--buy {
+	background: rgba(240, 208, 128, 0.2);
+	color: #ffdfaa;
+	border: 1px solid rgba(240, 208, 128, 0.45);
+}
+
+.tm-feed-badge--muted {
+	background: rgba(255, 255, 255, 0.08);
+	color: #c9a87a;
+}
+
+.tm-feed-fee {
+	margin: 0;
+	font-weight: 700;
+	color: #fff8f0;
+	white-space: nowrap;
+}
+
+.tm-feed-detail-btn {
+	color: #ffdfaa !important;
+	border-color: rgba(255, 170, 90, 0.35) !important;
+}
+
+.tm-feed-table__col-detail {
+	width: 44px;
+	text-align: center;
+}
+
+.tm-feed-table__col-rank {
+	width: 36px;
+	text-align: center;
+	font-weight: 800;
+	color: #ffdfaa;
+}
+
+.tm-feed-fee--highlight {
+	font-size: 15px;
+	font-weight: 800;
+	color: #ffdfaa;
+}
+
+.tm-feed-subnav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 14px;
+}
+
+.tm-feed-subnav__tab {
+	display: inline-block;
+	padding: 8px 16px;
+	border-radius: 6px;
+	background: rgba(24, 10, 10, 0.75);
+	border: 1px solid rgba(255, 170, 90, 0.22);
+	color: #ead8c3;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.tm-feed-subnav__tab:hover {
+	border-color: rgba(255, 190, 120, 0.4);
+	color: #ffce9a;
+	text-decoration: none;
+}
+
+.tm-feed-subnav__tab.is-active {
+	background: #7a0f0f;
+	border-color: #7a0f0f;
+	color: #fff;
+}
+
+.tm-feed-rumors {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.tm-rumor-card {
+	padding: 12px 14px;
+	background: rgba(12, 4, 4, 0.88);
+	border: 1px solid rgba(255, 170, 90, 0.22);
+	border-radius: 8px;
+}
+
+.tm-rumor-card__hd {
+	display: table;
+	width: 100%;
+	margin-bottom: 8px;
+}
+
+.tm-rumor-card__ava {
+	display: table-cell;
+	width: 44px;
+	vertical-align: top;
+}
+
+.tm-rumor-card__ava img {
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	object-fit: cover;
+	border: 1px solid rgba(255, 170, 90, 0.25);
+}
+
+.tm-rumor-card__ava-fb {
+	display: block;
+	width: 40px;
+	height: 40px;
+	line-height: 40px;
+	text-align: center;
+	border-radius: 50%;
+	background: #7a0f0f;
+	color: #ffdfaa;
+	font-weight: 700;
+	font-size: 12px;
+}
+
+.tm-rumor-card__meta {
+	display: table-cell;
+	vertical-align: top;
+}
+
+.tm-rumor-card__author {
+	font-weight: 700;
+	color: #ffdfaa;
+	font-size: 14px;
+}
+
+.tm-rumor-card__author--journalist {
+	color: #7a9fff;
+}
+
+.tm-rumor-card__handle {
+	font-weight: 400;
+	color: #c9b49f;
+	font-size: 12px;
+	margin-left: 4px;
+}
+
+.tm-rumor-card__badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 7px;
+	border-radius: 999px;
+	font-size: 10px;
+	font-weight: 700;
+	background: #eef3ff;
+	color: #2a4d9b;
+	border: 1px solid #c9d7ff;
+	vertical-align: middle;
+}
+
+.tm-rumor-card__time {
+	font-size: 12px;
+	color: #c9b49f;
+	margin-top: 2px;
+}
+
+.tm-rumor-card__body {
+	color: #f2dfcc;
+	font-size: 14px;
+	line-height: 1.45;
+	white-space: pre-wrap;
+	word-break: break-word;
+	margin-bottom: 10px;
+}
+
+.tm-rumor-card__foot {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.tm-feed-modal__dl {
+	margin: 0;
+}
+
+.tm-feed-modal__dl dt {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: #c9b49f;
+	margin-top: 10px;
+}
+
+.tm-feed-modal__dl dt:first-child {
+	margin-top: 0;
+}
+
+.tm-feed-modal__dl dd {
+	margin: 2px 0 0;
+	color: #f2dfcc;
+}
+
+#tmTransferDetailModal.modal {
+	z-index: 10600;
+}
+
+.modal-backdrop {
+	z-index: 10590;
+}
+
+@media (max-width: 900px) {
+	.tm-feed-table thead {
+		display: none;
+	}
+
+	.tm-feed-table tbody tr {
+		display: block;
+		margin-bottom: 10px;
+		padding: 10px;
+		border-bottom: 1px solid rgba(255, 170, 90, 0.15);
+	}
+
+	.tm-feed-table tbody td {
+		display: block;
+		border: none !important;
+		padding: 4px 0;
+		width: 100% !important;
+	}
+
+	.tm-feed-row__detail {
+		text-align: left;
+	}
+}

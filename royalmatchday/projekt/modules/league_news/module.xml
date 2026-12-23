@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="leagues" version="1.0.0" />
+        <dependency module="clubs" version="1.0.0" />
+        <dependency module="social_feed" version="1.0.0" />
+    </dependencies>
+
+    <pages>
+        <page
+            id="league-news"
+            model="LeagueNewsListModel"
+            template="league-news-list"
+            navitem="true"
+            navweight="2"
+            role="guest,user"
+            parentItem="leagues" />
+
+        <page
+            id="league-news-details"
+            model="LeagueNewsDetailsModel"
+            template="league-news-details"
+            navitem="false"
+            role="guest,user" />
+
+        <page
+            id="today-matches"
+            model="TodayMatchesPageModel"
+            template="today-matches"
+            navitem="false"
+            role="guest,user" />
+
+        <page
+            id="league-news-edit"
+            model="LeagueNewsEditModel"
+            template="league-news-edit"
+            navitem="false"
+            role="user">
+            <script file="jquery-ui-1.10.2.custom.min.js" />
+			<script file="league_news_editor.js?v=12" />
+        </page>
+    </pages>
+
+    <blocks>
+        <block
+            id="league_news_home_feed"
+            template="league_news_home_feed"
+            model="LeagueNewsHomeFeedModel"
+            includepages="home"
+            area="custom"
+            weight="0"
+            role="guest,user" />
+    </blocks>
+
+    <actions>
+        <action id="save-league-news" controller="SaveLeagueNewsController" role="user">
+            <param id="liga_id" type="number" required="true" min="1" max="100000" />
+            <param id="news_id" type="number" required="false" min="0" max="2000000000" />
+            <param id="title" type="text" required="true" min="2" max="255" />
+            <param id="category" type="text" required="true" min="2" max="40" />
+            <param id="matchday_phase" type="text" required="false" min="0" max="120" />
+        </action>
+        <action id="delete-league-news" controller="DeleteLeagueNewsController" role="user">
+            <param id="news_id" type="number" required="true" min="1" max="2000000000" />
+        </action>
+    </actions>
+
+</module>

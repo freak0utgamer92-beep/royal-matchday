@@ -1,0 +1,235 @@
+/* Managerbüro 2.0. All rules are scoped; the global navigation/start page is untouched. */
+.office-page.ow-root{--ow-navy:#172b4d;--ow-red:#c8102e;--ow-line:#cbd9e9;--ow-text:#1c2b45;--ow-muted:#71829c;position:relative;left:50%;transform:translateX(-50%);width:calc(100vw - 28px);max-width:1900px;padding:0 0 18px;box-sizing:border-box;color:var(--ow-text);font:13px/1.45 Inter,Arial,sans-serif;background:#eaf3fc;border-radius:12px;overflow:clip}
+.ow-root *{box-sizing:border-box}.ow-root button,.ow-root input,.ow-root select,.ow-root textarea{font:inherit}.ow-root button,.ow-root a{touch-action:manipulation}.ow-root a{color:inherit;text-decoration:none}.ow-root button{cursor:pointer}.ow-root h1,.ow-root h2,.ow-root h3,.ow-root h4{font-family:inherit;text-transform:none;letter-spacing:normal}.ow-root button:focus-visible,.ow-root a:focus-visible,.ow-root select:focus-visible,.ow-root input:focus-visible,.ow-root textarea:focus-visible{outline:3px solid #2869d8;outline-offset:2px}.ow-root [hidden]{display:none!important}
+.ow-hero{background:#0b1730 center/cover;color:white;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:115px}.ow-hero h1{font-size:30px;line-height:1.15;margin:0 0 6px;color:white;font-weight:800}.ow-hero p{margin:0;font-size:13px;color:#eef3fc}.ow-hero-club{display:flex;align-items:center;gap:14px;min-width:0}.ow-hero-club img{width:64px;height:64px;object-fit:contain}.ow-hero-club strong{font-size:21px;display:block;line-height:1.3}.ow-hero-meta{text-align:right;font-size:13px;max-width:28%}.ow-hero-meta strong{display:block;margin-bottom:5px}.ow-layout{padding:14px;display:grid;grid-template-columns:275px minmax(0,1fr);gap:16px;align-items:start}.ow-side{min-width:0}.ow-club{background:linear-gradient(140deg,#29526e,#0b1730);border:1px solid #7794b5;border-radius:12px;color:white;padding:14px;box-shadow:0 2px 5px #0b173024;margin-bottom:12px}.ow-club-title{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid #ffffff36}.ow-club-title img{width:49px;height:49px;object-fit:contain}.ow-club-title strong{font-size:17px;display:block}.ow-club-title small{display:block;font-size:12px}.ow-club dl{margin:8px 0 0}.ow-club dl div{display:flex;justify-content:space-between;align-items:baseline;gap:9px;padding:5px 0;border-bottom:1px solid #ffffff20}.ow-club dt,.ow-club dd{margin:0;font-size:12px;line-height:1.4}.ow-club dd{font-weight:700;font-variant-numeric:tabular-nums}.ow-nav{padding:7px;background:linear-gradient(#fff,#eaf3fc);border:1px solid var(--ow-line);border-radius:12px;box-shadow:0 2px 4px #0b173015}.ow-nav button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 10px;border:0;border-bottom:1px solid #d5e1ee;background:transparent;text-align:left;color:#172b4d;font-weight:700;border-radius:4px;line-height:1.3}.ow-nav button:last-child{border-bottom:0}.ow-nav button.active{background:#c8102e;color:white}.ow-nav i{font-size:18px;min-width:20px}.ow-count{margin-left:auto;background:#c8102e;color:white;min-width:21px;text-align:center;border-radius:12px;font-size:11px;padding:2px 5px}.ow-nav .active .ow-count{background:white;color:#c8102e}.ow-main{min-width:0}.ow-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start}.ow-span-12{grid-column:span 12}.ow-span-8{grid-column:span 8}.ow-span-7{grid-column:span 7}.ow-span-6{grid-column:span 6}.ow-span-5{grid-column:span 5}.ow-span-4{grid-column:span 4}.ow-card{min-width:0;background:linear-gradient(120deg,#fff,#f1f6fd);border:1px solid var(--ow-line);border-radius:12px;box-shadow:0 2px 4px #0b173015;overflow:hidden}.ow-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;min-height:42px;background:linear-gradient(100deg,#172b4d,#29526e);color:white}.ow-card-head h2{font-size:15px;line-height:1.35;color:white;margin:0;font-weight:750}.ow-card-head h2 i{margin-right:7px}.ow-card-head a,.ow-card-head button.ow-head-link{font-size:11px;color:white;background:none;border:0;padding:0;white-space:nowrap}.ow-card-body{padding:12px}.ow-root .ow-card p{margin:0 0 9px}.ow-root .ow-card p:last-child{margin-bottom:0}.ow-root h3{font-size:15px;color:#172b4d;margin:0 0 9px;line-height:1.4}.ow-root h4{font-size:13px;color:#172b4d;margin:0 0 8px}.ow-tabs{display:flex;gap:2px;overflow-x:auto;max-width:100%;padding:1px}.ow-tabs button{border:1px solid #c9d7e6;border-radius:6px;background:linear-gradient(#fff,#e6eff9);color:#172b4d;font-size:11px;font-weight:700;padding:6px 11px;white-space:nowrap;line-height:1.2;min-height:30px}.ow-tabs button.active{background:#c8102e;color:white;border-color:#a70d28}.ow-filter-row{display:flex;gap:8px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}.ow-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border:1px solid #c7d6e8;border-radius:6px;background:linear-gradient(#fff,#e6eff9);color:#172b4d!important;font-size:12px;font-weight:650;line-height:1.4}.ow-button.primary{background:#c8102e;border-color:#a70d28;color:white!important}.ow-button:hover{border-color:#a70d28}.ow-button:disabled{opacity:.6;cursor:wait}.ow-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.ow-muted{font-size:11px;color:#71829c}.ow-empty{padding:12px;color:#61738e}.ow-notice{padding:9px 12px;border:1px solid #cbd9e9;border-left:3px solid #2869d8;border-radius:7px;margin:0 0 12px;background:#fff;line-height:1.5}.ow-notice.error{border-left-color:#d43c4c;color:#8b2131}.ow-notice.success{border-left-color:#159a59}.ow-main-status{margin:0 0 8px;color:#71829c;font-size:11px;min-height:0}.ow-ticket{display:flex;min-height:210px;border-radius:7px;overflow:hidden;background-position:center;background-size:cover;box-shadow:0 2px 5px #0b173033;isolation:isolate}.ow-ticket-main{min-width:0;flex:1;background:linear-gradient(180deg,#0b1730c9 0%,#0b17304d 40%,#0b1730e0 100%);padding:13px 14px 10px;color:white;display:flex;flex-direction:column;justify-content:space-between;gap:9px}.ow-ticket-competition{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:750;line-height:1.4}.ow-ticket-competition img{width:29px;height:31px;object-fit:contain;background:white}.ow-ticket-teams{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);align-items:center;gap:6px;text-align:center}.ow-ticket-team{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}.ow-ticket-team img{width:55px;height:55px;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}.ow-ticket-team strong{font-size:15px;font-weight:750;line-height:1.25;overflow-wrap:anywhere;color:white}.ow-ticket-vs{font-size:16px;line-height:1.3;font-weight:800}.ow-ticket-stadium{font-size:12px;text-align:center;overflow-wrap:anywhere}.ow-ticket-bottom{display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap;font-size:12px;font-weight:650}.ow-ticket-stub{position:relative;width:90px;flex-shrink:0;background:linear-gradient(110deg,#fff,#e2e9f1);border-left:3px dashed #c8102e;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px;color:#172b4d}.ow-ticket-stub:before,.ow-ticket-stub:after{position:absolute;content:'';background:#eaf3fc;width:17px;height:17px;border-radius:50%;left:-10px}.ow-ticket-stub:before{top:-9px}.ow-ticket-stub:after{bottom:-9px}.ow-ticket-stub img{height:38px;width:38px;object-fit:contain}.ow-barcode{height:44px;width:58px;background:repeating-linear-gradient(90deg,#172b4d 0 2px,transparent 2px 4px,#172b4d 4px 5px,transparent 5px 7px);opacity:.85}.ow-ticket-stub small{font-size:9px;line-height:1.3}.ow-score{font-size:24px;font-weight:800;line-height:1.3;background:#172b4d;color:white;border-radius:6px;padding:4px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}.ow-result-detail{margin-top:7px;font-size:11px;color:#586b86}.ow-status{display:inline-flex;padding:2px 7px;background:#e4edf8;border-radius:5px;font-size:10px;font-weight:700}.ow-status.live{background:#c8102e;color:white}.ow-status.win{background:#dff2e7;color:#087444}.ow-status.loss{background:#fce3e7;color:#af1732}.ow-status.draw{background:#fff0d5;color:#8c5900}.ow-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:10px}.ow-kpi{display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 4px;background:linear-gradient(#fff,#e2ecf9);border:1px solid #d9e3f0;border-radius:8px;min-width:0}.ow-kpi b{display:block;font-size:16px;line-height:1.2}.ow-kpi span{font-size:10px}.ow-indicator{border-radius:50%;width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;color:white;background:#159a59;flex-shrink:0}.ow-indicator.injury{background:#d43c4c}.ow-indicator.block{background:#f3a43b}.ow-table-wrap{overflow-x:auto;max-width:100%}.ow-root table{border-collapse:collapse;width:100%;margin:0;font-size:11px;line-height:1.4;background:transparent;color:#1c2b45}.ow-root th,.ow-root td{padding:7px 6px;text-align:left;border-bottom:1px solid #d5e1ee;vertical-align:middle;overflow-wrap:anywhere}.ow-root th{font-weight:700;color:#172b4d}.ow-root td.num,.ow-root th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ow-root tbody tr:last-child td{border-bottom:0}.ow-root tr.own{background:#ffe0d2;font-weight:700}.ow-person{display:flex;align-items:center;gap:6px;min-width:0}.ow-person img{height:31px;width:26px;object-fit:cover;border-radius:5px}.ow-person span{overflow-wrap:anywhere}.ow-priority{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2869d8;margin-right:5px}.ow-priority.critical{background:#d43c4c}.ow-priority.high{background:#f3a43b}.ow-list{list-style:none;margin:0;padding:0}.ow-item{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #d5e1ee;min-width:0}.ow-item:last-child{border:0}.ow-item>div{flex:1;min-width:0}.ow-item strong{display:block;font-size:12px;line-height:1.3}.ow-item small{display:block;font-size:11px;color:#71829c;line-height:1.4}.ow-item>a,.ow-item>button{font-size:12px}.ow-item .ow-open{border:0;background:none;color:#172b4d;font-size:22px;padding:0 3px}.ow-team-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:10px}.ow-team-section{min-width:0;background:#eef5fe;border-radius:8px;padding:8px}.ow-mini-match{background:#fff;border:1px solid #d3dfec;border-radius:6px;margin:6px 0;padding:7px;display:block}.ow-mini-teams{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px}.ow-mini-teams img{width:21px;height:21px;object-fit:contain}.ow-mini-teams strong{white-space:nowrap}.ow-mini-meta{display:block;font-size:10px;color:#71829c;margin-top:4px}.ow-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ow-day{background:#e7f0fc;border:1px solid #d3e0ee;border-radius:9px;min-width:0;padding:7px 5px;text-align:center;font-size:11px}.ow-day.today{background:#ffe0d2;border-color:#efbaa6}.ow-day>strong{display:block;line-height:1.3;color:#172b4d;font-size:11px}.ow-day-event{padding:8px 0 5px;border-top:1px solid #ccdbea;line-height:1.3;overflow-wrap:anywhere}.ow-day-event:first-of-type{border-top:0}.ow-day-event img{width:28px;height:28px;object-fit:contain;display:block;margin:0 auto 5px}.ow-day-event i{font-size:24px;display:block;color:#159a59;margin-bottom:5px}.ow-day-event.rest i{color:#71829c}.ow-day-event b{display:block;font-size:11px}.ow-day-event small{display:block;font-size:9px;color:#5d728e;margin-top:3px}.ow-day details{margin-top:5px}.ow-day summary{cursor:pointer;color:#2869d8;font-size:10px}.ow-week-links{display:flex;gap:5px;flex-wrap:wrap;align-items:center}.ow-week-links button{padding:3px 7px;font-size:11px}.ow-form{padding:12px;border:1px solid #d2dfed;border-radius:8px;background:#f4f8fe;margin-bottom:12px}.ow-form label{display:block;font-size:12px;font-weight:650;margin:0 0 10px}.ow-form input:not([type=checkbox]),.ow-form textarea,.ow-form select{width:100%;padding:7px;border:1px solid #bccfe4;border-radius:5px;background:white;color:#1c2b45;height:auto;margin:3px 0 0}.ow-form textarea{min-height:110px;resize:vertical}.ow-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.ow-note-content{white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;font-size:12px;line-height:1.5;margin:8px 0}.ow-note-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ow-note{background:white;border:1px solid #ccdbea;border-radius:8px;padding:12px;min-width:0}.ow-note.pinned{border-top:3px solid #c8102e}.ow-note h3{margin-bottom:5px}.ow-note .ow-actions{margin-top:9px}.ow-description{font-size:12px;line-height:1.5;white-space:pre-wrap}.ow-task-done{opacity:.7}.ow-root .ow-task-done strong{text-decoration:line-through}
+@media(min-width:1750px){.ow-layout{grid-template-columns:290px minmax(0,1fr)}.ow-card-head h2{font-size:16px}.ow-ticket{min-height:230px}.ow-ticket-team img{width:63px;height:63px}.ow-ticket-team strong{font-size:16px}}
+@media(max-width:1400px){.ow-layout{grid-template-columns:235px minmax(0,1fr);gap:12px;padding:12px}.ow-hero h1{font-size:27px}.ow-hero-club strong{font-size:18px}.ow-card-head{padding:8px;flex-wrap:wrap}.ow-tabs button{padding:6px 9px}.ow-ticket-stub{width:75px}.ow-ticket-main{padding:10px}.ow-ticket-team strong{font-size:13px}.ow-ticket-team img{width:47px;height:47px}.ow-span-7,.ow-span-5{grid-column:span 12}.ow-team-grid{grid-template-columns:1.25fr 1fr 1fr}.ow-kpi{gap:4px}.ow-kpi span{font-size:9px}.ow-card-body{padding:10px}}
+@media(max-width:1050px){.ow-layout{grid-template-columns:200px minmax(0,1fr)}.ow-hero-club{display:none}.ow-hero-meta{max-width:42%}.ow-span-4{grid-column:span 6}.ow-grid>.ow-span-4:nth-child(5){grid-column:span 12}.ow-span-6{grid-column:span 12}.ow-ticket{min-height:210px}.ow-team-grid{grid-template-columns:1fr 1fr}.ow-team-grid>:first-child{grid-column:span 2}.ow-week-grid{gap:5px}.ow-nav button{padding:10px 7px;font-size:12px}}
+@media(max-width:700px){.office-page.ow-root{width:calc(100vw - 16px)}.ow-hero{padding:16px;display:block;min-height:0}.ow-hero h1{font-size:25px}.ow-hero-meta{max-width:100%;text-align:left;font-size:11px;margin-top:8px}.ow-hero-meta strong{display:inline;margin-right:8px}.ow-layout{display:block;padding:8px}.ow-side{margin-bottom:10px}.ow-club{padding:9px;margin-bottom:8px}.ow-club-title{padding-bottom:6px}.ow-club-title strong{font-size:15px}.ow-club-title img{height:33px;width:33px}.ow-club dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}.ow-club dl div{display:block;border:0;padding:0}.ow-club dt{font-size:10px}.ow-club dd{font-size:11px;overflow-wrap:anywhere}.ow-nav{display:flex;overflow-x:auto;gap:5px;padding:5px}.ow-nav button{width:auto;white-space:nowrap;flex-shrink:0;padding:9px;font-size:11px;gap:5px;border:0}.ow-nav i{font-size:13px;min-width:13px}.ow-count{font-size:10px;min-width:16px;padding:1px 3px}.ow-grid{gap:10px}.ow-grid>[class*=ow-span-]{grid-column:span 12!important}.ow-card-head h2{font-size:14px}.ow-card-head{padding:8px 10px}.ow-ticket{min-height:210px}.ow-ticket-main{padding:10px 8px}.ow-ticket-stub{width:62px;padding:7px}.ow-ticket-stub img{width:30px;height:30px}.ow-barcode{width:40px;height:36px}.ow-ticket-team img{width:43px;height:43px}.ow-ticket-team strong{font-size:12px;line-height:1.3}.ow-ticket-teams{grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:3px}.ow-ticket-vs{font-size:12px}.ow-ticket-competition{font-size:10px;gap:5px}.ow-ticket-competition img{width:22px;height:25px}.ow-ticket-bottom{font-size:10px}.ow-score{font-size:19px;padding:4px}.ow-tabs button{padding:6px 10px;font-size:10px}.ow-team-grid{grid-template-columns:1fr}.ow-team-grid>:first-child{grid-column:span 1}.ow-week-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ow-day{padding:9px}.ow-day-event{display:block}.ow-note-grid,.ow-form-grid{grid-template-columns:1fr}.ow-kpi span{font-size:11px}.ow-kpi b{font-size:18px}.ow-root table{font-size:11px}.ow-root th,.ow-root td{padding:7px 5px}.ow-actions .ow-button{font-size:11px;padding:6px 8px}}
+
+/* The inherited layout contains dark-theme !important rules. Override only this workspace. */
+#contentArea.office-page.ow-root{background:#eaf3fc!important;color:#1c2b45!important}
+#contentArea.ow-root .ow-hero h1,#contentArea.ow-root .ow-card-head h2{color:#fff!important}
+#contentArea.ow-root a,#contentArea.ow-root a:visited{color:#172b4d!important}
+#contentArea.ow-root a:hover,#contentArea.ow-root a:focus{color:#a70d28!important}
+#contentArea.ow-root .ow-button.primary,#contentArea.ow-root .ow-card-head a{color:white!important}
+#contentArea.ow-root input:not([type=checkbox]),#contentArea.ow-root select,#contentArea.ow-root textarea{background:#fff!important;color:#1c2b45!important;border:1px solid #bccfe4!important;max-width:100%}
+#contentArea.ow-root input::placeholder,#contentArea.ow-root textarea::placeholder{color:#71829c!important}
+.ow-nav button{justify-content:flex-start}.ow-day-event> b:first-of-type,.ow-day-event>small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:normal;word-break:normal}
+
+/* Office 2.1 · shared stadium and match components */
+.ow-root .ow-hero {background-position:center;background-size:cover}
+.ow-root .ow-hero-club strong,.ow-root .ow-hero-meta {color:#fff;text-shadow:0 1px 3px #0b1730}
+.ow-root .ow-ticket-main {background-size:cover;background-color:#172b4d}
+.ow-root .ow-ticket-teams {grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px}
+.ow-root .ow-ticket-central {display:grid;gap:8px}
+.ow-root .ow-ticket-stadium {justify-self:center;padding:3px 10px;background:#0b1730bb;border-radius:6px;color:#fff}
+.ow-crest {display:flex;min-width:0;align-items:center;justify-content:center;flex-direction:column;gap:4px;text-align:center}
+.ow-crest img {width:48px;height:48px;object-fit:contain}
+.ow-crest-name {max-width:100%;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.ow-ticket-main .ow-crest img {width:clamp(48px,5vw,82px);height:clamp(48px,5vw,82px);filter:drop-shadow(0 2px 4px #0008)}
+.ow-ticket-main .ow-crest-name {color:#fff;font-size:14px}
+.ow-fixture-score {white-space:nowrap;border-radius:6px;padding:6px 10px;background:#172b4d;color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+.ow-root .ow-table-wrap table {min-width:100%;width:max-content}
+.ow-root .ow-table-wrap th {white-space:nowrap}
+.ow-root .ow-table-wrap td {max-width:245px}
+.ow-root .ow-table-wrap td:first-child {min-width:30px}
+.ow-root .ow-table-wrap td .ow-person {min-width:103px}
+.ow-root .ow-segments {margin:10px 0}
+.ow-team-head,.ow-detail-head {display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;background:#edf4fc;border-radius:8px}
+.ow-form-results {display:flex;gap:4px;margin-top:3px}
+.ow-match-row {display:grid;grid-template-columns:105px minmax(210px,1.6fr) minmax(126px,1fr) minmax(100px,1fr);gap:12px;align-items:center;padding:12px;margin-bottom:8px;border:1px solid #d1dfef;border-radius:8px;background:#fff}
+.ow-match-row.featured {border-left:4px solid #c8102e;background:#f3f7ff}
+.ow-match-row.compact {grid-template-columns:minmax(48px,.6fr) minmax(120px,1.3fr) minmax(70px,1fr)}
+.ow-match-row.compact .ow-actions {grid-column:1/-1}
+.ow-match-row .ow-actions {margin:0}
+.ow-match-date small,.ow-match-comp small,.ow-trend-matches small {display:block;color:#536780}
+.ow-match-comp {display:flex;gap:6px;align-items:center;overflow-wrap:anywhere}
+.ow-match-comp img {width:28px;height:28px;object-fit:contain}
+.ow-filters {justify-content:flex-start;align-items:center}
+.ow-filters label {margin:0;display:flex;flex-direction:column;gap:3px;min-width:105px;max-width:100%;font-size:11px;font-weight:650}
+.ow-filters select {width:auto;max-width:210px;margin:0}
+.ow-metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;margin:10px 0}
+.ow-metrics div {background:#edf4fc;border:1px solid #dce7f4;border-radius:7px;padding:7px 10px}
+.ow-metrics strong,.ow-metrics small {display:block}
+.ow-metrics strong {font-size:14px}
+.ow-metrics small {color:#536780}
+.ow-player-link {border:0;color:#172b4d;background:none;text-align:left;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.ow-player-detail {margin:12px 0;padding:12px;background:#fff;border:1px solid #cbd9e9;border-radius:8px}
+.ow-detail-head img {width:42px;height:52px;object-fit:cover;border-radius:6px}
+.ow-trend-plot {height:120px;display:flex;border-radius:8px;background:repeating-linear-gradient(#e8eff8 0 1px,#f7faff 1px 24px)}
+.ow-trend-plot>div {position:relative;flex:1;min-width:0}
+.ow-trend-point {position:absolute;top:var(--grade-y,86%);left:50%;transform:translate(-50%,-50%);background:#172b4d;color:white;padding:3px 7px;border-radius:12px;font-weight:750}
+.ow-trend-point.missing {background:#63748d}
+.ow-trend-matches {display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:6px;text-align:center}
+.ow-rating-line {display:grid;grid-template-columns:minmax(100px,1fr) minmax(70px,2fr) 50px;gap:8px;align-items:center;margin:7px 0}
+.ow-rating-line meter {width:100%}
+.ow-agenda-group {padding:10px;margin:8px 0;background:#f3f7fd;border:1px solid #d5e1ee;border-radius:8px}
+.ow-archive {margin-top:9px}
+@media(max-width:900px){
+  .ow-match-row{grid-template-columns:minmax(80px,1fr) minmax(180px,2fr) minmax(100px,1fr)}
+  .ow-match-row .ow-actions{grid-column:1/-1}
+}
+@media(max-width:700px){
+  .ow-root .ow-hero-club{display:flex;margin-top:10px;gap:8px}
+  .ow-root .ow-hero-club img{width:36px;height:36px}
+  .ow-root .ow-hero-club strong{font-size:16px}
+  .ow-root .ow-ticket-teams{gap:5px}
+  .ow-ticket-main .ow-crest-name{font-size:12px}
+  .ow-match-row,.ow-match-row.compact{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+  .ow-match-row .ow-ticket-teams{grid-column:1/-1;grid-row:1}
+  .ow-match-row .ow-actions{grid-column:1/-1}
+  .ow-root .ow-match-row .ow-crest img{width:40px;height:40px}
+  .ow-root .ow-table-wrap td{max-width:160px}
+}
+
+.ow-trend-plot {position:relative}
+.ow-trend-plot canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* These two club identities sit on a dark surface. The general office link palette is for light cards. */
+#contentArea.ow-root :is(.ow-club-title,.ow-hero-club) .ow-club-name,
+#contentArea.ow-root :is(.ow-club-title,.ow-hero-club) a:is(:link,:visited,:hover,:focus) {
+  color:#fff !important;
+}
+#contentArea.ow-root :is(.ow-hero,.ow-club-title) .ow-club-subtitle {color:#cbd7e8 !important}
+.ow-contract-player {display:flex;align-items:center;gap:9px;min-width:140px}
+.ow-contract-player strong {overflow-wrap:anywhere}
+.ow-contract-player-meta {display:none;color:#536780;font-size:11px}
+.ow-contract-portrait {display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;overflow:hidden;border-radius:8px;background:#e3edf8;color:#172b4d}
+#contentArea.ow-root .ow-contract-portrait img {width:100%;height:100%;object-fit:cover}
+.ow-portrait-fallback {font-size:13px;font-weight:750}
+.ow-contract-badge {display:inline-flex;border-radius:6px;background:#eaf1f9;color:#243a57;padding:3px 8px;font-weight:700;white-space:nowrap}
+.ow-contract-badge.critical {background:#fce6eb;color:#9c1632}
+.ow-contract-badge.high {background:#fff0d6;color:#85410e}
+.ow-contract-sort,.ow-stat-open {background:none;border:0;color:#172b4d;padding:4px;border-radius:4px}
+.ow-contract-sort {display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.ow-contract-sort:hover,.ow-stat-open:hover {background:#e4eefb;color:#920b27}
+.ow-stat-open {min-width:29px;font-weight:750;font-variant-numeric:tabular-nums;text-decoration:underline;text-underline-offset:3px}
+.ow-stat-icon {display:inline-block;margin-right:3px;font-size:13px}
+.ow-sort-arrow {color:#2869d8}
+.ow-contract-actions {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.ow-contract-actions .ow-button {white-space:nowrap;padding:5px 7px}
+.ow-contract-extra td {background:#f4f8fd}
+.ow-player-detail {scroll-margin-top:120px}
+@media (min-width:701px) and (max-width:1200px) {
+  .ow-contract-table :is(.ow-col-position,.ow-col-age) {display:none}
+  .ow-contract-player-meta {display:block}
+  #contentArea.ow-root .ow-contract-table :is(th,td) {padding:5px}
+}
+@media (max-width:700px) {
+  #contentArea.ow-root .ow-contract-table {display:block;width:100%;min-width:0}
+  .ow-contract-table thead {display:none}
+  .ow-contract-table tbody {display:grid;gap:6px}
+  .ow-contract-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px;border:1px solid #d3deed;border-radius:8px;background:white}
+  #contentArea.ow-root .ow-contract-row td {display:none;border:0;padding:4px;min-width:0;max-width:none}
+  #contentArea.ow-root .ow-contract-row :is(.ow-col-player,.ow-col-grade,.ow-col-remaining,.ow-col-actions) {display:block}
+  .ow-contract-player {min-width:0}
+  .ow-contract-player-meta {display:block}
+  .ow-col-grade::before {content:attr(data-label);display:block;text-align:center;color:#536780;font-size:10px}
+  .ow-col-grade .ow-stat-open {display:block;margin:auto}
+  .ow-contract-extra,.ow-contract-extra td {display:block;border-radius:8px}
+  #contentArea.ow-root .ow-contract-extra td {max-width:none}
+}
+.ow-root .ow-contract-teams{margin:0 0 10px;gap:4px}
+.ow-root .ow-contract-teams button{flex:0 0 auto;min-width:72px;min-height:36px;text-align:center}
+@media(max-width:480px){
+  .ow-root .ow-contract-teams{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .ow-root .ow-contract-teams button{min-width:0;padding-inline:4px}
+}
+
+.ow-overview-grid{align-items:stretch}
+.ow-main-status:empty{display:none}
+.ow-overview-grid .ow-card{display:flex;flex-direction:column}
+.ow-overview-grid .ow-card-head{flex:0 0 auto}
+.ow-overview-grid .ow-card-body{flex:1}
+.ow-overview-grid .ow-card-head :is(a,button.ow-head-link){white-space:normal;text-align:right}
+.ow-fixture-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:14px}
+.ow-fixture-pair>.ow-card{grid-column:auto}
+.ow-overview-grid [data-ow-match-card] .ow-card-body,.ow-match-content{display:flex;flex:1;flex-direction:column}
+.ow-match-content>.ow-actions{margin-top:auto;padding-top:8px}
+.ow-match-empty{min-height:210px;display:grid;flex:1;align-content:center;justify-items:center;gap:8px;padding:16px;text-align:center;border-radius:7px;background:#172b4d center/cover;color:#fff}
+.ow-match-empty i{font-size:24px}
+.ow-match-empty strong{font-size:17px;color:#fff}
+.ow-match-empty small{color:#edf5ff}
+.ow-overview-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.ow-visit-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ow-overview-stat{display:grid;grid-template-columns:auto auto;align-content:center;justify-content:center;align-items:center;gap:0 6px;min-width:0;padding:7px 3px;background:#e7eff9;border:1px solid #d4e1ef;text-align:center;border-radius:7px;color:var(--ow-navy)}
+.ow-overview-stat small{grid-column:1/-1;font-size:11px;overflow-wrap:anywhere}
+.ow-overview-stat strong{font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ow-overview-stat i,.ow-event-icon{color:#194f8c}
+.ow-event-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto auto;align-items:center;gap:7px;border-bottom:1px solid var(--ow-line);padding:6px 0}
+.ow-event-row:last-child{border-bottom:0}
+a.ow-event-row:hover,a.ow-overview-stat:hover{background:#e9f2fb}
+.ow-event-icon{display:grid;place-content:center;border-radius:7px;background:#e7eff9;width:32px;height:32px;font-size:15px}
+.ow-event-copy :is(strong,small){display:block;overflow-wrap:anywhere}
+.ow-event-copy strong{line-height:1.25;color:#101828}
+.ow-event-copy small,.ow-event-row time,.ow-overview-grid .ow-muted{color:#455b76;font-size:11px}
+.ow-event-row time{white-space:nowrap}
+.ow-agenda-empty{display:grid;justify-items:center;text-align:center;gap:2px;padding:3px 0 8px}
+.ow-agenda-empty i{color:#147840;font-size:25px}
+.ow-agenda-empty strong{font-size:16px;color:#101828}
+.ow-agenda-empty small{color:#455b76}
+.ow-summary-counts,.ow-metric-facts{margin:0;padding:0;list-style:none}
+.ow-summary-counts li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:7px;align-items:center;padding:4px 1px;border-top:1px solid var(--ow-line)}
+.ow-summary-counts strong{font-variant-numeric:tabular-nums}
+.ow-agenda-preview{margin-top:6px}
+.ow-club-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.ow-metric{display:flex;flex-direction:column;min-width:0;gap:5px;padding:9px;background:#f5f8fc;border:1px solid #d5e1ee;border-radius:8px}
+.ow-root .ow-metric h3{margin:0;display:flex;align-items:baseline;gap:6px;color:#101828;font-size:13px}
+.ow-metric h3 i{color:#194f8c}
+.ow-metric-value{font-size:clamp(16px,1.35vw,24px);font-weight:800;color:#101828;line-height:1.2;overflow-wrap:anywhere}
+.ow-metric-label,.ow-metric-facts li{font-size:11px;color:#455b76;overflow-wrap:anywhere}
+.ow-metric-facts li{margin-top:3px}
+.ow-metric-image{width:100%;height:42px;object-fit:cover;border-radius:5px}
+.ow-metric .ow-metric-link{margin-top:auto;padding-top:6px;border-top:1px solid #d5e1ee;color:#164889;font-size:11px;font-weight:700}
+.ow-progress>div{display:flex;justify-content:space-between;gap:5px;color:#172b4d;font-size:11px}
+.ow-progress progress{display:block;width:100%;height:10px;accent-color:#145aa6}
+.ow-trend-bars{height:29px;display:flex;gap:3px;align-items:end}
+.ow-trend-bars span{flex:1;min-width:0;background:#236aa8;border-radius:2px 2px 0 0}
+.ow-project{display:flex;align-items:center;gap:8px}
+.ow-project img{width:38%;height:66px;object-fit:cover;border-radius:6px}
+.ow-project>div{flex:1;min-width:0}
+.ow-project small{display:block;color:#455b76;margin-bottom:5px}
+.ow-contract-compact-filter{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:11px}
+.ow-contract-compact-filter select{width:auto;min-width:0;max-width:100%;height:auto;margin:0;padding:3px 6px}
+.ow-overview-grid .ow-contract-player{min-width:0}
+.ow-overview-grid .ow-contract-portrait{flex-basis:28px;width:28px;height:32px}
+.ow-compact-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.ow-compact-week .ow-day{min-height:88px;overflow-wrap:anywhere}
+.ow-compact-week .ow-day.today{background:#fbecef;border-color:#e9c3cc}
+.ow-compact-week .ow-day-event i{font-size:17px;margin:0 0 4px;color:#194f8c}
+.ow-compact-week .ow-day-event b{hyphens:auto;overflow-wrap:anywhere}
+.ow-root .ow-ticket-main .ow-crest-name{color:#fff!important;text-shadow:0 1px 3px #0b1730}
+.ow-visit-stats .icon-arrow-down{color:#147840}
+.ow-visit-stats .icon-arrow-up{color:#ad2436}
+.ow-compact-week .ow-muted{display:block;margin-top:7px}
+.ow-week-more,.ow-activity-more summary{border:0;background:transparent;color:#164889;font-size:11px;cursor:pointer;padding:4px 0}
+.ow-planning-calendar{scroll-margin-block-start:110px}
+.ow-visit-date{font-size:11px}
+.ow-root .ow-activity-heading{font-size:12px;margin:8px 0 3px;color:#101828}
+.ow-staff-reports{margin:0 0 7px;padding-left:18px}
+.ow-root .ow-activity-link{display:inline-block;margin-top:5px;color:#164889;font-weight:700;font-size:11px}
+body.page-office .bp-footer .bp-footer-brand strong{color:#f4f8ff!important}
+body.page-office .bp-footer .bp-footer-bottom{border-color:#52677f}
+@media(max-width:1500px){.ow-club-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:701px) and (max-width:1400px){
+  .ow-overview-grid>.ow-span-7,.ow-overview-grid>.ow-span-5{grid-column:span 6}
+}
+@media(min-width:701px) and (max-width:1050px){
+  .ow-overview-grid>.ow-span-4:nth-child(5){grid-column:span 6}
+  .ow-overview-grid>.ow-campus-panel{grid-column:span 12}
+  .ow-hero-club{display:flex}
+}
+@media(max-width:760px){.ow-compact-week{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+  .ow-fixture-pair{grid-template-columns:minmax(0,1fr);gap:10px}
+  .ow-hero-club{display:flex;margin-top:10px}
+  .ow-hero-club img{width:40px;height:40px}
+  .ow-club-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:410px){
+  .ow-visit-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ow-event-row{grid-template-columns:28px minmax(0,1fr) auto}
+  .ow-event-row>.icon-angle-right{display:none}
+  .ow-event-icon{width:28px;height:28px}
+}

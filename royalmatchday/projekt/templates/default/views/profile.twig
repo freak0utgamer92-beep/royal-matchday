@@ -1,0 +1,87 @@
+{% import "macros/formelements.twig" as formelements %}
+{% extends "base.twig" %}
+
+{% block page_title %}{{ i18n.getMessage("profile_title") }}{% endblock %}
+
+{% block page_head_assets %}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/profile-picture-upload.css?v=1">
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/profile-page.css?v=1">
+{% endblock %}
+
+{% block page_content %}
+<section class="ftg-profile-hero" aria-labelledby="ftg-profile-heading">
+	<div class="ftg-profile-hero__icon"><i class="icon-user"></i></div>
+	<div>
+		<p class="ftg-profile-hero__eyebrow">Managerkonto</p>
+		<h1 id="ftg-profile-heading">Profil bearbeiten</h1>
+		<p>Verwalte deine persönlichen Daten, Zugangsdaten und Privatsphäre.</p>
+	</div>
+</section>
+
+<form class="form-horizontal ftg-profile-form" method="post">
+	<div class="ftg-profile-grid">
+		<section class="ftg-profile-panel ftg-profile-panel--manager" aria-labelledby="manager-profile-title">
+			<header class="ftg-profile-panel__header">
+				<i class="icon-user"></i>
+				<div><h2 id="manager-profile-title">Managerprofil</h2><p>Dein Bild und öffentliche Profilangaben.</p></div>
+			</header>
+			<div class="ftg-manager-summary">
+				<div class="ftg-profile-photo-preview" aria-hidden="true">
+					{% if env.user.profilepicture|length > 0 %}<img src="{{ env.user.profilepicture }}" alt="">{% else %}<span>{{ env.user.username|slice(0, 1)|upper }}</span>{% endif %}
+				</div>
+				<div class="ftg-manager-summary__details">
+					<strong>{{ env.user.username }}</strong>
+					{% if managerProfile.club_id > 0 %}
+						<a href="{{ env.getInternalUrl('team', 'id=' ~ managerProfile.club_id) }}">{% if managerProfile.club_picture|length > 0 %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ managerProfile.club_picture }}" alt="">{% endif %}{{ managerProfile.club_name }}</a>
+						{% if managerProfile.country|length > 0 %}<span>{{ managerProfile.country }}</span>{% endif %}
+					{% else %}<span>Derzeit keinem Verein zugeordnet</span>{% endif %}
+				</div>
+			</div>
+			{% if env.getConfig("user_picture_upload_enabled") %}<a class="btn ftg-profile-photo-action" href="{{ env.getInternalUrl('change-profile-picture') }}"><i class="icon-camera"></i> Profilbild ändern</a>{% endif %}
+			<div class="ftg-profile-panel__fields ftg-profile-panel__fields--compact">
+				{{ formelements.textfield('interests', i18n.getMessage('entity_users_interessen'), user.interests, false, validationMsg) }}
+				{{ formelements.textfield('favorite_club', i18n.getMessage('entity_users_lieblingsverein'), user.favorite_club, false, validationMsg) }}
+				{{ formelements.textfield('homepage', i18n.getMessage('entity_users_homepage'), user.homepage, false, validationMsg, "url") }}
+			</div>
+		</section>
+
+		<section class="ftg-profile-panel" aria-labelledby="personal-data-title">
+			<header class="ftg-profile-panel__header"><i class="icon-user"></i><div><h2 id="personal-data-title">Persönliche Daten</h2><p>Deine persönlichen Informationen.</p></div></header>
+			<div class="ftg-profile-panel__fields">
+				{{ formelements.textfield('realname', i18n.getMessage('entity_users_name'), user.realname, false, validationMsg) }}
+				{{ formelements.textfield('place', i18n.getMessage('entity_users_wohnort'), user.place, false, validationMsg) }}
+				{{ formelements.textfield('country', i18n.getMessage('entity_users_land'), user.country, false, validationMsg) }}
+				{{ formelements.textfield('birthday', i18n.getMessage('entity_users_geburtstag'), user.birthday, false, validationMsg, "text") }}
+				{{ formelements.textfield('occupation', i18n.getMessage('entity_users_beruf'), user.occupation, false, validationMsg) }}
+			</div>
+		</section>
+
+		<section class="ftg-profile-panel" aria-labelledby="account-security-title">
+			<header class="ftg-profile-panel__header"><i class="icon-lock"></i><div><h2 id="account-security-title">Account &amp; Sicherheit</h2><p>Verwalte deine Zugangsdaten.</p></div></header>
+			<div class="ftg-profile-panel__fields">
+				<div class="ftg-profile-readonly"><span>Username</span><strong>{{ env.user.username }}</strong></div>
+				<div class="ftg-profile-readonly"><span>Aktuelle E-Mail</span><strong>{{ env.user.email }}</strong></div>
+				{% if env.getConfig("login_method") == "DefaultUserLoginMethod" %}
+					{{ formelements.textfield('newemail', i18n.getMessage('profile_field_newemail'), env.getRequestParameter('newemail'), false, validationMsg, 'email') }}
+					{{ formelements.textfield('newpassword', i18n.getMessage('profile_field_newpassword'), '', false, validationMsg, 'password') }}
+				{% endif %}
+			</div>
+		</section>
+
+		<section class="ftg-profile-panel" aria-labelledby="privacy-title">
+			<header class="ftg-profile-panel__header"><i class="icon-shield"></i><div><h2 id="privacy-title">Privatsphäre</h2><p>Einstellungen zur Darstellung deines Profils.</p></div></header>
+			<div class="ftg-profile-panel__fields ftg-profile-privacy">
+				{{ formelements.checkbox("c_hideinonlinelist", i18n.getMessage('entity_users_c_hideinonlinelist'), user.c_hideinonlinelist, true) }}
+				<p>Weitere öffentliche Angaben steuerst du über die Angaben im Managerprofil.</p>
+			</div>
+		</section>
+	</div>
+
+	<div class="ftg-profile-actions">
+		<a href="{{ env.getInternalUrl("profile") }}" class="btn"><i class="icon-repeat"></i> {{ i18n.getMessage('button_reset') }}</a>
+		<button type="submit" class="btn btn-primary"><i class="icon-save"></i> Änderungen speichern</button>
+	</div>
+	<input type="hidden" name="page" value="profile">
+	<input type="hidden" name="action" value="save-profile">
+</form>
+{% endblock %}

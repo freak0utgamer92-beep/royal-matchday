@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.1.0">
+    
+    <admin>
+		<adminpage id="teamsgenerator" permissionrole="r_teamsgenerator" navcategory="league" filename="teamsgenerator"/>
+		<adminpage id="playersgenerator" permissionrole="r_playersgenerator" navcategory="league" filename="playersgenerator"/>
+	</admin>
+  
+</module>

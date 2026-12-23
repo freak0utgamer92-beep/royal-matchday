@@ -1,0 +1,56 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("federations_title") }}
+{% endblock %}
+
+{% macro render_node(node, i18n, env) %}
+<li class="fed-node fed-level-{{ node.federation_type|e }}">
+	<div class="fed-card">
+		<div class="fed-title"><strong>{{ node.name }}</strong>{% if node.code %} <small>({{ node.code }})</small>{% endif %}</div>
+		<div class="fed-meta">Typ: {% if node.federation_type == 'global' %}Global{% elseif node.federation_type == 'continental' %}Kontinental{% elseif node.federation_type == 'national' %}National{% else %}{{ node.federation_type }}{% endif %}{% if node.country_name %} | {{ node.country_name }}{% endif %}</div>
+	</div>
+	{% if node.leagues|length > 0 %}
+		<div class="fed-extra">
+			<small><strong>{{ i18n.getMessage("federations_label_leagues") }}:</strong>
+			{% for league in node.leagues %}
+				<a href="{{ env.getInternalUrl("leagues", "id=" ~ league.id) }}">{{ league.name }}</a>{% if not loop.last %}, {% endif %}
+			{% endfor %}
+			</small>
+		</div>
+	{% endif %}
+	{% if node.children|length > 0 %}
+		<ul class="fed-tree">
+		{% for child in node.children %}
+			{{ _self.render_node(child, i18n, env) }}
+		{% endfor %}
+		</ul>
+	{% endif %}
+</li>
+{% endmacro %}
+
+{% block page_content %}
+<h3>{{ i18n.getMessage("federations_title") }}</h3>
+<p class="muted">{{ i18n.getMessage("federations_subtitle") }}</p>
+<style>
+.fed-tree, .fed-tree ul { list-style: none; margin: 0; padding-left: 22px; }
+.fed-tree { padding-left: 0; }
+.fed-node { position: relative; margin: 8px 0; }
+.fed-node:before { content: ""; position: absolute; left: -14px; top: 0; bottom: -8px; border-left: 1px solid #c8c8c8; }
+.fed-node:after { content: ""; position: absolute; left: -14px; top: 18px; width: 14px; border-top: 1px solid #c8c8c8; }
+.fed-tree > .fed-node:before, .fed-tree > .fed-node:after { display: none; }
+.fed-card { background: #f8f8f8; border: 1px solid #ddd; border-left: 4px solid #7a0f0f; border-radius: 4px; padding: 8px 10px; }
+.fed-level-global > .fed-card { border-left-color: #7a0f0f; }
+.fed-level-continental > .fed-card { border-left-color: #b08d2b; }
+.fed-level-national > .fed-card { border-left-color: #3465a4; }
+.fed-title { font-size: 15px; }
+.fed-meta { color: #666; font-size: 12px; margin-top: 2px; }
+.fed-extra { margin-top: 4px; margin-left: 6px; }
+</style>
+{% from _self import render_node %}
+<ul class="fed-tree">
+	{% for node in federationTree %}
+		{{ render_node(node, i18n, env) }}
+	{% endfor %}
+</ul>
+{% endblock %}

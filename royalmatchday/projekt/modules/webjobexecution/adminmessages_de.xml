@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_webjobexecution_enabled">Spielesimulation durch externe Webseiten ausführen, statt durch Jobs.</message>
+	<message id="settings_label_webjobexecution_key">Sicherheitsschlüssel für externe Simulationsausführung</message>
+	<message id="settings_label_webjobexecution_key_help">Der Schlüssel wird automatisch kryptografisch sicher erzeugt und direkt eingetragen. Er schützt die externe Job- und Simulationsausführung vor unbefugten Aufrufen.</message>
+</messages>

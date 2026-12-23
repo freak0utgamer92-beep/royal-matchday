@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.1.0">
+
+    <dependencies>
+        <dependency module="clubs" version="1.0.0"/>
+    </dependencies>
+    
+    <admin>
+        <adminpage id="campus-center" navcategory="league" permissionrole="r_admin" filename="campus-center" />
+        <adminpage
+            id="stadiumbuilding"
+            entity="stadiumbuilding"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="stadiumbuilding AS BuildingTab" >
+
+                <overview delete="true" edit="true" >
+
+                    <column
+                        id="entity_stadiumbuilding_name"
+                        field="BuildingTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_stadiumbuilding_required_building_id"
+                        field="RequiredBuildingTab.name"
+                        type="text"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_stadiumbuilding_costs"
+                        field="BuildingTab.costs"
+                        type="number"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_stadiumbuilding_premiumfee"
+                        field="BuildingTab.premiumfee"
+                        type="number"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_stadiumbuilding_infra_area"
+                        field="BuildingTab.infra_area"
+                        type="select"
+                        selection="stadium,training,youth,fanshop,catering,vip,media,hotel,museum,scouting,parking,sponsor,floodlight,security,ambience,transport"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_stadiumbuilding_infra_level"
+                        field="BuildingTab.infra_level"
+                        type="number"
+                        sort="true" />
+                    
+                	<join type="LEFT" jointable="stadiumbuilding AS RequiredBuildingTab" 
+                	    joincondition="RequiredBuildingTab.id = BuildingTab.required_building_id" />
+                </overview>
+
+                <editform>
+                    <field id="name" type="text" required="true" />
+                    <field id="description" type="text" />
+                    <field id="picture" type="file" />
+                    
+					<field id="required_building_id" type="foreign_key" entity="stadiumbuilding" 
+					    jointable="stadiumbuilding" labelcolumns="name" />
+					
+					<field id="costs" type="number" required="true" />
+					<field id="construction_time_days" type="number" required="true" default="0" />
+					<field id="premiumfee" type="number" required="true" default="0" />
+					
+					<field id="effect_training" type="number" required="true" default="0" />
+					<field id="effect_youthscouting" type="number" required="true" default="0" />
+					<field id="effect_tickets" type="number" required="true" default="0" />
+					<field id="effect_fanpopularity" type="number" required="true" default="0" />
+					<field id="effect_injury" type="number" required="true" default="0" />
+					<field id="effect_income" type="number" required="true" default="0" />
+					<field id="infra_area" type="text" required="false" />
+					<field id="infra_level" type="number" required="false" default="0" />
+                </editform>
+            </entity>
+        </adminpage>
+		
+		<adminpage
+			id="stadiuminfrasanctionlog"
+			entity="stadiuminfrasanctionlog"
+			navcategory="federations"
+			permissionrole="r_admin" >
+			<entity dbtable="stadium_infra_sanction_log AS L" >
+				<overview delete="false" edit="false" add="false" >
+					<column id="entity_stadiuminfrasanctionlog_created_at" field="L.created_at" type="timestamp" sort="true" />
+					<column id="entity_stadiuminfrasanctionlog_season_id" field="L.season_id" type="number" sort="true" filter="true" />
+					<column id="entity_stadiuminfrasanctionlog_league_name" field="LeagueTab.name" type="text" sort="true" filter="true" />
+					<column id="entity_stadiuminfrasanctionlog_team_name" field="TeamTab.name" type="text" sort="true" filter="true" />
+					<column id="entity_stadiuminfrasanctionlog_is_affected"
+						field="(CASE WHEN L.fine_amount &gt; 0 OR L.points_deduction &gt; 0 OR L.forced_relegation = 1 OR L.international_exclusion = 1 THEN 1 ELSE 0 END)"
+						type="boolean"
+						sort="true"
+						filter="true" />
+					<column id="entity_stadiuminfrasanctionlog_failed_national" field="L.failed_national" type="number" sort="true" />
+					<column id="entity_stadiuminfrasanctionlog_failed_international" field="L.failed_international" type="number" sort="true" />
+					<column id="entity_stadiuminfrasanctionlog_points_deduction" field="L.points_deduction" type="number" sort="true" />
+					<column id="entity_stadiuminfrasanctionlog_fine_amount" field="L.fine_amount" type="number" sort="true" />
+					<column id="entity_stadiuminfrasanctionlog_forced_relegation" field="L.forced_relegation" type="boolean" sort="true" filter="true" />
+					<column id="entity_stadiuminfrasanctionlog_international_exclusion" field="L.international_exclusion" type="boolean" sort="true" filter="true" />
+					<join type="LEFT" jointable="verein AS TeamTab" joincondition="TeamTab.id = L.team_id" />
+					<join type="LEFT" jointable="liga AS LeagueTab" joincondition="LeagueTab.id = L.league_id" />
+				</overview>
+			</entity>
+		</adminpage>
+	</admin>
+	
+	<settings>
+        <setting id="campus_v3_project_limit" category="stadium" type="number" default="3" />
+        <setting id="campus_v3_project_unlock_step" category="stadium" type="number" default="5" />
+        <setting id="campus_v3_thresholds" category="stadium" type="text" default="0,20,50,90,140,205,280,365,460,565,680,805,940,1085,1240,1405,1580,1800,2150,2600" />
+        <setting id="campus_v3_max_images" category="stadium" type="number" default="12" />
+        <setting id="campus_v3_max_image_mb" category="stadium" type="number" default="10" />
+        <setting id="campus_v3_legacy_spatial" category="stadium" type="boolean" default="0" />
+        <setting id="campus_v3_training_cap" category="stadium" type="number" default="5" />
+        <setting id="campus_v3_youth_cap" category="stadium" type="number" default="3" />
+        <setting id="campus_v3_ticket_cap" category="stadium" type="number" default="8" />
+        <setting id="campus_v3_injury_cap" category="stadium" type="number" default="2" />
+		<setting id="infra_penalty_force_relegation_enabled" category="game" type="boolean" default="0" />
+		<setting id="infra_penalty_international_exclusion_enabled" category="game" type="boolean" default="0" />
+		<setting id="infra_sanctions_enabled" category="federations" type="boolean" default="1" />
+		<setting id="infra_required_level_national_1" category="federations" type="number" default="2" />
+		<setting id="infra_required_level_national_2" category="federations" type="number" default="1" />
+		<setting id="infra_required_level_international" category="federations" type="number" default="3" />
+		
+		<setting id="infra_penalty_all6_force_relegate" category="federations" type="boolean" default="1" />
+		<setting id="infra_penalty_3to5_points" category="federations" type="number" default="9" />
+		<setting id="infra_penalty_3to5_fine" category="federations" type="number" default="10000000" />
+		<setting id="infra_penalty_2_points" category="federations" type="number" default="4" />
+		<setting id="infra_penalty_2_fine" category="federations" type="number" default="0" />
+		<setting id="infra_penalty_1_fine" category="federations" type="number" default="3000000" />
+		<setting id="infra_penalty_international_fine" category="federations" type="number" default="15000000" />
+		<setting id="infra_penalty_replacement_fail_fine" category="federations" type="number" default="1500000" />
+		<setting id="campus_construction_cancel_refund_pct" category="stadium" type="number" default="50" />
+	</settings>
+	
+    <pages>
+        <page
+            id="stadiumenvironment"
+            template="stadiumenvironment"
+            model="CampusCenterModel"
+            parentItem="office"
+            navitem="true"
+            navweight="7"
+            role="user">
+        </page>
+
+        <page id="campus-public" template="stadiumenvironment" model="CampusCenterModel" role="user,guest" />
+    </pages>
+    
+    <actions>
+        <action id="manage-campus-center" controller="ManageCampusCenterController" role="user" />
+	    <action id="order-building" controller="OrderBuildingController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+		</action>
+	    <action id="cancel-campus-construction" controller="CancelCampusConstructionController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+		</action>
+	</actions>
+	
+    <plugins>
+		<eventlistener event="PlayerTrainedEvent" class="StadiumEnvironmentPlugin" method="addTrainingBonus" />
+		<eventlistener event="YouthPlayerScoutedEvent" class="StadiumEnvironmentPlugin" method="addYouthPlayerSkillBonus" />
+		<eventlistener event="TicketsComputedEvent" class="StadiumEnvironmentPlugin" method="addTicketsBonus" />
+		<eventlistener event="MatchCompletedEvent" class="StadiumEnvironmentPlugin" method="creditAndDebitAfterHomeMatch" />
+		<eventlistener event="MatchCompletedEvent" class="StadiumEnvironmentPlugin" method="handleInjuriesAfterMatch" />
+	</plugins>
+</module>

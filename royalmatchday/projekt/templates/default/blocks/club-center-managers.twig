@@ -1,0 +1,89 @@
+{% import 'blocks/club-center-elements.twig' as ui %}
+{% set h = c.manager_history %}
+{% set a = h.active %}
+{% set t = h.total %}
+{% set rate = t.games ? 100 * t.wins / t.games : 0 %}
+{% set neutral = t.games ? 100 * (t.wins + t.draws) / t.games : 0 %}
+<div class="rcc-history-layout">
+    <div class="rcc-history-column">
+        <section class="rcc-card"><h3>Aktueller Manager</h3>
+            {% if a %}
+                <div class="rcc-manager-feature rcc-pad">
+                    <div class="rcc-manager-person">
+                        {{ ui.logo(a.picture, a.manager_name, root, 'rcc-manager-avatar') }}
+                        <div>
+                            <a class="rcc-manager-name" href="{{ env.getInternalUrl('user','id=' ~ a.manager_id) }}">{{ a.manager_name }}</a>
+                            <span class="rcc-manager-active">Aktiv</span>
+                            <small>Im Amt seit {{ a.started_at ? a.started_at|date('d.m.Y') : 'unbekannt' }}</small>
+                            <small>{{ a.duration is not null ? ui.duration(a.duration) : 'Amtsdauer unbekannt' }}{% if a.started_at %} · {{ a.seasons|keys|filter(y => y)|length }} Saisons mit Pflichtspielen{% endif %}</small>
+                        </div>
+                    </div>
+                    <div>
+                        <dl class="rcc-metric-tiles">
+                            {{ ui.fact('Spiele', a.games) }}{{ ui.fact('Siege', a.wins) }}{{ ui.fact('Remis', a.draws) }}{{ ui.fact('Niederlagen', a.losses) }}
+                            {{ ui.fact('Siegquote', a.games ? ui.number(a.quote, 1) ~ ' %' : '—') }}{{ ui.fact('Punkte pro Spiel', ui.number(a.pps, 2)) }}
+                        </dl>
+                        <div class="rcc-manager-foot"><span>Tore <strong>{{ a.goals }} : {{ a.against }}</strong></span><span>Tordifferenz <strong>{{ a.goals - a.against }}</strong></span>{{ ui.managerTrophies(a.trophies, base, root) }}</div>
+                    </div>
+                </div>
+            {% else %}<p class="rcc-empty">Dieser Verein wird derzeit von keinem Manager betreut.</p>{% endif %}
+        </section>
+        <section class="rcc-card"><h3>Ehemalige Manager</h3>
+            {% if h.former %}
+                <div class="rcc-table-wrap"><table class="rcc-table rcc-manager-table" data-manager-table>
+                    <thead><tr>{% for header in ['Manager','Amtszeit','Dauer','Spiele','S','U','N','Siegquote','PPS','Titel'] %}
+                        <th scope="col"{% if loop.index == 2 %} aria-sort="descending"{% endif %}><button class="rcc-sort" type="button" data-manager-sort="{{ loop.index0 }}">{{ header }} <span aria-hidden="true">↕</span></button></th>
+                    {% endfor %}<th scope="col">Details</th></tr></thead>
+                    <tbody>{% for e in h.former %}
+                        <tr>
+                            <th scope="row" data-value="{{ e.manager_name }}"><a class="rcc-person" href="{{ env.getInternalUrl('user','id=' ~ e.manager_id) }}">{{ ui.logo(e.picture,e.manager_name,root,'rcc-avatar') }}{{ e.manager_name }}</a></th>
+                            <td data-label="Amtszeit" data-value="{{ e.ended_at }}">{{ e.started_at ? e.started_at|date('d.m.Y') : '—' }} – {{ e.ended_at ? e.ended_at|date('d.m.Y') : '—' }}</td>
+                            <td data-label="Dauer" data-value="{{ e.duration }}">{{ ui.duration(e.duration) }}</td>
+                            <td data-label="Spiele" data-value="{{ e.games }}">{{ e.games }}</td><td data-label="Siege" data-value="{{ e.wins }}">{{ e.wins }}</td><td data-label="Remis" data-value="{{ e.draws }}">{{ e.draws }}</td><td data-label="Niederlagen" data-value="{{ e.losses }}">{{ e.losses }}</td>
+                            <td data-label="Siegquote" data-value="{{ e.quote }}">{{ e.games ? ui.number(e.quote, 1) ~ ' %' : '—' }}</td>
+                            <td data-label="Punkte pro Spiel" data-value="{{ e.pps }}">{{ ui.number(e.pps, 2) }}</td>
+                            <td data-label="Titel" data-value="{{ e.titles }}">{{ ui.managerTrophies(e.trophies,base,root,false) }}</td>
+                            <td><details><summary>Bilanz</summary><dl class="rcc-facts">
+                                {{ ui.fact('Tore', e.goals ~ ' : ' ~ e.against) }}
+                                {{ ui.fact('Siegesserie', e.streak) }}
+                                {% if e.best_season %}{{ ui.fact('Beste Saison nach PPS', e.best_season.label) }}{% endif %}
+                                {% if e.highest %}{{ ui.fact('Höchster Sieg', e.highest.goals ~ ' : ' ~ e.highest.against) }}{% endif %}
+                            </dl>
+                            {% for season in e.seasons|reverse %}<p><strong>{{ season.label|default('Ohne dokumentierte Saison') }}</strong>{% if season.rank is defined %} · Ligaplatz {{ season.rank }}{% endif %}</p>
+                                {% for competition, stats in season.competitions %}<small>{{ ui.label(competition, c.competition_logos[competition]|default(null), root) }} · {{ stats.wins }} S · {{ stats.draws }} U · {{ stats.losses }} N</small>{% endfor %}
+                            {% endfor %}</details></td>
+                        </tr>
+                    {% endfor %}</tbody>
+                </table></div>
+                {% if h.former|length > 12 %}<nav class="rcc-pagination" data-manager-pagination aria-label="Seiten der Managerhistorie"><button class="rcc-button" type="button" data-step="-1">‹ Zurück</button><span aria-live="polite"></span><button class="rcc-button" type="button" data-step="1">Weiter ›</button></nav>{% endif %}
+            {% else %}<p class="rcc-empty">Dieser Verein hat bislang keine abgeschlossenen Manager-Amtszeiten.</p>{% endif %}
+        </section>
+    </div>
+    <div class="rcc-history-column">
+        <section class="rcc-card"><h3><i class="fa fa-trophy" aria-hidden="true"></i> Managerrekorde</h3>
+            {% if h.records|filter(r => r.value is not null) %}
+                <div class="rcc-pad"><dl class="rcc-facts">
+                    {% for r in h.records %}{% if r.value is not null %}
+                        {% set value = r.key == 'duration' ? ui.duration(r.value) : (r.key == 'quote' ? ui.number(r.value,1) ~ ' %' : ui.number(r.value,r.key == 'pps' ? 2 : 0)) %}
+                        {{ ui.fact(r.label, r.names|join(', ') ~ ' · ' ~ value) }}
+                    {% endif %}{% endfor %}
+                </dl><small>Siegquote und Punkte pro Spiel ab {{ h.minimum }} Pflichtspielen pro Amtszeit.</small></div>
+            {% else %}<p class="rcc-empty">Für diesen Verein liegen noch keine Managerrekorde vor.</p>{% endif %}
+        </section>
+        <section class="rcc-card"><h3>Managerstatistik im Vereinsverlauf</h3>
+            <div class="rcc-pad">
+                <dl class="rcc-metric-tiles">
+                    {{ ui.fact('Manager',t.managers) }}{{ ui.fact('Amtszeiten',t.eras) }}{{ ui.fact('Spiele',t.games) }}
+                    {{ ui.fact('Siege',t.wins) }}{{ ui.fact('Remis',t.draws) }}{{ ui.fact('Niederlagen',t.losses) }}
+                </dl>
+                <div class="rcc-manager-rollup">
+                    <div class="rcc-ring rcc-manager-ring{{ t.games ? '' : ' is-empty' }}" style="--rcc-rate:{{ rate }}%;--rcc-draw:{{ neutral }}%"><div>
+                        <strong>{{ t.games ? ui.number(rate,1) ~ ' %' : '—' }}</strong><small>Siegquote</small>
+                    </div></div>
+                    <dl class="rcc-facts">{{ ui.fact('Gewonnene Titel',t.titles) }}{{ ui.fact('Ø abgeschlossene Amtsdauer',ui.duration(t.average)) }}</dl>
+                </div>
+                <small>Pflichtspiele. Bei Elfmeterschießen zählt der Sieger für die Bilanz. Die Tore im Elfmeterschießen zählen separat.</small>
+            </div>
+        </section>
+    </div>
+</div>

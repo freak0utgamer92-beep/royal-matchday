@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+  <blocks>
+    <block id="managerphone_widget" template="managerphone-widget" includepages="all" area="custom" weight="99" role="user" />
+  </blocks>
+  <adminpages><adminpage id="fmpad-admin" permissionrole="r_admin" navcategory="system" filename="fmpad-admin" /><adminpage id="fmtv" permissionrole="r_admin" navcategory="system" filename="fmtv" /></adminpages>
+</module>

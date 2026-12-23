@@ -1,0 +1,384 @@
+{% import "macros/formelements.twig" as formelements %}
+
+{% if not isOwner %}
+	{% if player.team_id > 0 %}
+		{% set tb_initial = env.getRequestParameter('loan_enabled') == '1' ? 'loan' : 'transfer' %}
+	{% else %}
+		{% set tb_initial = 'bid' %}
+	{% endif %}
+{% endif %}
+
+<div class="tb-bid{% if not isOwner %} tb-transfer-tabs{% endif %}"{% if not isOwner %} data-tb-tab="{{ tb_initial }}"{% endif %}>
+
+{% if not isOwner %}
+<div class="tb-tabnav" role="tablist">
+	<button type="button" class="tb-tab-btn" role="tab" data-tb-tab="offers">{{ i18n.getMessage('transfer_bid_tab_offers') }}</button>
+	{% if player.team_id > 0 %}
+	<button type="button" class="tb-tab-btn" role="tab" data-tb-tab="transfer">{{ i18n.getMessage('transfer_bid_tab_transfer') }}</button>
+	<button type="button" class="tb-tab-btn" role="tab" data-tb-tab="loan">{{ i18n.getMessage('transfer_bid_tab_loan') }}</button>
+	{% else %}
+	<button type="button" class="tb-tab-btn" role="tab" data-tb-tab="bid">{{ i18n.getMessage('transfer_bid_tab_contract') }}</button>
+	{% endif %}
+</div>
+{% endif %}
+
+<div class="tb-offers-stack{% if not isOwner %} tb-visible-offers-only{% endif %}">
+
+<div class="tb-card">
+	<h3 class="tb-card-h" id="highestbid">
+		{% if player.team_id > 0 %}
+			{{ i18n.getMessage("transfer_bid_existing_max_bid") }}
+		{% else %}
+			Vertragsangebote
+		{% endif %}
+	</h3>
+	<div class="tb-card-body">
+
+{% if highestbid is defined and highestbid|length > 0 %}
+
+<div class="tb-stat-grid" style="margin-bottom:8px">
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_club") }}</span><span class="tb-stat-val"><a href="{{ env.getInternalUrl("team", "id=" ~ highestbid.team_id) }}">{{ highestbid.team_name }}</a></span></div>
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_users") }}</span><span class="tb-stat-val"><a href="{{ env.getInternalUrl("user", "id=" ~ highestbid.user_id) }}">{{ highestbid.user_name }}</a></span></div>
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("transfer_bid_date") }}</span><span class="tb-stat-val">{{ env.getFormattedDatetime(highestbid.date) }}</span></div>
+  {% if player.team_id > 0 %}
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("transfer_bid_amount") }}</span><span class="tb-stat-val">{{ highestbid.amount|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+  {% endif %}
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_gehalt") }}</span><span class="tb-stat-val">{{ highestbid.contract_salary|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_torpraemie") }}</span><span class="tb-stat-val">{{ highestbid.contract_goalbonus|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_einsatzpraemie") }}</span><span class="tb-stat-val">{{ highestbid.contract_appearance_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_vorlagenpraemie") }}</span><span class="tb-stat-val">{{ highestbid.contract_assist_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_zu_null_praemie") }}</span><span class="tb-stat-val">{{ highestbid.contract_clean_sheet_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_titelpraemie") }}</span><span class="tb-stat-val">{{ highestbid.contract_title_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_ausstiegsklausel") }}</span><span class="tb-stat-val">{{ highestbid.contract_release_clause|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+  <div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_spiele") }}</span><span class="tb-stat-val">{{ highestbid.contract_matches }}</span></div>
+</div>
+
+{% else %}
+	<p class="muted" style="margin:0 0 12px">
+	{% if player.team_id > 0 %}
+		{{ i18n.getMessage("transfer_bid_no_existing_max_bid") }}
+	{% else %}
+		Noch kein Vertragsangebot vorhanden.
+	{% endif %}
+	</p>
+
+	{% if env.user.clubId > 0 and player.team_id == env.user.clubId %}
+		<p style="margin:0"><a href="{{ env.getInternalActionUrl("remove-player-from-transfermarket", "id=" ~ player.player_id) }}" class="btn btn-danger"><i class="icon-remove-circle"></i> {{ i18n.getMessage("transfermarket_remove_label") }}</a></p>
+	{% endif %}
+{% endif %}
+
+<div class="tb-refresh-row">
+	<a href="#highestbid" class="btn ajaxLink" data-ajaxtarget="transfer-bid_block" data-ajaxblock="transfer-bid"
+		data-ajaxquerystr="id={{ env.getRequestParameter("id") }}"><i class="icon-refresh"></i> {{ i18n.getMessage("button_refresh") }}</a>
+</div>
+
+	</div>
+</div>
+
+{% if player.team_id == 0 %}
+<div class="tb-card">
+	<h3 class="tb-card-h">Vorliegende Vertragsangebote</h3>
+	<div class="tb-card-body">
+{% if bids is defined and bids|length > 0 %}
+<table class="table table-striped">
+  <thead><tr><th>{{ i18n.getMessage("entity_club") }}</th><th>{{ i18n.getMessage("entity_users") }}</th><th>{{ i18n.getMessage("entity_player_vertrag_gehalt") }}</th><th>{{ i18n.getMessage("transfer_bid_date") }}</th></tr></thead>
+  <tbody>
+  {% for bid in bids %}
+    <tr>
+      <td><a href="{{ env.getInternalUrl("team", "id=" ~ bid.team_id) }}">{{ bid.team_name }}</a></td>
+      <td><a href="{{ env.getInternalUrl("user", "id=" ~ bid.user_id) }}">{{ bid.user_name }}</a></td>
+      <td>{{ bid.contract_salary|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+      <td>{{ env.getFormattedDatetime(bid.date) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted" style="margin:0">Noch keine Vertragsangebote vorhanden.</p>
+{% endif %}
+	</div>
+</div>
+{% endif %}
+
+</div>{# .tb-offers-stack #}
+
+{% if isOwner and bids is defined and bids|length > 0 %}
+<div class="tb-card">
+	<h3 class="tb-card-h">{{ i18n.getMessage("transfermarket_head_offer") }}</h3>
+	<div class="tb-card-body">
+<table class="table table-striped">
+  <thead><tr><th>{{ i18n.getMessage("entity_club") }}</th><th>{{ i18n.getMessage("transfer_bid_amount") }}</th><th>{{ i18n.getMessage("transfer_bid_date") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for bid in bids %}
+    <tr>
+      <td><a href="{{ env.getInternalUrl("team", "id=" ~ bid.team_id) }}">{{ bid.team_name }}</a></td>
+      <td>{{ bid.amount|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+      <td>{{ env.getFormattedDatetime(bid.date) }}</td>
+      <td>
+        <a class="btn btn-mini btn-success" href="{{ env.getInternalActionUrl("transfer-bid-accept", "id=" ~ player.player_id ~ "&bid=" ~ bid.bid_id) }}">{{ i18n.getMessage("button_ok") }}</a>
+        <a class="btn btn-mini btn-danger" href="{{ env.getInternalActionUrl("transfer-bid-reject", "id=" ~ player.player_id ~ "&bid=" ~ bid.bid_id) }}">{{ i18n.getMessage("button_delete") }}</a>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+	</div>
+</div>
+{% endif %}
+
+{% if not isOwner %}
+<div class="tb-visible-bid">
+<div class="tb-card">
+	<h3 class="tb-card-h">{{ i18n.getMessage("transfer_bid_yourbid") }}</h3>
+	<div class="tb-card-body">
+	<p class="muted" style="margin:0 0 16px;line-height:1.45">{{ i18n.getMessage("transfer_bid_form_intro") }}</p>
+
+<form class="form-horizontal tb-form-modern" method="post">
+
+	{% if player.team_id > 0 %}
+	<input type="hidden" name="loan_enabled" id="transferBidLoanEnabled" value="{{ env.getRequestParameter('loan_enabled') == '1' ? '1' : '0' }}" />
+	<span id="transferBidLoanDefaults" class="hide" style="display:none" aria-hidden="true"
+		data-min-salary="{{ player.player_contract_salary * 1.1 }}"
+		data-min-goal="{{ player.player_contract_goalbonus * 1.1 }}"></span>
+	{% endif %}
+
+	{% if player.team_id > 0 %}
+	<div class="tb-section">
+		<h4 class="tb-transfer-only">{{ i18n.getMessage("transfer_bid_section_finance") }}</h4>
+		<div class="row-fluid tb-transfer-only">
+			<div class="span6">{{ formelements.textfield('amount', i18n.getMessage('transfer_bid_amount'), env.getRequestParameter('amount'), true, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+			<div class="span6">{{ formelements.textfield('contract_salary', i18n.getMessage('entity_player_vertrag_gehalt'), env.getRequestParameter('contract_salary'), true, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+		</div>
+		<div class="tb-loan-only">
+			<p class="muted" style="margin:0 0 12px;line-height:1.45;font-size:13px">{{ i18n.getMessage("transfer_bid_loan_finance_note") }}</p>
+		</div>
+	</div>
+	{% else %}
+	<div class="tb-section">
+		<h4>{{ i18n.getMessage("transfer_bid_section_finance") }}</h4>
+		<div class="row-fluid">
+			<div class="span12">{{ formelements.textfield('contract_salary', i18n.getMessage('entity_player_vertrag_gehalt'), env.getRequestParameter('contract_salary'), true, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+		</div>
+	</div>
+	{% endif %}
+
+	<div class="tb-section">
+		<h4>{{ i18n.getMessage("transfer_bid_section_bonuses") }}</h4>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('contract_goal_bonus', i18n.getMessage('entity_player_vertrag_torpraemie'), env.getRequestParameter('contract_goal_bonus'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+			<div class="span6">{{ formelements.textfield('contract_appearance_bonus', i18n.getMessage('entity_player_vertrag_einsatzpraemie'), env.getRequestParameter('contract_appearance_bonus'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+		</div>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('contract_assist_bonus', i18n.getMessage('entity_player_vertrag_vorlagenpraemie'), env.getRequestParameter('contract_assist_bonus'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+			<div class="span6">{{ formelements.textfield('contract_clean_sheet_bonus', i18n.getMessage('entity_player_vertrag_zu_null_praemie'), env.getRequestParameter('contract_clean_sheet_bonus'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+		</div>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('contract_title_bonus', i18n.getMessage('entity_player_vertrag_titelpraemie'), env.getRequestParameter('contract_title_bonus'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+			<div class="span6">{{ formelements.textfield('contract_release_clause', i18n.getMessage('entity_player_vertrag_ausstiegsklausel'), env.getRequestParameter('contract_release_clause'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+		</div>
+	</div>
+
+	{% if player.team_id > 0 %}
+	<div class="tb-section">
+		<h4>{{ i18n.getMessage("transfer_bid_section_advanced") }}</h4>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('resale_bonus_pct', i18n.getMessage('transfer_advanced_resale_bonus_pct'), env.getRequestParameter('resale_bonus_pct'), false, validationMsg, 'number') }}</div>
+			<div class="span6">{{ formelements.textfield('performance_metric', i18n.getMessage('transfer_advanced_performance_metric'), env.getRequestParameter('performance_metric'), false, validationMsg, 'text') }}</div>
+		</div>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('performance_target', i18n.getMessage('transfer_advanced_performance_target'), env.getRequestParameter('performance_target'), false, validationMsg, 'number') }}</div>
+			<div class="span6">{{ formelements.textfield('performance_bonus_amount', i18n.getMessage('transfer_advanced_performance_bonus_amount'), env.getRequestParameter('performance_bonus_amount'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+		</div>
+	</div>
+
+	<div class="tb-section tb-loan-only">
+		<h4>{{ i18n.getMessage("transfer_bid_section_loan") }}</h4>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('loan_seasons', i18n.getMessage('transfer_advanced_loan_seasons'), env.getRequestParameter('loan_seasons')|default('1', true), false, validationMsg, 'number') }}</div>
+			<div class="span6">{{ formelements.textfield('loan_fee', i18n.getMessage('transfer_advanced_loan_fee'), env.getRequestParameter('loan_fee'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+		</div>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('loan_salary_share_pct', i18n.getMessage('transfer_advanced_loan_salary_share_pct'), env.getRequestParameter('loan_salary_share_pct')|default('0', true), false, validationMsg, 'number') }}</div>
+			<div class="span6">{{ formelements.textfield('loan_min_play_pct', i18n.getMessage('transfer_advanced_loan_min_play_pct'), env.getRequestParameter('loan_min_play_pct')|default('0', true), false, validationMsg, 'number') }}</div>
+		</div>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('loan_buy_option_price', i18n.getMessage('transfer_advanced_loan_buy_option_price'), env.getRequestParameter('loan_buy_option_price'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+			<div class="span6">{{ formelements.textfield('loan_buy_option_installment_seasons', i18n.getMessage('transfer_advanced_loan_buy_option_installments'), env.getRequestParameter('loan_buy_option_installment_seasons')|default('1', true), false, validationMsg, 'number') }}</div>
+		</div>
+		<div class="row-fluid">
+			<div class="span12">{{ formelements.checkbox('loan_buy_obligation', i18n.getMessage('transfer_advanced_loan_buy_obligation'), env.getRequestParameter('loan_buy_obligation')) }}</div>
+		</div>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('loan_buy_obligation_price', i18n.getMessage('transfer_advanced_loan_buy_obligation_price'), env.getRequestParameter('loan_buy_obligation_price'), false, validationMsg, 'text', null, false, 'class="cm-money-input" inputmode="numeric" autocomplete="off"') }}</div>
+			<div class="span6">{{ formelements.textfield('loan_buy_obligation_installment_seasons', i18n.getMessage('transfer_advanced_loan_buy_obligation_installments'), env.getRequestParameter('loan_buy_obligation_installment_seasons')|default('1', true), false, validationMsg, 'number') }}</div>
+		</div>
+		<p id="loanInstallmentPreview" class="help-block" style="margin-top:8px"></p>
+	</div>
+	{% endif %}
+
+	<div class="tb-section">
+		<h4>{{ i18n.getMessage("transfer_bid_section_term") }}</h4>
+		<div class="row-fluid">
+			<div class="span6">{{ formelements.textfield('contract_matches', i18n.getMessage('entity_player_vertrag_spiele'), env.getRequestParameter('contract_matches')|default('3', true), true, validationMsg, 'number') }}</div>
+		</div>
+	</div>
+
+	<div class="form-actions">
+		<button type="submit" class="btn btn-primary ajaxSubmit"
+		data-ajaxtarget="transfer-bid_block" data-ajaxblock="transfer-bid" data-messagetarget="bidmessages">{{ i18n.getMessage('transfermarket_bid') }}</button>
+		<a href="{{ env.getInternalUrl("transfermarket") }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a>
+	</div>
+	<input type="hidden" name="page" value="transfer-bid"/>
+	<input type="hidden" name="id" value="{{ env.getRequestParameter('id') }}"/>
+	<input type="hidden" name="action" value="transfer-bid"/>
+</form>
+
+<script>
+(function() {
+	var root = document.querySelector('.tb-bid.tb-transfer-tabs');
+	var loanHidden = document.getElementById('transferBidLoanEnabled');
+	function toInt(name) {
+		var el = document.querySelector('[name="' + name + '"]');
+		if (!el) return 0;
+		var raw = String(el.value || '').replace(/\D/g, '');
+		var v = parseInt(raw || "0", 10);
+		return isNaN(v) ? 0 : v;
+	}
+	function formatMoney(v) {
+		v = parseInt(v, 10) || 0;
+		return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+	}
+	function refreshLoanPreview() {
+		var buyOptPrice = toInt('loan_buy_option_price');
+		var buyOptSeasons = Math.max(1, toInt('loan_buy_option_installment_seasons'));
+		var buyOblPrice = toInt('loan_buy_obligation_price');
+		var buyOblSeasons = Math.max(1, toInt('loan_buy_obligation_installment_seasons'));
+		var transferFee = toInt('amount');
+		var target = document.getElementById('loanInstallmentPreview');
+		if (!target) return;
+		if (loanHidden && loanHidden.value !== '1') {
+			target.innerHTML = '';
+			return;
+		}
+		if (buyOblPrice <= 0 && buyOptPrice <= 0) {
+			target.innerHTML = '';
+			return;
+		}
+		var blocks = [];
+		if (buyOptPrice > 0) {
+			var optPerSeason = Math.floor(buyOptPrice / buyOptSeasons);
+			var optResidual = buyOptPrice - (optPerSeason * buyOptSeasons);
+			var optLines = [];
+			optLines.push('<strong>Kaufoption</strong>');
+			optLines.push('Betrag: ' + formatMoney(buyOptPrice) + ' {{ env.getConfig("game_currency", "€") }}');
+			optLines.push('Raten: ' + buyOptSeasons);
+			optLines.push('Pro Saison: ' + formatMoney(optPerSeason) + ' {{ env.getConfig("game_currency", "€") }}');
+			if (optResidual > 0) {
+				optLines.push('Letzte Rate + ' + formatMoney(optResidual) + ' {{ env.getConfig("game_currency", "€") }}');
+			}
+			blocks.push('<div class="alert alert-info" style="margin: 6px 0;"><small>' + optLines.join('<br>') + '</small></div>');
+		}
+		if (buyOblPrice > 0) {
+			var oblPerSeason = Math.floor(buyOblPrice / buyOblSeasons);
+			var oblResidual = buyOblPrice - (oblPerSeason * buyOblSeasons);
+			var oblLines = [];
+			oblLines.push('<strong>Kaufpflicht</strong>');
+			oblLines.push('Betrag: ' + formatMoney(buyOblPrice) + ' {{ env.getConfig("game_currency", "€") }}');
+			oblLines.push('Raten: ' + buyOblSeasons);
+			oblLines.push('Pro Saison: ' + formatMoney(oblPerSeason) + ' {{ env.getConfig("game_currency", "€") }}');
+			if (oblResidual > 0) {
+				oblLines.push('Letzte Rate + ' + formatMoney(oblResidual) + ' {{ env.getConfig("game_currency", "€") }}');
+			}
+			var totalPackage = transferFee + buyOblPrice;
+			oblLines.push('Gesamtpaket: ' + formatMoney(totalPackage) + ' {{ env.getConfig("game_currency", "€") }}');
+			if (transferFee > 0) {
+				oblLines.push('Ablöse sofort: ' + formatMoney(transferFee) + ' {{ env.getConfig("game_currency", "€") }}');
+			}
+			blocks.push('<div class="alert alert-warning" style="margin: 6px 0;"><small>' + oblLines.join('<br>') + '</small></div>');
+		}
+		target.innerHTML = blocks.join('');
+	}
+	function syncLoanHiddenFields(tab) {
+		var defs = document.getElementById('transferBidLoanDefaults');
+		if (!defs) return;
+		var minSal = parseFloat(defs.getAttribute('data-min-salary') || '0');
+		var minGoal = parseFloat(defs.getAttribute('data-min-goal') || '0');
+		if (isNaN(minSal)) minSal = 0;
+		if (isNaN(minGoal)) minGoal = 0;
+		var form = root && root.querySelector('form.tb-form-modern');
+		if (!form) return;
+		var amountEl = form.querySelector('input[name="amount"]');
+		var salEl = form.querySelector('input[name="contract_salary"]');
+		var goalEl = form.querySelector('input[name="contract_goal_bonus"]');
+		if (tab === 'loan') {
+			if (amountEl) {
+				amountEl.removeAttribute('required');
+				amountEl.value = '0';
+				amountEl.dispatchEvent(new Event("input", { bubbles: true }));
+			}
+			if (salEl) {
+				salEl.removeAttribute('required');
+				var s = parseFloat(salEl.value.replace(/\D/g, '') || '0');
+				if (isNaN(s) || s < minSal) {
+					salEl.value = String(Math.ceil(minSal));
+					salEl.dispatchEvent(new Event("input", { bubbles: true }));
+				}
+			}
+			if (goalEl) {
+				var g = parseFloat(goalEl.value.replace(/\D/g, '') || '0');
+				if (isNaN(g) || g < minGoal) {
+					goalEl.value = String(Math.ceil(minGoal));
+					goalEl.dispatchEvent(new Event("input", { bubbles: true }));
+				}
+			}
+		} else if (tab === 'transfer') {
+			if (amountEl) amountEl.setAttribute('required', 'required');
+			if (salEl) salEl.setAttribute('required', 'required');
+		}
+	}
+	function applyTab(name) {
+		if (!root) return;
+		root.setAttribute('data-tb-tab', name);
+		if (loanHidden) {
+			if (name === 'loan') {
+				loanHidden.value = '1';
+			} else if (name === 'transfer') {
+				loanHidden.value = '0';
+			}
+		}
+		root.querySelectorAll('.tb-tab-btn[data-tb-tab]').forEach(function(btn) {
+			var on = btn.getAttribute('data-tb-tab') === name;
+			btn.classList.toggle('is-active', on);
+			btn.setAttribute('aria-selected', on ? 'true' : 'false');
+		});
+		syncLoanHiddenFields(name);
+		refreshLoanPreview();
+	}
+	if (root) {
+		root.addEventListener('click', function(e) {
+			var btn = e.target.closest('.tb-tab-btn[data-tb-tab]');
+			if (!btn || !root.contains(btn)) return;
+			e.preventDefault();
+			applyTab(btn.getAttribute('data-tb-tab'));
+		});
+		applyTab(root.getAttribute('data-tb-tab') || 'transfer');
+	}
+	['loan_buy_option_price', 'loan_buy_option_installment_seasons', 'loan_buy_obligation_price', 'loan_buy_obligation_installment_seasons', 'amount'].forEach(function(name) {
+		var el = document.querySelector('[name="' + name + '"]');
+		if (el) {
+			el.addEventListener('input', refreshLoanPreview);
+			el.addEventListener('change', refreshLoanPreview);
+		}
+	});
+	if (loanHidden) {
+		loanHidden.addEventListener('change', refreshLoanPreview);
+	}
+	refreshLoanPreview();
+})();
+</script>
+	</div>
+</div>
+</div>
+{% endif %}
+
+</div>

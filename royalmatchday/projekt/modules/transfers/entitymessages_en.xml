@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="entity_transfers">Player Transfers</message>
+	<message id="entity_transfers_datum">Date</message>
+	<message id="entity_transfers_spieler_id">Player</message>
+	<message id="entity_transfers_seller_club_id">Seller</message>
+	<message id="entity_transfers_buyer_club_id">Buyer</message>
+	<message id="entity_transfers_bid_amount">Transfer Money (Auction)</message>
+	<message id="entity_transfers_directtransfer_amount">Transfer Money (direct)</message>
+	<message id="entity_transfers_directtransfer_is_loan">Loan (advanced direct transfer)</message>
+	<message id="entity_transfers_directtransfer_is_loan_help">When unchecked and saved: closes matching active player_loan_contract and clears lending_owner_id if club=buyer and lender=seller.</message>
+	<message id="entity_transfers_seller_user_id">Seller (user)</message>
+	<message id="entity_transfers_buyer_user_id">Buyer (user)</message>
+	<message id="entity_transfers_bid_id">Bid ID (auction)</message>
+	<message id="entity_transfers_installment_seasons">Installments – seasons</message>
+	<message id="entity_transfers_installment_amount_per_season">Installments – amount per season</message>
+	<message id="entity_transfers_installment_residual_amount">Installments – residual amount</message>
+	<message id="entity_transfers_transfer_youth_promotion">Youth promotion (internal)</message>
+	<message id="entity_transfers_directtransfer_player1">Exchange player 1</message>
+	<message id="entity_transfers_directtransfer_player2">Exchange player 2</message>
+	<message id="entity_transfers_directtransfer_loan_fee">Loan fee (log)</message>
+	<message id="entity_transfers_directtransfer_loan_buy_option_price">Buy option price (log)</message>
+	<message id="entity_transfers_directtransfer_loan_buy_obligation">Buy obligation (log)</message>
+	<message id="entity_transfers_directtransfer_loan_buy_obligation_price">Buy obligation price (log)</message>
+	<message id="entity_transfers_transfer_youth_solidarity_amount">Youth solidarity amount</message>
+</messages>

@@ -1,0 +1,156 @@
+{% set assetRoot = env.getConfig('context_root') %}
+{% set voting = award_tab == 'active' %}
+{% set canEdit = voting and award_eligible and award_rank_fields and (not award_personal or award.allow_change) %}
+{% set voteUrl = env.getInternalUrl('awards-center','id=' ~ award.id ~ (previewQuery ? previewQuery : '&action=community-award-vote')) %}
+<section class="rmd-ballot" data-award-ballot aria-labelledby="award-heading">
+    {{ viewHandler.renderBlock('messagesblock')|raw }}
+        <div class="rmd-ballot-body">
+            <header class="rmd-ballot-banner">
+                {% if award_brand.logos|default([]) %}
+                    <img class="rmd-ballot-league" src="{{ assetRoot }}/{{ award_brand.logos|first }}" alt="{{ award.scope_label }}">
+                {% endif %}
+                <div>
+                    <div class="rmd-ballot-kicker">RMD League Awards · {{ award.scope_label }}{% if award.season %} · {{ award.season }}{% endif %}</div>
+                    <h1 id="award-heading">{{ award.title }}</h1>
+                    <p>{{ award.description }}</p>
+                </div>
+                {% if award_trophy %}<img class="rmd-ballot-trophy" src="{{ assetRoot }}/{{ award_trophy }}" alt="">{% endif %}
+            </header>
+            <dl class="rmd-ballot-timeline">
+                <div><dt><i class="icon-calendar" aria-hidden="true"></i> Abstimmungszeitraum</dt><dd>{{ award.starts_at|date('d.m.Y H:i') }} – {{ award.ends_at|date('d.m.Y H:i') }}</dd></div>
+                <div><dt><i class="icon-group" aria-hidden="true"></i> Stimmberechtigte Manager</dt><dd>{{ award_jury.electorate }} · {{ award.scope_label }}</dd></div>
+                <div><dt><i class="icon-trophy" aria-hidden="true"></i> Wahlmodus</dt><dd>Top 3 · 5 / 3 / 1 Punkte</dd></div>
+                {% if voting %}
+                    <div class="rmd-ballot-timer" data-award-countdown="{{ award.ends_at }}"><dt>Abstimmung endet in</dt>
+                        <dd>{% for unit, value in award_countdown %}<span><b data-countdown-value>{{ value }}</b> {{ unit }}</span>{% endfor %}</dd>
+                    </div>
+                {% endif %}
+            </dl>
+            <div class="award-ballot-links">
+                <a href="{{ env.getInternalUrl('awards-center','section=voting&tab=' ~ award_tab ~ previewQuery) }}">Zur Abstimmungsübersicht</a>
+                {% if award_tab != 'upcoming' %}<a href="{{ env.getInternalUrl('halloffame','section=nominees&edition=liga-' ~ award.id ~ previewQuery) }}">Nominierte vergleichen</a>{% endif %}
+            </div>
+            {% if canEdit %}<a class="rmd-ballot-skip" href="#award-stimmzettel">Zum Stimmzettel</a>{% endif %}
+            <div class="rmd-ballot-content{% if voting or award_personal_ranks %} with-ballot{% endif %}">
+                <section class="rmd-ballot-panel" aria-labelledby="award-nominees">
+                    <header class="rmd-ballot-section-header">
+                        <h2 id="award-nominees">{{ award_final ? 'Endrangliste' : 'Die Nominierten' }}{% if award_candidates %} <span>({{ award_candidates|length }})</span>{% endif %}</h2>
+                        {% if voting %}<span class="rmd-ballot-status">Abstimmung geöffnet</span>{% endif %}
+                    </header>
+                    {% if award_final %}
+                        <p>{{ award_final.manager_votes }} Manager-Stimmzettel · {{ award_final.jury_votes }} Jury-Stimmzettel{% if award_final.points_total is defined %} · {{ award_final.points_total }} vergebene Punkte{% endif %}</p>
+                        {% if award_final.method == 'sport' %}<p>Sportliche Ersatzwertung anhand der gespeicherten Leistung.</p>{% endif %}
+                    {% endif %}
+                    {% if award_league_ranking|default([]) %}
+                        {% include 'blocks/award_ranking_table.twig' with {ranking:award_league_ranking,rankedPoints:award_final.method == 'ranked',rankingId:'league-ranking'} %}
+                    {% else %}
+                    <div class="rmd-ballot-cards{{ award_candidates|length == 6 ? ' is-six' : '' }}">
+                        {% for candidate in award_candidates %}
+                            <article class="rmd-ballot-card{% if candidate.own and voting %} is-locked{% endif %}" data-award-candidate="{{ candidate.id }}" data-name="{{ candidate.name_snapshot }}">
+                                <div class="rmd-ballot-photo">
+                                    {% if previewQuery and candidate.demo_portrait|default(false) %}
+                                        <span class="rmd-ballot-demo-portrait" data-preview-portrait="{{ candidate.demo_portrait }}" aria-hidden="true"></span>
+                                    {% else %}
+                                    <span class="rmd-ballot-initials" aria-label="Kein Porträt verfügbar">{{ candidate.initials }}</span>
+                                    {% if candidate.portrait_url %}<img class="rmd-ballot-portrait" src="{{ candidate.portrait_url }}" alt="" loading="lazy">{% endif %}
+                                    {% endif %}
+                                    {% if candidate.logo_url %}<img class="rmd-ballot-crest" src="{{ candidate.logo_url }}" alt="" loading="lazy">{% endif %}
+                                    {% if award_final %}<span class="rmd-ballot-placement">Platz {{ loop.index }}</span>{% endif %}
+                                </div>
+                                <div class="rmd-ballot-card-body">
+                                    <h3>{% if candidate.profile_page %}<a href="{{ env.getInternalUrl(candidate.profile_page,'id=' ~ candidate.profile_id) }}">{{ candidate.name_snapshot }}</a>{% else %}{{ candidate.name_snapshot }}{% endif %}</h3>
+                                    <p class="rmd-ballot-club">{{ candidate.club_name ?: candidate.details_snapshot }}</p>
+                                    {% if candidate.position or candidate.nation or candidate.age %}
+                                        <p class="rmd-ballot-tags">{% if candidate.position %}<span>{{ candidate.position }}</span>{% endif %}{% if candidate.nation %}<span>{% if candidate.flag_symbol %}<svg class="award-flag" aria-hidden="true" viewBox="0 0 4 3"><use href="{{ candidate.flag_symbol }}"></use></svg> {% endif %}{{ candidate.nation }}</span>{% endif %}{% if candidate.age %}<span>{{ candidate.age }} Jahre</span>{% endif %}</p>
+                                    {% endif %}
+                                    {% if candidate.statistics %}
+                                        <dl class="rmd-ballot-stats">{% for label,value in candidate.statistics %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+                                    {% endif %}
+                                    {% if candidate.reason %}<details class="rmd-ballot-reason"><summary>Warum nominiert?</summary><p>{{ candidate.reason }}</p></details>{% endif %}
+                                </div>
+                                {% if candidate.score.places is defined and award_final.method == 'ranked' %}
+                                    <details class="rmd-ballot-reason">
+                                        <summary>{{ candidate.score.manager_votes + candidate.score.jury_votes }} erhaltene Stimmen</summary>
+                                        <p>{% for count in candidate.score.places %}Platz {{ loop.index }}: {{ count }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+                                        <p>{{ candidate.score.manager_votes }} Managerstimmen · {{ candidate.score.jury_votes }} Journalistenstimmen</p>
+                                    </details>
+                                {% endif %}
+                                {% if award_final and candidate.score %}<strong class="rmd-ballot-result">{% if award_final.method != 'sport' %}{{ candidate.score.points }} Punkte{% else %}Sportliche Wertung{% endif %}{% if candidate.winner %} · Gewonnen{% endif %}</strong>
+                                {% elseif voting and candidate.own %}<p class="rmd-ballot-lock"><i class="icon-lock" aria-hidden="true"></i> {{ candidate.conflict_reason }}</p>
+                                {% elseif canEdit %}<button type="button" class="rmd-ballot-button" data-choose-award aria-pressed="false" aria-label="{{ candidate.name_snapshot }} auswählen" disabled>Auswählen</button>
+                                {% endif %}
+                            </article>
+                        {% else %}
+                            <p>{{ award_tab == 'upcoming' ? 'Die Nominierten erscheinen zum Abstimmungsstart.' : 'Für diese Auszeichnung liegen keine Nominierungen vor.' }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    {% if not award_final and not voting %}
+                        <p class="rmd-ballot-note">Die Ergebnisse erscheinen nach der offiziellen Enthüllung auf fmTV.</p>
+                    {% endif %}
+                </section>
+                {% if voting or award_personal_ranks %}
+                <aside id="award-stimmzettel" class="rmd-ballot-panel rmd-ballot-paper" aria-labelledby="award-paper-title" tabindex="-1">
+                    <h2 id="award-paper-title"><i class="icon-list-ol" aria-hidden="true"></i> Dein Stimmzettel</h2>
+                    {% if award_personal %}<p class="rmd-ballot-saved" role="status">Dein Stimmzettel ist gespeichert.</p>{% endif %}
+                    {% if canEdit or award_personal_ranks %}
+                    <form method="post" action="{{ voteUrl }}" data-award-form>
+                        <input type="hidden" name="csrf" value="{{ award_csrf }}">
+                        {% if previewQuery %}<input type="hidden" name="preview_persona" value="{{ previewPersona }}">{% endif %}
+                        <input type="hidden" name="award_id" value="{{ award.id }}">
+                        <ol class="rmd-ballot-slots">
+                            {% for field, points in award_rank_fields %}
+                                {% set rank = loop.index %}
+                                {% set selected = award_personal_ranks[loop.index0]|default('') %}
+                                {% set name = 'Noch nicht ausgewählt' %}
+                                {% for candidate in award_candidates if candidate.id == selected %}{% set name = candidate.name_snapshot %}{% endfor %}
+                                <li data-rank-slot>
+                                    <input type="hidden" name="{{ field }}" value="{{ selected }}" data-points="{{ points }}">
+                                    <span class="rmd-ballot-number">{{ rank }}</span><strong data-slot-name>{{ name }}</strong><b>{{ points }} Pkt.</b>
+                                    {% if canEdit %}
+                                    <span class="rmd-ballot-slot-actions" hidden>
+                                        <button type="button" data-move="-1" aria-label="Platz {{ rank }} nach oben">↑</button>
+                                        <button type="button" data-move="1" aria-label="Platz {{ rank }} nach unten">↓</button>
+                                        <button type="button" data-remove aria-label="Auswahl auf Platz {{ rank }} entfernen"><i class="icon-trash" aria-hidden="true"></i></button>
+                                    </span>
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ol>
+                        {% if canEdit %}
+                        <p class="rmd-ballot-help">Wähle {{ award_rank_fields|length }} {{ award_rank_fields|length == 1 ? 'Nominierung' : 'verschiedene Nominierte' }}. Die Reihenfolge kannst du vor der Abgabe ändern.</p>
+                        <button class="rmd-ballot-button rmd-ballot-submit" type="button" data-review-award disabled>Stimmzettel prüfen</button>
+                        <button class="rmd-ballot-reset" type="button" data-reset-award disabled>{{ award_personal ? 'Gespeicherte Auswahl wiederherstellen' : 'Auswahl zurücksetzen' }}</button>
+                        <p class="rmd-ballot-sr" role="status" data-ballot-feedback></p>
+                        <noscript><p>Für die Auswahl der Nominierten benötigt diese Abstimmung JavaScript.</p></noscript>
+                        <dialog class="rmd-ballot-review" data-award-review aria-labelledby="award-review-title">
+                            <h2 id="award-review-title">Stimmzettel vor Abgabe prüfen</h2>
+                            <ol data-review-list></ol>
+                            <button type="button" class="rmd-ballot-button" data-back-award>Auswahl bearbeiten</button>
+                            <button type="submit" class="rmd-ballot-button rmd-ballot-submit" data-submit-award>Verbindlich abgeben</button>
+                        </dialog>
+                        {% elseif voting and award_personal %}
+                            <p class="rmd-ballot-help">Der gespeicherte Stimmzettel ist verbindlich.</p>
+                        {% endif %}
+                    </form>
+                    {% elseif award_guest %}<p>Melde dich an, um deine Stimmberechtigung zu prüfen.</p>
+                    {% elseif not award_eligible %}<p>Für diese Wahl kannst du keinen Stimmzettel abgeben.</p>
+                    {% else %}<p>Für dich steht keine zulässige Nominierung zur Wahl.</p>{% endif %}
+                    {% if voting and not award_guest %}<p class="rmd-ballot-help">{{ award_jury.publish_manager_ballots|default(false)
+                        ? 'Manager-Stimmzettel werden nach der Gala namentlich veröffentlicht.'
+                        : 'Managerstimmen werden nur zusammengefasst veröffentlicht.' }}</p>{% endif %}
+                    {% if voting and award.allow_change and canEdit %}<p class="rmd-ballot-help">Änderungen sind bis zum Abstimmungsende möglich.</p>{% endif %}
+                    {% if award_jury.electorate < 3 %}
+                        <p class="rmd-ballot-note">Journalisten-Fallback · {{ award_jury.jury_count }} {{ award_jury.jury_count == 1 ? 'Jury-Mitglied' : 'Jury-Mitglieder' }}</p>
+                    {% endif %}
+                </aside>
+                {% endif %}
+            </div>
+        </div>
+    {% if award_final and award_jury.ranked %}
+        <div class="award-portal">
+            {% set awards = {details:{label:award.title,summary:award_ballot_summary|default({})},selected:{title:award.scope_label,season:award.season},ballots:award_published_ballots|default([])} %}
+            {% include 'blocks/award_portal_jury.twig' %}
+        </div>
+    {% endif %}
+</section>

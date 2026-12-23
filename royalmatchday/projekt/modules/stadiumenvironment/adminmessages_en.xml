@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_infra_penalty_force_relegation_enabled">Club campus: enable forced relegation</message>
+	<message id="settings_label_infra_penalty_international_exclusion_enabled">Club campus: enable international exclusion</message>
+	<message id="entity_stadiuminfrasanctionlog">Club campus sanction log</message>
+	<message id="entity_stadiuminfrasanctionlog_created_at">Timestamp</message>
+	<message id="entity_stadiuminfrasanctionlog_season_id">Season ID</message>
+	<message id="entity_stadiuminfrasanctionlog_league_name">League</message>
+	<message id="entity_stadiuminfrasanctionlog_team_name">Club</message>
+	<message id="entity_stadiuminfrasanctionlog_is_affected">Only affected clubs</message>
+	<message id="entity_stadiuminfrasanctionlog_failed_national">Failures (national)</message>
+	<message id="entity_stadiuminfrasanctionlog_failed_international">Failures (international)</message>
+	<message id="entity_stadiuminfrasanctionlog_points_deduction">Points deduction</message>
+	<message id="entity_stadiuminfrasanctionlog_fine_amount">Fine</message>
+	<message id="entity_stadiuminfrasanctionlog_forced_relegation">Forced relegation</message>
+	<message id="entity_stadiuminfrasanctionlog_international_exclusion">International exclusion</message>
+	<message id="option_media">Media area</message>
+	<message id="option_floodlight">Floodlights</message>
+	<message id="option_security">Security system</message>
+	<message id="option_ambience">Stadium ambience</message>
+	<message id="option_parking">Parking facilities</message>
+	<message id="option_transport">Public transport access</message>
+	<message id="settings_tab_federations">Federations</message>
+	<message id="settings_label_infra_sanctions_enabled">Enable club campus sanctions</message>
+	<message id="settings_label_infra_required_level_national_1">Required level 1st league</message>
+	<message id="settings_label_infra_required_level_national_2">Required level 2nd league</message>
+	<message id="settings_label_infra_required_level_international">Required level international</message>
+	<message id="settings_label_infra_penalty_all6_force_relegate">Force relegation on 6 violations</message>
+	<message id="settings_label_infra_penalty_3to5_points">Points deduction on 3-5 violations</message>
+	<message id="settings_label_infra_penalty_3to5_fine">Fine on 3-5 violations</message>
+	<message id="settings_label_infra_penalty_2_points">Points deduction on 2 violations</message>
+	<message id="settings_label_infra_penalty_2_fine">Fine on 2 violations</message>
+	<message id="settings_label_infra_penalty_1_fine">Fine on 1 violation</message>
+	<message id="settings_label_infra_penalty_international_fine">International fine (on exclusion)</message>
+	<message id="settings_label_infra_penalty_replacement_fail_fine">Replacement club fine on missed deadline</message>
+	<message id="settings_tab_stadium">Stadium</message>
+	<message id="settings_label_campus_construction_cancel_refund_pct">Campus construction cancellation refund in percent</message>
+<message id="club-ground-editor_navlabel">Vereinsgelände – Editor</message>
+</messages>

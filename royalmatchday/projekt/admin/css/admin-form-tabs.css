@@ -1,0 +1,156 @@
+.admin-tabbed-form-shell {
+	margin: 0 0 18px;
+	border: 1px solid var(--ac-border);
+	background: var(--ac-card);
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+.admin-form-tabbar,
+.admin-form-subtabbar {
+	display: flex;
+	gap: 4px;
+	flex-wrap: wrap;
+	padding: 8px;
+	background: var(--ac-card);
+	border-bottom: 1px solid var(--ac-border);
+}
+
+.admin-form-tab,
+.admin-form-subtab {
+	flex: 0 0 auto;
+	border: 1px solid var(--ac-border);
+	border-radius: 4px;
+	background: var(--ac-raised);
+	color: var(--ac-text);
+	font-weight: 700;
+	padding: 9px 14px;
+	line-height: 1.2;
+}
+
+.admin-form-subtab {
+	padding: 7px 11px;
+	font-size: 13px;
+}
+
+.admin-form-tab:hover,
+.admin-form-subtab:hover,
+.admin-form-tab:focus,
+.admin-form-subtab:focus {
+	color: var(--ac-text);
+	border-color: var(--ac-blue);
+
+}
+
+.admin-form-tab.is-active,
+.admin-form-subtab.is-active {
+	color: #fff;
+	background: var(--ac-red);
+	border-color: var(--ac-blue);
+
+}
+
+.admin-form-tab-count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	margin-left: 7px;
+	padding: 0 5px;
+	border-radius: 10px;
+	background: rgba(82,100,125,.12);
+	font-size: 11px;
+}
+
+.admin-form-tabpane,
+.admin-form-subpane {
+	display: none;
+}
+
+.admin-form-tabpane.is-active,
+.admin-form-subpane.is-active {
+	display: block;
+}
+
+.admin-form-tabpane {
+	padding: 18px;
+}
+
+.admin-form-subpane {
+	padding-top: 16px;
+}
+
+.admin-form-field-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 18px;
+}
+
+/* Subpanes also use the grid class. Keep inactive attribute tabs hidden. */
+.admin-form-subpane.admin-form-field-grid {
+	display: none;
+}
+
+.admin-form-subpane.admin-form-field-grid.is-active {
+	display: grid;
+}
+
+.admin-form-field-grid > .mb-2,
+.admin-form-field-grid > [class*="col-"] {
+	width: auto;
+	max-width: none;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.admin-form-field-grid > fieldset,
+.admin-form-field-grid > .alert,
+.admin-form-field-grid > [data-admin-wide="1"] {
+	grid-column: 1 / -1;
+}
+
+.admin-form-field-grid textarea,
+.admin-form-field-grid .input-xxlarge {
+	width: 100%;
+}
+
+.admin-goalkeeper-note {
+	grid-column: 1 / -1;
+	padding: 10px 12px;
+	border-left: 3px solid var(--ac-blue);
+	background: rgba(43, 92, 165, .16);
+	color: #b9c9df;
+	font-size: 13px;
+}
+
+form[data-admin-tabbed-form] > .form-actions {
+	position: sticky;
+	bottom: 0;
+	z-index: 5;
+	margin-top: 0;
+	padding: 12px 16px;
+	border: 1px solid rgba(78, 143, 255, .28);
+	background: rgba(5, 15, 31, .96);
+	box-shadow: 0 -8px 20px rgba(0, 0, 0, .18);
+}
+
+@media (max-width: 900px) {
+	.admin-form-field-grid {
+		grid-template-columns: 1fr;
+	}
+	.admin-form-tabpane {
+		padding: 12px;
+	}
+}
+
+.admin-form-tabbar,.admin-form-subtabbar { padding:12px; }
+.admin-form-tab,.admin-form-subtab { border-radius:7px; }
+.admin-form-tab.is-active,.admin-form-subtab.is-active { border-color:var(--ac-red); }
+.admin-form-tab.is-active .admin-form-tab-count { background:rgba(255,255,255,.2); }
+@media(max-width:768px){
+ .admin-form-tabbar,.admin-form-subtabbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .admin-form-tab,.admin-form-subtab { overflow-wrap:anywhere; min-height:44px; padding:7px; }
+ .admin-form-tab-count { display:none; }
+ .admin-form-field-grid { grid-template-columns:minmax(0,1fr); }
+}

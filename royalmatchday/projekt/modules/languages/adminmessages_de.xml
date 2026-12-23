@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_tab_language">Sprachkenntnisse</message>
+
+	<message id="settings_label_language_courses_enabled">Sprachkurse aktivieren</message>
+	<message id="settings_label_language_courses_enabled_help">Schaltet das Sprachkurs-System ein/aus.</message>
+
+	<message id="settings_label_language_course_cost_per_week">Kosten pro Sprachkurs-Woche</message>
+	<message id="settings_label_language_course_cost_per_week_help">Feste Gebühr, die pro Woche für einen aktiven Sprachkurs abgebucht wird.</message>
+
+	<message id="settings_label_language_course_weeks_0_to_1">Kursdauer 0->1 (Wochen)</message>
+	<message id="settings_label_language_course_weeks_0_to_1_help">Dauer in Wochen, um von Stufe 0 zu Stufe 1 zu kommen.</message>
+	<message id="settings_label_language_course_weeks_1_to_2">Kursdauer 1->2 (Wochen)</message>
+	<message id="settings_label_language_course_weeks_1_to_2_help">Dauer in Wochen, um von Stufe 1 zu Stufe 2 zu kommen.</message>
+	<message id="settings_label_language_course_weeks_2_to_3">Kursdauer 2->3 (Wochen)</message>
+	<message id="settings_label_language_course_weeks_2_to_3_help">Dauer in Wochen, um von Stufe 2 zu Stufe 3 zu kommen.</message>
+
+	<message id="settings_label_language_course_active_in_land_bonus_pct">Lernbonus bei aktiver Spielzeit im Sprach-Land (%)</message>
+	<message id="settings_label_language_course_active_in_land_bonus_pct_help">Extra Lernspeed, wenn der Spieler aktiv im Sprach-Land ist (MVP: mind. 1 Saisonspiel).</message>
+
+	<message id="settings_label_language_translator_learning_bonus_pct">Dolmetscher Lernbonus (%)</message>
+	<message id="settings_label_language_translator_learning_bonus_pct_help">Beschleunigt Sprachkurse, wenn ein Dolmetscher aktiv ist. Beispiel: 20 = +20% Geschwindigkeit.</message>
+
+	<message id="settings_label_language_mismatch_penalty_pct">Sprachbarriere Malus (%)</message>
+	<message id="settings_label_language_mismatch_penalty_pct_help">Leistungsabzug, wenn ein Spieler die Liga-Sprache nicht versteht (Standard: -5%).</message>
+
+	<message id="settings_label_language_mismatch_penalty_with_translator_pct">Malus mit Dolmetscher (%)</message>
+	<message id="settings_label_language_mismatch_penalty_with_translator_pct_help">Leistungsabzug, wenn ein Dolmetscher aktiv ist (Standard: -2%).</message>
+
+	<message id="settings_label_language_elite_strength_threshold">Elite-Spielerstärke Schwellenwert</message>
+	<message id="settings_label_language_elite_strength_threshold_help">Spieler mit Stärke >= diesem Wert haben eine höhere Chance, bereits gute Sprachkenntnisse in einer Fremd-Umgebung zu besitzen.</message>
+</messages>
+

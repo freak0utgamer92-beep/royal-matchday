@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="leagues" version="1.0.0"/>
+    </dependencies>
+    
+    <admin>
+		<adminpage id="trainingcamp" permissionrole="r_daten" navcategory="league" filename="trainingcamp-v2-admin" />
+		<adminpage id="trainingcamp-history-admin" permissionrole="r_daten" navcategory="league" filename="trainingcamp-history-admin"/>
+    </admin>
+    
+    <settings>
+      <setting id="trainingcamp_min_days" category="game" type="number" default="3" />
+      <setting id="trainingcamp_max_days" category="game" type="number" default="7" />
+      <setting id="trainingcamp_booking_max_days_in_future" category="game" type="number" default="30" />
+      <setting id="trainingcamp_training_effect_min_pct" category="game" type="number" default="30" />
+      <setting id="trainingcamp_training_effect_max_pct" category="game" type="number" default="50" />
+      <setting id="trainingcamp_form_bonus_min_pct" category="game" type="number" default="10" />
+      <setting id="trainingcamp_form_bonus_max_pct" category="game" type="number" default="20" />
+      <setting id="trainingcamp_freshness_load_min_pct" category="game" type="number" default="15" />
+      <setting id="trainingcamp_freshness_load_max_pct" category="game" type="number" default="25" />
+      <setting id="trainingcamp_injury_risk_min_pct" category="game" type="number" default="10" />
+      <setting id="trainingcamp_injury_risk_max_pct" category="game" type="number" default="15" />
+      <setting id="trainingcamp_duration_scale_min_pct" category="game" type="number" default="90" />
+      <setting id="trainingcamp_duration_scale_max_pct" category="game" type="number" default="120" />
+      <setting id="trainingcamp_friendly_training_effect_pct" category="game" type="number" default="50" />
+      <setting id="trainingcamp_location_bonus_enabled" category="game" type="boolean" default="1" />
+  </settings>
+    
+    <pages>
+        <page
+            id="trainingcamp"
+            template="trainingcamp"
+            model="TrainingCampsModel"
+            parentItem="office"
+            navitem="true"
+            navweight="5"
+            role="user">
+            <page
+	            id="camp-details"
+	            template="camp-details"
+	            model="TrainingCampsDetailsModel"
+	            role="user" />
+        </page>
+
+    </pages> 
+    
+  <actions>
+	<action id="book-camp" controller="BookCampController" role="user" log="true">
+	    <param id="id" type="number" required="true" min="1" max="2000000000" />
+		<param id="start_date" type="date" required="true" min="5" max="20" />
+		<param id="days" type="number" required="true" min="1" />
+	</action>
+	
+	<action id="cancel-camp" controller="CancelCampController" role="user">
+	    <param id="bookingid" type="number" required="true" min="1" max="2000000000" />
+	</action>
+	
+  </actions>
+    
+</module>

@@ -1,0 +1,14 @@
+<section class="ta2" data-ta2 data-match-id="{{ match.match_id }}" aria-label="Taktische Spielanalyse 2.0">
+    <script type="application/json" data-ta2-payload>{{ mc_tactical_analysis_json|default('{}')|raw }}</script>
+    <nav class="ta2-tabs" role="tablist" aria-label="Analysebereiche">
+        {% for key, title in {'overview':'Übersicht','flow':'Spielverlauf','zones':'Räume & Zonen','players':'Rollen & Spieler','plans':'Matchpläne','changes':'Eingriffe','conclusion':'Fazit'} %}
+        <button type="button" role="tab" id="ta2-tab-{{ match.match_id }}-{{ key }}" aria-controls="ta2-panel-{{ match.match_id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}" tabindex="{{ loop.first ? '0' : '-1' }}" data-ta2-tab="{{ key }}">{{ title }}</button>
+        {% endfor %}
+    </nav>
+    <div class="ta2-toolbar" data-ta2-toolbar></div>
+    <div class="ta2-notices" data-ta2-notices role="status" aria-live="polite"></div>
+    <div class="ta2-content" role="tabpanel" id="ta2-panel-{{ match.match_id }}" aria-labelledby="ta2-tab-{{ match.match_id }}-overview" data-ta2-content>
+        <p>Die taktische Analyse wird aus dem sichtbaren Ereignisjournal geladen.</p>
+        <noscript>Für die interaktiven Analyseansichten ist JavaScript erforderlich. Ergebnis, Liveticker und Statistik bleiben in ihren Haupttabs erreichbar.</noscript>
+    </div>
+</section>

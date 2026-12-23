@@ -1,0 +1,42 @@
+{% extends "base.twig" %}
+{% import "macros/formelements.twig" as formelements %}
+
+{% block page_title %}
+{{ i18n.getMessage("change-profile-picture_navlabel") }}
+{% endblock %}
+
+{% block page_head_assets %}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/profile-picture-upload.css?v=1">
+{% endblock %}
+
+{% block page_content %}
+	{% if env.getConfig("user_picture_upload_enabled") %}
+		<section class="ftg-profile-photo-upload" aria-labelledby="profile-photo-upload-title">
+			<div class="ftg-profile-photo-preview" aria-hidden="true">
+				{% if env.user.profilepicture|length > 0 %}
+					<img src="{{ env.user.profilepicture }}" alt="">
+				{% else %}
+					<span>{{ env.user.username|slice(0, 1)|upper }}</span>
+				{% endif %}
+			</div>
+			<div class="ftg-profile-photo-copy">
+				<h2 id="profile-photo-upload-title">Dein Profilbild</h2>
+				<p>{{ i18n.getMessage("change-profile-picture_intro", env.getConfig("user_picture_upload_maxsize_kb"))|raw }}</p>
+				<form class="form-horizontal ftg-profile-photo-form" method="post" enctype="multipart/form-data">
+					<input type="hidden" name="MAX_FILE_SIZE" value="{{ env.getConfig("user_picture_upload_maxsize_kb") * 1024 }}" />
+					<label class="ftg-profile-photo-picker" for="profile-picture-upload">
+						<span>Bilddatei auswählen</span>
+						<input id="profile-picture-upload" name="picture" type="file" accept="image/jpeg,image/png" required>
+					</label>
+					<p class="ftg-profile-photo-hint">Erlaubt sind JPG und PNG mit maximal {{ env.getConfig("user_picture_upload_maxsize_kb") }} KB.</p>
+					<div class="form-actions">
+						<button type="submit" class="btn btn-primary">{{ i18n.getMessage('button_save') }}</button>
+						<a href="{{ env.getInternalUrl("user", "id=" ~ env.user.id) }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a>
+					</div>
+					<input type="hidden" name="page" value="change-profile-picture"/>
+					<input type="hidden" name="action" value="upload-profile-picture"/>
+				</form>
+			</div>
+		</section>
+	{% endif %}
+{% endblock %}

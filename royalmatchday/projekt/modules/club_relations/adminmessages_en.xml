@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="club-relations-admin_navlabel">Partners/Derbies/Fanclubs</message>
+	<message id="clubrelations_admin_title">Partner clubs / derbies / fan clubs</message>
+	<message id="clubrelations_admin_create_relation">Create relation</message>
+	<message id="clubrelations_admin_create_relation_btn">Create (accepted)</message>
+	<message id="clubrelations_admin_relations">Relations</message>
+	<message id="clubrelations_admin_fanclubs">Fan clubs</message>
+	<message id="clubrelations_admin_reaction_rules">Reaction rules (fine tuning)</message>
+	<message id="clubrelations_admin_rules_save_btn">Save rules</message>
+	<message id="clubrelations_admin_banners_title">Phase 2: Fan club banners</message>
+	<message id="clubrelations_admin_banner_placeholder">Text (placeholder: {player})</message>
+	<message id="clubrelations_admin_banner_save_btn">Save template</message>
+	<message id="clubrelations_admin_delete">Delete</message>
+	<message id="clubrelations_admin_type_partner">Partner</message>
+	<message id="clubrelations_admin_type_derby">Derby</message>
+	<message id="clubrelations_admin_status_pending">Pending</message>
+	<message id="clubrelations_admin_status_accepted">Accepted</message>
+	<message id="clubrelations_admin_status_rejected">Rejected</message>
+	<message id="clubrelations_admin_status_cancelled">Cancelled</message>
+
+	<message id="clubrelations_admin_col_id">ID</message>
+	<message id="clubrelations_admin_col_type">Type</message>
+	<message id="clubrelations_admin_col_club_a">Club A</message>
+	<message id="clubrelations_admin_col_club_b">Club B</message>
+	<message id="clubrelations_admin_col_status">Status</message>
+	<message id="clubrelations_admin_col_initiator">Initiator</message>
+	<message id="clubrelations_admin_col_updated">Updated</message>
+	<message id="clubrelations_admin_col_trigger">Trigger</message>
+	<message id="clubrelations_admin_col_chance">Chance %</message>
+	<message id="clubrelations_admin_col_cooldown">Cooldown (hours)</message>
+	<message id="clubrelations_admin_col_visibility">Visibility</message>
+	<message id="clubrelations_admin_col_text">Text</message>
+	<message id="clubrelations_admin_col_club">Club</message>
+	<message id="clubrelations_admin_col_name">Name</message>
+	<message id="clubrelations_admin_col_founder">Founder</message>
+	<message id="clubrelations_admin_col_members">Members</message>
+
+	<message id="clubrelations_admin_trigger_star_sale">Star sale</message>
+	<message id="clubrelations_admin_trigger_derby_loss">Derby loss</message>
+	<message id="clubrelations_admin_trigger_late_winner">Late winner</message>
+	<message id="clubrelations_admin_trigger_upset_win">Upset win</message>
+
+	<message id="clubrelations_admin_vis_both">Ticker + magazine</message>
+	<message id="clubrelations_admin_vis_ticker">Ticker only</message>
+	<message id="clubrelations_admin_vis_magazine">Magazine only</message>
+
+	<message id="clubrelations_admin_relation_deleted">Relation deleted.</message>
+	<message id="clubrelations_admin_fanclub_deleted">Fan club deleted.</message>
+	<message id="clubrelations_admin_relation_created">Relation created.</message>
+	<message id="clubrelations_admin_banner_saved">Banner template saved.</message>
+	<message id="clubrelations_admin_banner_deleted">Banner template deleted.</message>
+	<message id="clubrelations_admin_rules_saved">Reaction rules saved.</message>
+</messages>

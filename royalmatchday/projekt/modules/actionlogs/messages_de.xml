@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="activities_tab">Aktivität</message>
+	<message id="activities_none_available_for_user">Der Benutzer hat in letzter Zeit keine besonderen Aktivitäten durchgeführt.</message>
+	<message id="activitylog_box_title">Benutzeraktivitäten</message>
+	
+	<message id="activitylog_save-formation">%s hat eine Aufstellung abgegeben.</message>
+	<message id="activitylog_select-captain">%s hat einen neuen Kapitän gewählt.</message>
+	<message id="activitylog_extend-contract">%s hat einen Spielervertrag verlängert.</message>
+	<message id="activitylog_save-tickets">%s hat neue Eintrittspreise festgelegt.</message>
+	<message id="activitylog_sell-player">%s hat einen Spieler auf den Transfermarkt gesetzt.</message>
+	<message id="activitylog_transfer-bid">%s hat auf dem Transfermarkt auf einen Spieler geboten.</message>
+	<message id="activitylog_extend-stadium">%s hat den Ausbau seines Stadions in Auftrag gegeben.</message>
+	<message id="activitylog_start-stadium-expansion-modular">%s hat ein modulares Stadionprojekt gestartet.</message>
+	<message id="activitylog_upgrade-stadium">%s hat Wartungsarbeiten am Stadion durchführen lassen.</message>
+	<message id="activitylog_execute-training">%s hat seine Mannschaft trainiert.</message>
+	<message id="activitylog_book-camp">%s hat ein Trainingslager gebucht.</message>
+	<message id="activitylog_build-youthcamp">%s hat ein Jugendcamp gebaut.</message>
+	<message id="activitylog_hire-staff">%s hat einen Mitarbeiter eingestellt.</message>
+	<message id="activitylog_create-youthmatch-request">%s hat eine Spielanfrage für die Jugendmannschaft veröffentlicht.</message>
+	<message id="activitylog_sell-youthplayer">%s bietet einen Jugendspieler zum Verkauf an.</message>
+	<message id="activitylog_directtransfer-offer">%s hat ein Spielerkaufangebot eingereicht.</message>
+	<message id="activitylog_player-auction-bid">%s hat ein Gebot auf eine Spielerauktion abgegeben.</message>
+	<message id="activitylog_trigger-release-clause">%s hat die Ausstiegsklausel eines Spielers gezogen.</message>
+	<message id="activitylog_fanshop-order-production">%s hat eine Fanshop-Produktion bestellt.</message>
+	<message id="activitylog_fanshop-present-player">%s hat eine Spielerpräsentation im Fanshop gestartet.</message>
+	<message id="activitylog_fanshop-renew-collection">%s hat eine Fanshop-Kollektion erneuert.</message>
+	<message id="activitylog_fanshop-create-special-edition">%s hat eine Fanshop-Sonderedition gestartet.</message>
+	<message id="activitylog_start-language-course">%s hat einen Sprachkurs gestartet.</message>
+	<message id="activitylog_move-player-between-reserve">%s hat einen Spieler zwischen Profi- und Reserveteam verschoben.</message>
+	<message id="activitylog_report-absence">%s hat sich als abwesend gemeldet.</message>
+	<message id="activitylog_return-from-absence">%s ist wieder zurück.</message>
+</messages>

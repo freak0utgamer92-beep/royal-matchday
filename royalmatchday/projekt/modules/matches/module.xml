@@ -1,0 +1,613 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="leagues" version="1.0.0" />
+        <dependency module="referees" version="1.0.0" />
+    </dependencies>
+    
+    <admin>
+        <adminpage
+            id="match"
+            entity="match"
+            navcategory="season"
+            permissionrole="r_spiele" >
+
+            <entity dbtable="spiel As MatchTab" >
+
+                <overview
+                    delete="true"
+                    edit="true" >
+
+                    <column
+                        id="entity_match_datum"
+                        field="MatchTab.datum"
+                        type="timestamp"
+                        sort="true" />
+
+                    <column
+                        id="entity_match_home_verein"
+                        field="HomeTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_match_gast_verein"
+                        field="GuestTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_match_saison_id"
+                        field="SeasonTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_match_spieltag"
+                        field="MatchTab.spieltag"
+                        type="number"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_match_pokalname"
+                        field="MatchTab.pokalname"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_match_pokalrunde"
+                        field="MatchTab.pokalrunde"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_match_berechnet"
+                        field="MatchTab.berechnet"
+                        type="boolean"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_match_matchreportitems"
+                        field="1"
+                        type="number"
+                        converter="MatchReportLinkConverter"  />
+                    
+                    <join type="INNER" jointable="verein AS HomeTab" joincondition="HomeTab.id = MatchTab.home_verein" />
+                    <join type="INNER" jointable="verein AS GuestTab" joincondition="GuestTab.id = MatchTab.gast_verein" />
+                    <join type="LEFT" jointable="saison AS SeasonTab" joincondition="SeasonTab.id = MatchTab.saison_id" />
+                    <join type="LEFT" jointable="referee AS RefereeTab" joincondition="RefereeTab.id = MatchTab.referee_id" />
+                    <column
+                        id="entity_match_referee"
+                        field="RefereeTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                </overview>
+
+                <editform>
+
+                    <field id="datum" type="timestamp" required="true"  />
+
+                    <field id="spieltyp" type="select" selection="Ligaspiel,Pokalspiel,Freundschaft" required="true"  />
+                    
+                    <field id="saison_id" type="foreign_key" entity="season" jointable="saison" cascade="delete" labelcolumns="id,name" />
+                    
+                    <field id="spieltag" type="number" />
+                    
+                    <field id="pokalname" type="text" />
+                    
+                    <field id="pokalrunde" type="text" />
+                    
+                    <field id="pokalgruppe" type="text" />
+                    
+                    <field id="elfmeter" type="boolean" />
+                    
+                    <field id="home_verein" type="foreign_key" entity="club" jointable="verein" cascade="delete" labelcolumns="name" />
+                    
+                    <field id="gast_verein" type="foreign_key" entity="club" jointable="verein" cascade="delete" labelcolumns="name" />
+                    
+                    <field id="stadion_id" type="foreign_key" entity="stadium" jointable="stadion" labelcolumns="id,name" />
+                    
+                    <field id="referee_id" type="foreign_key" entity="referee" jointable="referee" labelcolumns="name" />
+                    
+                    <field id="berechnet" type="boolean" />
+                    
+                    <field id="home_tore" type="number" />
+                    
+                    <field id="gast_tore" type="number" />
+                    
+                    <field id="zuschauer" type="number" />
+                    
+                    <field id="soldout" type="boolean" />
+                    
+                    <field id="bericht" type="textarea" />
+                    
+                    <field id="blocked" type="boolean" />
+                </editform>
+            </entity>
+        </adminpage>
+        
+        <adminpage
+            id="matchtext"
+            entity="matchtext"
+            navcategory="season"
+            permissionrole="r_daten" >
+
+            <entity dbtable="spiel_text" >
+
+                <overview
+                    delete="true"
+                    edit="true" >
+
+                    <column
+                        id="entity_matchtext_aktion"
+                        field="aktion"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_matchtext_nachricht"
+                        field="nachricht"
+                        type="text"
+                        filter="true" />
+
+                    <column
+                        id="entity_matchtext_competition_type"
+                        field="competition_type"
+                        type="text"
+                        sort="true" />
+
+                    <column
+                        id="entity_matchtext_competition_phase"
+                        field="competition_phase"
+                        type="text"
+                        sort="true" />
+
+                    <column
+                        id="entity_matchtext_variant_group"
+                        field="variant_group"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+
+                    <column
+                        id="entity_matchtext_intensity"
+                        field="intensity"
+                        type="text"
+                        sort="true" />
+
+                </overview>
+
+                <editform>
+
+                    <field
+                        id="aktion"
+                        type="text"
+                        required="true"  />
+
+                    <field
+                        id="nachricht"
+                        type="textarea"
+                        required="true"  />
+
+                    <field
+                        id="competition_type"
+                        type="select"
+                        selection="all,friendly,league,cup,cl,el,national,wm,em"
+                        required="false" />
+
+                    <field
+                        id="competition_phase"
+                        type="select"
+                        selection="all,none,group,ko,quarter,semi,final"
+                        required="false" />
+
+                    <field
+                        id="context_hard"
+                        type="textarea"
+                        required="false" />
+
+                    <field
+                        id="context_soft"
+                        type="textarea"
+                        required="false" />
+
+                    <field
+                        id="variant_group"
+                        type="text"
+                        required="false" />
+
+                    <field
+                        id="length_type"
+                        type="select"
+                        selection="short,medium,long"
+                        required="false" />
+
+                    <field
+                        id="intensity"
+                        type="select"
+                        selection="normal,important,dramatic,exceptional"
+                        required="false" />
+
+                    <field
+                        id="selection_weight"
+                        type="number"
+                        required="false" />
+
+                    <field
+                        id="active"
+                        type="boolean"
+                        required="false" />
+                    
+                </editform>
+            </entity>
+        </adminpage>
+
+        <adminpage
+            id="liveticker-import"
+            permissionrole="r_daten"
+            navcategory="season"
+            filename="liveticker-import" />
+
+        <adminpage
+            id="liveticker-context-qa"
+            permissionrole="r_daten"
+            navcategory="season"
+            filename="liveticker-context-qa" />
+
+        <adminpage
+            id="matchticker-icons"
+            permissionrole="r_daten"
+            navcategory="season"
+            filename="matchticker-icons" />
+
+        <adminpage
+            id="matchpreviewtext"
+            entity="matchpreviewtext"
+            navcategory="season"
+            permissionrole="r_daten" >
+
+            <entity dbtable="match_preview_text" >
+
+                <overview
+                    delete="true"
+                    edit="true" >
+
+                    <column
+                        id="entity_matchpreviewtext_snippet_category"
+                        field="snippet_category"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+
+                    <column
+                        id="entity_matchpreviewtext_competition_type"
+                        field="competition_type"
+                        type="text"
+                        sort="true" />
+
+                    <column
+                        id="entity_matchpreviewtext_competition_phase"
+                        field="competition_phase"
+                        type="text"
+                        sort="true" />
+
+                    <column
+                        id="entity_matchpreviewtext_message_text"
+                        field="message_text"
+                        type="text"
+                        filter="true" />
+
+                    <column
+                        id="entity_matchpreviewtext_enabled"
+                        field="enabled"
+                        type="boolean"
+                        sort="true" />
+
+                </overview>
+
+                <editform>
+
+                    <field
+                        id="snippet_category"
+                        type="select"
+                        selection="general_long,favorite,form_positive,form_negative,manager_pressure,coach_change,tone_friendly,tone_cup,tone_cl,tone_el,tone_wm_em_group,tone_wm_em_ko,tone_final,story_competition,story_long_main,story_series_stats,playtype_favorite,playtype_even,playtype_upset,msit_pressure,msit_dismissal,msit_new_coach,msit_positive,msit_cross_fav_pressure,msit_story_combo_pressure"
+                        required="true" />
+
+                    <field
+                        id="competition_type"
+                        type="select"
+                        selection="all,friendly,league,cup,cl,el,national,wm,em"
+                        required="false" />
+
+                    <field
+                        id="competition_phase"
+                        type="select"
+                        selection="all,none,group,ko,quarter,semi,final"
+                        required="false" />
+
+                    <field
+                        id="message_text"
+                        type="textarea"
+                        required="true" />
+
+                    <field
+                        id="enabled"
+                        type="boolean"
+                        required="false" />
+
+                    <field
+                        id="sort_order"
+                        type="number"
+                        required="false" />
+
+                </editform>
+            </entity>
+        </adminpage>
+
+        <adminpage
+            id="competitionlogo"
+            entity="competitionlogo"
+            navcategory="season"
+            permissionrole="r_spiele" >
+
+            <entity dbtable="competition_logo AS CL" >
+                <overview delete="true" edit="true" >
+                    <column id="entity_competitionlogo_match_type" field="CL.match_type" type="text" sort="true" filter="true" />
+                    <column id="entity_competitionlogo_name" field="CL.name" type="text" sort="true" filter="true" />
+                    <column id="entity_competitionlogo_logo" field="CL.logo" type="text" />
+                </overview>
+
+                <editform>
+                    <field id="match_type" type="select" selection="cl,el,ecl,national,wm,em" required="true" />
+                    <field id="name" type="text" required="false" />
+                    <field id="logo" type="file" required="false" />
+                </editform>
+            </entity>
+        </adminpage>
+    </admin>
+    
+    <pages>
+        <page
+            id="match"
+            template="match-details"
+            model="MatchDetailsModel"
+            navitem="true"
+            navweight="0"
+            role="user,guest"
+            parentItem="results">
+            
+            <css file="match-scoreboard.v3.css"/>
+            <css file="match-center.css"/>
+            <css file="match-report-pitch.css"/>
+            <script file="match-report-pitch.js"/>
+            <script file="match-center.js?v=20260811sprint1"/>
+            <page
+	            id="match-live-changes"
+	            template="match_live_changes"
+	            model="MatchChangesModel"
+	            role="user">
+	            <script file="bootstrap-slider.js" />
+	            <script file="bootstrap-switch.js" />
+	            <script file="match-live-control.js?v=20260920-narrow-diamond-fix" />
+	            <script file="formation-picker.js?v=20260918-actions" />
+	            
+	            <css file="slider.css"/>
+	        	<css file="bootstrap-switch.css"/>
+	        	<css file="match-report-pitch.css"/>
+	        	<css file="match-live-control.css?v=20260916-live-behavior-v4-attack-focus"/>
+	        	<css file="formation-picker.css?v=20260918-footer"/>
+            </page>
+            
+            <script file="flot/jquery.flot.min.js" />
+            <script file="flot/jquery.flot.pie.min.js" />
+            <script file="charts.js" />
+        </page>
+        
+        <page
+            id="todaysmatches"
+            template="todaysmatches"
+            navitem="true"
+            navweight="4"
+            role="user,guest"
+            parentItem="leagues" />
+
+        <page
+            id="referees-directory"
+            template="referees-directory"
+            model="RefereesDirectoryModel"
+            navitem="true"
+            navweight="5"
+            role="user,guest"
+            parentItem="leagues" />
+        
+        <page
+            id="myschedule"
+            template="myschedule"
+            navitem="true"
+            navweight="4"
+            role="user"
+            parentItem="office"
+            model="MyScheduleModel">
+            <css file="schedule-hub.css?v=20260801c"/>
+        </page>
+    </pages> 
+    
+    <blocks>
+
+        <block
+            id="lastmatch"
+            template="lastmatch"
+            model="LastMatchModel"
+            includepages="none"
+            area="content_top"
+            weight="2"
+            role="user" />
+        
+        <block
+            id="livematch"
+            template="livematch"
+            model="LiveMatchBlockModel"
+            includepages="all"
+            area="sidebar"
+            weight="2"
+            role="user" />
+        
+        <block
+            id="home-livematches"
+            template="home_livematches"
+            model="HomeLiveMatchesModel"
+            includepages="home"
+            area="custom"
+            role="user,guest" />
+        
+        <block
+            id="match-result-players"
+            template="match_result_players"
+            model="MatchPlayersModel"
+            includepages="none"
+            area="custom"
+            role="user,guest,admin" />
+        
+        <block
+            id="match-statistics"
+            template="match_result_statistics"
+            model="MatchStatisticsModel"
+            includepages="none"
+            area="custom"
+            role="user,guest,admin" />
+        
+        <block
+            id="cups-list"
+            template="cups-list"
+            model="CupsListModel"
+            includepages="none"
+            area="custom"
+            role="user,guest" />
+        
+        <block
+            id="cup-results"
+            template="cup-results"
+            model="CupResultsModel"
+            includepages="none"
+            area="custom"
+            role="user,guest" />
+        
+        <block
+            id="todays-matches"
+            template="results-list"
+            model="TodaysMatchesModel"
+            includepages="todaysmatches"
+            area="content_top"
+            role="user,guest" />
+        
+        <block
+            id="myschedule-hub"
+            template="myschedule-hub-fragment"
+            model="MyScheduleModel"
+            includepages="none"
+            area="custom"
+            role="user" />
+        
+        <block
+            id="match-preview"
+            template="match_preview"
+            model="MatchPreviewModel"
+            includepages="match"
+            area="content_bottom"
+            role="user,guest"
+            weight="0" />
+        
+    </blocks>
+    
+  <actions>
+	<action id="save-live-formation" controller="SaveMatchChangesController" role="user">
+        <param id="tactics_v2" type="text" max="65535" />
+	    <param id="id" type="number" required="true" min="1" />
+	    
+		<param id="offensive" type="number" required="true" min="1" max="100" />
+		<param id="tactic_def" type="text" />
+		<param id="tactic_mid" type="text" />
+		<param id="tactic_att" type="text" />
+		<param id="press_def" type="number" min="0" max="2" />
+		<param id="press_mid" type="number" min="0" max="2" />
+		<param id="press_att" type="number" min="0" max="2" />
+		<param id="tempo" type="text" max="12" />
+		<param id="buildup_risk" type="text" max="12" />
+		<param id="defensive_width" type="text" max="12" />
+		<param id="attacking_width" type="text" max="12" />
+		<param id="attack_focus" type="text" max="12" />
+		<param id="freekickplayer" type="number" />
+		<param id="corner_left_player" type="number" />
+		<param id="corner_right_player" type="number" />
+		<param id="freekick_left_player" type="number" />
+		<param id="freekick_right_player" type="number" />
+		<param id="penalty_player" type="number" />
+		
+		<param id="player1" type="number" />
+		<param id="player2" type="number" />
+		<param id="player3" type="number" />
+		<param id="player4" type="number" />
+		<param id="player5" type="number" />
+		<param id="player6" type="number" />
+		<param id="player7" type="number" />
+		<param id="player8" type="number" />
+		<param id="player9" type="number" />
+		<param id="player10" type="number" />
+		<param id="player11" type="number" />
+
+		<param id="player1_pos" type="text" />
+		<param id="player2_pos" type="text"  />
+		<param id="player3_pos" type="text" />
+		<param id="player4_pos" type="text" />
+		<param id="player5_pos" type="text" />
+		<param id="player6_pos" type="text" />
+		<param id="player7_pos" type="text" />
+		<param id="player8_pos" type="text" />
+		<param id="player9_pos" type="text" />
+		<param id="player10_pos" type="text" />
+		<param id="player11_pos" type="text" />
+		
+		<param id="sub1_out" type="number" />
+		<param id="sub1_in" type="number" />
+		<param id="sub1_minute" type="number"/>
+		<param id="sub1_condition" type="text" />
+		<param id="sub1_position" type="text" />
+		
+		<param id="sub2_out" type="number" />
+		<param id="sub2_in" type="number" />
+		<param id="sub2_minute" type="number" />
+		<param id="sub2_condition" type="text" />
+		<param id="sub2_position" type="text" />
+		
+		<param id="sub3_out" type="number" />
+		<param id="sub3_in" type="number" />
+		<param id="sub3_minute" type="number" />
+		<param id="sub3_condition" type="text" />
+		<param id="sub3_position" type="text" />
+		
+		<param id="sub4_out" type="number" />
+		<param id="sub4_in" type="number" />
+		<param id="sub4_minute" type="number" />
+		<param id="sub4_condition" type="text" />
+		<param id="sub4_position" type="text" />
+		
+		<param id="sub5_out" type="number" />
+		<param id="sub5_in" type="number" />
+		<param id="sub5_minute" type="number" />
+		<param id="sub5_condition" type="text" />
+		<param id="sub5_position" type="text" />
+	</action>
+  </actions>
+    
+</module>

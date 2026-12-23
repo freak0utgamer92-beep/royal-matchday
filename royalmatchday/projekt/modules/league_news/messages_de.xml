@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+
+    <message id="league-news_navlabel">Liga- und Pokalnews</message>
+    <message id="league-news-details_navlabel">Liga-News Artikel</message>
+    <message id="league-news-edit_navlabel">Liga-News schreiben</message>
+    <message id="league_news_home_liga_title">Liga- und Pokalnews</message>
+    <message id="league_news_home_social_title">Social Feed</message>
+    <message id="league_news_home_club_title">Vereinsnews</message>
+    <message id="league_news_home_soon">Demnächst …</message>
+    <message id="league_news_home_time_suffix">Uhr</message>
+    <message id="league_news_list_title">Liga-News</message>
+    <message id="league_news_list_write">Neuen Beitrag</message>
+    <message id="league_news_list_empty">Noch keine Liga-News.</message>
+    <message id="league_news_select_league_intro">Bitte wähle zuerst eine Liga, deren offizielle News du lesen möchtest.</message>
+    <message id="league_news_select_league_placeholder">— Liga auswählen —</message>
+    <message id="league_news_meta_author">Ligaleiter: %s</message>
+    <message id="league_news_meta_competition">Wettbewerb: %s</message>
+    <message id="league_news_meta_phase">Spieltag / Phase: %s</message>
+    <message id="league_news_edit_title">Liga-News erstellen oder bearbeiten</message>
+    <message id="league_news_field_title">Titel</message>
+    <message id="league_news_field_league">Liga</message>
+    <message id="league_news_field_category">Kategorie</message>
+    <message id="league_news_field_phase">Spieltag / Phase (optional)</message>
+    <message id="league_news_field_phase_hint">z. B. „Spieltag 5 – Vorschau“ oder „Rückblick Spieltag 5“</message>
+    <message id="league_news_editor_add_text">+ Text</message>
+    <message id="league_news_editor_add_team">+ Verein</message>
+    <message id="league_news_editor_add_match">+ Spiel</message>
+    <message id="league_news_editor_add_list">+ Liste</message>
+    <message id="league_news_editor_add_div">+ Trenner</message>
+    <message id="league_news_editor_remove">Entfernen</message>
+    <message id="league_news_block_text">Textblock</message>
+    <message id="league_news_block_team_row">Vereinszeile</message>
+    <message id="league_news_block_match">Spiel-Highlight</message>
+    <message id="league_news_block_list">Liste</message>
+    <message id="league_news_block_divider">Trenner</message>
+    <message id="league_news_save">Speichern</message>
+    <message id="league_news_saved">Liga-News wurde gespeichert.</message>
+    <message id="league_news_deleted">Liga-News wurde gelöscht.</message>
+    <message id="league_news_delete">Löschen</message>
+    <message id="league_news_delete_confirm">Diesen Beitrag wirklich löschen?</message>
+    <message id="league_news_edit_action">Bearbeiten</message>
+    <message id="league_news_error_invalid_blocks">Inhalt konnte nicht gelesen werden. Bitte Seite neu laden und erneut versuchen.</message>
+    <message id="league_news_error_no_blocks">Bitte mindestens einen gültigen Inhaltsblock hinzufügen.</message>
+    <message id="league_news_cat_spieltag_vorschau">Spieltagsvorschau</message>
+    <message id="league_news_cat_spieltag_bericht">Spieltagsbericht</message>
+    <message id="league_news_cat_transfer_analyse">Transferanalyse</message>
+    <message id="league_news_cat_saison_analyse">Saisonanalyse</message>
+    <message id="league_news_cat_sonder">Sondermeldung</message>
+
+    <message id="league_news_standings_title">Tabelle</message>
+    <message id="league_news_standings_caption_preview">Zwischenstand vor dem %d. Spieltag (nur bereits ausgewertete Ligapartien).</message>
+    <message id="league_news_standings_caption_review">Zwischenstand nach dem %d. Spieltag.</message>
+    <message id="league_news_standings_col_rank">#</message>
+    <message id="league_news_standings_col_team">Verein</message>
+    <message id="league_news_standings_col_played">Sp</message>
+    <message id="league_news_standings_col_w">S</message>
+    <message id="league_news_standings_col_d">U</message>
+    <message id="league_news_standings_col_l">N</message>
+    <message id="league_news_standings_col_goals">Tore</message>
+    <message id="league_news_standings_col_diff">Diff</message>
+    <message id="league_news_standings_col_pts">Pkt</message>
+
+    <message id="league_news_cup_draw_followup_heading">Auslosung</message>
+    <message id="league_news_cup_draw_followup_intro">Im Anschluss an die abgeschlossene Runde wurde ausgelost: %s. Die folgenden Paarungen sind die neu angelegten Ansetzungen (noch ohne Spielergebnis).</message>
+
+</messages>

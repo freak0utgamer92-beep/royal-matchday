@@ -1,0 +1,12 @@
+<dialog class="rmd-search" id="rmdHeaderSearch" aria-labelledby="rmdSearchTitle" data-root="{{ env.getConfig('context_root') }}" data-user="{{ env.user.id }}">
+  <h2 id="rmdSearchTitle">Globale Suche</h2>
+  <div class="rmd-search-field">
+    <i class="icon-search" aria-hidden="true"></i>
+    <input id="rmdSearchInput" aria-label="Spielwelt durchsuchen" role="combobox" aria-controls="rmdSearchResults" aria-autocomplete="list" aria-expanded="false" type="search" maxlength="80" autocomplete="off" placeholder="Spieler, Verein, Wettbewerb, Manager …">
+    <button type="button" data-rmd-search-close aria-label="Suche schließen">Esc</button>
+  </div>
+  <p class="rmd-search-status" role="status" data-rmd-search-status></p>
+  <div id="rmdSearchResults" role="listbox" aria-label="Suchergebnisse"></div>
+  <div class="rmd-search-paging" hidden><button type="button" data-rmd-search-prev>Zurück</button><button type="button" data-rmd-search-next>Weitere Treffer</button></div>
+</dialog>
+<script defer src="{{ env.getConfig('context_root') }}/js/rmd-header-search.js?v=4"></script>

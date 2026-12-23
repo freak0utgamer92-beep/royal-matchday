@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_friendly_matches_enabled">Freundschaftsspiel-System aktivieren</message>
+	<message id="settings_label_friendly_match_min_lead_minutes">Freundschaftsspiele: Mindestvorlauf (Minuten)</message>
+	<message id="settings_label_friendly_match_request_expire_hours">Freundschaftsspiele: Anfrage läuft ab nach X Stunden</message>
+	<message id="settings_label_friendly_match_max_futuredays">Freundschaftsspiele: Max. Tage in der Zukunft</message>
+	<message id="settings_label_friendly_match_max_open_requests_per_team">Freundschaftsspiele: Max. offene Anfragen pro Team</message>
+	<message id="settings_label_friendly_match_competition_buffer_minutes">Freundschaftsspiele: Schutzabstand zu Pflichtspielen (Minuten davor/danach)</message>
+	<message id="friendly-tournaments-admin_navlabel">Freundschaftsspiel-Turniere</message>
+	<message id="friendlytournament_admin_create_success">Turnier wurde erstellt.</message>
+	<message id="friendlytournament_admin_toggle_success">Turnierstatus wurde aktualisiert.</message>
+	<message id="friendlytournament_admin_name">Name</message>
+	<message id="friendlytournament_admin_start">Start</message>
+	<message id="friendlytournament_admin_deadline">Anmeldeschluss</message>
+	<message id="friendlytournament_admin_active">Aktiv</message>
+	<message id="friendlytournament_admin_create">Turnier erstellen</message>
+	<message id="friendlytournament_admin_existing">Vorhandene Turniere</message>
+	<message id="friendlytournament_admin_participants">Teilnehmer</message>
+	<message id="friendlytournament_admin_participant_list">Teilnehmerliste</message>
+	<message id="friendlytournament_admin_err_name">Bitte einen Turniernamen angeben.</message>
+	<message id="friendlytournament_admin_err_datetime">Bitte gültige Zeitangaben setzen.</message>
+	<message id="friendlytournament_admin_err_deadline_before_start">Der Anmeldeschluss muss vor dem Start liegen.</message>
+
+	<message id="entity_friendlymatchblock">Freundschaftsspiel-Sperrzeiten</message>
+	<message id="entity_friendlymatchblock_active">Aktiv</message>
+	<message id="entity_friendlymatchblock_weekday">Wochentag (1=Mo ... 7=So, leer=alle)</message>
+	<message id="entity_friendlymatchblock_date_from">Datum von</message>
+	<message id="entity_friendlymatchblock_date_to">Datum bis</message>
+	<message id="entity_friendlymatchblock_time_from">Uhrzeit von (HH:MM)</message>
+	<message id="entity_friendlymatchblock_time_to">Uhrzeit bis (HH:MM)</message>
+	<message id="entity_friendlymatchblock_note">Notiz</message>
+	<message id="settings_label_friendly_ai_opponents_enabled">KI-Gegnerpool für Freundschaftsspiele aktivieren</message>
+	<message id="settings_label_friendly_ai_pool_size">Anzahl angebotener KI-Gegner</message>
+	<message id="settings_label_friendly_ai_include_hidden_leagues">KI-Vereine aus Hintergrundligen im Gegnerpool anzeigen</message>
+</messages>

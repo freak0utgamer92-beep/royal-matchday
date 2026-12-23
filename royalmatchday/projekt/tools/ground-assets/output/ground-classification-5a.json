@@ -1,0 +1,92 @@
+{
+  "schema": "blueprint-fm.ground-classification-proposal.v1",
+  "club": "FC Bayern München",
+  "status": "admin_review_draft",
+  "rules": {
+    "top_club_stadium_max_level": 6,
+    "level_is_gameplay_not_architecture": true,
+    "manual_test_levels_ignored": true,
+    "no_automatic_publish": true
+  },
+  "items": [
+    {
+      "object_id": "auto_stadium_osm_relation_18413487_0",
+      "name": "Allianz Arena",
+      "proposed_facility": "stadium",
+      "classification_basis": "known_object_id",
+      "confidence": "high_for_identity_only",
+      "level_proposal": 6,
+      "level_basis": "configured_top_club_stadium_rule",
+      "architecture_verified": false,
+      "georeferenced": false,
+      "publish_allowed": false,
+      "admin_approval_required": true,
+      "test_markers": [
+        {
+          "facility_selected": "Stadion",
+          "level_selected": 1,
+          "x": 45.08,
+          "y": 43.65,
+          "use_for_levels": false,
+          "use_for_geolocation": false
+        }
+      ],
+      "warnings": []
+    },
+    {
+      "object_id": "auto_stadium_osm_way_937020587_0",
+      "name": "Allianz Arena Gästeparkhaus",
+      "proposed_facility": "parking",
+      "classification_basis": "known_object_id",
+      "confidence": "high_for_identity_only",
+      "level_proposal": null,
+      "level_basis": "requires_admin_or_game_data",
+      "architecture_verified": false,
+      "georeferenced": false,
+      "publish_allowed": false,
+      "admin_approval_required": true,
+      "test_markers": [
+        {
+          "facility_selected": "Stadion",
+          "level_selected": 6,
+          "x": 79.56,
+          "y": 37.97,
+          "use_for_levels": false,
+          "use_for_geolocation": false
+        }
+      ],
+      "warnings": [
+        "Testmarkierung weicht vom erkannten Objekttyp ab; nicht automatisch übernehmen"
+      ]
+    },
+    {
+      "object_id": "auto_stadium_osm_relation_7115752_0",
+      "name": "Parkhaus der Allianz-Arena",
+      "proposed_facility": "parking",
+      "classification_basis": "known_object_id",
+      "confidence": "high_for_identity_only",
+      "level_proposal": null,
+      "level_basis": "requires_admin_or_game_data",
+      "architecture_verified": false,
+      "georeferenced": false,
+      "publish_allowed": false,
+      "admin_approval_required": true,
+      "test_markers": [
+        {
+          "facility_selected": "Parkhaus",
+          "level_selected": 6,
+          "x": 60.72,
+          "y": 61.39,
+          "use_for_levels": false,
+          "use_for_geolocation": false
+        }
+      ],
+      "warnings": []
+    }
+  ],
+  "counts": {
+    "objects": 3,
+    "marked_photos": 3,
+    "warnings": 1
+  }
+}

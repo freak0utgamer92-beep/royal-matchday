@@ -1,0 +1,75 @@
+{# CONMEBOL map with clickable flag pins. expects: env, i18n, countries, countryPoints, skin #}
+{% set available = countries|default([]) %}
+{% set pts = countryPoints|default({}) %}
+{% set pinCoords = {
+	'Kolumbien':[505,128],
+	'Venezuela':[545,130],
+	'Ecuador':[492,170],
+	'Peru':[505,230],
+	'Brasilien':[556,265],
+	'Bolivien':[528,295],
+	'Paraguay':[542,322],
+	'Chile':[495,355],
+	'Argentinien':[500,425],
+	'Uruguay':[532,418]
+} %}
+{% macro country_label(i18n, key) %}
+	{% if i18n.hasMessage("option_" ~ key) %}{{ i18n.getMessage("option_" ~ key) }}{% else %}{{ key }}{% endif %}
+{% endmacro %}
+{% import _self as m %}
+
+<svg class="scoutmap-svg scoutmap-conmebol" viewBox="0 0 980 520" role="img" aria-label="Südamerika Karte (Scouting)" xmlns="http://www.w3.org/2000/svg">
+	<rect x="0" y="0" width="980" height="520" rx="18" fill="#080808"/>
+	<image href="https://upload.wikimedia.org/wikipedia/commons/d/d8/South_America_political_map.png"
+		x="360" y="10" width="280" height="500" preserveAspectRatio="xMidYMid meet" />
+
+	{% set imgX = 360 %}
+	{% set imgY = 10 %}
+	{% set imgW = 280 %}
+	{% set imgH = 500 %}
+	{% set minX = 26.0 %}
+	{% set maxX = 35.5 %}
+	{% set minY = 58.0 %}
+	{% set maxY = 86.0 %}
+
+	{% for country in available %}
+		{% if pinCoords[country] is defined or pts[country] is defined %}
+			{% if pinCoords[country] is defined %}
+				{% set x = pinCoords[country][0] %}
+				{% set y = pinCoords[country][1] %}
+			{% else %}
+				{% set px = pts[country][0] %}
+				{% set py = pts[country][1] %}
+				{% set nx = (px - minX) / (maxX - minX) %}
+				{% set ny = (py - minY) / (maxY - minY) %}
+				{% set x = imgX + (nx * imgW) %}
+				{% set y = imgY + (ny * imgH) %}
+			{% endif %}
+			{% set flag = skin.getImage("flags/players/" ~ country ~ ".png") %}
+			{% set label = m.country_label(i18n, country)|trim %}
+			{% set abbr = label|slice(0,2)|upper %}
+			<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=' ~ country ~ '&duration=' ~ scoutDuration) }}"
+			   class="scoutmap-pinlink" aria-label="{{ label }}">
+				<g class="scoutmap-pin" transform="translate({{ x }}, {{ y }})">
+					<title>{{ label }}</title>
+					<circle class="scoutmap-pin-ring" cx="0" cy="0" r="13"/>
+					<circle class="scoutmap-pin-core" cx="0" cy="0" r="11"/>
+					{% if flag %}
+						<clipPath id="clip_conmebol_{{ country|replace({' ': '_'}) }}">
+							<circle cx="0" cy="0" r="9"/>
+						</clipPath>
+						<image href="{{ flag }}" x="-9" y="-9" width="18" height="18"
+							clip-path="url(#clip_conmebol_{{ country|replace({' ': '_'}) }})" />
+					{% else %}
+						<text x="0" y="4" class="scoutmap-pin-fallback">{{ abbr }}</text>
+					{% endif %}
+				</g>
+			</a>
+		{% endif %}
+	{% endfor %}
+
+	<g class="scoutmap-text">
+		<text x="24" y="42" class="scoutmap-sub">Klicke auf eine Länderflagge, um den Scout zu senden.</text>
+	</g>
+</svg>
+

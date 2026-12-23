@@ -1,0 +1,211 @@
+{% import "macros/messagebox.twig" as messagebox %}
+{% import "macros/paginator.twig" as pagination %}
+
+{% if matchday_cards|default(false) and matches is defined and matches|length > 0 %}
+	<style>
+	.ml-wrap { margin-top: 12px; }
+	.ml-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+	.ml-panel { border: 1px solid rgba(224, 160, 90, .28); background: rgba(24,6,6,.86); }
+	.ml-hero { padding: 12px 14px; margin-bottom: 10px; border: 1px solid rgba(255,140,60,.3); background: linear-gradient(180deg, rgba(96,14,14,.75), rgba(30,8,8,.9)); }
+	.ml-hero h3 { margin: 0; font-size: 42px; color: #ffdd9f; line-height: 1; }
+	.ml-hero .dates { color: #edc58a; margin-top: 2px; font-size: 17px; }
+	.ml-hero .hint { margin-top: 8px; color: #f3dbc1; font-size: 19px; }
+	.ml-story { margin-top: 10px; padding: 8px 10px; border-left: 3px solid rgba(255,180,100,.7); color: #f3d7af; background: rgba(255,160,70,.08); }
+	.ml-matchday-toggle { display: block; padding: 8px 10px; color: #f2d6ad; border-bottom: 1px solid rgba(224,160,90,.2); text-decoration: none; font-weight: 700; }
+	.ml-matchday-toggle .caret { margin-right: 8px; }
+	.ml-cards { padding: 10px; }
+	.ml-card { border: 1px solid rgba(255,160,90,.25); background: linear-gradient(180deg, rgba(77,14,14,.62), rgba(24,8,8,.9)); margin-bottom: 10px; }
+	.ml-card-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: 10px; }
+	.ml-team { display: flex; align-items: center; gap: 8px; min-width: 0; }
+	.ml-team.right { justify-content: flex-end; }
+	.ml-team img { width: 28px; height: 28px; object-fit: contain; }
+	.ml-team-name { color: #f7e0be; font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.ml-score { color: #ffd57e; font-size: 38px; font-weight: 900; line-height: 1; }
+	.ml-meta { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; border-top: 1px solid rgba(255,160,90,.2); padding: 8px 10px; }
+	.ml-tag { display: inline-block; border: 1px solid rgba(255,180,90,.4); color: #ffd68b; padding: 2px 8px; font-size: 12px; }
+	.ml-status { font-weight: 700; font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+	.ml-status.live { background: rgba(52,170,88,.24); color: #b4ffcb; }
+	.ml-status.finished { background: rgba(20,20,20,.45); color: #efefef; }
+	.ml-status.upcoming { background: rgba(195,145,70,.24); color: #ffdba8; }
+	.ml-meta a { color: #f6ddbc; }
+	.ml-stats { margin-left: auto; color: #d4b08d; font-size: 12px; }
+	.ml-side-title { margin: 0; padding: 10px; border-bottom: 1px solid rgba(224,160,90,.2); color: #f6d8ab; font-size: 18px; }
+	.ml-table-list { margin: 0; padding: 0; list-style: none; }
+	.ml-table-row { display: grid; grid-template-columns: 26px 24px 1fr auto 24px; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px dashed rgba(224,160,90,.17); color: #f4dfbf; }
+	.ml-table-row img { width: 22px; height: 22px; object-fit: contain; }
+	.ml-pos { color: #eac590; font-weight: 700; }
+	.ml-pts { color: #ffd37c; font-weight: 800; }
+	.ml-mov.up { color: #69df8c; }
+	.ml-mov.same { color: #bbbbbb; }
+	.ml-mov.down { color: #ef8888; }
+	@media (max-width: 1000px) { .ml-grid { grid-template-columns: 1fr; } }
+	</style>
+
+	<div class="ml-wrap">
+		<div class="ml-grid">
+			<div>
+				<div class="ml-hero">
+					<h3>🔥 SPIELTAG {{ matchday_hero.matchday|default(env.getRequestParameter('matchday')) }}</h3>
+					<div class="dates">{{ matchday_hero.date_label|default('') }}</div>
+					{% if matchday_hero.top_match|default('')|length %}
+						<div class="hint">Topspiel: {{ matchday_hero.top_match }}</div>
+					{% endif %}
+					<div class="ml-story">🧠 STORYLINE: {{ matchday_storyline|default('Spannung pur im aktuellen Spieltag.') }}</div>
+				</div>
+
+				<div class="ml-panel">
+					{% for day, dayMatches in matchday_groups|default({}) %}
+						<a class="ml-matchday-toggle" data-toggle="collapse" href="#ml-day-{{ day }}">
+							{% if not all_view and loop.first %}<span class="caret">▼</span>{% else %}<span class="caret">▶</span>{% endif %}
+							Spieltag {{ day }}
+						</a>
+						<div id="ml-day-{{ day }}" class="collapse{% if not all_view and loop.first %} in{% endif %}">
+							<div class="ml-cards">
+								{% for match in dayMatches %}
+									{% set detailsId = match.id|default(match.match_id|default(0)) %}
+									<div class="ml-card">
+										<div class="ml-card-row">
+											<div class="ml-team">
+												{% if match.home_team_picture|length %}
+													<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.home_team_picture }}" alt="">
+												{% endif %}
+											</div>
+											<div class="ml-score">
+												{% if match.simulated == 1 or match.minutes > 0 %}
+													{{ match.home_goals }} : {{ match.guest_goals }}
+													{% if match.match_decision_type|default(match.decision_type|default('')) == 'penalties' %}<small>n. E. ({{ match.match_penalty_goals_home|default(match.home_penalty_goals|default(0)) }}:{{ match.match_penalty_goals_guest|default(match.gast_penalty_goals|default(0)) }})</small>{% elseif match.match_decision_type|default(match.decision_type|default('')) == 'extra_time' %}<small>n. V.</small>{% endif %}
+												{% else %}
+													- : -
+												{% endif %}
+											</div>
+											<div class="ml-team right">
+												{% if match.guest_team_picture|length %}
+													<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.guest_team_picture }}" alt="">
+												{% endif %}
+											</div>
+										</div>
+										<div class="ml-meta">
+											<span class="ml-status {{ match.status }}">{{ match.status_label }}</span>
+											{% if match.tag|length %}<span class="ml-tag">⚡ {{ match.tag }}</span>{% endif %}
+											{% if detailsId > 0 %}
+												<a href="{{ env.getInternalUrl("match", "id=" ~ detailsId) }}">📊 Spielbericht</a>
+											{% else %}
+												<span class="muted">Spielbericht nicht verfügbar</span>
+											{% endif %}
+											{% if match.simulated == 1 or match.minutes > 0 %}
+												<span class="ml-stats">Ballbesitz: {{ match.mini_poss_home }}% - {{ match.mini_poss_guest }}% · Chancen: {{ match.mini_chances_home }} - {{ match.mini_chances_guest }}</span>
+											{% endif %}
+										</div>
+									</div>
+								{% endfor %}
+							</div>
+						</div>
+					{% endfor %}
+				</div>
+			</div>
+
+			<div class="ml-panel">
+				<h4 class="ml-side-title">{% if live_table_is_live %}🟢 LIVE-TABELLE{% else %}TABELLE{% endif %}</h4>
+				<ul class="ml-table-list">
+					{% for row in live_table_rows|default([]) %}
+						<li class="ml-table-row">
+							<span class="ml-pos">{{ row.position }}</span>
+							{% if row.logo|length %}
+								<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ row.logo }}" alt="">
+							{% else %}
+								<span></span>
+							{% endif %}
+							<span>{{ row.name }}</span>
+							<span class="ml-pts">{{ row.points }}</span>
+							<span class="ml-mov {{ row.movement }}">
+								{% if row.movement == 'up' %}▲{% elseif row.movement == 'down' %}▼{% else %}—{% endif %}
+							</span>
+						</li>
+					{% else %}
+						<li class="ml-table-row"><span>-</span><span></span><span>Keine Tabellendaten</span><span>0</span><span class="ml-mov same">—</span></li>
+					{% endfor %}
+				</ul>
+			</div>
+		</div>
+	</div>
+{% elseif matches is defined and matches|length > 0 %}
+	
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>{{ i18n.getMessage("entity_match_datum") }}</th>
+				<th>{{ i18n.getMessage("entity_match_home_verein") }}</th>
+				<th>{{ i18n.getMessage("entity_match_gast_verein") }}</th>
+				<th>{{ i18n.getMessage("match_result") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for match in matches %}
+			{% set detailsId = match.id|default(match.match_id|default(0)) %}
+			<tr>
+				<td>
+					{% if match.type == "Ligaspiel" %}
+						<i class="icon-shield wstooltip" title="{{ i18n.getMessage("option_Ligaspiel") }}"></i>
+					{% elseif match.type == "Freundschaft" %}
+						<i class="icon-smile wstooltip" title="{{ i18n.getMessage("option_Freundschaft") }}"></i>
+					{% else %}
+						<i class="icon-trophy wstooltip" title="{{ i18n.getMessage("option_Pokalspiel") }} ({{ match.cup_name }}, {{ match.cup_round }})"></i>
+					{% endif %}
+					{{ env.getFormattedDatetime(match.date, i18n) }}
+				</td>
+				<td>
+					{% if match.home_team_picture|length %}
+						<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.home_team_picture }}" style="max-width: 20px"/>
+					{% endif %}
+					<a href="{{ env.getInternalUrl("team", "id=" ~ match.home_id) }}">{{ match.home_team }}</a>
+					{% if match.home_noformation %}
+						<i class="icon-bolt wstooltip" title="{{ i18n.getMessage("match_details_noformation", match.home_team) }}"></i>
+					{% endif %}
+					{% if match.home_user_id > 0 %}
+						<br>
+						{% if match.home_user_picture|length > 0 %}
+							<a href="{{ env.getInternalUrl("user", "id=" ~ match.home_user_id) }}"><img src="{{ match.home_user_picture }}" style="width: 20px; height: 20px"/></a>
+						{% endif %}
+						<small><a href="{{ env.getInternalUrl("user", "id=" ~ match.home_user_id) }}">{{ match.home_user_nick }}</a></small>
+					{% endif %}
+				</td>
+				<td>
+					{% if match.guest_team_picture|length %}
+						<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.guest_team_picture }}" style="max-width: 20px"/>
+					{% endif %}
+					<a href="{{ env.getInternalUrl("team", "id=" ~ match.guest_id) }}">{{ match.guest_team }}</a>
+					{% if match.guest_noformation %}
+						<i class="icon-bolt wstooltip" title="{{ i18n.getMessage("match_details_noformation", match.guest_team) }}"></i>
+					{% endif %}
+					{% if match.guest_user_id > 0 %}
+						<br>
+						{% if match.guest_user_picture|length > 0 %}
+							<a href="{{ env.getInternalUrl("user", "id=" ~ match.guest_user_id) }}"><img src="{{ match.guest_user_picture }}" style="width: 20px; height: 20px"/></a>
+						{% endif %}
+						<small><a href="{{ env.getInternalUrl("user", "id=" ~ match.guest_user_id) }}">{{ match.guest_user_nick }}</a></small>
+					{% endif %}
+				</td>
+				<td>
+				{% if detailsId > 0 %}<a href="{{ env.getInternalUrl("match", "id=" ~ detailsId) }}" title="{{ i18n.getMessage("match_navlabel") }}">{% endif %}
+				{% if match.simulated == 1 %}
+					{{ match.home_goals }} - {{ match.guest_goals }}
+					{% if match.match_decision_type|default(match.decision_type|default('')) == 'penalties' %}<small>n. E. ({{ match.match_penalty_goals_home|default(match.home_penalty_goals|default(0)) }}:{{ match.match_penalty_goals_guest|default(match.gast_penalty_goals|default(0)) }})</small>{% elseif match.match_decision_type|default(match.decision_type|default('')) == 'extra_time' %}<small>n. V.</small>{% endif %}
+				{% elseif match.minutes > 0  %}
+				<i class="icon-fire" title="{{ i18n.getMessage("match_live_label") }}"></i> {{ match.home_goals }} - {{ match.guest_goals }}
+				{% else %}
+					{{ i18n.getMessage("match_navlabel") }}
+				{% endif %}
+				{% if detailsId > 0 %}</a>{% endif %}
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	
+	{% if paginator is defined and paginator is not null %}
+		{{ pagination.paginator(paginator) }}
+	{% endif %}
+	
+{% else %}
+	{{ messagebox.box(i18n.getMessage("results_no_matches_found"), "", "info") }}
+{% endif %}

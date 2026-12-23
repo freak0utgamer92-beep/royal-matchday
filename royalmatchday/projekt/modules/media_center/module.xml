@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.4.0">
+ <dependencies><dependency module="social_feed" version="1.0.0"/><dependency module="clubs" version="1.0.0"/></dependencies>
+ <settings>
+  <setting id="media_center_enabled" category="frontend" type="boolean" default="1"/>
+  <setting id="media_center_generation_interval_minutes" category="frontend" type="number" default="120"/>
+  <setting id="media_center_articles_per_page" category="frontend" type="number" default="40"/>
+  <setting id="media_center_rumors_enabled" category="frontend" type="boolean" default="1"/>
+  <setting id="media_center_interviews_enabled" category="frontend" type="boolean" default="1"/>
+  <setting id="media_center_columns_enabled" category="frontend" type="boolean" default="1"/>
+  <setting id="media_center_analyses_enabled" category="frontend" type="boolean" default="1"/>
+  <setting id="media_center_transfer_fit_min" category="frontend" type="number" default="52"/>
+  <setting id="media_center_max_parallel_transfer_stories" category="frontend" type="number" default="24"/>
+ </settings>
+ <admin>
+  <adminpage id="royal-media-admin" navcategory="website" permissionrole="r_admin" filename="royal-media-admin"/>
+  <adminpage id="media-newsrooms" entity="media-newsroom" navcategory="website" permissionrole="r_admin"><entity dbtable="media_newsroom AS M"><overview delete="true" edit="true"><column id="entity_media_newsroom_name" field="M.name" type="text" sort="true" filter="true"/><column id="entity_media_newsroom_specialization" field="M.specialization" type="text"/><column id="entity_media_newsroom_credibility" field="M.credibility" type="number" sort="true"/><column id="entity_media_newsroom_enabled" field="M.enabled" type="boolean"/></overview><editform><field id="name" type="text" required="true"/><field id="short_code" type="text" required="true"/><field id="description" type="textarea" required="true"/><field id="founded_year" type="number" required="true"/><field id="credibility" type="number" required="true"/><field id="awareness" type="number" required="true"/><field id="style" type="select" selection="serious,neutral,short,analysis,statistics,speculative,emotional" required="true"/><field id="specialization" type="text" required="true"/><field id="rumor_frequency" type="number" required="true"/><field id="exclusive_rate" type="number" required="true"/><field id="error_rate" type="number" required="true"/><field id="color" type="text" required="true"/><field id="logo" type="file" required="false"/><field id="subscribers" type="number" required="true"/><field id="enabled" type="boolean" required="false"/></editform></entity></adminpage>
+  <adminpage id="media-journalists" entity="media-journalist" navcategory="website" permissionrole="r_admin"><entity dbtable="media_journalist AS J"><overview delete="true" edit="true"><column id="entity_media_journalist_name" field="J.name" type="text" sort="true" filter="true"/><column id="entity_media_journalist_specialization" field="J.specialization" type="text"/><column id="entity_media_journalist_credibility" field="J.credibility" type="number"/><column id="entity_media_journalist_enabled" field="J.enabled" type="boolean"/></overview><editform><field id="newsroom_id" type="foreign_key" jointable="media_newsroom" labelcolumns="name" required="true"/><field id="name" type="text" required="true"/><field id="age" type="number" required="true"/><field id="picture" type="file" required="false"/><field id="experience" type="number" required="true"/><field id="credibility" type="number" required="true"/><field id="awareness" type="number" required="true"/><field id="specialization" type="text" required="true"/><field id="writing_style" type="select" selection="serious,neutral,short,analysis,statistics,speculative,emotional" required="true"/><field id="is_columnist" type="boolean" required="false"/><field id="data_focus" type="number" required="true"/><field id="speculation_tendency" type="number" required="true"/><field id="enabled" type="boolean" required="false"/></editform></entity></adminpage>
+  <adminpage id="media-articles" entity="media-article" navcategory="website" permissionrole="r_admin"><entity dbtable="media_article AS A"><overview delete="true" edit="true"><column id="entity_media_article_title" field="A.title" type="text" sort="true" filter="true"/><column id="entity_media_article_category" field="A.category" type="text" filter="true"/><column id="entity_media_article_type" field="A.article_type" type="text"/><column id="entity_media_article_news_score" field="A.news_score" type="number" sort="true"/><column id="entity_media_article_published" field="A.published_at" type="timestamp" sort="true"/><column id="entity_media_article_status" field="A.status" type="text"/></overview><editform><field id="newsroom_id" type="foreign_key" jointable="media_newsroom" labelcolumns="name" required="true"/><field id="journalist_id" type="foreign_key" jointable="media_journalist" labelcolumns="name" required="true"/><field id="category" type="select" selection="transfer,youth,matches,tactics,analysis,finance,trainer,interview" required="true"/><field id="article_type" type="select" selection="article,rumor,transfer,analysis,interview,column" required="true"/><field id="truth_status" type="select" selection="confirmed,likely,unclear,unlikely,denied" required="true"/><field id="probability" type="number" required="true"/><field id="news_score" type="number" required="true"/><field id="story_depth" type="select" selection="flash,standard,top,feature" required="true"/><field id="source_status" type="select" selection="media_speculation,editorial_assessment,reported_contact,verified_event,official,verified_data" required="true"/><field id="title" type="text" required="true"/><field id="subtitle" type="textarea" required="true"/><field id="body" type="textarea" required="true"/><field id="image" type="file" required="false"/><field id="read_minutes" type="number" required="true"/><field id="published_at" type="timestamp" required="true"/><field id="scheduled_at" type="timestamp" required="false"/><field id="exclusive" type="boolean" required="false"/><field id="status" type="select" selection="draft,scheduled,published,archived" required="true"/></editform></entity></adminpage>
+ </admin>
+ <actions>
+  <action id="royal-media-bookmark" controller="RoyalMediaBookmarkController" role="user"><param id="post_id" type="number" required="true" min="1" max="2000000000"/></action>
+  <action id="save-media-preferences" controller="SaveMediaPreferencesController" role="user" log="true">
+   <param id="scope_mode" type="text" required="true"/>
+   <param id="include_own_club" type="boolean" required="false"/>
+   <param id="include_own_league" type="boolean" required="false"/>
+   <param id="include_rivals" type="boolean" required="false"/>
+   <param id="include_watchlist" type="boolean" required="false"/>
+   <param id="include_global" type="boolean" required="false"/>
+   <param id="countries_csv" type="text" required="false"/>
+   <param id="league_ids_csv" type="text" required="false"/>
+   <param id="categories_csv" type="text" required="false"/>
+  </action>
+  <action id="media-interview" controller="MediaInterviewController" role="user" log="true">
+   <param id="operation" type="text" required="true" min="3" max="32"/>
+   <param id="interview_id" type="number" required="false" min="1" max="2000000000"/>
+   <param id="league_id" type="number" required="false" min="1" max="2000000000"/>
+   <param id="club_id" type="number" required="false" min="1" max="2000000000"/>
+   <param id="topic" type="text" required="false" max="220"/>
+   <param id="occasion" type="text" required="false" max="40"/>
+   <param id="personal_message" type="text" required="false" max="3000"/>
+   <param id="questions_json" type="text" required="false" max="20000"/>
+   <param id="answers_json" type="text" required="false" max="160000"/>
+   <param id="reject_reason" type="text" required="false" max="500"/>
+   <param id="publication_title" type="text" required="false" max="220"/>
+   <param id="publication_intro" type="text" required="false" max="3000"/>
+   <param id="title_image" type="text" required="false" max="255"/>
+   <param id="included_question_ids" type="text" required="false" max="500"/>
+  </action>
+ </actions>
+ <pages><page id="media-center" model="MediaCenterModel" template="media-center" navitem="true" navweight="7" role="guest,user" /></pages>
+</module>

@@ -1,0 +1,128 @@
+<section class="award-news">
+    <header class="award-news__header">
+        <div>
+            <div class="award-news__kicker">{{ award_bundle.kicker }}</div>
+            <h1>{{ award_bundle.title }}</h1>
+            <p>{{ award_bundle.intro }}</p>
+        </div>
+        <div class="award-news__count"><span>🏆</span><strong>{{ award_bundle.award_count }}</strong> Auszeichnungen</div>
+    </header>
+
+    <div class="award-news__layout">
+        <main>
+            {% if award_bundle.hero %}
+                <article class="award-news__hero">
+                    <div class="award-news__hero-logo">
+                        {% if award_bundle.hero.team_logo %}
+                            <img src="{{ award_bundle.hero.team_logo }}" alt="{{ award_bundle.hero.winner }}">
+                        {% elseif award_bundle.hero.icon %}
+                            <img src="{{ award_bundle.hero.icon }}" alt="{{ award_bundle.hero.award }}">
+                        {% else %}
+                            <span>🏆</span>
+                        {% endif %}
+                    </div>
+                    <div class="award-news__hero-copy">
+                        <span>{{ award_bundle.hero.award }}</span>
+                        <h2>
+                            {% if award_bundle.hero.player_id %}<a href="{{ env.getInternalUrl('player', 'id=' ~ award_bundle.hero.player_id) }}">{{ award_bundle.hero.winner }}</a>
+                            {% elseif award_bundle.hero.team_id %}<a href="{{ env.getInternalUrl('team', 'id=' ~ award_bundle.hero.team_id) }}">{{ award_bundle.hero.winner }}</a>
+                            {% else %}{{ award_bundle.hero.winner }}{% endif %}
+                        </h2>
+                        <p>{{ award_bundle.league_name }} · {{ award_bundle.season_name }}</p>
+                        {% if award_bundle.hero.stat %}<strong>{{ award_bundle.hero.stat }}</strong>{% endif %}
+                    </div>
+                    <div class="award-news__hero-trophy">
+                        {% if award_bundle.hero.icon %}<img src="{{ award_bundle.hero.icon }}" alt="{{ award_bundle.hero.award }}">{% else %}<span>🏆</span>{% endif %}
+                    </div>
+                </article>
+            {% endif %}
+
+            <h2 class="award-news__section-title">Auszeichnungen der Saison</h2>
+            <div class="award-news__grid">
+                {% for award in award_bundle.awards %}
+                    <article class="award-news__card">
+                        <div class="award-news__card-icon">
+                            {% if award.icon %}<img src="{{ award.icon }}" alt="{{ award.award }}">{% else %}<span>🏆</span>{% endif %}
+                        </div>
+                        <div class="award-news__card-copy">
+                            <span>{{ award.award }}</span>
+                            <h3>
+                                {% if award.player_id %}<a href="{{ env.getInternalUrl('player', 'id=' ~ award.player_id) }}">{{ award.winner }}</a>
+                                {% elseif award.team_id %}<a href="{{ env.getInternalUrl('team', 'id=' ~ award.team_id) }}">{{ award.winner }}</a>
+                                {% else %}{{ award.winner }}{% endif %}
+                            </h3>
+                            {% if award.team %}<p>{% if award.team_id %}<a href="{{ env.getInternalUrl('team', 'id=' ~ award.team_id) }}">{{ award.team }}</a>{% else %}{{ award.team }}{% endif %}</p>{% endif %}
+                            {% if award.stat %}<strong>{{ award.stat }}</strong>{% endif %}
+                        </div>
+                        {% if award.picture %}
+                            <img class="award-news__portrait" src="{{ award.picture }}" alt="{{ award.winner }}">
+                        {% elseif award.team_logo %}
+                            <img class="award-news__portrait award-news__portrait--logo" src="{{ award.team_logo }}" alt="{{ award.team }}">
+                        {% endif %}
+                    </article>
+                {% else %}
+                    <div class="award-news__empty">Für diese Zusammenfassung sind noch keine weiteren Auszeichnungen gespeichert.</div>
+                {% endfor %}
+            </div>
+
+            <a class="award-news__hof-link" href="{{ env.getInternalUrl('halloffame', award_bundle.halloffame_query) }}">
+                <span>🏆</span>
+                <span><strong>Alle Auszeichnungen dauerhaft ansehen</strong><small>Zur Hall of Fame</small></span>
+                <b>›</b>
+            </a>
+        </main>
+
+        <aside class="award-news__aside">
+            <section>
+                <h3>Vorherige Saison</h3>
+                <p class="award-news__aside-context">{{ award_bundle.league_name }}</p>
+                <div class="award-news__aside-placeholder">
+                    <span>🏆</span>
+                    <div><strong>Historischer Vergleich</strong><small>Frühere Gewinner werden saisonweise in der Hall of Fame geführt.</small></div>
+                </div>
+            </section>
+            <section>
+                <h3>Rekordhalter</h3>
+                {% for award in award_bundle.awards|slice(0, 4) %}
+                    {% set record_image = award.picture|default('') %}
+                    {% if not record_image %}{% set record_image = award.team_logo|default('') %}{% endif %}
+                    <div class="award-news__record">
+                        <span class="award-news__record-rank">{{ loop.index }}</span>
+                        {% if record_image %}
+                            {% if award.player_id %}<a class="award-news__record-avatar{% if not award.picture %} award-news__record-avatar--logo{% endif %}" href="{{ env.getInternalUrl('player', 'id=' ~ award.player_id) }}">
+                            {% elseif award.team_id %}<a class="award-news__record-avatar award-news__record-avatar--logo" href="{{ env.getInternalUrl('team', 'id=' ~ award.team_id) }}">
+                            {% else %}<span class="award-news__record-avatar{% if not award.picture %} award-news__record-avatar--logo{% endif %}">{% endif %}
+                                <img src="{{ record_image }}" alt="{{ award.winner }}">
+                            {% if award.player_id or award.team_id %}</a>{% else %}</span>{% endif %}
+                        {% else %}
+                            <span class="award-news__record-avatar award-news__record-avatar--empty">★</span>
+                        {% endif %}
+                        <div><strong>{% if award.player_id %}<a href="{{ env.getInternalUrl('player', 'id=' ~ award.player_id) }}">{{ award.winner }}</a>{% elseif award.team_id %}<a href="{{ env.getInternalUrl('team', 'id=' ~ award.team_id) }}">{{ award.winner }}</a>{% else %}{{ award.winner }}{% endif %}</strong><small>{{ award.award }}</small></div>
+                        {% if award.stat %}<b>{{ award.stat }}</b>{% endif %}
+                    </div>
+                {% endfor %}
+            </section>
+            <section>
+                <h3>Historie</h3>
+                <p>Alle abgeschlossenen Saisons, Wettbewerbe und Gewinner an einem Ort.</p>
+                <a href="{{ env.getInternalUrl('halloffame', award_bundle.halloffame_query) }}">Komplette Historie ansehen ›</a>
+            </section>
+        </aside>
+    </div>
+</section>
+
+<style>
+.award-news{--gold:#e4bb50;--line:rgba(228,187,80,.48);color:#f4efe5;padding:18px;background:linear-gradient(135deg,rgba(3,8,14,.91),rgba(10,14,19,.80)),radial-gradient(circle at 40% 20%,rgba(228,187,80,.14),transparent 38%);border:1px solid var(--line);border-radius:5px;box-shadow:0 16px 50px rgba(0,0,0,.42)}
+.award-news__header{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:14px 4px 24px;border-bottom:1px solid var(--line)}
+.award-news__kicker,.award-news__section-title,.award-news__aside h3,.award-news__card-copy>span,.award-news__hero-copy>span{color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.award-news__header h1{font-size:clamp(30px,3vw,54px);line-height:1.05;margin:7px 0 12px}.award-news__header p{max-width:900px;margin:0;color:#d7d7d7;font-size:18px}.award-news__count{white-space:nowrap;border-left:1px solid var(--line);padding:12px 18px;font-size:18px}.award-news__count strong{color:var(--gold);font-size:28px;margin:0 7px}
+.award-news__layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;margin-top:22px}.award-news__hero{position:relative;min-height:205px;display:flex;align-items:center;gap:28px;overflow:hidden;padding:24px 36px;border:1px solid var(--line);background:linear-gradient(105deg,rgba(9,15,21,.96),rgba(48,35,10,.78));box-shadow:inset 0 0 55px rgba(228,187,80,.06)}
+.award-news__hero-logo{width:145px;height:145px;display:grid;place-items:center;flex:0 0 auto}.award-news__hero-logo img{max-width:100%;max-height:100%;object-fit:contain}.award-news__hero-logo span{font-size:92px}.award-news__hero-copy h2{font-size:38px;margin:7px 0}.award-news__hero-copy h2 a,.award-news__card-copy h3 a,.award-news__card-copy p a,.award-news__record a{color:inherit!important;text-decoration:none!important}.award-news__hero-copy h2 a:hover,.award-news__card-copy h3 a:hover,.award-news__card-copy p a:hover,.award-news__record strong a:hover{color:var(--gold)!important;text-decoration:underline!important}.award-news__hero-copy p{font-size:18px;color:#d6d6d6}.award-news__hero-copy strong{display:inline-block;margin-top:10px;padding:8px 14px;color:var(--gold);border:1px solid var(--line);border-radius:5px}.award-news__hero-trophy{position:absolute;right:35px;width:150px;height:165px;display:grid;place-items:center;filter:drop-shadow(0 0 18px var(--gold))}.award-news__hero-trophy img{max-width:100%;max-height:100%;object-fit:contain;opacity:.46}.award-news__hero-trophy span{font-size:150px;opacity:.13}
+.award-news__section-title{font-size:22px;margin:28px 0 13px}.award-news__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.award-news__card{position:relative;min-height:148px;display:grid;grid-template-columns:74px minmax(0,1fr);align-items:center;gap:14px;overflow:hidden;padding:15px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(5,11,17,.95),rgba(18,20,21,.84));transition:.18s ease}.award-news__card:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 24px rgba(228,187,80,.12)}
+.award-news__card-icon{width:68px;height:88px;display:grid;place-items:center}.award-news__card-icon img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 0 8px rgba(228,187,80,.2))}.award-news__card-icon span{font-size:48px}.award-news__card-copy{position:relative;z-index:2}.award-news__card-copy>span{font-size:12px}.award-news__card-copy h3{font-size:20px;margin:7px 0 2px;max-width:210px}.award-news__card-copy p{font-size:13px;color:#b8c1cd;margin:0}.award-news__card-copy strong{display:inline-block;margin-top:11px;color:var(--gold);font-size:12px;border:1px solid var(--line);padding:5px 8px;border-radius:4px}.award-news__portrait{position:absolute;right:-5px;bottom:0;width:105px;height:130px;object-fit:cover;object-position:top;opacity:.45;mask-image:linear-gradient(to bottom,#000 70%,transparent)}.award-news__portrait--logo{object-fit:contain;padding:15px;opacity:.28}.award-news__empty{grid-column:1/-1;padding:25px;border:1px solid var(--line);color:#b8c1cd}
+.award-news__hof-link{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 18px;color:#f5e2a7!important;text-decoration:none!important;border:1px solid var(--line);background:rgba(7,14,20,.86)}.award-news__hof-link>span:first-child{font-size:28px}.award-news__hof-link span:nth-child(2){display:flex;flex-direction:column}.award-news__hof-link small{color:#aeb8c6}.award-news__hof-link b{font-size:30px;margin-left:auto;color:var(--gold)}
+.award-news__aside{display:flex;flex-direction:column;gap:14px}.award-news__aside section{padding:18px;border:1px solid var(--line);background:rgba(4,12,20,.91)}.award-news__aside h3{margin:0 0 6px;font-size:16px}.award-news__aside p{color:#b8c1cd}.award-news__aside a{color:var(--gold)!important;text-decoration:none!important}.award-news__aside-context{margin:0 0 14px;color:var(--gold)!important}.award-news__aside-placeholder,.award-news__record{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid rgba(228,187,80,.22)}.award-news__aside-placeholder>span{font-size:32px}.award-news__aside-placeholder div,.award-news__record div{display:flex;flex-direction:column;min-width:0}.award-news__aside small,.award-news__record small{color:#9ca9ba}.award-news__record-rank{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;color:var(--gold);border:1px solid var(--line);border-radius:50%}.award-news__record-avatar{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;overflow:hidden;border:1px solid rgba(228,187,80,.45);border-radius:50%;background:#10151b}.award-news__record-avatar img{width:100%;height:100%;object-fit:cover;object-position:top}.award-news__record-avatar--logo img{object-fit:contain;padding:4px;box-sizing:border-box}.award-news__record-avatar--empty{color:var(--gold);font-size:20px}.award-news__record b{margin-left:auto;color:var(--gold);font-size:11px;text-align:right;max-width:92px}
+@media(max-width:1350px){.award-news__grid{grid-template-columns:repeat(2,minmax(0,1fr))}.award-news__layout{grid-template-columns:minmax(0,1fr) 285px}}
+@media(max-width:980px){.award-news__layout{grid-template-columns:1fr}.award-news__aside{display:grid;grid-template-columns:repeat(3,1fr)}.award-news__header{align-items:flex-start;flex-direction:column}.award-news__count{border-left:0;padding-left:0}}
+@media(max-width:720px){.award-news{padding:10px}.award-news__grid,.award-news__aside{grid-template-columns:1fr}.award-news__hero{padding:18px;gap:14px}.award-news__hero-logo{width:82px;height:82px}.award-news__hero-copy h2{font-size:25px}.award-news__hero-trophy{display:none}}
+</style>

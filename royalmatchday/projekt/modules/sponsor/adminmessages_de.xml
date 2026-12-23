@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_sponsor_matches">Sponsorvertrag Spieltage</message>
+	<message id="settings_label_sponsor_matches_help">Vertragsdauer in Spieltagen für neu abgeschlossene Sponsorenverträge.</message>
+
+	<message id="settings_label_sponsor_earliest_matchday">Sponsorenangebote: Frühester Spieltag</message>
+	<message id="settings_label_sponsor_earliest_matchday_help">Erst ab diesem Spieltag können die Manager einen Sponsor auswählen.</message>
+	<message id="settings_label_sponsor_slot_main">Slots Hauptsponsor</message>
+	<message id="settings_label_sponsor_slot_chest">Slots Brustsponsor</message>
+	<message id="settings_label_sponsor_slot_outfitter">Slots Ausrüster</message>
+	<message id="settings_label_sponsor_slot_premium">Slots Premiumsponsoren</message>
+	<message id="settings_label_sponsor_slot_side">Slots Nebensponsoren</message>
+	<message id="settings_label_sponsor_offer_duration_days">Angebotsdauer in Tagen</message>
+	<message id="settings_label_sponsor_offer_duration_days_help">So lange bleibt ein erzeugtes Sponsorangebot gültig.</message>
+	<message id="settings_label_sponsor_decline_cooldown_days">Abkühlzeit nach Ablehnung in Tagen</message>
+	<message id="settings_label_sponsor_decline_cooldown_days_help">Danach darf derselbe Sponsor wieder ein Angebot abgeben.</message>
+	<message id="settings_label_sponsor_negotiation_max_rounds">Maximale Verhandlungsrunden</message>
+	<message id="settings_label_sponsor_negotiation_max_rounds_help">Nach der letzten Runde legt der Sponsor sein endgültiges Gegenangebot vor.</message>
+	<message id="sponsor-bulk-import_navlabel">Sponsoren Bulk-Import</message>
+	<message id="sponsor_bulk_intro">Sponsoren per Copy &amp; Paste importieren. Standardwerte (Kategorie, Liga, Landcode/global) können oben gesetzt und pro Block überschrieben werden.</message>
+	<message id="sponsor_bulk_label_default_type">Standard-Kategorie</message>
+	<message id="sponsor_bulk_label_default_league">Standard-Liga</message>
+	<message id="sponsor_bulk_label_all_leagues">Alle Ligen (liga_id = 0)</message>
+	<message id="sponsor_bulk_label_default_country">Standard-Landcode</message>
+	<message id="sponsor_bulk_label_default_global">Standard: Global verfügbar</message>
+	<message id="sponsor_bulk_label_update_existing">Vorhandene Sponsoren mit gleichem Namen aktualisieren</message>
+	<message id="sponsor_bulk_label_payload">Eingabetext</message>
+	<message id="sponsor_bulk_label_template">Copy-Paste-Template</message>
+	<message id="sponsor_bulk_submit">Import starten</message>
+	<message id="sponsor_bulk_result">Import abgeschlossen: Neu %d, aktualisiert %d, übersprungen %d.</message>
+	<message id="sponsor_bulk_error">Importfehler: %s</message>
+    <message id="sponsor_preseason_days">Sponsorenmarkt vor dem ersten Ligaspiel (Tage)</message>
+    <message id="sponsor_offers_per_category">Angebote je Sponsor-Kategorie</message>
+</messages>

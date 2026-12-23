@@ -1,0 +1,94 @@
+{% extends "base.twig" %}
+{% import "macros/paginator.twig" as pagination %}
+
+{% block page_title %}{{ i18n.getMessage("youthmatches_title") }}{% endblock %}
+
+{% block page_content %}
+{% set common_query = "season_id=" ~ season_id ~ "&youth_league_id=" ~ youth_league_id ~ "&youth_land=" ~ youth_mc_selected_land ~ "&youth_mc_club_id=" ~ youth_mc_club_id ~ "&current_only=" ~ (current_only ? 1 : 0) ~ "&venue_filter=" ~ venue_filter %}
+<div class="youth-mc-wrap">
+    <p><a href="{{ env.getInternalUrl('youth-international') }}">UEFA Youth League</a></p>
+	<nav class="youth-mc-breadcrumb" aria-label="Breadcrumb">
+		<a href="{{ env.getInternalUrl('youth-team') }}"><i class="icon-home"></i> {{ i18n.getMessage("youth_leagues_breadcrumb_parent") }}</a>
+		<i class="icon-angle-right"></i><span>{{ i18n.getMessage("youthmatches_title") }}</span>
+	</nav>
+
+	<header class="youth-mc-hero">
+		<div class="youth-mc-hero__shade"></div>
+		<div class="youth-mc-hero__content">
+			<div class="youth-mc-hero__mark">
+				{% if youth_mc_club.logo_url|default('') %}<img src="{{ youth_mc_club.logo_url|e }}" alt="{{ youth_mc_club.team_name|default('')|e }}" />{% else %}<i class="icon-group"></i>{% endif %}
+			</div>
+			<div><div class="youth-mc-eyebrow">{{ i18n.getMessage("youth_mc_hero_kicker") }}</div><h1>{{ i18n.getMessage("youth_mc_hero_title") }}</h1><p>{{ i18n.getMessage("youth_mc_hero_subtitle") }}</p></div>
+		</div>
+		<div class="youth-mc-hero__claim">{{ i18n.getMessage("youth_mc_hero_claim") }}</div>
+	</header>
+
+	<section class="youth-mc-overview" aria-labelledby="youth-mc-overview-title">
+		<h2 id="youth-mc-overview-title"><i class="icon-briefcase"></i> {{ i18n.getMessage("youth_mc_subtitle") }}</h2>
+		<div class="youth-mc-kpis">
+			<div class="youth-mc-kpi"><span class="youth-mc-kpi__icon"><i class="icon-signal"></i></span><div><span class="youth-mc-kpi__label">{{ i18n.getMessage("youth_mc_header_form") }}</span><div class="youth-mc-form-strip">{% for letter in youth_mc_header_form|default([]) %}<span class="form-{{ letter == 'W' ? 'win' : (letter == 'L' ? 'loss' : 'draw') }}">{{ letter == 'W' ? 'S' : (letter == 'L' ? 'N' : 'U') }}</span>{% else %}<strong class="youth-mc-empty-value">{{ i18n.getMessage("youth_mc_no_season_games") }}</strong>{% endfor %}</div></div></div>
+			<div class="youth-mc-kpi"><span class="youth-mc-kpi__icon"><i class="icon-trophy"></i></span><div><span class="youth-mc-kpi__label">{{ i18n.getMessage("youth_mc_header_rank") }}</span><strong>{% if youth_mc_my_standing %}{{ youth_mc_my_standing.rank|e }}. {{ i18n.getMessage("youth_mc_place") }}{% else %}—{% endif %}</strong><small>{% if youth_mc_team_count > 0 %}{{ i18n.getMessage("youth_mc_of_teams", [youth_mc_team_count]) }}{% endif %}</small></div></div>
+			<div class="youth-mc-kpi"><span class="youth-mc-kpi__icon"><i class="icon-star"></i></span><div><span class="youth-mc-kpi__label">{{ i18n.getMessage("youth_mc_header_points") }}</span><strong>{% if youth_mc_my_standing %}{{ youth_mc_my_standing.points|e }}{% else %}—{% endif %}</strong></div></div>
+			<div class="youth-mc-kpi youth-mc-kpi--next"><span class="youth-mc-kpi__icon"><i class="icon-calendar"></i></span><div class="youth-mc-next-copy"><span class="youth-mc-kpi__label">{{ i18n.getMessage("youth_mc_header_next") }}</span>{% if youth_mc_next_match %}<strong>{{ youth_mc_next_match.home_team|e }} <span>{{ i18n.getMessage("youth_mc_vs") }}</span> {{ youth_mc_next_match.guest_team|e }}</strong><small>{{ env.getFormattedDatetime(youth_mc_next_match.date, i18n) }}</small><a href="{{ env.getInternalUrl('youth-formation', 'matchid=' ~ youth_mc_next_match.match_id) }}" aria-label="{{ i18n.getMessage('youth_mc_action_lineup') }}"><i class="icon-angle-right"></i></a>{% else %}<strong class="youth-mc-empty-value">{{ i18n.getMessage("youth_mc_header_no_next") }}</strong>{% endif %}</div></div>
+		</div>
+		<div class="youth-mc-season-strip">
+			<span><small>{{ i18n.getMessage("youth_mc_stat_matches") }}</small><strong>{{ youth_mc_season_stats.played }}</strong></span><span><small>{{ i18n.getMessage("youth_mc_stat_wins") }}</small><strong>{{ youth_mc_season_stats.wins }}</strong></span><span><small>{{ i18n.getMessage("youth_mc_stat_draws") }}</small><strong>{{ youth_mc_season_stats.draws }}</strong></span><span><small>{{ i18n.getMessage("youth_mc_stat_losses") }}</small><strong>{{ youth_mc_season_stats.losses }}</strong></span><span><small>{{ i18n.getMessage("youth_mc_stat_goals") }}</small><strong>{{ youth_mc_season_stats.goals_for }}</strong></span><span><small>{{ i18n.getMessage("youth_mc_stat_against") }}</small><strong>{{ youth_mc_season_stats.goals_against }}</strong></span><span><small>{{ i18n.getMessage("youth_mc_stat_average") }}</small><strong>{{ youth_mc_season_stats.points_average }}</strong></span>
+		</div>
+	</section>
+
+	<div class="youth-mc-layout">
+		<main class="youth-mc-main">
+			<section class="youth-mc-filters">
+				<div class="youth-mc-tabs" role="tablist">
+					<a class="{% if match_filter == 'all' %}is-active{% endif %}" href="{{ env.getInternalUrl('youth-matches', common_query ~ '&match_filter=all') }}">{{ i18n.getMessage("youth_mc_filter_all_games") }}</a>
+					<a class="{% if match_filter == 'league' %}is-active{% endif %}" href="{{ env.getInternalUrl('youth-matches', common_query ~ '&match_filter=league') }}">{{ i18n.getMessage("youth_mc_filter_youth_league") }}</a>
+					<span class="is-disabled" title="{{ i18n.getMessage('youth_mc_competition_unavailable') }}">{{ i18n.getMessage("youth_mc_filter_youth_cup") }}</span>
+					<span class="is-disabled" title="{{ i18n.getMessage('youth_mc_competition_unavailable') }}">{{ i18n.getMessage("youth_mc_filter_youth_europe") }}</span>
+					<a class="{% if match_filter == 'friendly' %}is-active{% endif %}" href="{{ env.getInternalUrl('youth-matches', common_query ~ '&match_filter=friendly') }}">{{ i18n.getMessage("youth_mc_filter_friendly") }}</a>
+				</div>
+				<form method="get" action="{{ env.getConfig('context_root') }}/" class="youth-mc-filter-form">
+					<input type="hidden" name="page" value="youth-matches" /><input type="hidden" name="match_filter" value="{{ match_filter|e }}" />
+					<div class="youth-mc-selects">
+						<label><span>{{ i18n.getMessage("youth_mc_filter_venue") }}</span><select name="venue_filter" onchange="this.form.submit()"><option value="all" {% if venue_filter == 'all' %}selected{% endif %}>{{ i18n.getMessage("youth_mc_filter_all_venues") }}</option><option value="home" {% if venue_filter == 'home' %}selected{% endif %}>{{ i18n.getMessage("youth_mc_filter_home") }}</option><option value="away" {% if venue_filter == 'away' %}selected{% endif %}>{{ i18n.getMessage("youth_mc_filter_away") }}</option></select></label>
+						<label><span>{{ i18n.getMessage("youth_leagues_season_label") }}</span><select name="season_id" onchange="this.form.submit()">{% for season in youth_mc_seasons|default([]) %}<option value="{{ season.id }}" {% if season_id == season.id %}selected{% endif %}>{{ season.label|e }}</option>{% endfor %}</select></label>
+						{% if youth_mc_country_options|default([])|length > 1 %}<label><span>{{ i18n.getMessage("youth_mc_label_country") }}</span><select name="youth_land" onchange="this.form.submit()">{% for country in youth_mc_country_options %}<option value="{{ country.key|e }}" {% if youth_mc_selected_land == country.key %}selected{% endif %}>{{ country.label|e }}</option>{% endfor %}</select></label>{% else %}<input type="hidden" name="youth_land" value="{{ youth_mc_selected_land|e }}" />{% endif %}
+						<label><span>{{ i18n.getMessage("youth_mc_label_league") }}</span><select name="youth_league_id" onchange="this.form.submit()">{% for league in youth_mc_leagues_in_land|default([]) %}<option value="{{ league.id }}" {% if youth_league_id == league.id %}selected{% endif %}>{{ league.name|e }}</option>{% endfor %}</select></label>
+						<label class="youth-mc-club-field"><span>{{ i18n.getMessage("youth_mc_label_club") }}</span><select name="youth_mc_club_id" onchange="this.form.submit()">{% for club in youth_mc_club_options|default([]) %}<option value="{{ club.id }}" {% if youth_mc_club_id == club.id %}selected{% endif %}>{{ club.name|e }}</option>{% endfor %}</select></label>
+					</div>
+					<div class="youth-mc-checks"><label><input type="hidden" name="current_only" value="0" /><input type="checkbox" name="current_only" value="1" {% if current_only %}checked{% endif %} onchange="this.form.submit()" /> {{ i18n.getMessage("youthmatches_filter_current_season") }}</label><label><input type="checkbox" name="league_only" value="1" {% if league_only %}checked{% endif %} onchange="this.form.submit()" /> {{ i18n.getMessage("youth_mc_filter_competitive") }}</label></div>
+				</form>
+			</section>
+
+			<section class="youth-mc-match-list" aria-label="{{ i18n.getMessage('youthmatches_title') }}">
+			{% for match in matches|default([]) %}
+				<article class="youth-mc-match youth-mc-match--{{ match.mc_competition_key }}{% if match.mc_is_top_match %} is-top{% endif %}">
+					<div class="youth-mc-match__heading"><span class="youth-mc-competition">{{ match.mc_competition_label|e }}</span>{% if match.youth_spieltag %}<span>{{ match.youth_spieltag|e }}. {{ i18n.getMessage("youth_league_table_matchday") }}</span>{% endif %}<time>{{ env.getFormattedDatetime(match.date, i18n) }}</time></div>
+					<div class="youth-mc-match__body">
+						<div class="youth-mc-match__teams">
+							<div class="youth-mc-match__team"><span class="youth-mc-logo">{% if match.home_team_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ match.home_team_picture|e }}" alt="" />{% else %}{{ match.home_team|slice(0, 2)|upper }}{% endif %}</span><a href="{{ env.getInternalUrl('team', 'id=' ~ match.home_id) }}">{{ match.home_team|e }}</a></div>
+							<div class="youth-mc-score">{% if match.simulated == 1 %}<strong>{{ match.home_goals }} : {{ match.guest_goals }}</strong>{% if match.rmd_forfeit|default('') %}<small>{{ match.rmd_forfeit == 'both' ? 'Beidseitige Nichtantretung' : 'Administrativ gewertet' }}</small>{% endif %}{% else %}<span>{{ i18n.getMessage("youth_mc_vs") }}</span>{% endif %}</div>
+							<div class="youth-mc-match__team is-away"><span class="youth-mc-logo">{% if match.guest_team_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ match.guest_team_picture|e }}" alt="" />{% else %}{{ match.guest_team|slice(0, 2)|upper }}{% endif %}</span><a href="{{ env.getInternalUrl('team', 'id=' ~ match.guest_id) }}">{{ match.guest_team|e }}</a></div>
+						</div>
+						<div class="youth-mc-match__info"><span><i class="icon-map-marker"></i> {{ match.mc_venue|e }}</span>{% if match.simulated == 1 %}<span class="result-{{ match.mc_result }}"><i class="icon-circle"></i> {{ i18n.getMessage(match.mc_result == 'win' ? 'youth_mc_result_win' : (match.mc_result == 'loss' ? 'youth_mc_result_loss' : 'youth_mc_result_draw')) }}</span>{% elseif match.mc_lineup_ready %}<span class="lineup-ready"><i class="icon-ok-circle"></i> {{ i18n.getMessage("youth_mc_lineup_ready") }}</span>{% else %}<span class="lineup-open"><i class="icon-exclamation-sign"></i> {{ i18n.getMessage("youth_mc_lineup_open") }}</span>{% endif %}</div>
+						<div class="youth-mc-match__actions">{% if match.simulated == 1 %}<a href="{{ env.getInternalUrl('youth-match', 'id=' ~ match.match_id) }}">{{ i18n.getMessage("match_navlabel") }}</a>{% else %}<a href="{{ env.getInternalUrl('youth-formation', 'matchid=' ~ match.match_id) }}">{{ i18n.getMessage("youth_mc_action_lineup") }}</a>{% endif %}<i class="icon-angle-right"></i></div>
+					</div>
+				</article>
+			{% else %}<div class="youth-mc-empty"><i class="icon-futbol"></i><h2>{{ i18n.getMessage("youth_mc_empty_title") }}</h2><p>{{ i18n.getMessage("youth_mc_empty_text") }}</p></div>{% endfor %}
+			</section>
+			{% if matches|default([])|length > 0 %}{{ pagination.paginator(paginator) }}{% endif %}
+		</main>
+
+		<aside class="youth-mc-side">
+			<section class="youth-mc-sidebox">
+				<h2><i class="icon-trophy"></i> {{ i18n.getMessage("youth_mc_sidebar_table") }}</h2>
+				{% for row in youth_mc_mini_standings|default([]) %}<div class="youth-mc-standing{% if row.verein_id == youth_mc_club_id %} is-own{% endif %}"><span>{{ row.rank }}.</span><span class="youth-mc-mini-logo">{% if row.club_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ row.club_picture|e }}" alt="" />{% endif %}</span><strong>{{ row.club_name|e }} U19</strong><small>{{ row.played }} {{ i18n.getMessage("youth_league_table_col_played") }}</small><span>{{ row.goals_for }}:{{ row.goals_against }}</span><b>{{ row.points }} {{ i18n.getMessage("youth_league_table_col_points") }}</b></div>{% else %}<p class="youth-mc-side-empty">{{ i18n.getMessage("youth_mc_no_season_games") }}</p>{% endfor %}
+				{% if youth_league_id > 0 %}<a class="youth-mc-side-cta" href="{{ env.getInternalUrl('youth-league-table', 'id=' ~ youth_league_id ~ (season_id > 0 ? '&season=' ~ season_id : '')) }}">{{ i18n.getMessage("youth_mc_complete_table") }}</a>{% endif %}
+			</section>
+			<section class="youth-mc-sidebox">
+				<h2><i class="icon-star"></i> {{ i18n.getMessage("youth_mc_sidebar_talents") }} <a href="{{ env.getInternalUrl('youth-team') }}">{{ i18n.getMessage("youth_mc_show_all") }}</a></h2>
+				{% for player in youth_mc_top_talents|default([]) %}<a class="youth-mc-talent" href="{{ env.getInternalUrl('youthplayer', 'id=' ~ player.id) }}"><span class="youth-mc-talent__avatar">{{ player.firstname|slice(0, 1)|upper }}{{ player.lastname|slice(0, 1)|upper }}</span><span><strong>{{ player.firstname|e }} {{ player.lastname|e }}</strong><small>{{ player.nation|default('')|e }} · {{ player.position_main|e }} · {{ i18n.getMessage("youth_mc_age_years", [player.age]) }}</small><span class="youth-mc-stars">{% set stars = ((player.potenzial|default(0) / 20)|round(0, 'ceil')) %}{% for n in 1..5 %}<i class="icon-star{% if n > stars %}-empty{% endif %}"></i>{% endfor %}</span></span><b>{{ i18n.getMessage("youth_mc_strength_abbr") }} {{ player.strength|strength }}</b></a>{% else %}<p class="youth-mc-side-empty">—</p>{% endfor %}
+			</section>
+		</aside>
+	</div>
+</div>
+{% endblock %}

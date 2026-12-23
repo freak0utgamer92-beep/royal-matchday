@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="mitarbeiter_navlabel">Mitarbeiter</message>
+
+	<message id="mitarbeiter_title">Mitarbeiter</message>
+	<message id="mitarbeiter_tab_menustab">Mein Stab</message>
+	<message id="mitarbeiter_tab_market">Markt</message>
+
+	<message id="mitarbeiter_tab_nostaff">Kein Mitarbeiter aktiv</message>
+
+	<message id="mitarbeiter_position">Position</message>
+	<message id="mitarbeiter_position_youth_director">Jugendabteilungsleiter</message>
+	<message id="mitarbeiter_position_fan_officer">Fanbeauftragter</message>
+	<message id="mitarbeiter_position_stadium_announcer">Stadionsprecher</message>
+	<message id="mitarbeiter_position_fanshop_manager">Fanshop-Manager</message>
+	<message id="mitarbeiter_name">Name</message>
+	<message id="mitarbeiter_strength">Stärke</message>
+	<message id="mitarbeiter_nationality">Nationalität</message>
+	<message id="mitarbeiter_staff_effects">Wirkung</message>
+	<message id="mitarbeiter_salary_week">Gehalt/Woche</message>
+	<message id="mitarbeiter_salary_season">Gehalt/Saison</message>
+	<message id="mitarbeiter_contract_remaining">Vertragsdauer (Saisons)</message>
+
+	<message id="mitarbeiter_hire">Verpflichten</message>
+	<message id="mitarbeiter_fire">Kündigen</message>
+
+	<message id="mitarbeiter_market_empty">Im Markt sind aktuell keine Mitarbeiter verfügbar.</message>
+	<message id="mitarbeiter_market_not_hireable">Nicht verpflichtbar</message>
+	<message id="mitarbeiter_market_blocked_position_occupied">Position im eigenen Stab bereits besetzt.</message>
+	<message id="mitarbeiter_market_blocked_cooldown">Einstellung gesperrt: noch %d Stunden.</message>
+
+	<message id="mitarbeiter_success_hired">Mitarbeiter wurde eingestellt.</message>
+	<message id="mitarbeiter_success_fired">Mitarbeiter wurde gekündigt.</message>
+	<message id="mitarbeiter_error_slot_not_free">Diese Position ist bereits besetzt.</message>
+
+	<message id="mitarbeiter_error_hire_cooldown">Du kannst erst wieder in %d Stunden einen neuen Mitarbeiter einstellen.</message>
+	<message id="mitarbeiter_error_confirm_required">Bitte bestätige die Kündigung erneut.</message>
+
+	<!-- Dismiss modal (hints + confirmation) -->
+	<message id="mitarbeiter_fire_modal_penalty_intro">Für diese Kündigung musst du das komplette Gehalt bis Vertragsende sofort auszahlen.</message>
+	<message id="mitarbeiter_fire_modal_no_penalty">Es fällt keine Abfindung an. (Die Kündigung löst aber trotzdem die 24h-Sperre aus.)</message>
+	<message id="mitarbeiter_fire_modal_cooldown_hint">Danach gilt eine Wartezeit von 24 Stunden, bevor du wieder einstellen kannst.</message>
+	<message id="mitarbeiter_fire_modal_confirm">Kündigung bestätigen</message>
+	<message id="mitarbeiter_fire_modal_once_per_season_hint">Hinweis: Pro Position darfst du nur eine Kündigung pro Saison durchführen.</message>
+	<message id="mitarbeiter_fire_modal_already_used">Diese Kündigung wurde für diese Position bereits in dieser Saison genutzt.</message>
+	<message id="mitarbeiter_fire_modal_confirm_disabled">Kündigung nicht möglich</message>
+	<message id="mitarbeiter_error_dismiss_limit_per_season">Pro Position ist nur eine Kündigung pro Saison erlaubt.</message>
+
+	<message id="mitarbeiter_info_hire_cooldown">Einstellung gesperrt: noch %d Stunden.</message>
+	<message id="button_all">Alle</message>
+	<message id="button_filter">Filter</message>
+</messages>

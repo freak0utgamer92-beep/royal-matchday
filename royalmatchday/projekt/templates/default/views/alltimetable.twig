@@ -1,0 +1,59 @@
+{% extends "base.twig" %}
+
+{% block page_title %}{{ i18n.getMessage("alltimetable_navlabel") }}{% endblock %}
+
+{% block page_head_assets %}
+<link href="{{ env.getConfig('context_root') }}/css/alltime-table.css?v=1" rel="stylesheet">
+{% endblock %}
+
+{% block page_columns %}
+<main class="at-page-shell" id="contentArea">
+	<div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+	{{ block("page_content") }}
+	{% if blocks.content_bottom is defined %}
+		{% for uiBlock in blocks.content_bottom %}
+			<div id="{{ uiBlock.id }}_block">{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}</div>
+		{% endfor %}
+	{% endif %}
+</main>
+{% endblock %}
+
+{% block page_content %}
+{% set filters = alltimeFilters|default({}) %}
+<section class="at-hero">
+	<div class="at-breadcrumb"><span>Statistiken</span><i class="icon-angle-right"></i><b>Ewige Tabelle</b></div>
+	<div class="at-hero__copy">
+		<span class="at-kicker">FTG HISTORIE</span>
+		<h1>Ewige Tabelle</h1>
+		<h2>Die erfolgreichsten Vereine der FTG-Geschichte</h2>
+		<p>Alle Ligaspiele aller Vereine werden ligaübergreifend in einer gemeinsamen Ewigen Tabelle zusammengefasst.</p>
+	</div>
+</section>
+
+<form class="at-filter" method="get" action="{{ env.getInternalUrl('alltimetable') }}">
+	<input type="hidden" name="page" value="alltimetable">
+	<input type="hidden" name="type" value="{{ filters.type|default('classic')|e('html_attr') }}">
+	<label class="at-field">
+		<span><i class="icon-globe"></i> Land</span>
+		<select name="country"><option value="">Alle Länder</option>{% for country in alltimeCountries|default([]) %}<option value="{{ country.name|e('html_attr') }}"{% if filters.country|default('') == country.name %} selected{% endif %}>{{ country.name|e }}</option>{% endfor %}</select>
+	</label>
+	<label class="at-field">
+		<span><i class="icon-calendar"></i> Zeitraum</span>
+		<select name="period" id="at-period"><option value="all"{% if filters.period|default('all') == 'all' %} selected{% endif %}>Gesamtzeitraum</option><option value="current"{% if filters.period|default('all') == 'current' %} selected{% endif %}>Aktuelle Saison</option><option value="last5"{% if filters.period|default('all') == 'last5' %} selected{% endif %}>Letzte 5 Saisons</option><option value="season"{% if filters.period|default('all') == 'season' %} selected{% endif %}>Saison auswählen</option></select>
+	</label>
+	<label class="at-field at-season-field{% if filters.period|default('all') != 'season' %} is-muted{% endif %}" id="at-season-field">
+		<span><i class="icon-time"></i> Saison</span>
+		<select name="season" id="at-season">{% for season in alltimeSeasons|default([]) %}<option value="{{ season.name|e('html_attr') }}"{% if filters.season|default('') == season.name %} selected{% endif %}>{{ season.name|e }}{% if season.completed == 0 %} · aktuell{% endif %}</option>{% endfor %}</select>
+	</label>
+	<label class="at-field">
+		<span><i class="icon-group"></i> Vereinsstatus</span>
+		<select name="status"><option value="all"{% if filters.status|default('all') == 'all' %} selected{% endif %}>Alle Vereine</option><option value="active"{% if filters.status|default('all') == 'active' %} selected{% endif %}>Aktive Vereine</option><option value="former"{% if filters.status|default('all') == 'former' %} selected{% endif %}>Ehemalige Vereine</option></select>
+	</label>
+	<label class="at-field at-search"><span><i class="icon-search"></i> Verein suchen</span><input type="search" name="q" value="{{ filters.q|default('')|e('html_attr') }}" placeholder="Vereinsname eingeben …"></label>
+	<div class="at-filter__actions"><button type="submit" class="at-button at-button--gold"><i class="icon-filter"></i>&nbsp; Anwenden</button><a class="at-button" href="{{ env.getInternalUrl('alltimetable') }}">Filter zurücksetzen</a></div>
+</form>
+
+<div class="at-scope-note"><i class="icon-info-sign"></i><span><b>Was zählt?</b> Ausschließlich Ligaspiele. Ligawechsel verändern das historische Vereinskonto nicht; Pokal- und internationale Spiele bleiben getrennt.</span></div>
+
+<script>(function(){var p=document.getElementById('at-period'),f=document.getElementById('at-season-field'),s=document.getElementById('at-season');function u(){var a=p&&p.value==='season';if(f)f.className='at-field at-season-field'+(a?'':' is-muted');if(s)s.disabled=!a;}if(p){p.addEventListener('change',u);u();}})();</script>
+{% endblock %}

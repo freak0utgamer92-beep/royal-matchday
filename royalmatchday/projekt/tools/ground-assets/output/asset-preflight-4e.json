@@ -1,0 +1,49 @@
+{
+  "schema": "blueprint-fm.asset-preflight.v1",
+  "status": "not_published",
+  "note": "Reference photos are not architecture assets; licenses and likeness must be checked before publication.",
+  "items": [
+    {
+      "object_id": "auto_stadium_osm_relation_7115752_0",
+      "name": "Parkhaus der Allianz-Arena",
+      "reference_file": "references/auto_stadium_osm_relation_7115752_0.jpg",
+      "reference_integrity": "ok",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Parkhaus_der_Allianz-Arena_01.jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "reference_title": "File:Parkhaus der Allianz-Arena 01.jpg",
+      "architecture_verified": false,
+      "admin_review_required": true,
+      "status": "reference_review_required",
+      "note": "Automatischer Namensabgleich; visuelle Motivprüfung steht aus."
+    },
+    {
+      "object_id": "auto_stadium_osm_way_937020587_0",
+      "name": "Allianz Arena Gästeparkhaus",
+      "reference_file": "references/auto_stadium_osm_way_937020587_0.jpg",
+      "reference_integrity": "ok",
+      "source_url": "https://commons.wikimedia.org/wiki/File:G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_(M%C3%BCnchen)_01.jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "reference_title": "File:Gästeparkhaus Allianz Arena Werner-Heisenberg-Allee (München) 01.jpg",
+      "architecture_verified": false,
+      "admin_review_required": true,
+      "status": "reference_review_required",
+      "note": "Automatischer Namensabgleich; visuelle Motivprüfung steht aus."
+    },
+    {
+      "object_id": "auto_stadium_osm_relation_18413487_0",
+      "name": "Allianz Arena.",
+      "reference_file": "references/auto_stadium_osm_relation_18413487_0_4e.jpg",
+      "reference_integrity": "ok",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Allianz_arena_daylight_Richard_Bartz.jpg",
+      "license": "CC BY-SA 2.5",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+      "reference_title": "File:Allianz arena daylight Richard Bartz.jpg",
+      "architecture_verified": false,
+      "admin_review_required": true,
+      "status": "reference_review_required",
+      "note": "Einzelne Tagesaufnahme statt Collage. Download und Motivprüfung stehen aus."
+    }
+  ]
+}

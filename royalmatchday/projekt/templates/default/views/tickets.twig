@@ -1,0 +1,323 @@
+{% extends 'base.twig' %}
+{% import _self as ui %}
+{% block page_title %}Ticketing-Zentrale{% endblock %}
+{% block page_head_assets %}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/ticketing-center.css?v=21-2">
+<script defer src="{{ env.getConfig('context_root') }}/js/ticketing-center.js?v=22"></script>
+{% endblock %}
+
+{% macro number(value, decimals=0, unit='') %}
+{%- if value is not null -%}{{ value|number_format(decimals,',','.') }}{{ unit ? ' ' ~ unit : '' }}{%- else -%}—{%- endif -%}
+{% endmacro %}
+
+{% macro logo(root,src,name,large=false) %}
+<span class="tk-logo{{ large ? ' tk-logo-large' : '' }}" aria-hidden="true">{{ name|slice(0,2)|upper }}{% if src %}<img src="{{ root }}/uploads/club/{{ src }}" alt="">{% endif %}</span>
+{% endmacro %}
+
+{% macro hidden(t,operation) %}
+<input type="hidden" name="page" value="tickets"><input type="hidden" name="action" value="save-tickets"><input type="hidden" name="tab" value="{{ t.tab }}">
+<input type="hidden" name="season" value="{{ t.period.id|default('') }}"><input type="hidden" name="ticket_context" value="{{ t.ctx }}">
+<input type="hidden" name="ticket_token" value="{{ t.token }}"><input type="hidden" name="fixture" value="{{ t.individual.id|default('') }}">
+<input type="hidden" name="ticket_operation" value="{{ operation }}">
+{% endmacro %}
+
+{% macro prices(t, env, query) %}
+<section class="tk-panel tk-prices">
+<header class="tk-head"><h2><span aria-hidden="true">▰</span> Eintrittspreise</h2>
+<nav class="tk-pills" aria-label="Wettbewerbspreise">
+{% for key,label in t.contexts %}<a {% if key == t.ctx and not t.individual %}aria-current="page"{% endif %} href="{{ env.getInternalUrl('tickets',query ~ '&ticket_context=' ~ key) }}">{{ label }}</a>{% endfor %}
+</nav></header>
+{% if t.individual or t.reference %}
+<p class="tk-basis">{{ t.individual ? 'Individueller Spielpreis' : 'Vorschau für' }} · {{ t.reference.opponent }} · {{ t.reference.competition }} · {{ t.reference.datum|date('d.m.Y') }}</p>
+{% else %}<p class="tk-basis">Allgemeine Nachfragevorschau für {{ t.contexts[t.ctx] }}.</p>{% endif %}
+{% if not t.editable %}<p class="tk-notice">Abgeschlossene Saison. Die gespeicherten Spielpreise stehen in den Spieltagsabrechnungen.</p>
+{% else %}
+<form class="tk-price-form" method="post" action="{{ env.getInternalUrl('tickets',query ~ '&ticket_context=' ~ t.ctx ~ (t.individual ? '&fixture=' ~ t.individual.id : '')) }}"
+	data-prices data-url="{{ env.getInternalUrl('tickets',query ~ '&ticket_context=' ~ t.ctx ~ '&ticket_preview=1' ~ (t.individual ? '&fixture=' ~ t.individual.id : '')) }}"
+	data-base="{{ t.base|json_encode|e('html_attr') }}" data-proposal="{{ t.proposal.prices_used|json_encode|e('html_attr') }}" data-baseline="{{ t.preview.revenue }}">
+{{ _self.hidden(t,t.individual ? 'individual' : 'standard') }}
+<div class="tk-table-scroll"><table class="tk-table tk-price-table">
+<thead><tr><th scope="col">Platzkategorie</th><th scope="col">Kapazität</th><th scope="col">Zuletzt Tageskarten</th><th scope="col">Aktueller Preis</th><th scope="col">Empfehlung</th><th scope="col">Erwartete Zuschauer / Auslastung</th><th scope="col">Prognose Einnahmen</th></tr></thead>
+<tbody>
+{% for key,sector in t.sectors %}
+{% set cap = t.preview.sectors[key].capacity %}{% set previous = attribute(t.last.sale.sectors|default({}),key)|default({}) %}
+{% set projected = t.preview.sectors[key] %}
+<tr data-sector="{{ key }}"{{ cap == 0 ? ' class="tk-unavailable"' : '' }}>
+<th scope="row"><span class="tk-sector-icon" aria-hidden="true">{{ ['▥','▤','⇥','▧','▣','◆'][loop.index0] }}</span> {{ sector[1] }}{% if not cap %}<small>Nicht vorhanden</small>{% endif %}</th>
+<td data-title="Kapazität">{{ _self.number(cap) }}</td>
+<td data-title="Zuletzt verkauft">
+{% if previous %}{{ _self.number(previous.day_sold is defined ? previous.day_sold : previous.sold) }}{% if previous.capacity %}<small>{{ _self.number(100*previous.sold/previous.capacity,1,'%') }}</small>{% endif %}
+{% else %}<small>Keine Vergleichsdaten</small>{% endif %}
+</td>
+<td data-title="Aktueller Preis">
+<input aria-label="{{ sector[1] }} Preis in {{ t.currency }}" type="number" name="price[{{ key }}]" min="{{ t.min }}" max="{{ t.max }}" step="1" value="{{ t.base[key] }}" required data-price-key="{{ key }}" {{ not cap ? 'readonly' : '' }}>
+{% set market = t.input.factors.market|default({}) %}
+{% set ref = market.prices[key == 'guest' ? 'stands' : key]|default(null) %}
+{% if cap and ref is not null %}
+    {% set difference = (t.base[key] - ref) * 100 / ref %}
+    <small>Ligareferenz {{ _self.number(ref,2,t.currency) }} · {{ difference > 0 ? '+' : '' }}{{ _self.number(difference,1,'%') }}</small>
+{% endif %}
+</td>
+<td data-title="Empfehlung">{{ _self.number(cap and not t.input.free ? t.proposal.prices_used[key] : null,0,t.currency) }}</td>
+<td data-title="Erwartete Zuschauer / Auslastung"><div class="tk-occ"><span data-sector-sold>{{ _self.number(cap ? projected.sold : null) }}</span><span data-sector-occupancy>{{ _self.number(cap ? (100*projected.sold/cap) : null,1,'%') }}</span>{% if cap %}<progress aria-label="{{ sector[1] }} Auslastung" max="{{ cap }}" value="{{ projected.sold }}"></progress>{% endif %}</div></td>
+<td data-title="Prognose Einnahmen" data-sector-revenue class="tk-green">{{ _self.number(cap ? projected.revenue : null,0,t.currency) }}</td>
+</tr>{% endfor %}
+</tbody></table></div>
+<div class="tk-price-total">
+	<div><span>Verfügbare Plätze</span><b>{{ _self.number(t.preview.capacity) }}</b></div>
+	<div><span>Erwartete Zuschauer</span><b data-total-sold>{{ _self.number(t.preview.audience) }}</b><small><span data-home-fans>{{ _self.number(t.preview.audience - t.preview.by_sector.guest) }}</span> Heimfans · <span data-away-fans>{{ _self.number(t.preview.by_sector.guest) }}</span> Gästefans</small></div>
+	<div><span>Auslastung</span><b data-total-occ class="tk-green">{{ _self.number(t.preview.occupancy_pct,1,'%') }}</b></div>
+	<div><span>Ticketeinnahmen</span><b data-total-income class="tk-green">{{ _self.number(t.preview.revenue,0,t.currency) }}</b></div>
+</div>
+{% if t.reference and t.input.factors.market|default(null) %}
+    {% set f = t.input.factors %}
+    {% set signals = {'Wettbewerb': f.competition - 1, 'Derby': f.derbyBonus, 'Tabellensituation': f.closeness + f.tableBonus, 'Wettbewerbsrunde': f.roundBonus, 'Gegner': f.draw, 'Form': f.form - 1, 'Fanbindung': f.fanBase - 1, 'Zuschauerhistorie': f.historyFactor - 1, 'Anstoßzeit': f.timeFactor - 1, 'Ligaattraktivität': f.appeal - 1} %}
+    <details><summary>Einflüsse auf die Nachfrage</summary>
+        <ul>{% for label, change in signals %}{% if change >= 0.02 or change <= -0.02 %}
+            <li>{{ label }} {{ change > 0 ? '↑' : '↓' }}</li>
+        {% endif %}{% endfor %}</ul>
+    </details>
+{% endif %}
+<div class="tk-price-actions"><span data-quote-status role="status"></span><button class="tk-secondary" type="button" data-reset-prices>Zurücksetzen</button>
+{% if not t.input.free and t.preview.capacity %}<button class="tk-secondary" type="button" data-load-proposal>Preisempfehlung testen</button>{% endif %}
+<button class="tk-primary" type="submit" data-confirm="Diese Preise für {{ t.individual ? t.individual.opponent : t.contexts[t.ctx] }} speichern?">Preise speichern</button>
+{% if t.individual %}<button class="tk-secondary" type="submit" name="ticket_operation" value="remove_individual" formnovalidate data-confirm="Individuelle Preise für dieses Heimspiel entfernen?">Spielpreis entfernen</button>{% endif %}
+</div>
+{% if t.input.free %}<p class="tk-basis">Bei Freundschaftsspielen ist die Einnahmenbuchung derzeit deaktiviert.</p>{% endif %}
+</form>{% endif %}
+</section>
+{% endmacro %}
+
+{% macro next(t,env,root,query) %}
+<section class="tk-panel"><header class="tk-head tk-dark"><h2><span aria-hidden="true">▦</span> Nächstes Heimspiel</h2></header>
+{% if t.next %}
+{% set quote = attribute(t.forecast.quotes,t.next.id) %}
+<div class="tk-next-meta">{{ t.next.competition }}{% if t.next.spieltag %} · {{ t.next.spieltag }}. Spieltag{% endif %}<small>{{ t.next.datum|date('d.m.Y · H:i') }} Uhr{% if t.next.stadium or t.team.stadium %} · {{ t.next.stadium ?: t.team.stadium }}{% endif %}</small></div>
+<div class="tk-match">
+	<span>{{ _self.logo(root,t.team.bild,t.team.name,true) }}<strong>{{ t.team.name }}</strong></span><b>– : –</b>
+	<span>{{ _self.logo(root,t.next.crest,t.next.opponent,true) }}<strong>{{ t.next.opponent }}</strong></span>
+</div>
+<dl class="tk-list">
+	<div><dt>Erwartete Auslastung</dt><dd class="tk-green">{{ _self.number(quote.occupancy_pct,1,'%') }}</dd></div>
+	{% if quote.occupancy_pct is not null %}<progress max="100" value="{{ quote.occupancy_pct }}" aria-label="Erwartete Auslastung"></progress>{% endif %}
+	<div><dt>Erwartete Zuschauer</dt><dd>{{ _self.number(quote.capacity ? quote.audience : null) }}</dd></div>
+	<div><dt>Erwartete Ticketeinnahmen</dt><dd>{{ _self.number(quote.capacity ? quote.revenue : null,0,t.currency) }}</dd></div>
+</dl>
+{% if t.individualEnabled %}<a class="tk-text-link" href="{{ env.getInternalUrl('tickets','season=' ~ t.period.id ~ '&tab=prices&fixture=' ~ t.next.id) }}">Spielpreise bearbeiten →</a>{% endif %}
+{% else %}<p class="tk-notice">Für diesen Zeitraum ist kein kommendes Heimspiel angesetzt.</p>{% endif %}
+</section>
+{% endmacro %}
+
+{% macro advisor(t,env,query) %}
+<section class="tk-panel">
+<header class="tk-head tk-dark"><h2><span aria-hidden="true">◉</span> Preisberater</h2></header>
+{% if t.advice %}
+<p>Vorschlag für {{ t.next.opponent }}. Die Berechnung verwendet dieselben Nachfragefaktoren wie die Spielabrechnung.</p>
+<div class="tk-advice-values"><span>Änderung der Einnahmen<strong class="{{ t.advice.delta < 0 ? 'tk-red' : 'tk-green' }}">{{ t.advice.delta > 0 ? '+' : '' }}{{ _self.number(t.advice.delta,0,t.currency) }}</strong></span>
+<span>Erwartete Auslastung<strong>{{ _self.number(t.advice.quote.occupancy_pct,1,'%') }}</strong></span></div>
+{% if t.individualEnabled %}<a class="tk-primary tk-full" href="{{ env.getInternalUrl('tickets','season=' ~ t.period.id ~ '&tab=prices&fixture=' ~ t.next.id ~ '&recommend=1') }}">Preisvorschlag prüfen</a>
+{% else %}<a class="tk-primary tk-full" href="{{ env.getInternalUrl('tickets','season=' ~ t.period.id ~ '&tab=prices&ticket_context=' ~ t.next.context ~ '&recommend=1') }}">Preisvorschlag prüfen</a>{% endif %}
+{% else %}<p class="tk-notice">Sobald ein Heimspiel mit nutzbaren Plätzen und kostenpflichtigen Tickets angesetzt ist, kann der Preisberater einen Vorschlag berechnen.</p>{% endif %}
+</section>
+{% endmacro %}
+
+{% macro chart(title, points, bars, line, currency, kind='count') %}
+<section class="tk-panel tk-chart-panel">
+<header class="tk-head"><h2>{{ title }}</h2></header>
+{% if points %}
+<canvas class="tk-chart" data-chart="{{ points|json_encode|e('html_attr') }}" data-kind="{{ kind }}" aria-label="{{ title }}" role="img"></canvas>
+<p class="tk-chart-info" aria-live="polite"></p>
+<div class="tk-legend"><span>■ {{ bars }}</span>{% if line %}<span>━ {{ line }}</span>{% endif %}</div>
+<details class="tk-chart-data"><summary>Diagrammdaten</summary><div class="tk-table-scroll"><table class="tk-table"><thead><tr><th>Auswahl</th><th>{{ bars }}</th>{% if line %}<th>{{ line }}</th>{% endif %}</tr></thead><tbody>
+{% for row in points %}<tr><td>{{ row.detail|default(row.label) }}</td><td>{{ _self.number(row.bars,0,kind in ['money','season'] ? currency : '') }}</td>{% if line %}<td>{{ _self.number(row.line|default(null),kind == 'season' ? 0 : 1,kind == 'season' ? currency : '%') }}</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div></details>
+{% else %}<p class="tk-notice">Für diese Auswahl sind noch keine Messwerte vorhanden.</p>{% endif %}
+</section>
+{% endmacro %}
+
+{% macro seasonOverview(t) %}
+<section class="tk-panel"><header class="tk-head"><h2>Saisonüberblick Ticketing</h2></header>
+<dl class="tk-list">
+<div><dt>Absolvierte Heimspiele</dt><dd>{{ t.stats.done|length }}</dd></div>
+<div><dt>Verbleibende angesetzte Heimspiele</dt><dd>{{ t.eligible|length }}</dd></div>
+<div><dt>Zuschauer insgesamt</dt><dd>{{ _self.number(t.stats.observed ? t.stats.attendance : null) }}</dd></div>
+<div><dt>Bisherige Ticketeinnahmen</dt><dd>{{ _self.number(t.stats.ledger,0,t.currency) }}</dd></div>
+<div><dt>Erwartete Resteinnahmen</dt><dd>{{ _self.number(t.forecast.missing ? null : t.forecast.remaining.middle|default(null),0,t.currency) }}</dd></div>
+<div class="tk-highlight"><dt>Prognose Saisonende</dt><dd>{{ _self.number(t.forecast.missing ? null : t.forecast.end.middle|default(null),0,t.currency) }}</dd></div>
+</dl></section>
+{% endmacro %}
+
+{% block page_content %}
+{% set t = ticketing %}
+{% set root = env.getConfig('context_root') %}
+{% set seasonQuery = 'season=' ~ t.period.id|default('') %}
+{% set query = seasonQuery ~ '&tab=' ~ t.tab %}
+{% set stadium = t.team.picture ? root ~ '/uploads/stadium/' ~ t.team.picture : root ~ '/img/stadium-bg.webp' %}
+{% set attendanceChart = [] %}
+{% for match in t.stats.done %}{% if match.zuschauer is not null %}
+	{% set attendanceChart = attendanceChart|merge([{'label':loop.index ~ '. HS','bars':match.zuschauer,'line':match.sale.occupancy_pct|default(null),
+	'detail':match.opponent ~ ' · ' ~ match.competition ~ ' · ' ~ match.datum|date('d.m.Y') ~ (match.booked is not null ? ' · ' ~ ui.number(match.booked,0,t.currency)|striptags : '')}]) %}
+{% endif %}{% endfor %}
+<div class="tk" data-currency="{{ t.currency }}">
+<div class="tk-mast">
+<header class="tk-hero"><img class="tk-venue" src="{{ stadium }}" alt=""><div class="tk-identity">
+{{ ui.logo(root,t.team.bild,t.team.name,true) }}<div><strong>{{ t.team.name }}</strong><h1>Ticketzentrale</h1>
+<p>Eintrittspreise, Nachfrage und Zuschauereinnahmen{% if t.period %} · Saison {{ t.period.name }}{% endif %}</p></div></div>
+<div class="tk-hero-season"><strong>{{ t.team.stadium }}</strong>
+{% if t.periods %}<form method="get" action="{{ env.getInternalUrl('tickets') }}"><input type="hidden" name="page" value="tickets"><input type="hidden" name="tab" value="{{ t.tab }}">
+<label class="tk-sr" for="tk-season">Spielweltsaison</label><select id="tk-season" name="season" data-submit-change>
+{% for period in t.periods %}<option value="{{ period.id }}" {{ period.id == t.period.id|default(0) ? 'selected' : '' }}>Saison {{ period.name }}{{ period.closed ? ' · abgeschlossen' : '' }}</option>{% endfor %}
+</select><noscript><button type="submit">Anzeigen</button></noscript></form>{% endif %}</div></header>
+{% set ppoint = t.stats.occupancy is not null and t.previous.occupancy is defined and t.previous.occupancy is not null ? t.stats.occupancy-t.previous.occupancy : null %}
+{% set priceChange = t.stats.averagePrice is not null and t.previous.averagePrice|default(0) > 0 ? 100*(t.stats.averagePrice/t.previous.averagePrice-1) : null %}
+<div class="tk-kpis">
+{% set cards = [
+	['Stadionkapazität',ui.number(t.capacity), 'Aktuell nutzbare Plätze','▥',null,''],
+	['Ø Auslastung',ui.number(t.stats.occupancy,1,'%'), 'Absolvierte Heimspiele','♟',ppoint,' Pp. zur Vorsaison'],
+	['Ticketeinnahmen',ui.number(t.stats.totalCash,0,t.currency), (t.stats.done|length) ~ ' absolvierte Heimspiele','▰',null,''],
+	['Saisonprognose',ui.number(t.forecast.missing ? null : t.forecast.end.middle|default(null),0,t.currency), (t.eligible|length) ~ ' verbleibende Heimspiele','▥',null,''],
+	['Ø Ticketpreis',ui.number(t.stats.averagePrice,2,t.currency), 'Aus vorhandenen Einzelabrechnungen','↗',priceChange,' % zur Vorsaison']
+] %}
+{% set passTotal=t.passes.totals.sold|default(0) %}
+{% set passSummary=t.passStatus ? {
+    'disabled':'Deaktiviert','migration':'Einrichtung ausstehend','no_season':'Saison ausstehend','unavailable':'Für diesen Verein nicht verfügbar','no_fixtures':'Ligaspielplan ausstehend'
+}[t.passStatus] : (t.capacity ? ui.number(100*passTotal/t.capacity,1,'%') ~ ' der Gesamtkapazität' : t.passes.phaseLabel) %}
+{% set cards=cards|slice(0,2)|merge([['Dauerkarten',ui.number(t.passes ? passTotal : null),passSummary,'▣',null,'']])|merge(cards|slice(2)) %}
+{% for card in cards %}<section class="tk-kpi"><span class="tk-kpi-icon" aria-hidden="true">{{ card[3] }}</span><div>
+	<h2>{{ card[0] }}</h2><strong>{{ card[1] }}</strong>
+	{% if card[4] is not null %}<small class="{{ card[4] < 0 ? 'tk-red' : 'tk-green' }}">{{ card[4] > 0 ? '+' : '' }}{{ ui.number(card[4],1) }}{{ card[5] }}</small>{% else %}<small>{{ card[2] }}</small>{% endif %}</div>
+</section>{% endfor %}
+</div>
+</div>
+<nav class="tk-tabs" aria-label="Ticketing-Bereiche">{% for tab,label in t.tabs %}
+<a {% if tab == t.tab %}aria-current="page"{% endif %} href="{{ env.getInternalUrl('tickets',seasonQuery ~ '&tab=' ~ tab) }}"><span aria-hidden="true">{{ {'home':'⌂','prices':'▰','passes':'▣','exchange':'⇄','attendance':'♟','income':'◉','seasons':'▥','strategies':'◎'}[tab] }}</span>{{ label }}</a>
+{% endfor %}</nav>
+<div class="tk-content">
+{% if not t.period and t.tab not in ['passes','exchange'] %}<p class="tk-notice">Für diesen Verein ist noch keine Spielweltsaison hinterlegt. <a href="{{ env.getInternalUrl('tickets','tab=passes') }}">Dauerkarten-Kalkulator öffnen →</a></p>{% endif %}
+{% if t.tab == 'home' %}
+<div class="tk-dashboard"><div class="tk-stack">{{ ui.next(t,env,root,query) }}{{ ui.advisor(t,env,query) }}</div>
+<div class="tk-stack">{{ ui.prices(t,env,query) }}<div class="tk-grid tk-dashboard-bottom">
+{{ ui.chart('Zuschauerentwicklung · Heimspiele',attendanceChart,'Zuschauer','Auslastung',t.currency) }}{{ ui.seasonOverview(t) }}
+</div></div></div>
+{% elseif t.tab in ['passes','exchange'] %}
+{% include 'blocks/ticketing-season-passes.twig' %}
+{% elseif t.tab == 'prices' %}
+{{ ui.prices(t,env,query) }}
+{% if t.input.blocks %}<section class="tk-panel"><header class="tk-head"><h2>Preise nach Stadionblock</h2>
+<a href="{{ env.getInternalUrl('stadium','stadium_tab=blocks&stadium_context=' ~ t.ctx) }}">Blockpreise bearbeiten →</a></header>
+<dl class="tk-list">{% for key,block in t.preview.blocks %}<div><dt>{{ block.name }} · {{ ui.number(block.capacity) }} Plätze</dt><dd>{{ ui.number(block.revenue,0,t.currency) }}</dd></div>{% endfor %}</dl></section>{% endif %}
+{% if t.eligible and t.individualEnabled %}
+<section class="tk-panel"><header class="tk-head"><h2>Individuelle Eintrittspreise</h2></header>
+<form class="tk-filter" method="get" action="{{ env.getInternalUrl('tickets') }}"><input type="hidden" name="page" value="tickets"><input type="hidden" name="season" value="{{ t.period.id }}"><input type="hidden" name="tab" value="prices">
+<label>Heimspiel<select name="fixture"><option value="">Wettbewerbspreise</option>{% for match in t.eligible %}<option value="{{ match.id }}" {{ match.id == t.individual.id|default(0) ? 'selected' : '' }}>{{ match.datum|date('d.m.Y') }} · {{ match.opponent }} · {{ match.competition }}</option>{% endfor %}</select></label>
+<button class="tk-secondary" type="submit">Spiel auswählen</button></form></section>{% endif %}
+{{ ui.chart('Preis und Nachfrage · reguläre Sitzplätze',t.curve,'Ticketeinnahmen','Auslastung',t.currency,'money') }}
+{% elseif t.tab == 'attendance' %}
+<section class="tk-panel"><header class="tk-head"><h2>Zuschauer im Saisonverlauf</h2></header>
+<div class="tk-metrics"><div><span>Zuschauer insgesamt</span><strong>{{ ui.number(t.stats.observed ? t.stats.attendance : null) }}</strong></div>
+<div><span>Ø Zuschauer pro Heimspiel</span><strong>{{ ui.number(t.stats.avg) }}</strong></div>
+<div><span>Ø Stadionauslastung</span><strong>{{ ui.number(t.stats.occupancy,1,'%') }}</strong></div>
+<div><span>Ausverkaufte Heimspiele</span><strong>{{ t.stats.measured ? t.stats.soldOut ~ ' von ' ~ t.stats.measured : '—' }}</strong></div>
+<div><span>Höchste Zuschauerzahl</span><strong>{{ ui.number(t.stats.high) }}</strong></div>
+<div><span>Niedrigste Zuschauerzahl</span><strong>{{ ui.number(t.stats.low) }}</strong></div></div>
+</section>
+<div class="tk-grid tk-two">
+{{ ui.chart('Zuschauerentwicklung · Heimspiele',attendanceChart,'Zuschauer','Auslastung',t.currency) }}
+<section class="tk-panel"><header class="tk-head"><h2>Auslastung nach Platzkategorie</h2></header>
+<dl class="tk-list">{% for key,row in t.stats.sectors %}<div><dt>{{ t.sectors[key][1] }}</dt><dd>{{ ui.number(row.capacity ? 100*row.sold/row.capacity : null,1,'%') }}</dd>
+{% if row.capacity %}<progress max="{{ row.capacity }}" value="{{ row.sold }}" aria-label="{{ t.sectors[key][1] }} Auslastung"></progress>{% endif %}</div>{% endfor %}</dl></section></div>
+<section class="tk-panel"><header class="tk-head"><h2>Zuschauerhistorie</h2></header>
+<form class="tk-filter" method="get" action="{{ env.getInternalUrl('tickets') }}"><input type="hidden" name="page" value="tickets"><input type="hidden" name="tab" value="attendance"><input type="hidden" name="season" value="{{ t.period.id|default('') }}">
+<label>Wettbewerb<select name="competition"><option value="all">Alle</option>{% for key,label in t.contexts %}<option value="{{ key }}" {{ t.comp == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+<label>Gegner<select name="opponent"><option value="0">Alle</option>{% for id,name in t.opponents %}<option value="{{ id }}" {{ t.opponent == id ? 'selected' : '' }}>{{ name }}</option>{% endfor %}</select></label>
+<label>Mindestauslastung in %<input type="number" min="0" max="100" name="occupancy" value="{{ t.minOccupancy }}"></label>
+<button type="submit" class="tk-primary">Filtern</button></form>
+<div class="tk-table-scroll" tabindex="0" aria-label="Zuschauerhistorie"><table class="tk-table">
+<thead><tr><th>Datum</th><th>Gegner</th><th>Wettbewerb</th><th>Spieltag</th><th>Zuschauer</th><th>Kapazität</th><th>Heimfans</th><th>Gästefans</th><th>Auslastung</th><th>Bericht</th></tr></thead><tbody>
+{% for match in t.history|reverse %}<tr><td>{{ match.datum|date('d.m.Y') }}</td><th scope="row">{{ ui.logo(root,match.crest,match.opponent) }} {{ match.opponent }}</th><td>{{ match.competition }}</td><td>{{ match.spieltag ?: '—' }}</td>
+<td>{{ ui.number(match.zuschauer) }}</td><td>{{ ui.number(match.sale.capacity|default(null)) }}</td><td>{{ ui.number(match.sale ? match.sale.audience-match.sale.by_sector.guest : null) }}</td><td>{{ ui.number(match.sale.by_sector.guest|default(null)) }}</td><td>{{ ui.number(match.sale.occupancy_pct|default(null),1,'%') }}</td>
+<td><a href="{{ env.getInternalUrl('match','id=' ~ match.id) }}">Spielbericht</a></td></tr>
+{% else %}<tr><td colspan="10">Keine absolvierten Heimspiele in dieser Auswahl.</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="tk-panel"><header class="tk-head"><h2>Zuschauerrekorde</h2></header><div class="tk-metrics">
+<div><span>Höchste Zuschauerzahl</span><strong>{{ ui.number(t.records.high) }}</strong></div><div><span>Meiste Zuschauer in einer Saison</span><strong>{{ ui.number(t.records.attendance) }}</strong></div>
+<div><span>Längste belegte Ausverkauftserie</span><strong>{{ ui.number(t.records.longest) }}</strong></div></div></section>
+{% elseif t.tab == 'income' %}
+<section class="tk-panel"><header class="tk-head"><h2>Gebuchte Ticketeinnahmen</h2><a href="{{ env.getInternalUrl('finances',seasonQuery ~ '&tab=journal&direction=income&category=ticket_sales') }}">Finanzjournal →</a></header>
+<div class="tk-metrics"><div><span>Netto-Ticketeinnahmen der Saison</span><strong>{{ ui.number(t.stats.totalCash,0,t.currency) }}</strong></div>
+<div><span>Reguläre Tageskarten</span><strong>{{ ui.number(t.stats.ledger,0,t.currency) }}</strong></div>
+{% if t.passes %}{% for key,label in {'advance':'Dauerkarten und Parken','exchange':'Börsenverkauf','rebates':'Börsen-Rückvergütungen','refunds':'Kapazitätserstattungen','hospitality':'Hospitality'} %}<div><span>{{ label }}</span><strong>{{ ui.number(t.stats.passLedger[key],0,t.currency) }}</strong></div>{% endfor %}{% endif %}
+<div><span>Ø je abgeschlossenem Heimspiel mit Buchung</span><strong>{{ ui.number(t.stats.withBookings ? t.stats.linkedIncome/t.stats.withBookings : null,0,t.currency) }}</strong></div>
+<div><span>Einnahmen je belegtem kostenpflichtigem Ticket</span><strong>{{ ui.number(t.stats.averagePrice,2,t.currency) }}</strong></div>
+<div><span>Einnahmestärkstes belegtes Heimspiel</span><strong>{{ ui.number(t.stats.topIncome,0,t.currency) }}</strong></div></div>
+{% if t.stats.unallocated %}<p class="tk-notice">{{ ui.number(t.stats.unallocated,0,t.currency) }} sind gebucht. Für diesen Betrag fehlt eine belegte Aufteilung auf Platzkategorien.</p>{% endif %}
+</section>
+<section class="tk-panel"><header class="tk-head"><h2>Einnahmen nach Platzkategorie</h2></header>
+{% set split = [] %}{% for key,row in t.stats.sectors %}{% if row.revenue > 0 %}{% set split = split|merge([{'label':t.sectors[key][1],'revenue':row.revenue}]) %}{% endif %}{% endfor %}
+{% if split %}<div class="tk-breakdown"><canvas width="145" height="145" data-donut="{{ split|json_encode|e('html_attr') }}" aria-hidden="true"></canvas>
+<dl class="tk-list">{% for row in split %}<div><dt>{{ row.label }}</dt><dd>{{ ui.number(row.revenue,0,t.currency) }}</dd></div>{% endfor %}</dl></div>
+{% else %}<p class="tk-notice">Für diese Auswahl liegt keine belegte Aufteilung nach Platzkategorien vor.</p>{% endif %}</section>
+<section class="tk-panel"><header class="tk-head"><h2>Spieltagsabrechnungen</h2></header>
+{% for match in t.stats.done|reverse %}<details class="tk-settlement">
+<summary>{{ ui.logo(root,match.crest,match.opponent) }} <strong>{{ t.team.name }} – {{ match.opponent }}</strong><small>{{ match.competition }} · {{ match.datum|date('d.m.Y') }}</small><b class="tk-green">{{ ui.number(match.booked,0,t.currency) }}</b></summary>
+<div class="tk-settlement-body">
+<p>Zuschauer {{ ui.number(match.zuschauer) }} · <a href="{{ env.getInternalUrl('match','id=' ~ match.id) }}">Spielbericht</a></p>
+{% if match.sale %}<div class="tk-table-scroll"><table class="tk-table"><thead><tr><th>Platzkategorie</th><th>Plätze</th><th>Tageskarten</th><th>Verwendeter Preis</th><th>Einnahmen</th></tr></thead><tbody>
+{% for key,row in match.sale.sectors %}<tr><th>{{ t.sectors[key][1] }}</th><td>{{ ui.number(row.capacity) }}</td><td>{{ ui.number(row.day_sold is defined ? row.day_sold : row.sold) }}</td><td>{{ ui.number(row.price,0,t.currency) }}</td><td>{{ ui.number(match.booked is not null and match.booked == match.sale.revenue ? row.revenue : null,0,t.currency) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if match.sale.passes is defined %}
+{% set a=match.sale.passes %}
+<dl class="tk-list"><div><dt>Dauerkarten verkauft / anwesend</dt><dd>{{ ui.number(a.contracts) }} / {{ ui.number(a.present) }}</dd></div>
+<div><dt>Tageskarten / über Börse verkauft</dt><dd>{{ ui.number(a.day_sold) }} / {{ ui.number(a.resold) }}</dd></div>
+<div><dt>Verkaufte Plätze / tatsächlich anwesend</dt><dd>{{ ui.number(a.with_seat) }} / {{ ui.number(match.sale.audience) }}</dd></div>
+{% if a.priority %}<div><dt>Über das Vorkaufsrecht erworbene Tageskarten</dt><dd>{{ ui.number(a.priority) }}</dd></div>{% endif %}
+</dl>{% endif %}
+{% if match.sale.origin == 'automatic' %}<p>Die Preisstrategie hat die Preise einmalig für dieses Spiel festgelegt.</p>{% elseif match.sale.origin == 'individual' %}<p>Für dieses Spiel wurden individuelle Preise verwendet.</p>{% endif %}
+{% else %}<p class="tk-notice">Für dieses Heimspiel wurden noch keine Platzkategorien historisch gespeichert.</p>{% endif %}
+{% if match.booked is null %}<p class="tk-basis">Keine diesem Spiel eindeutig zugeordnete Einnahmenbuchung.</p>{% endif %}
+</div></details>{% else %}<p class="tk-notice">Für diesen Zeitraum liegen keine Spieltagsabrechnungen vor.</p>{% endfor %}</section>
+{% elseif t.tab == 'seasons' %}
+<div class="tk-grid tk-two">{{ ui.seasonOverview(t) }}
+<section class="tk-panel"><header class="tk-head"><h2>Saisonprognose</h2></header>
+{% if t.forecast %}<div class="tk-metrics">
+{% for key,label in {'low':'Pessimistisch','middle':'Realistisch','high':'Optimistisch'} %}<div><span>{{ label }}</span><strong>{{ ui.number(t.forecast.missing ? null : attribute(t.forecast.end,key),0,t.currency) }}</strong></div>{% endfor %}
+</div>{% if t.passes %}<dl class="tk-list"><div><dt>Gebuchte Dauerkarten</dt><dd>{{ ui.number(t.stats.passLedger.advance,0,t.currency) }}</dd></div><div><dt>Erwartete weitere Spieltagserlöse</dt><dd>{{ ui.number(t.forecast.remaining.middle,0,t.currency) }}</dd></div>{% if t.forecast.expectedPrepay %}<div><dt>Möglicher Erlös aus offenem Dauerkartenangebot</dt><dd>{{ ui.number(t.forecast.expectedPrepay,0,t.currency) }}</dd></div>{% if t.forecast.expectedHospitality %}<div><dt>Erwartete Hospitality-Ausgaben</dt><dd>{{ ui.number(t.forecast.expectedHospitality,0,t.currency) }}</dd></div>{% endif %}{% endif %}</dl>{% endif %}<p class="tk-basis">Grundlage sind gebuchte Einnahmen und die angesetzten Heimspiele. Die Szenarien nutzen die konfigurierte Zuschauerschwankung.</p>
+{% if t.forecast.missing %}<p class="tk-notice">Für {{ t.forecast.missing }} angesetzte Heimspiele fehlen nutzbare Plätze für eine Prognose.</p>{% endif %}
+{% else %}<p class="tk-notice">Für diese Saison liegen Abschlusswerte vor, soweit sie historisch erfasst wurden.</p>{% endif %}
+</section></div>
+<section class="tk-panel"><header class="tk-head"><h2>Saisonvergleich</h2>
+<a href="{{ env.getInternalUrl('tickets',query ~ '&equal=' ~ (t.sameProgress ? '0' : '1')) }}">{{ t.sameProgress ? 'Gesamte Spielzeiten vergleichen' : 'Gleiche Anzahl Heimspiele vergleichen' }}</a></header>
+{% if t.sameProgress %}<p class="tk-basis">Verglichen werden bis zu {{ t.stats.done|length }} absolvierte Heimspiele je Saison. Bei anderen Spielzeiten enthält der Ausschnitt die eindeutig zuordenbaren Buchungen.</p>{% endif %}
+<div class="tk-table-scroll" tabindex="0" aria-label="Saisonvergleich"><table class="tk-table"><thead>
+<tr><th>Saison</th><th>Heimspiele</th><th>Zuschauer</th><th>Ø Zuschauer</th><th>Ø Auslastung</th><th>Ticketeinnahmen</th><th>Ø je Heimspiel mit Buchung</th><th>Saisonprognose</th></tr></thead><tbody>
+{% set timeline = [] %}
+{% for row in t.compare|reverse %}
+{% set projection = row.period.id == t.period.id and t.forecast and not t.forecast.missing ? t.forecast.end.middle : null %}
+<tr><th>{{ row.period.name }} <small>{{ row.period.closed ? 'Abgeschlossen' : 'Offen' }}</small></th><td>{{ row.played }}</td><td>{{ ui.number(row.avg is not null ? row.attendance : null) }}</td><td>{{ ui.number(row.avg) }}</td><td>{{ ui.number(row.occupancy,1,'%') }}</td><td>{{ ui.number(row.ledger,0,t.currency) }}</td><td>{{ ui.number(row.avgIncome,0,t.currency) }}</td><td>{{ ui.number(projection,0,t.currency) }}</td></tr>
+{% set timeline = timeline|merge([{'label':row.period.name,'bars':row.ledger,'line':projection}]) %}
+{% endfor %}</tbody></table></div></section>
+{{ ui.chart('Ticketeinnahmen nach Spielweltsaison',timeline,'Gebucht','Saisonprognose',t.currency,'season') }}
+{% if t.expansion %}<section class="tk-panel"><header class="tk-head"><h2>Stadionausbau</h2></header>
+<p>Aktuell sind {{ ui.number(t.capacity) }} Plätze verfügbar. Der laufende Ausbau zählt nach Freigabe durch die Stadionverwaltung zur nutzbaren Kapazität.</p></section>{% endif %}
+{% elseif t.tab == 'strategies' %}
+<section class="tk-panel"><header class="tk-head"><h2>Preisstrategien</h2></header>
+{% if t.editable %}
+<form method="post" class="tk-strategies" action="{{ env.getInternalUrl('tickets',query ~ '&ticket_context=' ~ t.ctx) }}" data-confirm="Diese Preisstrategie für den Verein speichern?">
+{{ ui.hidden(t,'preferences') }}
+<div class="tk-strategy-grid">{% set desc = {'fans':'Strebt eine möglichst hohe Auslastung bei erschwinglichen Preisen an.','balanced':'Maximiert Einnahmen unter Berücksichtigung des Auslastungsziels.','revenue':'Priorisiert die Ticketeinnahmen.','manual':'Die gespeicherten Preise werden manuell festgelegt.'} %}
+{% for key,quote in t.strategies %}<label class="tk-strategy"><input type="radio" name="mode" value="{{ key }}" {{ t.prefs.mode == key ? 'checked' : '' }}>
+<strong>{{ t.strategyNames[key] }}</strong><small>{{ desc[key] }}</small><span>{{ ui.number(quote.occupancy_pct,1,'%') }} · {{ ui.number(quote.revenue,0,t.currency) }}</span></label>{% endfor %}</div>
+<h3>Automatische Preisverwaltung</h3>
+{% if not t.automaticEnabled %}<p class="tk-notice">Die automatische Preisverwaltung ist für diese Spielwelt derzeit deaktiviert.</p>{% endif %}
+<label class="tk-checkbox"><input type="checkbox" name="automatic" value="1" {{ t.prefs.automatic and t.automaticEnabled ? 'checked' : '' }} {{ not t.automaticEnabled ? 'disabled' : '' }}> Automatische Spielpreise aktivieren</label>
+<div class="tk-filter tk-range-controls"><label>Mindestziel Auslastung <output for="tk-target">{{ t.prefs.target }} %</output><input id="tk-target" type="range" min="1" max="100" name="target" value="{{ t.prefs.target }}"></label>
+<label>Maximale Preisänderung <output for="tk-limit">{{ t.prefs.change_limit }} %</output><input id="tk-limit" type="range" min="1" max="50" name="change_limit" value="{{ t.prefs.change_limit }}"></label></div>
+<label class="tk-checkbox"><input type="checkbox" name="keep_guest" value="1" {{ t.prefs.keep_guest ? 'checked' : '' }}> Gästesektor von automatischen Änderungen ausschließen</label>
+<label class="tk-checkbox"><input type="checkbox" name="derby" value="1" {{ t.prefs.derby ? 'checked' : '' }}> Automatische Anpassungen auch bei Derbys zulassen</label>
+<button type="submit" class="tk-primary">Strategie speichern</button>
+</form>
+{% else %}<p class="tk-notice">Die Preise und Strategien können in der laufenden Saison verwaltet werden.</p>{% endif %}</section>
+{{ ui.chart('Preis und Nachfrage · reguläre Sitzplätze',t.curve,'Ticketeinnahmen','Auslastung',t.currency,'money') }}
+{% endif %}
+</div></div>
+{% endblock %}
+

@@ -1,0 +1,7 @@
+{% if media_pages > 1 %}
+<nav class="rm-pagination" aria-label="Artikel blättern">
+  {% if media_page > 1 %}<a href="{{ env.getInternalUrl('media-center',media_page_query ~ '&p=' ~ (media_page - 1)) }}">← Vorherige Seite</a>{% endif %}
+  <span>{{ media_page }} / {{ media_pages }}</span>
+  {% if media_page < media_pages %}<a href="{{ env.getInternalUrl('media-center',media_page_query ~ '&p=' ~ (media_page + 1)) }}">Nächste Seite →</a>{% endif %}
+</nav>
+{% endif %}

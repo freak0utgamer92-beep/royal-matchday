@@ -1,0 +1,137 @@
+{% import "macros/formelements.twig" as formelements %}
+{% import "macros/statisticelements.twig" as statisticelements %}
+{% set demandSeed = ((player.player_id * 37) + (player.player_strength * 13)) % 11 %}
+{% set salaryFactor = 1.10 + (demandSeed / 100) %}
+{% if player.player_strength_satisfaction < 50 %}
+	{% set salaryFactor = salaryFactor + 0.05 %}
+{% endif %}
+{% set minSalary = (player.player_contract_salary * salaryFactor)|round(0, 'ceil') %}
+{% set minGoalBonus = (player.player_contract_goalbonus * (1.20 + ((demandSeed % 6) / 100)))|round(0, 'ceil') %}
+{% set minSeasons = player.player_contract_matches %}
+{% if player.player_strength_satisfaction < 45 %}
+	{% set minSeasons = minSeasons + 1 %}
+{% endif %}
+{% if minSeasons < 1 %}{% set minSeasons = 1 %}{% endif %}
+{% if minSeasons > 6 %}{% set minSeasons = 6 %}{% endif %}
+{% set bonusFactor = 1.00 + ((demandSeed % 4) / 100) %}
+{% set minAppearance = (player.player_contract_appearance_bonus|default(0) * bonusFactor)|round(0, 'ceil') %}
+{% set minAssist = (player.player_contract_assist_bonus|default(0) * bonusFactor)|round(0, 'ceil') %}
+{% set minTitle = (player.player_contract_title_bonus|default(0) * bonusFactor)|round(0, 'ceil') %}
+{% set minCleanSheet = (player.player_contract_clean_sheet_bonus|default(0) * bonusFactor)|round(0, 'ceil') %}
+{% set releasePreference = (demandSeed + player.player_strength_satisfaction + player.player_strength) % 3 %}
+{% if releasePreference == 0 %}
+	{% set minReleaseClause = 0 %}
+{% elseif releasePreference == 1 %}
+	{% set currentClause = player.player_contract_release_clause|default(0) %}
+	{% set salaryBasedClause = (player.player_contract_salary * 8)|round(0, 'ceil') %}
+	{% set minReleaseClause = currentClause > salaryBasedClause ? currentClause : salaryBasedClause %}
+{% else %}
+	{% set currentClause = player.player_contract_release_clause|default(0) %}
+	{% set salaryBasedClause = (player.player_contract_salary * 12)|round(0, 'ceil') %}
+	{% set minReleaseClause = currentClause > salaryBasedClause ? currentClause : salaryBasedClause %}
+{% endif %}
+{% if minReleaseClause > 300000000 %}{% set minReleaseClause = 300000000 %}{% endif %}
+
+<p><h5>{{ i18n.getMessage('entity_player_w_zufriedenheit') }} ({{ player.player_strength_satisfaction }}%)</h5>
+
+{{ statisticelements.progressbar(player.player_strength_satisfaction) }}
+
+{% if frontMessages is defined and frontMessages|length == 1 and frontMessages[0].type == "success" %}
+<a href="{{ env.getInternalUrl("myteam") }}" class="btn">{{ i18n.getMessage('myteam_navlabel') }}</a>
+{% else %}
+{% for frontMessage in env.getFrontMessages %}
+	{% if frontMessage.type == "error" %}
+		<div class="alert alert-error">
+			<strong>Fehler</strong><br/>
+			{{ frontMessage.message }}
+		</div>
+	{% endif %}
+{% endfor %}
+<h3>{{ i18n.getMessage("extend-contract_offer_title") }}</h3>
+<form class="form-horizontal" method="post">
+	<div class="row-fluid">
+		<div class="span8">
+			{{ formelements.textfield('salary', i18n.getMessage('entity_player_vertrag_gehalt'), env.getRequestParameter('salary')|default(minSalary, true), true, validationMsg, 'number') }}
+			{{ formelements.textfield('goal_bonus', i18n.getMessage('entity_player_vertrag_torpraemie'), env.getRequestParameter('goal_bonus')|default(minGoalBonus, true), false, validationMsg, 'number') }}
+			{{ formelements.textfield('appearance_bonus', i18n.getMessage('entity_player_vertrag_einsatzpraemie'), env.getRequestParameter('appearance_bonus')|default(minAppearance, true), false, validationMsg, 'number') }}
+			{{ formelements.textfield('assist_bonus', i18n.getMessage('entity_player_vertrag_vorlagenpraemie'), env.getRequestParameter('assist_bonus')|default(minAssist, true), false, validationMsg, 'number') }}
+			{{ formelements.textfield('title_bonus', i18n.getMessage('entity_player_vertrag_titelpraemie'), env.getRequestParameter('title_bonus')|default(minTitle, true), false, validationMsg, 'number') }}
+			{{ formelements.textfield('clean_sheet_bonus', i18n.getMessage('entity_player_vertrag_zu_null_praemie'), env.getRequestParameter('clean_sheet_bonus')|default(minCleanSheet, true), false, validationMsg, 'number') }}
+			{{ formelements.textfield('release_clause', i18n.getMessage('entity_player_vertrag_ausstiegsklausel'), env.getRequestParameter('release_clause')|default(minReleaseClause, true), false, validationMsg, 'number') }}
+			{{ formelements.textfield('seasons', i18n.getMessage('entity_player_vertrag_spiele'), env.getRequestParameter('seasons')|default(minSeasons, true), true, validationMsg, 'number') }}
+		</div>
+		<div class="span4">
+			<div class="well" style="padding: 10px;">
+				<p><strong>{{ i18n.getMessage('extend-contract_min_demands') }}</strong></p>
+				<dl class="dl-horizontal">
+					<dt>{{ i18n.getMessage('entity_player_vertrag_gehalt') }}</dt>
+					<dd>{{ minSalary|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }} <span id="dm_status_salary"></span></dd>
+					<dt>{{ i18n.getMessage('entity_player_vertrag_torpraemie') }}</dt>
+					<dd>{{ minGoalBonus|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }} <span id="dm_status_goal_bonus"></span></dd>
+					<dt>{{ i18n.getMessage('entity_player_vertrag_einsatzpraemie') }}</dt>
+					<dd>{{ minAppearance|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }} <span id="dm_status_appearance_bonus"></span></dd>
+					<dt>{{ i18n.getMessage('entity_player_vertrag_vorlagenpraemie') }}</dt>
+					<dd>{{ minAssist|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }} <span id="dm_status_assist_bonus"></span></dd>
+					<dt>{{ i18n.getMessage('entity_player_vertrag_titelpraemie') }}</dt>
+					<dd>{{ minTitle|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }} <span id="dm_status_title_bonus"></span></dd>
+					<dt>{{ i18n.getMessage('entity_player_vertrag_zu_null_praemie') }}</dt>
+					<dd>{{ minCleanSheet|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }} <span id="dm_status_clean_sheet_bonus"></span></dd>
+					<dt>{{ i18n.getMessage('entity_player_vertrag_ausstiegsklausel') }}</dt>
+					<dd>{{ minReleaseClause|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }} <span id="dm_status_release_clause"></span></dd>
+					<dt>{{ i18n.getMessage('entity_player_vertrag_spiele') }}</dt>
+					<dd>{{ minSeasons }} <span id="dm_status_seasons"></span></dd>
+				</dl>
+			</div>
+		</div>
+	</div>
+	
+	<div class="form-actions">
+		<button type="submit" class="btn btn-primary ajaxSubmit" 
+		data-ajaxtarget="pagecontent">{{ i18n.getMessage('button_submit') }}</button>
+		<a href="{{ env.getInternalUrl("myteam") }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a>
+	</div>
+	<input type="hidden" name="page" value="extend-contract"/>
+	<input type="hidden" name="id" value="{{ env.getRequestParameter('id') }}"/>
+	<input type="hidden" name="action" value="extend-contract"/>
+</form>
+<script>
+(function() {
+	function toInt(name) {
+		var el = document.querySelector('[name="' + name + '"]');
+		if (!el) return 0;
+		var v = parseInt(el.value || "0", 10);
+		return isNaN(v) ? 0 : v;
+	}
+	function setDemandStatus(fieldName, ok) {
+		var el = document.getElementById('dm_status_' + fieldName);
+		if (!el) return;
+		el.style.color = ok ? '#2a8f2a' : '#c0392b';
+		el.innerHTML = ok ? ' ✓' : ' ✗';
+	}
+	function refreshDemandStatus() {
+		var demands = {
+			salary: {{ minSalary|default(0) }},
+			goal_bonus: {{ minGoalBonus|default(0) }},
+			appearance_bonus: {{ minAppearance|default(0) }},
+			assist_bonus: {{ minAssist|default(0) }},
+			title_bonus: {{ minTitle|default(0) }},
+			clean_sheet_bonus: {{ minCleanSheet|default(0) }},
+			release_clause: {{ minReleaseClause|default(0) }},
+			seasons: {{ minSeasons|default(1) }}
+		};
+		Object.keys(demands).forEach(function(k) {
+			setDemandStatus(k, toInt(k) >= demands[k]);
+		});
+	}
+	['salary', 'goal_bonus', 'appearance_bonus', 'assist_bonus', 'title_bonus', 'clean_sheet_bonus', 'release_clause', 'seasons'].forEach(function(name) {
+		var el = document.querySelector('[name="' + name + '"]');
+		if (el) {
+			el.addEventListener('input', refreshDemandStatus);
+			el.addEventListener('change', refreshDemandStatus);
+		}
+	});
+	refreshDemandStatus();
+})();
+</script>
+{% endif %}
+

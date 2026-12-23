@@ -1,0 +1,102 @@
+{% extends "layoutwithoutsidebar.twig" %}
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% block page_title %}{{ team_name }} – Nationalmannschaft{% endblock %}
+
+{% block page_content %}
+{% set dash = coach_dashboard %}
+{% set teamPage = is_u19|default(false) ? 'nationalteam-u19' : 'nationalteam' %}
+{% set nominationPage = is_u19|default(false) ? 'nominate-national-players-u19' : 'nominate-national-players' %}
+{% set removeAction = is_u19|default(false) ? 'remove-national-player-u19' : 'remove-national-player' %}
+<div class="ntc-shell">
+	<header class="ntc-hero">
+		<div><span class="ntc-kicker">NATIONALMANNSCHAFT</span><h2>{{ team_name }}</h2><p>Entscheidungszentrum des Nationaltrainers</p></div>
+		<a class="ntc-primary" href="{{ env.getInternalUrl(nominationPage) }}"><i class="icon-group"></i> Kader bearbeiten</a>
+	</header>
+
+	<nav class="ntc-tabs">
+		<a class="{{ coach_section == 'kader' ? 'active' : '' }}" href="{{ env.getInternalUrl(teamPage,'section=kader') }}">Kader</a>
+		<a href="{{ env.getInternalUrl(nominationPage) }}">Nominierung</a>
+		<a class="{{ coach_section == 'vergleich' ? 'active' : '' }}" href="{{ env.getInternalUrl(teamPage,'section=vergleich') }}">Vergleich</a>
+		<a class="{{ coach_section == 'statistiken' ? 'active' : '' }}" href="{{ env.getInternalUrl(teamPage,'section=statistiken') }}">Statistiken</a>
+		<a class="{{ coach_section == 'historie' ? 'active' : '' }}" href="{{ env.getInternalUrl(teamPage,'section=historie') }}">Historie</a>
+	</nav>
+
+	<div class="ntc-layout">
+		<main class="ntc-main">
+		{% if coach_section == 'kader' %}
+			<div class="ntc-titleline"><div><h3>Aktueller Kader</h3><span>{{ dash.total }} / {{ dash.max }} Spieler nominiert</span></div><span class="ntc-note">{{ dash.remaining }} Plätze frei</span></div>
+			{% if players|length == 0 %}
+				{{ messagebox.box("", i18n.getMessage("nationalteams_no_players"), "info") }}
+			{% else %}
+				{% for playerPosition, positionPlayers in players %}
+				<section class="ntc-position">
+					<header><b>{{ i18n.getMessage("ntc_position_" ~ playerPosition)|upper }}</b><span>{{ positionPlayers|length }} / {{ dash.targets[playerPosition]|default('-') }}</span></header>
+					<div class="ntc-cardgrid">
+					{% for player in positionPlayers %}
+						<article class="ntc-player-card {% if player.matches_injured > 0 %}is-danger{% elseif player.form < 65 %}is-warning{% endif %}">
+							<a class="ntc-remove" title="Aus Kader entfernen" href="{{ env.getInternalActionUrl(removeAction,'id=' ~ player.id) }}">×</a>
+							<div class="ntc-photo">{% if player.picture|length %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ player.picture }}" alt="">{% else %}<span>{{ player.firstname|slice(0,1) }}{{ player.lastname|slice(0,1) }}</span>{% endif %}</div>
+							<div class="ntc-player-main">
+								<a href="{{ env.getInternalUrl('player','id=' ~ player.id) }}"><b>{{ player.pseudonym|length ? player.pseudonym : player.firstname ~ ' ' ~ player.lastname }}</b></a>
+								<small>{{ player.team_name|default('Vereinslos') }} · {{ player.age }} Jahre</small>
+								<div class="ntc-badges"><span>{{ player.position_main }}</span>{% if player.position_second|length %}<span>{{ player.position_second }}</span>{% endif %}{% if player.matches_injured > 0 %}<em>Verletzt</em>{% endif %}</div>
+							</div>
+							<div class="ntc-grade">{{ player.club_grade > 0 ? player.club_grade|number_format(2,',','.') : '–' }}</div>
+							<dl><div><dt>Stärke</dt><dd>{{ player.strength|strength }}</dd></div><div><dt>Fitness</dt><dd class="{{ player.fitness >= 85 ? 'good' : 'warn' }}">{{ player.fitness }}%</dd></div><div><dt>Form</dt><dd>{{ player.form }}%</dd></div><div><dt>Spiele</dt><dd>{{ player.st_matches }}</dd></div><div><dt>Tore</dt><dd>{{ player.st_goals }}</dd></div><div><dt>Vorlagen</dt><dd>{{ player.st_assists }}</dd></div><div><dt>Ø Note</dt><dd>{{ player.club_grade > 0 ? player.club_grade|number_format(2,',','.') : '–' }}</dd></div></dl>
+						</article>
+					{% endfor %}
+					</div>
+				</section>
+				{% endfor %}
+			{% endif %}
+		{% elseif coach_section == 'vergleich' %}
+			<div class="ntc-titleline"><div><h3>Spielervergleich</h3><span>Zwei Kaderspieler direkt gegenüberstellen</span></div></div>
+			<form method="get" class="ntc-compare-form">
+				<input type="hidden" name="page" value="{{ teamPage }}"><input type="hidden" name="section" value="vergleich">
+				<select name="compare_a">{% for p in all_players %}<option value="{{ p.id }}"{% if coach_comparison.a.id == p.id %} selected{% endif %}>{{ p.pseudonym|length ? p.pseudonym : p.firstname ~ ' ' ~ p.lastname }}</option>{% endfor %}</select>
+				<b>VS.</b>
+				<select name="compare_b">{% for p in all_players %}<option value="{{ p.id }}"{% if coach_comparison.b.id == p.id %} selected{% endif %}>{{ p.pseudonym|length ? p.pseudonym : p.firstname ~ ' ' ~ p.lastname }}</option>{% endfor %}</select>
+				<button class="ntc-primary">Vergleichen</button>
+			</form>
+			{% if coach_comparison.a and coach_comparison.b %}
+			<div class="ntc-versus">
+				<div class="ntc-versus-player"><b>{{ coach_comparison.a.pseudonym|length ? coach_comparison.a.pseudonym : coach_comparison.a.firstname ~ ' ' ~ coach_comparison.a.lastname }}</b><small>{{ coach_comparison.a.team_name }}</small></div>
+				<div class="ntc-vs">VS</div>
+				<div class="ntc-versus-player"><b>{{ coach_comparison.b.pseudonym|length ? coach_comparison.b.pseudonym : coach_comparison.b.firstname ~ ' ' ~ coach_comparison.b.lastname }}</b><small>{{ coach_comparison.b.team_name }}</small></div>
+			</div>
+			{% for key,label in {'strength':'Stärke','form':'Form','fitness':'Fitness','st_matches':'Vereinsspiele','st_goals':'Tore','st_assists':'Vorlagen','club_grade':'Ø Vereinsnote','recommendation_score':'Trainer-Empfehlung'} %}
+			<div class="ntc-compare-row"><strong>{{ attribute(coach_comparison.a,key) }}</strong><span>{{ label }}</span><strong>{{ attribute(coach_comparison.b,key) }}</strong></div>
+			{% endfor %}
+			{% endif %}
+		{% elseif coach_section == 'statistiken' %}
+			<div class="ntc-titleline"><div><h3>Nationalteam-Statistiken</h3><span>Form, Leistung und Erfahrung auf einen Blick</span></div></div>
+			<div class="ntc-stat-list">
+			{% for p in all_players %}
+				<article><b>{{ loop.index }}</b><span>{{ p.pseudonym|length ? p.pseudonym : p.firstname ~ ' ' ~ p.lastname }}<small>{{ p.team_name }}</small></span><em>{% for star in 1..5 %}{{ star <= p.recommendation_stars ? '★' : '☆' }}{% endfor %}</em><dl><div><dt>Spiele</dt><dd>{{ p.st_matches }}</dd></div><div><dt>Tore</dt><dd>{{ p.st_goals }}</dd></div><div><dt>Vorlagen</dt><dd>{{ p.st_assists }}</dd></div><div><dt>Note</dt><dd>{{ p.club_grade ?: '–' }}</dd></div><div><dt>Form</dt><dd>{{ p.form }}%</dd></div></dl></article>
+			{% endfor %}
+			</div>
+		{% else %}
+			<div class="ntc-titleline"><div><h3>Kaderhistorie</h3><span>Turniere und letzte Kaderentscheidungen</span></div></div>
+			{% if coach_history|length %}
+			<div class="ntc-history-list">
+				{% for item in coach_history %}
+				<article><span class="ntc-history-cup"><i class="icon-trophy"></i></span><div><b>{{ item.name }}</b><small>{{ item.competition_type|upper }} · Gruppe {{ item.group_name|default('–') }} · Lostopf {{ item.pot_number|default('–') }}</small></div><dl><div><dt>Status</dt><dd>{{ item.status }}</dd></div><div><dt>Ranking bei Qualifikation</dt><dd>#{{ item.world_rank }}</dd></div><div><dt>Turnierstart</dt><dd>{{ item.start_ts > 0 ? env.getFormattedDatetime(item.start_ts,i18n) : '–' }}</dd></div></dl></article>
+				{% endfor %}
+			</div>
+			{% else %}
+			<div class="ntc-empty-history"><i class="icon-time"></i><h4>Noch keine Turnierkader vorhanden</h4><p>Sobald {{ team_name }} für eine WM oder EM gespeichert wurde, erscheint der Kaderkontext hier.</p></div>
+			{% endif %}
+		{% endif %}
+		</main>
+
+		<aside class="ntc-side">
+			<section><h4>TEAM-INFORMATION</h4><h3>{{ team_name }}</h3><dl><div><dt>Kader</dt><dd>{{ dash.total }} / {{ dash.max }}</dd></div><div><dt>Freie Plätze</dt><dd>{{ dash.remaining }}</dd></div></dl></section>
+			<section><h4>KADER-ÜBERSICHT</h4><div class="ntc-ring" style="--pct:{{ (dash.total / dash.max * 100)|round }}"><b>{{ dash.total }}</b><small>Spieler</small></div>{% for pos,count in dash.counts %}<div class="ntc-side-row"><span>{{ i18n.getMessage('ntc_position_' ~ pos) }}</span><b>{{ count }}</b></div>{% endfor %}</section>
+			<section><h4>DURCHSCHNITTSWERTE</h4><div class="ntc-side-row"><span>Stärke</span><b>{{ dash.avg_strength|strength }}</b></div><div class="ntc-side-row"><span>Form</span><b>{{ dash.avg_form }}%</b></div><div class="ntc-side-row"><span>Fitness</span><b>{{ dash.avg_fitness }}%</b></div></section>
+			<section><h4>WARNUNGEN</h4><div class="ntc-side-row danger"><span>Spieler verletzt</span><b>{{ dash.injured }}</b></div><div class="ntc-side-row warn"><span>Spieler gesperrt</span><b>{{ dash.blocked }}</b></div><div class="ntc-side-row warn"><span>Außer Form</span><b>{{ dash.out_of_form }}</b></div><div class="ntc-side-row"><span>Torwart ohne Praxis</span><b>{{ dash.keepers_without_practice }}</b></div></section>
+			<section><h4>TOP-SPIELER</h4><div class="ntc-side-row"><span>Beste Form</span><b>{{ dash.top.form.pseudonym|default(dash.top.form.lastname|default('–')) }}</b></div><div class="ntc-side-row"><span>Meiste Spiele</span><b>{{ dash.top.matches.pseudonym|default(dash.top.matches.lastname|default('–')) }}</b></div><div class="ntc-side-row"><span>Meiste Tore</span><b>{{ dash.top.goals.pseudonym|default(dash.top.goals.lastname|default('–')) }}</b></div></section>
+		</aside>
+	</div>
+</div>
+{% endblock %}

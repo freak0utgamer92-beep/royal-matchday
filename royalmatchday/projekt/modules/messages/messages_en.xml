@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="messages_navlabel">Messages</message>
+    
+    <message id="messages_err_messagesdisabled">The administrator disabled sending messages.</message>
+    
+    <message id="messages_tab_inbox">Inbox</message>
+    <message id="messages_tab_outbox">Outbox</message>
+    
+    <message id="messages_empty_inbox">There are no messages in your inbox.</message>
+    <message id="messages_empty_outbox">There are no messages in your outbox.</message>
+    
+    <message id="messages_date">Date</message>
+    <message id="messages_sender">Sender</message>
+    <message id="messages_recipient">Recipient</message>
+    <message id="messages_subject">Subject</message>
+    <message id="messages_content">Content</message>
+    
+    <message id="messages_delete">Delete this message</message>
+    <message id="messages_delete_invalidid">Invalid message. The selected message might have been deleted already.</message>
+    <message id="messages_delete_success">Message deleted</message>
+    
+    <message id="messages_details_title">Read message</message>
+    
+    <message id="messages_compose_button">New message</message>
+    <message id="messages_compose_title">Compose message</message>
+    
+    <message id="messages_send_err_invalidrecipient">Could not find any user with the provided user name.</message>
+    <message id="messages_send_err_sendtoyourself">You cannot send messages to yourself.</message>
+    <message id="messages_send_err_timebreak">There must be at least %d minutes between your previously sent message.</message>
+    
+    <message id="messages_reply_button">Reply</message>
+    
+    <message id="messages_send_success">Message sent</message>
+    <message id="messages_send_button">Send</message>
+    
+    <message id="messages_new_messages">You have %d new messages</message>
+
+    <message id="messages_mark_all_read">Mark all as read</message>
+    <message id="messages_mark_all_read_success">All messages have been marked as read.</message>
+
+    <message id="messages_hub_sort_label">Sort</message>
+    <message id="messages_hub_sort_newest">Newest first</message>
+    <message id="messages_hub_sort_oldest">Oldest first</message>
+
+    <message id="messages_hub_stat_unread">Unread</message>
+    <message id="messages_hub_stat_unread_value">%d of %d</message>
+    <message id="messages_hub_stat_transfers">Transfers</message>
+    <message id="messages_hub_stat_board">Board</message>
+    <message id="messages_hub_stat_sportcourt">Sports court</message>
+    <message id="messages_hub_stat_scouts">Scouts</message>
+    <message id="messages_hub_stat_fans_finance">Fans / Finance</message>
+
+    <message id="messages_hub_filter_heading">Categories</message>
+    <message id="messages_hub_cat_all">All</message>
+    <message id="messages_hub_cat_unread">Unread</message>
+    <message id="messages_hub_cat_read">Read</message>
+    <message id="messages_hub_cat_important">Important</message>
+    <message id="messages_hub_cat_archive">Archive (&gt;90d)</message>
+    <message id="messages_hub_cat_misc">Other</message>
+    <message id="messages_hub_cat_federation">Federation</message>
+    <message id="messages_hub_cat_competitions">Competitions</message>
+    <message id="messages_hub_cat_cup">Cup</message>
+    <message id="messages_hub_cat_medical">Medical</message>
+    <message id="messages_hub_cat_players">Players</message>
+    <message id="messages_hub_cat_awards">Awards</message>
+    <message id="messages_hub_cat_events">Events</message>
+    <message id="messages_hub_cat_managers">Managers</message>
+    <message id="messages_hub_cat_transfers">Transfers</message>
+    <message id="messages_hub_cat_loans">Loans</message>
+    <message id="messages_hub_cat_board">Board</message>
+    <message id="messages_hub_cat_sportcourt">Sports court</message>
+    <message id="messages_hub_cat_scouts">Scouts</message>
+    <message id="messages_hub_cat_fanshop">Fan shop</message>
+    <message id="messages_hub_cat_youth">Youth</message>
+    <message id="messages_hub_cat_interviews">Press &amp; Interviews</message>
+    <message id="messages_hub_cat_finance">Finance</message>
+    <message id="messages_hub_cat_league">League</message>
+    <message id="messages_hub_cat_sponsors">Sponsors</message>
+    <message id="messages_hub_cat_system">System</message>
+
+    <message id="messages_hub_open">Open</message>
+    <message id="messages_hub_preview_empty">(No preview)</message>
+
+    <message id="messages_hub_detail_placeholder">Select a message on the left to read it here.</message>
+    <message id="messages_hub_mailbox_for_club">Mailbox for: %s</message>
+    <message id="messages_hub_change_club">Switch club</message>
+    <message id="messages_hub_message_unavailable">This message is not available or does not belong to your currently selected club.</message>
+</messages>

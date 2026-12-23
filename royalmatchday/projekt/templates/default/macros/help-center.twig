@@ -1,0 +1,13 @@
+{% macro card(title, icon, body) %}
+<section class="hc-card"><h2><i class="{{ icon }}" aria-hidden="true"></i> {{ title }}</h2><div class="hc-body">{{ body }}</div></section>
+{% endmacro %}
+{% macro hidden(csrf, operation) %}
+<input type="hidden" name="help_csrf" value="{{ csrf }}"><input type="hidden" name="operation" value="{{ operation }}">
+{% endmacro %}
+{% macro files(files, env, ticket, message) %}
+{% for file in files|default([])|filter(file => file.message_id == message) %}
+ {% set link = env.getInternalUrl('support-file','ticket=' ~ ticket ~ '&file=' ~ file.id) %}
+ <a class="hc-file" href="{{ link }}">{% if file.mime starts with 'image/' %}<img src="{{ link }}" alt="" loading="lazy">{% endif %}<i class="icon-paper-clip" aria-hidden="true"></i> {{ file.filename }}</a>
+{% endfor %}
+{% endmacro %}
+

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	
+	<message id="settings_tab_transfermarket">Transfermarkt</message> 
+	
+	<message id="settings_label_transfermarket_enabled">Automatischen Transfermarkt aktivieren.</message>
+	
+	<message id="settings_label_transfermarket_duration_days">Wie lange ein Spieler auf der Transferliste steht</message>
+	<message id="settings_label_transfermarket_duration_days_help">Tage. Wenn er innerhalb dieser Zeit nicht verkauft wird, verlängert sich die Dauer um die selbe Anzahl an Tagen.</message>
+
+	<message id="settings_label_transfermarket_freeagent_duration_days">Entscheidungsdauer bei ablösefreien Spielern</message>
+	<message id="settings_label_transfermarket_freeagent_duration_days_help">Tage. Gilt für vereinslose/ablösefreie Spieler (Vertragsangebote). Empfohlen: 2–4 Tage.</message>
+	
+	<message id="settings_label_transfermarket_computed_marketvalue">Fehlenden Marktwert ersatzweise aus der Spielerstärke berechnen.</message>
+	<message id="settings_label_transfermarket_computed_marketvalue_help">Nur Legacy-Fallback für Spieler ohne gespeicherten Marktwert. Ein positiver Datenbank-Marktwert hat immer Vorrang.</message>
+	
+	<message id="settings_label_transfermarket_value_per_strength">Marktwert pro Stärkepunkt</message>
+	<message id="settings_label_transfermarket_value_per_strength_help">Wird ausschließlich für Spieler ohne gespeicherten Marktwert als Ersatzberechnung verwendet.</message>
+
+	<message id="settings_label_transfermarket_min_teamsize">Mindestkadergrösse</message>
+	<message id="settings_label_transfermarket_min_teamsize_help">Anzahl an Spieler, die mindestens im Team sind. Spieler können nicht verkauft werden, wenn die Mindestgrösse unterschritten wird.</message>
+
+	<message id="settings_label_transfermarket_max_transactions_between_users">Transaktionen zwischen Benutzern</message>
+<message id="settings_label_transfermarket_max_transactions_between_users_help">Höchstanzahl erlaubter Transaktionen zwischen zwei Benutzern innerhalb der letzten 30 Tage.</message>
+
+	<message id="settings_label_marketvalue_dynamic_system_enabled">Dynamischen Marktwert aktivieren.</message>
+	<message id="settings_label_marketvalue_dynamic_match_enabled">Marktwert nach jedem Ligaspiel neu berechnen.</message>
+	<message id="settings_label_marketvalue_dynamic_match_max_pct">Maximale Marktwertänderung pro Ligaspiel (Prozent).</message>
+	<message id="settings_label_marketvalue_dynamic_season_max_pct">Maximale Marktwertänderung nach Saisonende (Prozent).</message>
+	<message id="settings_label_marketvalue_dynamic_sensitivity_match">Empfindlichkeit/Einfluss der Ligaspiel-Note (MW-Änderung).</message>
+	<message id="settings_label_marketvalue_dynamic_sensitivity_season">Empfindlichkeit/Einfluss der Saisonleistung (MW-Änderung).</message>
+	<message id="settings_label_marketvalue_dynamic_attr_step_max">Maximale Schrittweite für Attributanpassungen nach MW-Änderung.</message>
+	<message id="settings_label_marketvalue_dynamic_injury_matches_threshold">Verletzungs-Schwelle: Ab wie vielen verbleibenden Verletzungs-Spielen ein Abzug wirkt.</message>
+	<message id="settings_label_marketvalue_dynamic_long_injury_penalty">Abzug für lange Verletzungen (MW-Änderung).</message>
+	<message id="settings_label_marketvalue_dynamic_decline_after_32">Abzug ab Alter 32 (MW-Änderung pro Spiel).</message>
+	<message id="settings_label_marketvalue_dynamic_decline_after_32_season">Abzug ab Alter 32 (MW-Änderung nach Saisonende).</message>
+	<message id="settings_label_marketvalue_dynamic_youngster_bonus">Bonus für junge Spieler (unter 23) (MW-Änderung pro Spiel).</message>
+	<message id="settings_label_marketvalue_dynamic_youth_age_bonus">Jugend-Bonus: altersabhängiger Bonus für 15-18 nach Ligaspiel.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_age_bonus_season">Jugend-Bonus: altersabhängig nach Saisonende.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_mv_cap">Maximaler Marktwert für Jugendspieler (Cap).</message>
+	<message id="settings_label_marketvalue_dynamic_senior_mv_cap">Maximaler Marktwert für Profis (Cap).</message>
+	<message id="settings_label_marketvalue_dynamic_youth_mv_per_strength">Marktwert je Stärke bei Jugendspielern (EUR pro Stärke).</message>
+	<message id="settings_label_marketvalue_dynamic_potential_age_max">Potenzial aus DB für MW-Entwicklung bis zu diesem Alter (Profis).</message>
+	<message id="settings_label_marketvalue_dynamic_form_blend_pct">Form-Mischung nach Ligaspiel: Anteil der letzten Noten (0–100 %, 0 = aus).</message>
+
+	<message id="settings_label_marketvalue_dynamic_system_enabled_help">Wenn aktiv, wird der gespeicherte Marktwert künftig anhand von Spiel- und Saisonleistungen angepasst. Die korrekte Anzeige des aktuellen Werts ist davon unabhängig.</message>
+	<message id="settings_label_marketvalue_dynamic_match_enabled_help">Standard: aus. Nur einschalten, wenn der Marktwert ausdrücklich bereits nach jedem Ligaspiel reagieren soll. Bei ausgeschalteter Option erfolgt die dynamische Marktwertanpassung ausschließlich zum Saisonabschluss.</message>
+	<message id="settings_label_marketvalue_dynamic_match_max_pct_help">Begrenzt die maximale prozentuale Marktwertänderung nach einem Ligaspiel.</message>
+	<message id="settings_label_marketvalue_dynamic_season_max_pct_help">Begrenzt die maximale prozentuale Marktwertänderung nach Saisonende.</message>
+	<message id="settings_label_marketvalue_dynamic_sensitivity_match_help">Höher = stärkere MW-Reaktion auf die Ligaspiel-Note.</message>
+	<message id="settings_label_marketvalue_dynamic_sensitivity_season_help">Höher = stärkere MW-Reaktion auf die Saisonleistung.</message>
+	<message id="settings_label_marketvalue_dynamic_attr_step_max_help">Begrenzt, wie stark Attribute (Stärke-Korridor) pro Update maximal verschoben werden.</message>
+	<message id="settings_label_marketvalue_dynamic_injury_matches_threshold_help">Ab dieser Schwelle wird ein zusätzlicher Abzug wegen Verletzung angewendet.</message>
+	<message id="settings_label_marketvalue_dynamic_long_injury_penalty_help">Größerer Wert = stärkerer MW-Abzug bei langen Verletzungen.</message>
+	<message id="settings_label_marketvalue_dynamic_decline_after_32_help">Negativer Einfluss auf den MW für Senioren ab 32 Jahren pro Spiel.</message>
+	<message id="settings_label_marketvalue_dynamic_decline_after_32_season_help">Negativer Einfluss auf den MW für Senioren ab 32 Jahren nach Saisonende.</message>
+	<message id="settings_label_marketvalue_dynamic_youngster_bonus_help">Positiver Einfluss für Spieler unter 23 Jahren pro Spiel.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_age_bonus_help">Zusatz-Bonus für Jugendspieler abhängig vom Alter (14-19) nach Ligaspiel.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_age_bonus_season_help">Zusatz-Bonus für Jugendspieler abhängig vom Alter (14-19) nach Saisonende.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_mv_cap_help">0 = kein Cap. Sonst Obergrenze für den Marktwert von Jugendspielern (dynamisches System).</message>
+	<message id="settings_label_marketvalue_dynamic_senior_mv_cap_help">0 = kein Cap. Sonst Obergrenze für den Marktwert von Profis (empfohlen: 250000000).</message>
+	<message id="settings_label_marketvalue_dynamic_youth_mv_per_strength_help">Bestimmt den Start-/Umrechnungs-Faktor für den Marktwert Jugendspieler anhand der Stärke.</message>
+	<message id="settings_label_marketvalue_dynamic_potential_age_max_help">Spieler bis zu diesem Alter nutzen die gespeicherte Potenzial-Spalte für die MW-Δ-Berechnung; danach wie bisher abgeleiteter Wert.</message>
+	<message id="settings_label_marketvalue_dynamic_form_blend_pct_help">Bei Ligaspielen: aktuelle Note wird mit dem Durchschnitt der letzten bis zu fünf Ligaspiele gemischt (Form). 0 = nur aktuelle Note.</message>
+
+	<message id="scouting-scouts_navlabel">Scouting: Scouts</message>
+	<message id="scouting-scout-bulk-import_navlabel">Scouting: Scout Bulk-Import</message>
+	<message id="scouting-pool_navlabel">Scouting: Scoutingpool</message>
+	<message id="scouting-pool-bulk-import_navlabel">Scouting: Pool Bulk-Import</message>
+	<message id="scouting_scout_admin_saved">Scout wurde gespeichert.</message>
+	<message id="scouting_scout_admin_deleted">Scout wurde aus dem Markt entfernt.</message>
+	<message id="scouting_scout_bulk_intro">Fügen Sie Scouts per Copy &amp; Paste hinzu. Einträge können nummeriert sein und Feldnamen mit Doppelpunkt nutzen.</message>
+	<message id="scouting_scout_bulk_result">Import abgeschlossen: %d erstellt, %d aktualisiert, %d übersprungen.</message>
+	<message id="scouting_scout_bulk_error">Import fehlgeschlagen: %s</message>
+	<message id="scouting_pool_admin_saved">Scoutingpool-Eintrag wurde gespeichert.</message>
+	<message id="scouting_pool_admin_deleted">Scoutingpool-Eintrag wurde ausgeblendet.</message>
+	<message id="scouting_pool_bulk_intro">Legen Sie zuerst eine Quelle mit Transfermarkt-Link an und importieren Sie danach die Pool-Spieler per Copy &amp; Paste.</message>
+	<message id="scouting_pool_bulk_result">Import abgeschlossen: %d erstellt, %d aktualisiert, %d übersprungen.</message>
+	<message id="scouting_pool_bulk_error">Import fehlgeschlagen: %s</message>
+
+	<message id="settings_label_ai_transfer_chain_max_active_club">KI-Transfers: maximale aktive Transferketten pro Verein</message>
+	<message id="settings_label_ai_transfer_chain_max_active_position">KI-Transfers: maximale aktive Transferketten pro Position</message>
+	<message id="settings_label_ai_transfer_manager_priority_days">KI-Transfers: Manager-Vorrang bei neuen Listings (Tage)</message>
+	<message id="settings_label_ai_transfer_core_squad_size">KI-Transfers: Größe des geschützten Kernkaders</message>
+	<message id="settings_label_ai_transfer_core_untouchable_count">KI-Transfers: unantastbare Topspieler im Kernkader</message>
+	<message id="settings_label_ai_transfer_core_starting_min_offer_pct">KI-Transfers: Mindestangebot Kernelf (% Marktwert)</message>
+	<message id="settings_label_ai_transfer_core_extended_min_offer_pct">KI-Transfers: Mindestangebot erweiterter Kern (% Marktwert)</message>
+	<message id="settings_label_ai_transfer_core_sales_max_per_season">KI-Transfers: maximale Kernspieler-Verkäufe pro Saison</message>
+</messages>

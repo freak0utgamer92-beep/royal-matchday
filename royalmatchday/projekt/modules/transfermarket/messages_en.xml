@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="scouting-center_navlabel">Scouting</message>
+    <message id="scouting-center_title">Scouting Centre</message>
+    <message id="transfermarket_navlabel">Transfers</message>
+    <message id="transfermarket_title">Transfer Market</message>
+    <message id="scouting-watchlist_navlabel">Watchlist</message>
+    <message id="scouting-watchlist_title">Scouting</message>
+    <message id="scouting-search-orders_navlabel">Search Orders</message>
+    <message id="scouting-search-orders_title">Scouting - Search Orders</message>
+    <message id="scouting-reports_navlabel">Scout Reports</message>
+	<message id="scouting-reports_title">Scouting - Scout Reports</message>
+	<message id="scouting-regions_navlabel">Regions</message>
+	<message id="scouting-regions_title">Scouting - Regions</message>
+    <message id="scouting_watchlist_add_success">The player has been added to your watchlist.</message>
+    <message id="scouting_search_order_create_success">The search order has been started.</message>
+    <message id="scouting_region_upgrade_success">The regional scouting network has been upgraded.</message>
+    <message id="scouting_scout_development_point_success">Development point was invested in %s.</message>
+    <message id="scouting_scout_development_point_error">The development point could not be assigned.</message>
+    <message id="scouting_scout_course_success">Training course %s has been booked.</message>
+    <message id="scouting_scout_course_error">The training course could not be booked.</message>
+    
+    <message id="sell-player_navlabel">Sell Player</message>
+    <message id="sell_player_title">Sell %s</message>
+    <message id="sell_player_put_on_list_title">Put on Transfer List</message>
+    
+    <message id="transfermarket_min_bid">Minimum Bid</message>
+    
+    <message id="sell_player_min_bid_too_low">The minimum bid must be at least half of the player's market value.</message>
+    <message id="sell_player_already_on_list">The player is already on the transfer list.</message>
+    
+    <message id="sell_player_teamsize_too_small">Your team size (%d) is too small. You cannot sell further players at the moment.</message>
+    
+    <message id="sell_player_success">The player is now available at the transfer market.</message>
+    
+    <message id="transfermarket_filter_by_position">Filter by position</message>
+    <message id="transfermarket_filter_by_subposition">Sub-position</message>
+    
+    <message id="transfermarket_no_players">Could not find any players on the transfer market.</message>
+    <message id="transfermarket_playerscount">%d players found.</message>
+    
+    <message id="transfermarket_tab_overview">Current Transfer List</message>
+    <message id="transfermarket_tab_mybids">My Bids</message>
+    <message id="transfermarket_tab_mytransfers">My Transfers</message>
+    <message id="transfermarket_tab_lasttransfers">Newest Transfers</message>
+    <message id="transfermarket_tab_loanoffers">Loan Offers</message>
+    <message id="transfermarket_tab_freeagents">Free Agents (18+)</message>
+    
+    <message id="transfermarket_head_deadline">Deadline</message>
+    <message id="transfermarket_head_highestbid">Highest Bid</message>
+    <message id="transfermarket_head_offer">Offer</message>
+    
+    <message id="transfermarket_bid">Bid</message>
+    
+    <message id="transfermarket_without_team">without team</message>
+    
+    <message id="transfer-bid_navlabel">Bid</message>
+    
+    <message id="transfer_bid_title">Bid for %s</message>
+    
+    <message id="transfer_bid_playerinfo">Player Summary</message>
+    <message id="transfer_bid_section_finance">Fee and salary</message>
+    <message id="transfer_bid_section_bonuses">Bonuses and clauses</message>
+    <message id="transfer_bid_section_advanced">Performance and resale</message>
+    <message id="transfer_bid_section_loan">Loan, purchase option and obligation</message>
+    <message id="transfer_bid_section_term">Contract length</message>
+    <message id="transfer_bid_tab_offers">Offers</message>
+    <message id="transfer_bid_tab_transfer">Permanent transfer</message>
+    <message id="transfer_bid_tab_loan">Loan</message>
+    <message id="transfer_bid_tab_contract">Contract offer</message>
+    <message id="transfer_bid_form_intro">Enter your offer. Required fields are emphasized.</message>
+    <message id="transfer_bid_loan_finance_note">For a loan you do not set transfer fee or salary here—use the loan fee and fields in the loan section. A fee of 0 and the minimum allowed salary (10% above the current contract) are still sent so the offer validates.</message>
+    
+    <message id="transfer_bid_existing_max_bid">Existing Highest Bid</message>
+    <message id="transfer_bid_no_existing_max_bid">No bids available for this player, yet!</message>
+    <message id="transfer_bid_yourbid">Your Bid</message>
+    
+    <message id="transfer_bid_amount">Amount</message>
+    <message id="transfer_bid_handmoney">Hand Money</message>
+    <message id="transfer_bid_date">Date</message>
+    <message id="transfer_bid_withoutfee">without fee</message>
+    
+    <message id="transfer_bid_on_own_player">You cannot bid for your own player.</message>
+    
+    <message id="transfer_bid_auction_ended">The auction is already ended.</message>
+    <message id="transfer_bid_player_not_on_list">The player is not on the tranfer list (anymore).</message>
+    <message id="transfer_bid_salary_too_less">The player does not want to move to your team for this salary.</message>
+    <message id="transfer_bid_goalbonus_too_less">The player wants a higher goal bonus.</message>
+    <message id="transfer_bid_too_many_transactions_with_user">Within the last 30 days you have already done %d trades with the opponent user. Further traded are not allowed at the moment.</message>
+    <message id="transfer_bid_amount_must_be_higher">Your bid amount must be higher than %d.</message>
+    <message id="transfer_bid_contract_conditions_too_low">Your offered contract cinditions are worse than the ones of the current highest bid.</message>
+    <message id="transfer_bid_budget_too_less">Your team budget is not high enough for such an offer.</message>
+    <message id="transfer_bid_budget_for_all_bids_too_less">Your team budget is not enough for all of your current highest bids.</message>
+    <message id="transfermarket_err_finanzordnung_insolvency_active">Compulsory administration is active for your club (Finanzordnung). This transfer/contract action is blocked.</message>
+    <message id="transfermarket_err_ffp_transfer_blocked">Financial Fairplay: a transfer limit is currently active for this club. This transfer/contract action is blocked.</message>
+    <message id="transfermarket_err_sportcourt_transfer_blocked">Sports court: a transfer ban is currently active for this club. This transfer/contract action is blocked.</message>
+    
+    <message id="transfer_bid_notification_outbidden">Your bid for {player} has been outbidden.</message>
+    <message id="transfer_bid_notification_received">A new offer for {player} has been submitted on the transfer market.</message>
+    <message id="transfer_bid_notification_rejected">Your offer for {player} has been rejected.</message>
+    <message id="transfer_bid_notification_transfered">The player {player} is now part of your team.</message>
+    
+    <message id="transfer_bid_success">Your bid has been successfully saved.</message>
+    <message id="transfer_bid_accept_success">Offer accepted. Transfer has been completed.</message>
+    <message id="transfer_bid_reject_success">Offer rejected.</message>
+    <message id="transfermarket_no_loan_players">No loan offers found.</message>
+    <message id="transfermarket_no_free_players">No free agents (18+) found.</message>
+    <message id="transfermarket_manual_offer_info">Offers have no auction deadline. The seller manually accepts or rejects offers.</message>
+    
+    <message id="transfermarket_countdown_days">Days</message>
+    
+    <message id="transfer_bids_nobids">No bids available.</message>
+    <message id="transfer_bids_ishighest">Is currently highest bid</message>
+    <message id="transfer_bids_overbidden">Has been overbidden</message>
+    
+    <message id="transfers_no_transfers">No transfers available.</message>
+    
+    <message id="transfer_date">Date</message>
+    <message id="transfer_from">From</message>
+    <message id="transfer_to">To</message>
+    
+    <message id="transfer_youth_badge_source">U19</message>
+    <message id="transfer_youth_badge_pro">(first team)</message>
+    <message id="transfer_youth_badge_reserve">(reserve)</message>
+    <message id="transfer_youth_promotion_amount">Promotion from youth (no fee)</message>
+    <message id="transfer_youth_solidarity_amount">Youth solidarity compensation</message>
+    <message id="transfer_youth_solidarity_hint">Separate youth compensation from former academy player transfer</message>
+    
+    <message id="transfers_tab">Transfers</message>
+    
+    <message id="transfer_transaction_subject_handmoney">Paying hand money</message>
+    <message id="transfer_transaction_subject_fee">Fee for player transfer</message>
+    <message id="transfer_youth_solidarity_subject">Youth development solidarity compensation</message>
+    <message id="transfer_resale_bonus_subject">Resale bonus</message>
+    <message id="transfer_loan_fee_subject">Loan fee</message>
+    <message id="transfer_loan_salary_share_subject">Loan salary share compensation</message>
+    <message id="transfer_loan_minplay_penalty_subject">Compensation for missed minimum play quota (loan)</message>
+    <message id="transfer_installment_subject">Transfer installment</message>
+    <message id="transfer_advanced_resale_bonus_pct">Resale bonus (%)</message>
+    <message id="transfer_advanced_performance_metric">Performance bonus type (goals/assists/matches)</message>
+    <message id="transfer_advanced_performance_target">Performance target value</message>
+    <message id="transfer_advanced_performance_bonus_amount">Performance bonus amount</message>
+    <message id="transfer_advanced_loan_enabled">Loan instead of permanent transfer</message>
+    <message id="transfer_advanced_loan_seasons">Loan duration (seasons, 1-2)</message>
+    <message id="transfer_advanced_loan_fee">Loan fee (immediate)</message>
+    <message id="transfer_advanced_loan_salary_share_pct">Lender salary share (%)</message>
+    <message id="transfer_advanced_loan_min_play_pct">Minimum play quota (%)</message>
+    <message id="transfer_advanced_installment_seasons">Installments (seasons, 1-5)</message>
+    <message id="transfer_advanced_loan_buy_option_price">Buy option price</message>
+    <message id="transfer_advanced_loan_buy_option_installments">Buy option installments (seasons, 1-5)</message>
+    <message id="transfer_advanced_loan_buy_obligation">Enable buy obligation</message>
+    <message id="transfer_advanced_loan_buy_obligation_price">Buy obligation price</message>
+    <message id="transfer_advanced_loan_buy_obligation_installments">Buy obligation installments (seasons, 1-5)</message>
+    <message id="transfer_release_clause_modal_title">Trigger release clause and negotiate contract</message>
+    <message id="transfer_release_clause_contract_rejected">The player rejects the contract conditions. The release clause was not executed.</message>
+    <message id="transfer_release_clause_rejected_salary">Release clause not executed: salary per season is too low for the player.</message>
+    <message id="transfer_release_clause_rejected_goalbonus">Release clause not executed: goal bonus is too low for the player.</message>
+    <message id="transfer_release_clause_rejected_matches">Release clause not executed: contract duration is too short for the player.</message>
+    <message id="transfer_release_clause_rejected_appearance_bonus">Release clause not executed: appearance bonus is too low for the player.</message>
+    <message id="transfer_release_clause_rejected_assist_bonus">Release clause not executed: assist bonus is too low for the player.</message>
+    <message id="transfer_release_clause_rejected_title_bonus">Release clause not executed: title bonus is too low for the player.</message>
+    <message id="transfer_release_clause_rejected_clean_sheet_bonus">Release clause not executed: clean-sheet bonus is too low for the player.</message>
+    <message id="transfer_release_clause_rejected_release_clause">Release clause not executed: release clause amount in contract is too low for the player.</message>
+    
+    <message id="transfermarket_remove_label">Remove from transfer market</message>
+    <message id="transfermarket_remove_err_bidexists">Someone has submitted a bid for this player. Therefore, he cannot be removed from the transfer market.</message>
+    <message id="transfermarket_remove_success">The player is not on the transfer market anymore.</message>
+
+    <message id="transfermarket_filter_sidebar_title">Filters</message>
+    <message id="transfermarket_filter_apply">Apply filters</message>
+    <message id="transfermarket_filter_position_any">Any</message>
+    <message id="transfermarket_filter_strength_range">Strength (min–max)</message>
+    <message id="transfermarket_filter_age_range">Age (min–max)</message>
+    <message id="transfermarket_filter_marketvalue_range">Market value (min–max)</message>
+    <message id="transfermarket_filter_salary_range">Salary / season (min–max)</message>
+    <message id="transfermarket_filter_listing">Listing type</message>
+    <message id="transfermarket_listing_all">All listings</message>
+    <message id="transfermarket_listing_with_club">With club (fee)</message>
+    <message id="transfermarket_listing_without_club">Listed without club</message>
+    <message id="transfermarket_play_style_filter">Playing style</message>
+    <message id="transfermarket_sort_label">Sort by</message>
+    <message id="transfermarket_sort_name_asc">Name (A–Z)</message>
+    <message id="transfermarket_sort_strength_desc">Strength (high)</message>
+    <message id="transfermarket_sort_strength_asc">Strength (low)</message>
+    <message id="transfermarket_sort_mv_desc">Market value (high)</message>
+    <message id="transfermarket_sort_mv_asc">Market value (low)</message>
+    <message id="transfermarket_sort_age_asc">Age (youngest first)</message>
+    <message id="transfermarket_marketvalue">Market value</message>
+    <message id="transfermarket_contract_remaining">Contract left</message>
+    <message id="transfermarket_contract_matches_unit">season matches</message>
+    <message id="transfermarket_age_suffix">years</message>
+    <message id="transfermarket_attr_off">OFF</message>
+    <message id="transfermarket_attr_def">DEF</message>
+    <message id="transfermarket_attr_pas">PAS</message>
+    <message id="transfermarket_attr_tem">TEM</message>
+    <message id="transfermarket_attr_phy">PHY</message>
+    <message id="transfermarket_attr_for">FOR</message>
+    <message id="transfermarket_secondary_positions_hint">Secondary positions</message>
+    <message id="transfermarket_hotness_many_bids">%d bids — high demand</message>
+    <message id="transfermarket_hotness_in_demand">Several interested clubs</message>
+    <message id="transfermarket_hotness_top_talent">Top talent</message>
+    <message id="transfermarket_hotness_bargain">Value above asking</message>
+    <message id="transfermarket_hotness_low_interest">Morale trending down</message>
+
+    <message id="transfermarket_feed_kicker">Transfers</message>
+    <message id="transfermarket_feed_title">Latest transfers</message>
+    <message id="transfermarket_feed_subtitle">All recent moves at a glance</message>
+    <message id="transfermarket_feed_count">%d transfers</message>
+    <message id="transfermarket_feed_filter_country">Country</message>
+    <message id="transfermarket_feed_filter_league">League</message>
+    <message id="transfermarket_feed_filter_club">Club</message>
+    <message id="transfermarket_feed_filter_all">All</message>
+    <message id="transfermarket_feed_filter_apply">Apply</message>
+    <message id="transfermarket_feed_filter_reset">Show all</message>
+    <message id="transfermarket_feed_advanced_toggle">Advanced search</message>
+    <message id="transfermarket_feed_loan_only">Loans only</message>
+    <message id="transfermarket_feed_purchase_only">Purchases only</message>
+    <message id="transfermarket_feed_badge_buy">Purchase</message>
+    <message id="transfermarket_feed_details">Transfer details</message>
+    <message id="transfermarket_feed_tab_latest">Latest</message>
+    <message id="transfermarket_feed_tab_rumors">Rumors</message>
+    <message id="transfermarket_feed_tab_records">Record fees</message>
+    <message id="transfermarket_feed_title_rumors">Transfer rumors</message>
+    <message id="transfermarket_feed_subtitle_rumors">Latest posts from the social feed</message>
+    <message id="transfermarket_feed_title_records">Record transfers</message>
+    <message id="transfermarket_feed_subtitle_records">Highest transfer fees</message>
+    <message id="transfermarket_feed_rumors_empty">No transfer rumors in the social feed right now.</message>
+    <message id="transfermarket_feed_modal_title">Transfer details</message>
+    <message id="transfermarket_feed_modal_player">Player</message>
+    <message id="transfermarket_feed_modal_strength">Strength</message>
+    <message id="transfermarket_feed_modal_marketvalue">Market value</message>
+    <message id="transfermarket_feed_modal_fee">Fee</message>
+    <message id="transfermarket_feed_modal_profile">Player profile</message>
+    <message id="transfermarket_feed_rumor_link">Open in social feed</message>
+
+    <message id="transfermarket_err_player_on_auction">This player is currently sold in a player auction. Please bid under “Auctions”.</message>
+    <message id="ai_transfer_err_no_auction">Computer-controlled clubs cannot participate in player auctions.</message>
+
+    <message id="scouting-scouts_navlabel">Scouts</message>
+    <message id="scouting-scouts_title">Scouting - Scouts</message>
+    <message id="scouting-pool_navlabel">Scouting Pool</message>
+    <message id="scouting-pool_title">Scouting - Scouting Pool</message>
+    <message id="scouting_search_order_update_success">The search order has been updated.</message>
+    <message id="scouting_search_order_delete_success">The search order has been deleted.</message>
+    <message id="scouting_scout_hire_success">The scout has been hired.</message>
+    <message id="scouting_scout_release_success">The scout has been released.</message>
+</messages>

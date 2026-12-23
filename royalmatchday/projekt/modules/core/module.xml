@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="2.4.0">
+  
+  <admin>
+	<adminpage id="all_settings" permissionrole="r_admin" navcategory="settings" filename="all_settings"/>
+	<adminpage id="all_logging" permissionrole="r_admin" navcategory="settings" filename="all_logging"/>
+	<adminpage id="entitylogging" permissionrole="r_admin" navcategory="settings" filename="entitylogging"/>
+	<adminpage id="jobs" permissionrole="r_admin" navcategory="settings" filename="jobs"/>
+	<adminpage id="job-scheduler" permissionrole="r_admin" navcategory="settings" filename="job-scheduler"/>
+	<adminpage id="formationtest" permissionrole="r_admin" navcategory="settings" filename="formationtest"/>
+	<adminpage id="simulationtest" permissionrole="r_admin" navcategory="settings" filename="simulationtest"/>
+	<adminpage id="match-engine-trace" permissionrole="r_admin" navcategory="settings" filename="match-engine-trace"/>
+	<adminpage id="admin-system-center" permissionrole="r_admin" navcategory="settings" filename="admin-system-center"/>
+	<adminpage id="system-diagnostics" permissionrole="r_admin" navcategory="settings" filename="system-diagnostics"/>
+	<adminpage id="db-permissions-diagnostics" permissionrole="r_admin" navcategory="settings" filename="db-permissions-diagnostics"/>
+	<adminpage id="file-compatibility-diagnostics" permissionrole="r_admin" navcategory="settings" filename="file-compatibility-diagnostics"/>
+	<adminpage id="code-quality-diagnostics" permissionrole="r_admin" navcategory="settings" filename="code-quality-diagnostics"/>
+	<adminpage id="database-migrations" permissionrole="r_admin" navcategory="settings" filename="database-migrations"/>
+	<adminpage id="import-governance" permissionrole="r_admin" navcategory="settings" filename="import-governance"/>
+	<adminpage id="sofascore-import" permissionrole="r_admin" navcategory="settings" filename="sofascore-import"/>
+	<adminpage id="player-assessment-review" permissionrole="r_admin" navcategory="settings" filename="player-assessment-review"/>
+	<adminpage id="transfermarkt-squad-sync" permissionrole="r_admin" navcategory="settings" filename="transfermarkt-squad-sync"/>
+	<adminpage id="admin-audit-log" permissionrole="r_admin" navcategory="settings" filename="admin-audit-log"/>
+	<adminpage id="domain-events" permissionrole="r_admin" navcategory="settings" filename="domain-events"/>
+	<adminpage id="duplicate-ip-users" permissionrole="r_admin" navcategory="settings" filename="duplicate-ip-users"/>
+	<adminpage id="club-manager-overview" permissionrole="r_admin" navcategory="settings" filename="club-manager-overview"/>
+	<adminpage id="ai-asset-generator" permissionrole="r_admin" navcategory="settings" filename="ai-asset-generator"/>
+	<adminpage id="maintenance-admin" permissionrole="r_admin" navcategory="website" filename="maintenance-admin"/>
+	
+	<adminpage id="admin" permissionrole="r_adminuser" navcategory="website" entity="admin">
+		<entity dbtable="admin">
+		    <overview edit="true" delete="true">
+		    	<column id="entity_admin_name" type="text" field="name" filter="true" sort="true" />
+		    	<column id="entity_admin_email" type="email" field="email" filter="true" /> 
+		    	<column id="entity_admin_r_admin" type="boolean" field="r_admin" filter="true" /> 
+		    </overview>
+		    <editform>
+				<field id="name" type="text" required="true" />
+				<field id="passwort" type="password" required="true" converter="AdminPasswordConverter" />
+				<field id="email" type="email" required="true" />
+				<field id="r_admin" type="boolean" />
+				<field id="r_adminuser" type="boolean" />
+				<field id="r_user" type="boolean" />
+				<field id="r_daten" type="boolean" />
+				<field id="r_teamsgenerator" type="boolean" />
+				<field id="r_playersgenerator" type="boolean" />
+				<field id="r_staerken" type="boolean" />
+				<field id="r_spiele" type="boolean" />
+				<field id="r_news" type="boolean" />
+				<field id="r_demo" type="boolean" />		        
+		    </editform>
+		    
+		</entity>    
+	</adminpage>	
+  </admin>
+  
+  <settings>
+      <setting id="projectname" category="general" type="text" default="H&amp;H WebSoccer Sim 3" />
+      <setting id="context_root" category="general" type="text" default="" />
+      <setting id="homepage" category="general" type="url" default="" />
+      <setting id="forum_public_game_base_url" category="general" type="url" default="" />
+      <setting id="forum_woltlab_inline_club_logos" category="general" type="boolean" default="1" />
+      <setting id="systememail" category="general" type="email" default="E-Mail" />
+      <setting id="session_lifetime" category="general" type="number" default="7200" />
+      <setting id="trust_forwarded_https_proto" category="general" type="boolean" default="0" />
+      <setting id="time_zone" category="general" type="text" default="Europe/Berlin" />
+      <setting id="time_offset" category="general" type="number" default="0" />
+      <setting id="supported_languages" category="general" type="tags" default="de,en" />
+      <setting id="date_format" category="general" type="text" default="d.m.Y" />
+      <setting id="datetime_format" category="general" type="text" default="d.m.Y, H:i" />
+      <setting id="time_format" category="general" type="text" default="H:i" />
+      <setting id="password_protected" category="general" type="boolean" default="0" />
+      <setting id="password_protected_startpage" category="general" type="boolean" default="0" />
+      <setting id="request_profiler_enabled" category="general" type="boolean" default="0" />
+      <setting id="request_profiler_secret" category="general" type="text" default="" />
+      <setting id="privacypolicy_url" category="general" type="url" default="" />
+      <setting id="game_currency" category="game" type="text" default="EUR" />
+      <setting id="offline" category="offlinemode" type="select" selection="online,offline" default="online" />
+      <setting id="offline_text" category="offlinemode" type="textarea" default="We are offline at the moment." />
+      <setting id="offline_image" category="offlinemode" type="text" default="" />
+      <setting id="offline_times" category="offlinemode" type="tags" default="" />
+  </settings>
+</module>

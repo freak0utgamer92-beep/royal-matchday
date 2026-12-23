@@ -1,0 +1,30 @@
+/* Keep default forms readable even when a cached page still embeds the legacy theme. */
+html #contentArea :is(input[type="text"], input[type="number"], input[type="search"], input[type="password"], input[type="email"], input[type="url"], textarea, select) {
+    background-color: #f8fafc !important;
+    border-color: #a7b8ce !important;
+    color: #111 !important;
+}
+html #contentArea :is(input, textarea)::placeholder {
+    color: #43556e !important;
+    opacity: 1;
+}
+html #contentArea select :is(option, optgroup) {
+    background-color: #f8fafc !important;
+    color: #111 !important;
+}
+input.number-editor-source {
+    position: absolute !important;
+    opacity: 0 !important;
+    width: 1px !important;
+    min-width: 0 !important;
+    height: 1px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    pointer-events: none !important;
+}
+input.number-editor {
+    font-variant-numeric: tabular-nums;
+}
+

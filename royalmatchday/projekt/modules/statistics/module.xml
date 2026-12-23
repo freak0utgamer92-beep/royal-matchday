@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <admin>
+        <adminpage id="home-polls-admin" permissionrole="r_admin" navcategory="website" filename="home-polls-admin" />
+    </admin>
+    
+    <blocks>
+
+        <block
+            id="projectstatistics"
+            template="projectstatistics"
+            includepages="none"
+            model="ProjectStatisticsModel"
+            area="custom"
+            weight="0"
+            role="user,guest" />
+        
+    </blocks>
+
+    <actions>
+        <action id="homepoll-vote" controller="HomePollVoteController" role="user">
+            <param id="poll_id" type="number" required="true" min="1" />
+            <param id="option_id" type="number" required="true" min="1" />
+        </action>
+
+        <action id="homepoll-comment" controller="HomePollCommentController" role="user">
+            <param id="poll_id" type="number" required="true" min="1" />
+            <param id="comment" type="text" required="true" min="2" max="1000" />
+        </action>
+
+        <action id="homepoll-comment-update" controller="HomePollCommentUpdateController" role="user">
+            <param id="poll_id" type="number" required="true" min="1" />
+            <param id="comment_id" type="number" required="true" min="1" />
+            <param id="comment" type="text" required="true" min="2" max="1000" />
+        </action>
+
+        <action id="homepoll-comment-delete" controller="HomePollCommentDeleteController" role="admin">
+            <param id="comment_id" type="number" required="true" min="1" />
+        </action>
+    </actions>
+    
+</module>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="cup_firstround_only_date">Date</message>
+    <message id="cup_firstround">First Round</message>
+    <message id="cup_secondround">Second Round</message>
+    <message id="cup_created_from_winners_of_round">Winner from <strong>%s</strong>.</message>
+    <message id="cup_created_from_loosers_of_round">Loser from <strong>%s</strong>.</message>
+    <message id="cup_cuproundaward_perround_subject">Award for cup round</message>
+    <message id="cup_cuproundaward_winner_subject">Award for winning the cup</message>
+    <message id="cup_cuproundaward_second_subject">Award for silver medal.</message>
+	<message id="national_cup_upset_bonus_subject">Cup bonus: giant-killing</message>
+	<message id="national_cup_semifinal_bonus_subject">Cup bonus: semifinal</message>
+	<message id="national_cup_final_bonus_subject">Cup bonus: final participation</message>
+    
+    <message id="cup_title_groups">Groups</message>
+    <message id="cup_group_noteamsavailable">There have not been assigned any team to this group, yet.</message>
+    <message id="cup_group_select_group_placeholder">Please select a group.</message>
+</messages>

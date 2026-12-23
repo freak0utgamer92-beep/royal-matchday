@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="leagues" version="1.0.0"/>
+    </dependencies>
+    
+    <admin>
+        <adminpage id="individual-training-admin" permissionrole="r_daten" navcategory="settings" filename="individual-training-admin"/>
+        <adminpage
+            id="trainer"
+            entity="trainer"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="trainer" >
+
+                <overview delete="true" edit="true" >
+
+                    <column
+                        id="entity_trainer_name"
+                        field="name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_trainer_salary"
+                        field="salary"
+                        type="number"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_trainer_p_technique"
+                        field="p_technique"
+                        type="percent"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_trainer_p_stamina"
+                        field="p_stamina"
+                        type="percent"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_trainer_premiumfee"
+                        field="premiumfee"
+                        type="number"
+                        sort="true" />
+                    
+                </overview>
+
+                <editform>
+                    
+                    <field id="name" type="text" required="true" />
+					<field id="salary" type="number" required="true" />
+					<field id="p_technique" type="percent" required="true" />
+					<field id="p_stamina" type="percent" required="true" />
+					<field id="premiumfee" type="number" required="false" />
+                </editform>
+            </entity>
+        </adminpage>
+    </admin>
+    
+    <settings>
+      <setting id="team_training_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_matchday_prep_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_mental_effects_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_mental_sat_tactics" category="game" type="number" default="1" />
+      <setting id="team_training_mental_sat_regeneration" category="game" type="number" default="1" />
+      <setting id="team_training_mental_sat_standards" category="game" type="number" default="1" />
+      <setting id="team_training_mental_conf_sample_tactics" category="game" type="number" default="3" />
+      <setting id="team_training_mental_conf_sample_regen" category="game" type="number" default="2" />
+      <setting id="team_training_mental_conf_sample_standards" category="game" type="number" default="2" />
+      <setting id="team_training_mental_conf_strength" category="game" type="number" default="1" />
+      <setting id="team_training_mental_conf_games" category="game" type="number" default="2" />
+      <setting id="team_training_balance_preset" category="game" type="select" selection="conservative,normal,aggressive" default="normal" />
+      <setting id="team_training_match_strength_cap" category="game" type="number" default="8" />
+      <setting id="team_training_max_units_per_day" category="game" type="number" default="3" />
+      <setting id="team_training_overtraining_freshness_penalty" category="game" type="number" default="5" />
+      <setting id="team_training_overtraining_injury_risk_pct" category="game" type="number" default="10" />
+      <setting id="team_training_type_offense_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_defense_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_fitness_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_tactics_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_pressing_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_possession_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_transition_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_regeneration_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_standards_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_teamchemistry_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_free_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_prep_variants_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_type_goalkeeper_enabled" category="game" type="boolean" default="1" />
+      <setting id="team_training_mental_sat_prep" category="game" type="number" default="1" />
+      <setting id="team_training_mental_conf_sample_prep" category="game" type="number" default="2" />
+      <setting id="training_min_hours_between_execution" category="game" type="number" default="24" />
+      <setting id="individual_training_base_improve" category="game" type="number" default="60" />
+      <setting id="individual_training_base_decline" category="game" type="number" default="15" />
+      <setting id="individual_training_min_duration_days" category="game" type="number" default="1" />
+      <setting id="individual_training_max_duration_days" category="game" type="number" default="14" />
+      <setting id="individual_training_cooldown_days" category="game" type="number" default="70" />
+      <setting id="individual_training_phase_max_gain" category="game" type="number" default="6" />
+      <setting id="individual_training_season_limit_per_player" category="game" type="number" default="3" />
+      <setting id="individual_training_base_cost" category="game" type="number" default="1000" />
+      <setting id="individual_training_min_cost" category="game" type="number" default="5000" />
+      <setting id="individual_training_max_cost" category="game" type="number" default="500000" />
+      <setting id="individual_training_factor_corner" category="game" type="number" default="0.7" />
+      <setting id="individual_training_factor_freekick" category="game" type="number" default="1.5" />
+      <setting id="individual_training_factor_penalty" category="game" type="number" default="2.2" />
+      <setting id="individual_training_intensity_light_factor" category="game" type="number" default="0.8" />
+      <setting id="individual_training_intensity_normal_factor" category="game" type="number" default="1.0" />
+      <setting id="individual_training_intensity_hard_factor" category="game" type="number" default="1.4" />
+      <setting id="individual_training_age_young_bonus" category="game" type="number" default="10" />
+      <setting id="individual_training_age_young_decline_reduction" category="game" type="number" default="5" />
+      <setting id="individual_training_age_old_penalty" category="game" type="number" default="10" />
+      <setting id="individual_training_age_old_decline_bonus" category="game" type="number" default="10" />
+  </settings>
+    
+    <pages>
+        <page
+            id="training"
+            template="training"
+            model="TrainingModel"
+            parentItem="office"
+            navitem="true"
+            navweight="4"
+            role="user">
+
+        </page>
+        <page
+            id="individual-training"
+            template="individual-training"
+            model="IndividualTrainingModel"
+            parentItem="office"
+            navitem="false"
+            navweight="5"
+            role="user" />
+
+    </pages> 
+    
+  <actions>
+    <action id="training-center-update" controller="TrainingCenterController" role="user" log="true" />
+	<action id="assign-team-mentor" controller="AssignTeamMentorController" role="user" log="true">
+		<param id="team_id" type="number" required="false" min="1" max="2000000000" />
+		<param id="player_id" type="number" required="true" min="0" max="2000000000" />
+	</action>
+	
+  </actions>
+    
+</module>

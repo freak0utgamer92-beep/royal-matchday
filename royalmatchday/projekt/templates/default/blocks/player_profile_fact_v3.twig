@@ -1,0 +1,19 @@
+{% if profileAccess[key]|default(false) %}
+{% set val = profile.values[key] is defined ? profile.values[key] : null %}
+<div class="pf-fact"><dt>{{ label }}</dt><dd{% if key=='status' %} class="{{ val=='Einsatzbereit' ? 'is-good' : (val=='Verletzt' ? 'is-bad' : '') }}"{% endif %}>
+{% if key == 'secondary_positions' %}{% if player.player_position_second|default('') %}{{ i18n.getMessage('option_' ~ player.player_position_second) }}{% endif %}{% if player.player_position_third|default('') and player.player_position_third != player.player_position_second|default('') %}<br>{{ i18n.getMessage('option_' ~ player.player_position_third) }}{% endif %}{% if not player.player_position_second|default('') and not player.player_position_third|default('') %}—{% endif %}
+{% elseif key == 'languages' %}{% include 'blocks/player_profile_languages.twig' with {'profile_language_display_only':true} %}
+{% elseif key == 'club' %}{% if player.team_id|default(0)>0 %}<a href="{{ env.getInternalUrl('team','id=' ~ player.team_id) }}">{{ player.team_name }}</a>{% else %}Vereinslos{% endif %}
+{% elseif key == 'nationality' %}{% include 'blocks/player-nationality-flags.twig' with {nationality: countryLabelHero, nationalities: player.player_nationalities|default([]), show_labels: true} %}
+{% elseif key == 'birthday' %}{% if val %}{{ val|date(env.getConfig('date_format')) }}{% else %}Keine Angabe{% endif %}
+{% elseif key == 'foot' %}{% if val %}{{ i18n.getMessage('option_' ~ val) }}{% else %}Keine Angabe{% endif %}
+{% elseif key == 'playstyles' %}{{ player.player_playstyles|default([])|join(', ')|default('Keine Angabe') }}
+{% elseif key == 'number' %}{% if val>0 %}#{{ val }}{% else %}Nicht vergeben{% endif %}
+{% elseif key == 'loan_status' %}{% if activeLoan %}Ausgeliehen von <a href="{{ env.getInternalUrl('team','id=' ~ activeLoan.lender_team_id) }}">{{ activeLoan.lender_name }}</a><small>Rückkehr nach {{ activeLoan.loan_seasons_remaining }} Saison(en)</small>{% elseif player.lending_owner_id|default(0)>0 %}Leihspieler · {{ player.lending_owner_name }}{% else %}Nicht verliehen{% endif %}
+{% elseif val is null %}Keine Angabe
+{% elseif key in ['salary_season','salary_week','market_value','goal_bonus','appearance_bonus','assist_bonus','title_bonus','clean_sheet_bonus'] %}{{ val|number_format(0,',','.') }} {{ currency }}
+{% elseif key == 'release_clause' %}{% if val>0 %}{{ val|number_format(0,',','.') }} {{ currency }}{% else %}Keine{% endif %}
+{% elseif key == 'height' %}{{ val }} cm
+{% elseif key == 'contract_length' %}{{ val }} Saison(en)
+{% else %}{{ val }}{% endif %}
+</dd></div>{% endif %}

@@ -1,0 +1,85 @@
+{% set yp = youth_raw|default(player) %}
+{% set ypp_potential_range = player.player_potenzial_band_min|default(0) > 0 ? (player.player_potenzial_band_min|strength) ~ '% – ' ~ (player.player_potenzial_band_max|strength) ~ '%' : (player.player_potenzial|default(0) > 0 ? (player.player_potenzial|strength) ~ '%' : '—') %}
+{% set ypp_potential_trend = player.player_potenzial_trend|default(0) %}
+{% if ypp_potential_trend <= -2 %}
+	{% set ypp_potential_trend_label = 'kritisch fallend 🔻' %}
+	{% set ypp_potential_trend_class = 'bad' %}
+{% elseif ypp_potential_trend < 0 %}
+	{% set ypp_potential_trend_label = 'fallend 🔻' %}
+	{% set ypp_potential_trend_class = 'warn' %}
+{% elseif ypp_potential_trend > 0 %}
+	{% set ypp_potential_trend_label = 'steigend 🔺' %}
+	{% set ypp_potential_trend_class = 'good' %}
+{% else %}
+	{% set ypp_potential_trend_label = 'stabil ➖' %}
+	{% set ypp_potential_trend_class = 'neutral' %}
+{% endif %}
+
+<section class="pp2-card pp2-youth-profile-metrics">
+	<h3>Talent & Entwicklung</h3>
+	<div class="pp2-youth-metrics-grid">
+		<article>
+			<h4>Talentprofil</h4>
+			<dl class="pp2-facts">
+				<div><dt>Potenzial</dt><dd>{{ ypp_potential_range }}</dd></div>
+				<div><dt>Trend</dt><dd class="pp2-youth-trend {{ ypp_potential_trend_class }}">{{ ypp_potential_trend_label }}</dd></div>
+				<div><dt>Form</dt><dd>{{ player.player_form_rating|default(0)|number_format(2, ',', '.') }}</dd></div>
+				<div><dt>Talent-Faktor</dt><dd>{{ player.player_talent_factor|default(1)|number_format(3, ',', '.') }}</dd></div>
+				<div><dt>Entwicklungsrate</dt><dd>{{ player.player_development_rate|default(100) }}%</dd></div>
+			</dl>
+		</article>
+		<article>
+			<h4>{{ i18n.getMessage("youth_dev_label") }}</h4>
+			<dl class="pp2-facts">
+				<div>
+					<dt>{{ i18n.getMessage("youth_dev_total") }}</dt>
+					<dd>
+						{% set _devTotal = yp.dev_points_total|default(0) %}
+						{% if _devTotal != 0 %}{{ _devTotal > 0 ? '+' : '' }}{{ _devTotal }}{% else %}{{ i18n.getMessage("youth_dev_no_points") }}{% endif %}
+					</dd>
+				</div>
+				<div><dt>{{ i18n.getMessage("youth_dev_season") }}</dt><dd>{% set _devSeason = yp.dev_points_season|default(0) %}{{ _devSeason > 0 ? '+' : '' }}{{ _devSeason }} / {{ env.getConfig('youth_dev_season_cap')|default(8) }}</dd></div>
+				{% if yp.dev_last_match_change is defined %}
+					<div><dt>{{ i18n.getMessage("youth_dev_last_match") }}</dt><dd>{{ yp.dev_last_match_change >= 0 ? '+' : '' }}{{ yp.dev_last_match_change }}</dd></div>
+				{% endif %}
+			</dl>
+		</article>
+	</div>
+</section>
+
+{% if youthDevLogs is defined and youthDevLogs|length > 0 %}
+<section class="pp2-card" style="margin-top: 14px;">
+	<h3>{{ i18n.getMessage("youth_dev_recent_title") }}</h3>
+	<div style="padding: 0;">
+		<table class="table table-condensed table-striped" style="margin: 0;">
+			<thead>
+				<tr>
+					<th>{{ i18n.getMessage("youth_dev_col_date") }}</th>
+					<th>{{ i18n.getMessage("youth_dev_col_minutes") }}</th>
+					<th>{{ i18n.getMessage("youth_dev_col_grade") }}</th>
+					<th>{{ i18n.getMessage("youth_dev_col_delta") }}</th>
+					<th>{{ i18n.getMessage("youth_dev_col_event") }}</th>
+				</tr>
+			</thead>
+			<tbody>
+			{% for d in youthDevLogs %}
+				<tr>
+					<td>{{ env.getFormattedDate(d.created_ts) }}</td>
+					<td>{{ d.minutes_played }}</td>
+					<td>{{ d.grade }}</td>
+					<td>{{ d.total_change >= 0 ? '+' : '' }}{{ d.total_change }}</td>
+					<td>
+						{% if d.event_type == 'talent_surge' %}{{ i18n.getMessage("youth_dev_event_talent_surge") }}
+						{% elseif d.event_type == 'form_drop' %}{{ i18n.getMessage("youth_dev_event_form_drop") }}
+						{% elseif d.event_type == 'decay' %}{{ i18n.getMessage("youth_dev_event_decay") }}
+						{% elseif d.event_type == 'wonderkid' %}{{ i18n.getMessage("youth_dev_event_wonderkid") }}
+						{% elseif d.event_type == 'poor_performance' or (d.total_change < 0 and d.event_type is empty) %}Schlechte Leistung
+						{% else %}&mdash;{% endif %}
+					</td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
+</section>
+{% endif %}

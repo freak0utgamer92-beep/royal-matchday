@@ -1,0 +1,98 @@
+{% set h = negotiation_signing_hype %}
+{% if departure %}
+  <div class="sd-effects">
+    <section class="tn-card">
+      <h2 class="tn-head">Ablöse und Zahlungen</h2>
+      <div class="tn-body">
+        {% if t.loan %}<p>Leihgebühr bei Vollzug: {{t.loan_fee|number_format(0,',','.')}} {{currency}}</p>
+          {% if t.buy_obligation_enabled %}<p>Der Festtransfer folgt bei Vollzug der Kaufpflicht.</p>{% endif %}
+        {% else %}
+          {% set installments = t.installments|default(1) > 0 ? t.installments : 1 %}
+          {% set rate = (amount / installments)|round(0,'floor') %}
+          <dl class="ce-facts">
+            <dt>Bei Abschluss fällig</dt><dd>{{(amount - rate * (installments - 1))|number_format(0,',','.')}} {{currency}}</dd>
+            {% if installments > 1 %}
+              <dt>Vereinbarte Folgeraten</dt><dd>{{installments - 1}} × {{rate|number_format(0,',','.')}} {{currency}}</dd>
+              {% if signing.remaining_installments is defined %}<dt>Aktuell offene Raten</dt><dd>{{signing.remaining_installments}}</dd>{% endif %}
+            {% endif %}
+          </dl>
+        {% endif %}
+      </div>
+    </section>
+    <section class="tn-card">
+      <h2 class="tn-head">Stimmen zum Abgang</h2>
+      <div class="tn-body">
+        <p>Simulierte Reaktionen aus der Spielwelt</p>
+        {% for reaction in signing.farewell|default([]) %}<blockquote>{{reaction}}</blockquote>{% else %}<p>Zu diesem historischen Wechsel sind keine Reaktionen gespeichert.</p>{% endfor %}
+      </div>
+    </section>
+  </div>
+{% elseif h %}
+  {% set media = h.media_reactions|filter(item => item.internal|default(false)) %}
+  <section class="tn-card sd-hype">
+    <h2 class="tn-head">Transfer-Hype</h2>
+    <div class="tn-body"><strong>{{h.hype_score}} / 100</strong><meter min="0" max="100" value="{{h.hype_score}}">{{h.hype_score}}</meter><span>{{h.hype_score >= 95 ? 'Sensationstransfer' : (h.hype_score >= 80 ? 'International beachteter Transfer' : (h.hype_score >= 60 ? 'Großer Transfer' : (h.hype_score >= 40 ? 'Beachteter Transfer' : (h.hype_score >= 20 ? 'Geringes Interesse' : 'Kaum Aufmerksamkeit'))))}}</span></div>
+  </section>
+  {% set metrics = {
+    'Fanbeliebtheit': (h.fan_popularity_delta > 0 ? '+' : '') ~ h.fan_popularity_delta ~ ' Punkte',
+    'Neue Fans': '+' ~ h.new_fans|number_format(0,',','.'),
+    'Trikotprognose': h.jersey_preorders|number_format(0,',','.'),
+    'Sponsorenbonus': h.sponsor_bonus|number_format(0,',','.') ~ ' ' ~ currency,
+    'Neue Fans im Herkunftsland': h.country_fans|number_format(0,',','.'),
+    'Medienreaktionen': media|length
+  } %}
+  <div class="sd-facts">{% for label,value in metrics %}<div><small>{{label}}</small><strong>{{value}}</strong></div>{% endfor %}</div>
+  <div class="sd-effects">
+    <section class="tn-card">
+      <h2 class="tn-head">Medienreaktionen</h2>
+      <div class="tn-body"><p>Redaktionelle Simulation aus der Spielwelt</p>
+        {% for item in media %}
+          <article><strong>{{item.outlet}}</strong><p>{{item.text}}</p></article>
+        {% endfor %}
+        <a target="_top" href="{{env.getInternalUrl('media-center')}}">Zum Medienzentrum ↗</a>
+      </div>
+    </section>
+    <section class="tn-card">
+      <h2 class="tn-head">Fanreaktionen</h2>
+      <div class="tn-body">
+        {% set total = h.fan_reactions|length %}
+        {% if total %}
+          {% set positive = (100 * (h.fan_reactions|filter(r => r.sentiment == 'positive')|length) / total)|round %}
+          {% set critical = (100 * (h.fan_reactions|filter(r => r.sentiment == 'negative')|length) / total)|round %}
+          {% set neutral = 100 - positive - critical %}
+          <div class="sd-sentiment" aria-hidden="true"><span style="flex:{{positive}}"></span><span style="flex:{{neutral}}"></span><span style="flex:{{critical}}"></span></div>
+          <p>{{positive}} % positiv · {{neutral}} % neutral · {{critical}} % kritisch</p>
+        {% endif %}
+        <p>Simulierte Fanreaktionen</p>
+        {% for item in h.fan_reactions|slice(0,5) %}<article><strong>{{item.name}}</strong> <small>{{env.getFormattedDate(h.created_at)}}</small><p>{{item.text}}</p></article>{% endfor %}
+      </div>
+    </section>
+    <section class="tn-card">
+      <h2 class="tn-head">Merchandising</h2>
+      <div class="tn-body"><p>{{pname}}{% if h.shirt_number|default(0) %} · Rückennummer {{h.shirt_number}}{% endif %}</p>
+        <dl class="ce-facts">
+          <dt>Start des Neuzugangseffekts</dt><dd>{{env.getFormattedDate(signing.executed_at)}}</dd>
+          <dt>Ende</dt><dd>{{env.getFormattedDate(signing.executed_at + 1209600)}}</dd>
+          <dt>Verbleibend</dt><dd>{{signing.fanshop_days|default(0)}} von 14 Tagen</dd>
+          <dt>Prognostizierter Zusatzabsatz</dt><dd>{{h.jersey_preorders|number_format(0,',','.')}} Trikots</dd>
+        </dl>
+        <progress value="{{signing.fanshop_days|default(0)}}" max="14" aria-label="Verbleibender Neuzugangseffekt"></progress>
+        {% if h.jersey_preorders > 0 %}
+          <figure>
+            <div class="sd-forecast" aria-hidden="true">
+              {% for day in 1..14 %}
+                {% set units = (h.jersey_preorders * (15 - day) / 105)|round(0,'floor') %}
+                <i style="height:{{ (15 - day) * 7 }}px" title="Tag {{day}} · etwa {{units}} Trikots"></i>
+              {% endfor %}
+            </div>
+            <figcaption>Veranschaulichung der Prognose bei abnehmender Nachfrage über 14 Tage</figcaption>
+          </figure>
+        {% endif %}
+        <p>Tatsächlicher Zusatzabsatz wird diesem Transfer im Fanshop nicht separat zugerechnet.</p>
+        <a target="_top" href="{{env.getInternalUrl('fanshop')}}">Zum Fanshop ↗</a>
+      </div>
+    </section>
+  </div>
+{% else %}
+  <section class="tn-card"><h2 class="tn-head">Transferauswirkungen</h2><p class="tn-body">Für diesen Wechsel liegt keine gespeicherte Auswertung vor.</p></section>
+{% endif %}

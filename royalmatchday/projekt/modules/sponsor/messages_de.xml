@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="sponsor_navlabel">Sponsor</message>
+    <message id="sponsor_contractduraction_info">Wählen Sie einen Sponsor für die nächsten %d Saisons aus.</message>
+    <message id="sponsor_no_offers">Im Moment ist kein Unternehmen an einem Sponsoring interessiert.</message>
+    
+    <message id="sponsor_choose_tooearly">Sie können erst ab dem %d. Spieltag einen neuen Sponsor auswählen.</message>
+    <message id="sponsor_choose_tooearly_unlock">Sponsoren sind ab dem %d. Ligaspieltag oder nach dem ersten Pokalspiel verfügbar.</message>
+    <message id="sponsor_unlock_status">Ihr Stand: %d abgeschlossene(r) Ligaspieltag(e), %d Pokalspiel(e) — Freischaltung ab Spieltag %d oder nach dem ersten Pokalspiel.</message>
+    <message id="sponsor_all_slots_full">Alle Sponsoren-Slots sind belegt. Kündigen Sie einen Vertrag, um neue Angebote zu sehen.</message>
+    
+    <message id="sponsor_choose_novalidsponsor">Der ausgewählte Sponsor möchte doch nicht mehr mit Ihnen zusammenarbeiten. Ein anderes Team war vermutlich schneller als Sie.</message>
+    <message id="sponsor_choose_stillcontract">Sie haben noch einen Vertrag mit einem Sponsor. Dieser muss erst auslaufen.</message>
+    <message id="sponsor_choose_success">Glückwunsch, Sie haben nun einen neuen Sponsor!</message>
+    <message id="sponsor_interest_push">Es gibt %d neue Sponsor-Interessenten für offene Slots.</message>
+    <message id="sponsor_momentum_up">Neuer Sponsor interessiert: Durch die sportliche Entwicklung steigen die Angebotswerte.</message>
+    <message id="sponsor_momentum_down">Sponsor unzufrieden: Die aktuelle Form drückt mögliche Vertragswerte.</message>
+	<message id="sponsor_contract_extend_success">Sponsorenvertrag wurde verlängert.</message>
+	<message id="sponsor_contract_extension_negotiation_started">Die Verhandlung über eine Vertragsverlängerung wurde eröffnet.</message>
+    <message id="sponsor_contract_cancel_success">Sponsorenvertrag wurde gekündigt.</message>
+    <message id="sponsor_contract_not_found">Sponsorenvertrag wurde nicht gefunden.</message>
+	<message id="sponsor_negotiation_not_found">Die Sponsorverhandlung wurde nicht gefunden oder ist bereits beendet.</message>
+	<message id="sponsor_negotiation_started">Die Sponsorverhandlung wurde eröffnet.</message>
+	<message id="sponsor_negotiation_counter_received">Der Sponsor hat ein Gegenangebot abgegeben und bleibt verhandlungsbereit.</message>
+	<message id="sponsor_negotiation_final_offer_received">Der Sponsor hat sein endgültiges Gegenangebot vorgelegt.</message>
+	<message id="sponsor_negotiation_cancelled">Die Verhandlung wurde beendet. Das Angebot bleibt bis zum Ablauf verfügbar.</message>
+    <message id="sponsor_notification_new_offers">Neue Sponsor-Anfragen verfügbar ({count}).</message>
+    
+    <message id="sponsor_championship_bonus_subject">Sponsorenprämie für gewonnene Meisterschaft</message>
+    <message id="sponsor_base_season_subject">Sponsoren-Grundbetrag pro Saison</message>
+    <message id="sponsor_cancel_penalty_subject">Strafzahlung wegen Sponsor-Kündigung</message>
+
+    <message id="sponsor_pyramid_title">Sponsorenpyramide</message>
+    <message id="sponsor_pyramid_hint">Auf ein Logo tippen, um zum Vertrag mit Verlängerung und Kündigung zu springen.</message>
+    <message id="sponsor_pyramid_row_main">Hauptsponsor</message>
+    <message id="sponsor_pyramid_row_mid">Brustsponsor / Ausrüster</message>
+    <message id="sponsor_pyramid_row_premium">Premiumsponsoren</message>
+    <message id="sponsor_pyramid_row_side">Nebensponsoren</message>
+    <message id="sponsor_overview_income_title">Übersicht der Sponsoreneinnahmen (pro Saison)</message>
+    <message id="sponsor_overview_col_type">Sponsorart</message>
+    <message id="sponsor_overview_col_base">Grundbetrag</message>
+    <message id="sponsor_overview_col_championship">Meisterschaft</message>
+    <message id="sponsor_overview_col_cl">CL Platzierung</message>
+    <message id="sponsor_overview_col_el">EL Platzierung</message>
+    <message id="sponsor_overview_total">Gesamt</message>
+    <message id="sponsor_contract_terminate">Kündigen</message>
+    <message id="sponsor_offer_decline">Ablehnen</message>
+    <message id="sponsor_offer_decline_success">Das Sponsorangebot wurde abgelehnt.</message>
+
+    <message id="sponsor_negotiation_ui_open">Einigt euch über Konditionen – der Sponsor reagiert unterschiedlich je Firma.</message>
+    <message id="sponsor_negotiation_ui_good_a">Der Sponsor wirkt sehr zufrieden mit eurer Gesprächsführung.</message>
+    <message id="sponsor_negotiation_ui_good_b">Stimmung gut: Hier könnte schnell unterschrieben werden.</message>
+    <message id="sponsor_negotiation_ui_good_c">Klare Signale: Der Partner zeigt sich entgegenkommend.</message>
+    <message id="sponsor_negotiation_ui_mid_a">Der Sponsor lässt offen, ob ihr euch trefft – weiter verhandeln.</message>
+    <message id="sponsor_negotiation_ui_mid_b">Erwartungen und Forderungen stehen noch nicht im Gleichgewicht.</message>
+    <message id="sponsor_negotiation_ui_mid_c">Die Stimmung ist angespannt, aber Gesprächsbereitschaft besteht.</message>
+    <message id="sponsor_negotiation_ui_bad_a">Der Sponsor will sich nicht über den Tisch ziehen lassen.</message>
+    <message id="sponsor_negotiation_ui_bad_b">Zu viele Vorstöße auf einmal – Vertrauen nimmt gerade ab.</message>
+	<message id="sponsor_negotiation_ui_bad_c">Der Sponsor bleibt gesprächsbereit, besteht aber auf deutlich näheren Konditionen.</message>
+    
+</messages>

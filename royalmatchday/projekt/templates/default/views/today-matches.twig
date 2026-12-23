@@ -1,0 +1,231 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage(today_matches_title_key) }}
+{% endblock %}
+
+{% block page_content %}
+
+<style>
+.today-mpg{max-width:1180px;margin:0 auto;color:#eef6ff}
+.today-mpg *{box-sizing:border-box}
+.today-mpg-hero{
+	position:relative;overflow:hidden;border:1px solid rgba(92,137,208,.35);border-radius:9px;
+	padding:26px 30px 22px;margin:0 0 18px;
+	background:
+		linear-gradient(90deg,rgba(2,9,23,.94) 0%,rgba(4,16,38,.86) 45%,rgba(6,20,50,.62) 100%),
+		url('{{ env.getConfig("context_root") }}/img/schedioartskin/crowd-banner.png') center/cover no-repeat;
+	box-shadow:0 18px 46px rgba(0,0,0,.35), inset 0 0 80px rgba(48,92,205,.18)
+}
+.today-mpg-hero:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#d4af37,#4b7cff,#06162d)}
+.today-mpg-kicker{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:10px;color:#ffe071;font-weight:800;letter-spacing:.04em}
+.today-mpg-kicker span{display:inline-flex;align-items:center;gap:7px}
+.today-mpg-hero h1{margin:0 0 10px;font-size:34px;line-height:1.05;text-transform:uppercase;color:#fff;letter-spacing:.02em}
+.today-mpg-hero h1 strong{color:#f5d35e}
+.today-mpg-summary{display:flex;gap:14px;flex-wrap:wrap;margin:0;color:#c8d6f0;font-size:14px}
+.today-mpg-summary b{color:#fff}.today-mpg-summary .finished{color:#59d56e}.today-mpg-summary .live{color:#ff5454}.today-mpg-summary .scheduled{color:#5fa8ff}
+.today-mpg-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+#contentArea .today-mpg a.today-mpg-tablink,#pagecontent .today-mpg a.today-mpg-tablink,.today-mpg a.today-mpg-tablink{
+	display:block;min-width:96px;text-align:center;padding:11px 18px;border-radius:5px;text-decoration:none!important;
+	background:linear-gradient(180deg,rgba(18,36,64,.96),rgba(6,16,32,.96))!important;border:1px solid rgba(96,136,200,.45)!important;
+	color:#f1f5ff!important;-webkit-text-fill-color:#f1f5ff!important;font-weight:800;text-transform:uppercase;letter-spacing:.035em
+}
+#contentArea .today-mpg a.today-mpg-tablink.is-active,#pagecontent .today-mpg a.today-mpg-tablink.is-active,.today-mpg a.today-mpg-tablink.is-active{
+	background:linear-gradient(180deg,#3459df,#17359a)!important;border-color:#6c8dff!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+	box-shadow:0 0 18px rgba(70,110,255,.28)
+}
+.today-mpg-filter{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:0 0 16px;color:#f5d35e;font-weight:800;text-transform:uppercase;font-size:12px}
+.today-mpg-filter select{
+	min-width:230px;max-width:100%;padding:9px 13px;border-radius:5px;border:1px solid rgba(202,172,91,.65);
+	background:#111d2b!important;color:#fff!important;-webkit-text-fill-color:#fff!important;outline:none;font-weight:800
+}
+.today-mpg-filter select option{background:#111d2b!important;color:#fff!important}
+.today-mpg-notice{font-size:12px;color:#9fb4d3;margin:0 0 12px}
+.today-mpg-group{margin:0 0 14px;border:1px solid rgba(80,132,210,.42);border-radius:7px;overflow:hidden;background:rgba(5,16,31,.72);box-shadow:0 12px 28px rgba(0,0,0,.22)}
+.today-mpg-group-head{
+	display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;
+	background:linear-gradient(180deg,#2f5ee8,#173a9c);border-bottom:1px solid rgba(180,205,255,.28)
+}
+.today-mpg-group-title{display:flex;align-items:center;gap:10px;color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:.035em}
+.today-mpg-group-title img{width:22px;height:22px;object-fit:contain}.today-mpg-group-count{color:#ffe071;font-weight:900;text-transform:uppercase;font-size:13px}
+.today-mpg-match{
+	display:grid;grid-template-columns:76px minmax(0,1fr) 118px minmax(0,1fr) 44px;align-items:center;gap:12px;
+	min-height:55px;padding:8px 14px;border-top:1px solid rgba(120,155,210,.2);color:#eef6ff;text-decoration:none!important;
+	background:linear-gradient(90deg,rgba(3,13,25,.86),rgba(8,24,45,.74))
+}
+.today-mpg-match:hover{background:linear-gradient(90deg,rgba(8,28,55,.95),rgba(14,44,84,.84));color:#fff;text-decoration:none!important}
+.today-mpg-time{position:relative;color:#f5d35e;font-weight:900;text-align:center;font-size:13px}
+.today-mpg-time:before{content:"";position:absolute;left:-14px;top:-8px;bottom:-8px;width:3px;background:#4e9dff;border-radius:2px}
+.today-mpg-match.is-live .today-mpg-time:before{background:#ff4545}.today-mpg-match.is-finished .today-mpg-time:before{background:#48c66f}
+.today-mpg-team{display:flex;align-items:center;gap:9px;min-width:0}.today-mpg-team.away{justify-content:flex-end;text-align:right}
+.today-mpg-team-name{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f4f0e8}
+.today-mpg-logo{width:30px;height:30px;object-fit:contain;flex:0 0 auto}.today-mpg-logo.is-missing{display:grid;place-items:center;border-radius:50%;background:#132543;border:1px solid rgba(96,136,200,.55);color:#d4af37;font-size:13px;font-weight:900}
+.today-mpg-center{text-align:center;line-height:1.05}.today-mpg-score{font-size:19px;font-weight:950;color:#fff;letter-spacing:.05em}.today-mpg-scheduled-time{font-size:18px;font-weight:950;color:#fff}
+.today-mpg-status{display:inline-flex;align-items:center;gap:5px;margin-bottom:4px;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:950;text-transform:uppercase;letter-spacing:.05em}
+.today-mpg-status.live{background:#cf2f2f;color:#fff}.today-mpg-status.finished{background:#2f833c;color:#fff}.today-mpg-status.scheduled{background:#245bca;color:#fff}
+.today-mpg-sub{display:block;margin-top:2px;color:#cbd6eb;font-size:11px;font-weight:700}.today-mpg-arrow{display:grid;place-items:center;width:32px;height:32px;border-radius:5px;border:1px solid rgba(212,175,55,.6);color:#ffe071;font-size:22px;justify-self:end}
+.today-mpg-match-meta{grid-column:2 / 5;margin-top:-6px;color:#91a2bd;font-size:11px;display:flex;gap:8px;align-items:center}
+.today-mpg-empty{padding:18px;border:1px solid rgba(80,132,210,.42);border-radius:7px;background:rgba(5,16,31,.72);color:#b9c6dc}
+.today-mpg-back{margin-top:18px}.today-mpg-back a{color:#f5d35e!important}
+@media(max-width:820px){
+	.today-mpg{max-width:none}.today-mpg-hero{padding:20px}.today-mpg-hero h1{font-size:26px}
+	.today-mpg-match{grid-template-columns:52px minmax(0,1fr) 88px minmax(0,1fr) 34px;gap:7px;padding:8px}
+	.today-mpg-team-name{font-size:13px}.today-mpg-logo{width:24px;height:24px}.today-mpg-score,.today-mpg-scheduled-time{font-size:16px}
+	.today-mpg-match-meta{grid-column:1 / 5;margin-top:0}
+}
+</style>
+
+{% set filter = today_matches_filter|default('league') %}
+{% set ligaqs = today_matches_liga_query|default('') %}
+{% set league_tab_qs = 'type=league' ~ (ligaqs|length ? '&' ~ ligaqs : '') %}
+{% set cupqs = today_matches_cup_query|default('') %}
+{% set cup_tab_qs = 'type=cup' ~ (cupqs|length ? '&' ~ cupqs : '') %}
+{% set summary = today_matches_summary|default({}) %}
+
+<div class="today-mpg">
+	<section class="today-mpg-hero">
+		<div class="today-mpg-kicker">
+			<span>▣ {{ today_matches_date_label }}</span>
+			<span>{{ summary.total|default(0) }} Spiele</span>
+			<span class="finished">{{ summary.finished|default(0) }} beendet</span>
+			<span class="live">{{ summary.live|default(0) }} live</span>
+			<span class="scheduled">{{ summary.scheduled|default(0) }} ausstehend</span>
+		</div>
+		<h1>{{ i18n.getMessage(today_matches_title_key)|replace({'Liga':'<strong>Liga</strong>'})|raw }}</h1>
+		<p class="today-mpg-summary"><b>Matchday-Zentrale</b><span>Alle Spiele des Tages kompakt nach Wettbewerb sortiert.</span></p>
+	</section>
+
+	<ul class="today-mpg-tabs">
+		<li><a href="{{ env.getInternalUrl('today-matches', league_tab_qs) }}" class="today-mpg-tablink{% if filter == 'league' %} is-active{% endif %}">{{ i18n.getMessage('today_matches_tab_league') }}</a></li>
+		<li><a href="{{ env.getInternalUrl('today-matches', cup_tab_qs) }}" class="today-mpg-tablink{% if filter == 'cup' %} is-active{% endif %}">{{ i18n.getMessage('today_matches_tab_cup') }}</a></li>
+		<li><a href="{{ env.getInternalUrl('today-matches', 'type=cl') }}" class="today-mpg-tablink{% if filter == 'cl' %} is-active{% endif %}">{{ i18n.getMessage('today_matches_tab_cl') }}</a></li>
+		<li><a href="{{ env.getInternalUrl('today-matches', 'type=el') }}" class="today-mpg-tablink{% if filter == 'el' %} is-active{% endif %}">{{ i18n.getMessage('today_matches_tab_el') }}</a></li>
+		<li><a href="{{ env.getInternalUrl('today-matches', 'type=friendly') }}" class="today-mpg-tablink{% if filter == 'friendly' %} is-active{% endif %}">{{ i18n.getMessage('today_matches_tab_friendly') }}</a></li>
+		<li><a href="{{ env.getInternalUrl('today-matches', 'type=national') }}" class="today-mpg-tablink{% if filter == 'national' %} is-active{% endif %}">{{ i18n.getMessage('today_matches_tab_national') }}</a></li>
+	</ul>
+
+	{% if filter == 'league' and today_matches_league_filter_options is defined and today_matches_league_filter_options|length > 1 %}
+	<form method="get" action="{{ env.getConfig('context_root') }}/" class="today-mpg-filter">
+		<input type="hidden" name="page" value="today-matches" />
+		<input type="hidden" name="type" value="league" />
+		<label for="today-mpg-liga">{{ i18n.getMessage('today_matches_league_filter_label') }}</label>
+		<select name="liga" id="today-mpg-liga" onchange="this.form.submit()">
+			{% for opt in today_matches_league_filter_options %}
+				<option value="{{ opt.id|e }}" {% if opt.id == today_matches_league_filter_selected|default('') %}selected{% endif %}>{{ opt.label|e }}</option>
+			{% endfor %}
+		</select>
+		{% if today_matches_league_filter_selected|default('') == 'youth' and today_matches_youth_league_filter_options is defined and today_matches_youth_league_filter_options|length > 1 %}
+		<label for="today-mpg-youth-liga">{{ i18n.getMessage('today_matches_youth_league_filter_label') }}</label>
+		<select name="youth_liga" id="today-mpg-youth-liga" onchange="this.form.submit()">
+			{% for opt in today_matches_youth_league_filter_options %}
+				<option value="{{ opt.id|e }}" {% if opt.id == today_matches_youth_league_filter_selected|default('') %}selected{% endif %}>{{ opt.label|e }}</option>
+			{% endfor %}
+		</select>
+		{% endif %}
+	</form>
+	{% endif %}
+
+	{% if filter == 'cup' and today_matches_cup_filter_options is defined and today_matches_cup_filter_options|length > 1 %}
+	<form method="get" action="{{ env.getConfig('context_root') }}/" class="today-mpg-filter">
+		<input type="hidden" name="page" value="today-matches" />
+		<input type="hidden" name="type" value="cup" />
+		<label for="today-mpg-cup">{{ i18n.getMessage('today_matches_cup_filter_label') }}</label>
+		<select name="cup" id="today-mpg-cup" onchange="this.form.submit()">
+			{% for opt in today_matches_cup_filter_options %}
+				<option value="{{ opt.id|e }}" {% if opt.id == today_matches_cup_filter_selected|default('') %}selected{% endif %}>{{ opt.label|e }}</option>
+			{% endfor %}
+		</select>
+	</form>
+	{% endif %}
+
+	{% if today_matches_has_live|default(false) %}
+		<p class="today-mpg-notice">{{ i18n.getMessage('today_matches_refresh_notice') }}</p>
+	{% endif %}
+
+	{% if today_matches_groups is defined and today_matches_groups|length > 0 %}
+		{% for group in today_matches_groups %}
+			<section class="today-mpg-group">
+				<header class="today-mpg-group-head">
+					<div class="today-mpg-group-title">
+						{% if group.cup_logo|default('')|length > 0 %}
+							<img src="{{ env.getConfig('context_root') }}/uploads/cup/{{ group.cup_logo|e }}" alt="" />
+						{% elseif group.logo|default('')|length > 0 %}
+							<img src="{{ env.getConfig('context_root') }}/uploads/league/{{ group.logo|e }}" alt="" />
+						{% else %}
+							<span>⚽</span>
+						{% endif %}
+						<span>{{ group.label|e }}</span>
+					</div>
+					<div class="today-mpg-group-count">{{ group.matches|length }} Spiele</div>
+				</header>
+				{% for m in group.matches %}
+					{% if m.is_youth|default(false) %}
+						{% set matchUrl = env.getInternalUrl('youth-match', 'id=' ~ m.match_id) %}
+					{% else %}
+						{% set matchUrl = env.getInternalUrl('match', 'id=' ~ m.match_id) %}
+					{% endif %}
+					<a class="today-mpg-match{% if m.state == 'live' %} is-live{% elseif m.state == 'finished' %} is-finished{% else %} is-scheduled{% endif %}" href="{{ matchUrl }}">
+						<div class="today-mpg-time">{{ m.time_label|e }}</div>
+						<div class="today-mpg-team home">
+							{% if m.home_picture|length > 0 %}
+								<img class="today-mpg-logo" src="{{ env.getConfig('context_root') }}/uploads/club/{{ m.home_picture|e }}" alt="" />
+							{% else %}
+								<span class="today-mpg-logo is-missing">{{ m.home_name|slice(0,1)|upper|e }}</span>
+							{% endif %}
+							<span class="today-mpg-team-name">{{ m.home_name|e }}</span>
+						</div>
+						<div class="today-mpg-center">
+							{% if m.state == 'live' %}
+								<span class="today-mpg-status live">● LIVE{% if m.minutes|default(0) > 0 %} · {{ m.minutes }}′{% endif %}</span>
+								<div class="today-mpg-score">{{ m.home_goals }} : {{ m.guest_goals }}</div>
+							{% elseif m.state == 'finished' %}
+								<span class="today-mpg-status finished">● BEENDET</span>
+								<div class="today-mpg-score">{{ m.home_goals }} : {{ m.guest_goals }}</div>
+							{% else %}
+								<span class="today-mpg-status scheduled">● {{ m.time_label|e }} Uhr</span>
+								<div class="today-mpg-scheduled-time">– : –</div>
+								<span class="today-mpg-sub">Heute</span>
+							{% endif %}
+							{% if m.decision_type|default('') == 'penalties' %}
+								<span class="today-mpg-sub">n. E. {{ m.home_penalty_goals|default(0) }}:{{ m.guest_penalty_goals|default(0) }}</span>
+							{% elseif m.decision_type|default('') == 'extra_time' %}
+								<span class="today-mpg-sub">n. V.</span>
+							{% endif %}
+						</div>
+						<div class="today-mpg-team away">
+							<span class="today-mpg-team-name">{{ m.guest_name|e }}</span>
+							{% if m.guest_picture|length > 0 %}
+								<img class="today-mpg-logo" src="{{ env.getConfig('context_root') }}/uploads/club/{{ m.guest_picture|e }}" alt="" />
+							{% else %}
+								<span class="today-mpg-logo is-missing">{{ m.guest_name|slice(0,1)|upper|e }}</span>
+							{% endif %}
+						</div>
+						<span class="today-mpg-arrow">›</span>
+						<div class="today-mpg-match-meta">
+							<span>{{ m.competition_label|e }}</span>
+							{% if m.squad_tier_key|default('')|length > 0 %}
+								<span>• {{ i18n.getMessage(m.squad_tier_key) }}</span>
+							{% endif %}
+						</div>
+					</a>
+				{% endfor %}
+			</section>
+		{% endfor %}
+	{% else %}
+		<div class="today-mpg-empty">{{ i18n.getMessage('today_matches_empty') }}</div>
+	{% endif %}
+
+	<p class="today-mpg-back"><a href="{{ env.getInternalUrl('home') }}">← {{ i18n.getMessage('home_navlabel') }}</a></p>
+</div>
+
+{% if today_matches_has_live|default(false) %}
+<script>
+(function () {
+	var ms = {{ today_matches_refresh_ms|default(60000)|round }};
+	if (ms < 5000) ms = 60000;
+	window.setTimeout(function () { window.location.reload(); }, ms);
+})();
+</script>
+{% endif %}
+
+{% endblock %}

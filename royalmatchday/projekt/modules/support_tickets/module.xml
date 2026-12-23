@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="office" version="1.0.0" />
+		<dependency module="notifications" version="1.0.0" />
+	</dependencies>
+
+	<admin>
+		<adminpage id="support-tickets-admin" permissionrole="r_admin" navcategory="website" filename="support-tickets-admin" />
+	</admin>
+
+	<settings>
+		<setting id="support_attachment_max_mb" category="game" type="number" default="5" />
+		<setting id="support_external_retention_days" category="game" type="number" default="0" />
+		<setting id="support_legal_admin_ids" category="game" type="text" default="" />
+		<setting id="support_ticket_auto_reply_frage" category="game" type="boolean" default="1" />
+		<setting id="support_ticket_notify_admins" category="game" type="boolean" default="1" />
+	</settings>
+
+	<pages>
+		<page id="help-center" model="SupportHelpModel" template="help-center" navitem="true" navweight="8" role="user,guest" parentItem="office" />
+		<page id="support-file" model="SupportFileModel" template="help-center" navitem="false" role="user,guest" />
+		<page
+			id="support-tickets"
+			model="SupportTicketsModel"
+			template="support-tickets"
+			navitem="false"
+			navweight="8"
+			role="user"
+			parentItem="office" />
+		<page
+			id="support-ticket-create"
+			model="SupportTicketCreateModel"
+			template="support-ticket-create"
+			navitem="false"
+			role="user"
+			parentItem="office" />
+		<page
+			id="support-ticket-detail"
+			model="SupportTicketDetailModel"
+			template="support-ticket-detail"
+			navitem="false"
+			role="user"
+			parentItem="office" />
+	</pages>
+
+	<actions>
+		<action id="support-help" controller="SupportHelpController" role="user,guest" />
+		<action id="support-ticket-create" controller="SupportTicketCreateController" role="user">
+			<param id="category" type="text" required="true" min="2" max="32" />
+			<param id="title" type="text" required="true" min="3" max="255" />
+			<param id="description" type="text" required="true" min="10" max="8000" />
+			<param id="priority" type="text" required="true" min="3" max="16" />
+			<param id="support_area" type="text" required="false" min="0" max="64" />
+			<param id="support_subcategory" type="text" required="false" min="0" max="128" />
+			<param id="impacted_now" type="number" required="false" min="0" max="1" />
+			<param id="context_player_name" type="text" required="false" min="0" max="255" />
+			<param id="context_position" type="text" required="false" min="0" max="80" />
+			<param id="context_birthdate" type="text" required="false" min="0" max="40" />
+			<param id="context_source" type="text" required="false" min="0" max="500" />
+			<param id="context_match_minute" type="text" required="false" min="0" max="40" />
+			<param id="context_event" type="text" required="false" min="0" max="120" />
+			<param id="context_entity" type="text" required="false" min="0" max="255" />
+			<param id="context_amount" type="text" required="false" min="0" max="120" />
+			<param id="match_id" type="number" required="false" min="0" max="2000000000" />
+			<param id="player_id" type="number" required="false" min="0" max="2000000000" />
+			<param id="page_identifier" type="text" required="false" min="0" max="128" />
+			<param id="page_url" type="text" required="false" min="0" max="512" />
+			<param id="bug_area" type="text" required="false" min="0" max="255" />
+			<param id="bug_what" type="text" required="false" min="0" max="4000" />
+			<param id="bug_expected" type="text" required="false" min="0" max="4000" />
+		</action>
+		<action id="support-ticket-reply" controller="SupportTicketReplyController" role="user">
+			<param id="ticket_id" type="number" required="true" min="1" max="2000000000" />
+			<param id="body" type="text" required="true" min="2" max="8000" />
+		</action>
+	</actions>
+
+</module>

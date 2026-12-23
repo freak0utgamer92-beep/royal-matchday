@@ -1,0 +1,11 @@
+<section class="tc-card">
+<h2><i class="icon-bar-chart" aria-hidden="true"></i> Form &amp; Entwicklung</h2>
+{% if chartJson != '[]' %}
+<div class="tc-pad tc-trend">
+<div class="tc-legend"><span>Frische</span><span>Kondition</span></div>
+<script type="application/json" data-training-trend>{{ chartJson|raw }}</script>
+<canvas role="img" aria-label="Durchschnittliche Frische und Kondition im Wochenverlauf"></canvas>
+<details><summary>Wochenwerte</summary><table class="tc-players"><thead><tr><th>Kalenderwoche</th><th>Frische</th><th>Kondition</th></tr></thead><tbody data-trend-values></tbody></table></details>
+</div>
+{% else %}<p class="tc-empty">Für diesen Zeitraum liegen noch keine Trainingsmessungen vor.</p>{% endif %}
+</section>

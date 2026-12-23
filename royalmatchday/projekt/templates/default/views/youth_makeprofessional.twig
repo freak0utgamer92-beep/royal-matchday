@@ -1,0 +1,60 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("youthplayer-makeprofessional_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+<form class="form-horizontal" method="post">
+
+	<fieldset>
+		<legend>{{ i18n.getMessage("youthplayer-makeprofessional_formlabel") }}</legend>
+		
+		<p>{{ i18n.getMessage("youthplayer-makeprofessional_form_intro")|raw }}</p>
+		
+		<div class="control-group{% if validationMsg['mainposition'] is defined %} error{% endif %}">
+			<label class="control-label" for="mainposition">
+				<strong>{{ i18n.getMessage("entity_player_position_main") }}</strong>
+			</label>
+			<div class="controls">
+		  		<select name="mainposition" id="mainposition" required="required">
+		  			<option value=""></option>
+		  			{% set defaultMain = youth_promotion_default_main|default('') %}
+		  			{% for code in youth_promotion_main_options|default([]) %}
+		  				<option value="{{ code }}"{% if code == defaultMain %} selected="selected"{% endif %}>{{ i18n.getMessage("option_" ~ code) }}</option>
+		  			{% endfor %}
+		  		</select>
+			</div>
+		</div>
+
+		{% if youth_promotion_destinations|default([])|length > 1 %}
+		<div class="control-group">
+			<label class="control-label" for="target_squad">
+				<strong>Zielkader</strong>
+			</label>
+			<div class="controls">
+				<select name="target_squad" id="target_squad" required="required">
+					{% for destination in youth_promotion_destinations %}
+						<option value="{{ destination.key }}">{{ destination.label }}</option>
+					{% endfor %}
+				</select>
+				{% for destination in youth_promotion_destinations %}
+					<p class="help-block"><strong>{{ destination.label }}:</strong> {{ destination.hint }}</p>
+				{% endfor %}
+			</div>
+		</div>
+		{% else %}
+			<input type="hidden" name="target_squad" value="first"/>
+			<p class="alert alert-info">Dieser Verein besitzt keine Reserve. Der Jugendspieler wechselt mit seinem Profivertrag direkt in den Profikader.</p>
+		{% endif %}
+		
+	</fieldset>
+	<div class="form-actions">
+		<button type="submit" class="btn btn-primary">{{ i18n.getMessage('button_submit') }}</button>
+		<a href="{{ env.getInternalUrl("youth-team") }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a>
+	</div>
+	<input type="hidden" name="page" value="youthplayer-makeprofessional"/>
+	<input type="hidden" name="id" value="{{ env.getRequestParameter('id') }}"/>
+	<input type="hidden" name="action" value="move-youthplayer-to-professional"/>
+</form>
+{% endblock %}

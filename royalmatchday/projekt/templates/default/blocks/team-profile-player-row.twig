@@ -1,0 +1,99 @@
+{% set cs = player.card_stats|default({}) %}
+{% set main_pos = player.position_main|default(player.position|default('')) %}
+{% set sec_parts = [] %}
+{% if player.position_second|default('')|length > 0 and player.position_second != main_pos %}
+	{% set sec_parts = sec_parts|merge([player.position_second]) %}
+{% endif %}
+{% if player.position_third|default('')|length > 0 and player.position_third != main_pos and player.position_third not in sec_parts %}
+	{% set sec_parts = sec_parts|merge([player.position_third]) %}
+{% endif %}
+{% set ft = player.squad_form_trend|default('flat') %}
+{% set spp = squad_profile_page|default('player') %}
+{% set playerName = player_display_name(player.pseudonym|default(''),player.firstname|default(''),player.lastname|default('')) %}
+
+<article class="thub-roster-row thub-roster-row--senior">
+	<div class="thub-roster-rank">{{ row_index|default('') }}</div>
+	<a class="thub-roster-photo" href="{{ env.getInternalUrl(spp, "id=" ~ player.id) }}">
+		{% if player.picture|default('')|length > 0 %}
+		<img src="{{ env.getConfig("context_root") }}/uploads/player/{{ player.picture|e('html_attr') }}" alt="">
+		{% else %}
+		<span>{{ (player.firstname|default('')|slice(0,1)) ~ (player.lastname|default('')|slice(0,1)) }}</span>
+		{% endif %}
+	</a>
+
+	<div class="thub-roster-main">
+		<div class="thub-roster-topline">
+			<h3><a href="{{ env.getInternalUrl(spp, "id=" ~ player.id) }}">{{ playerName }}</a></h3>
+			{% if player.transfermarket|default(0) == 1 %}<span class="label label-warning" title="Auf der Transferliste">Transferliste</span>{% endif %}
+			<div class="thub-roster-positions">
+				{% if main_pos|length > 0 %}<span class="thub-pos-badge">{{ main_pos }}</span>{% endif %}
+				{% for sp in sec_parts|slice(0, 2) %}
+				<span class="thub-pos-badge thub-pos-badge--sub">{{ sp }}</span>
+				{% endfor %}
+			</div>
+		</div>
+		<div class="thub-roster-meta">
+			{% include 'blocks/player-nationality-flags.twig' with {nationality: player.player_nationality|default(player.nationality|default('')), nationalities: player.player_nationalities|default([])} %}
+			<span>{{ player.age|default(0) }} {{ i18n.getMessage("myteam_squad_age_suffix") }}</span>
+			{% if player.contract_matches is defined %}
+			<span>Vertrag {{ player.contract_matches }} {{ i18n.getMessage("myteam_squad_contract_matches_unit") }}</span>
+			{% endif %}
+			<span>
+				Form
+				{% if ft == 'up' %}<b class="thub-trend thub-trend--up">↗</b>{% elseif ft == 'down' %}<b class="thub-trend thub-trend--down">↘</b>{% else %}<b class="thub-trend">→</b>{% endif %}
+			</span>
+			{% if player.squad_development_delta is defined and player.squad_development_delta is not null %}
+			<span>Entwicklung {{ player.squad_development_delta > 0 ? '+' : '' }}{{ player.squad_development_delta }}</span>
+			{% endif %}
+			{% if player.squad_has_training_boost|default(false) %}
+			<span class="thub-boost">Boost aktiv</span>
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="thub-roster-strength">
+		<span>{{ cs.ges|default(player.strength|default(0))|strength }}</span>
+		<small>GES</small>
+	</div>
+
+	{% if env.getConfig("hide_strength_attributes", 0) != "1" %}
+	<div class="thub-roster-attrs">
+		{% set rows = [
+			['OFF', 'off', cs.off|default(0)],
+			['PAS', 'pas', cs.pas|default(0)],
+			['PHY', 'phy', cs.phy|default(0)],
+			['DEF', 'def', cs.def|default(0)],
+			['TEM', 'tem', cs.tem|default(0)],
+			['FOR', 'for', cs.for|default(0)]
+		] %}
+		{% for row in rows %}
+		{% set val = row[2] > 100 ? 100 : (row[2] < 0 ? 0 : row[2]) %}
+		<div class="thub-roster-attr thub-roster-attr--{{ row[1] }}">
+			<span class="thub-roster-attr-k">{{ row[0] }}</span>
+			<span class="thub-roster-attr-v">{{ row[2] }}</span>
+			<i><b style="width: {{ val }}%"></b></i>
+		</div>
+		{% endfor %}
+	</div>
+	{% endif %}
+
+	<div class="thub-roster-market">
+		<strong>{{ format_market_value(player.marketvalue|default(0), env.getConfig("game_currency", "€"), ' ') }}</strong>
+		<span>Marktwert</span>
+	</div>
+
+	<div class="thub-roster-actions">
+		{% if squad_can_manage|default(false) %}
+			{% include "blocks/myteam-player-actions.twig" with { squad_can_manage: squad_can_manage|default(false) } %}
+		{% else %}
+			<a href="{{ env.getInternalUrl(spp, "id=" ~ player.id) }}">Profil</a>
+		{% endif %}
+		{% if squad_can_manage|default(false) %}
+		<form method="post" action="{{ env.getInternalUrl('team', 'id=' ~ team_id|default(0) ~ '&action=report-player-strength') }}" class="thub-strength-report-form" onsubmit="return confirm('Stärke dieses Spielers zur Admin-Prüfung melden?');">
+			<input type="hidden" name="player_id" value="{{ player.id }}">
+			<input type="hidden" name="club_id" value="{{ team_id|default(0) }}">
+			<button type="submit" class="thub-strength-report" title="Stärke zur Prüfung melden">Stärke melden</button>
+		</form>
+		{% endif %}
+	</div>
+</article>

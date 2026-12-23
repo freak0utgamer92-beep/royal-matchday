@@ -1,0 +1,17 @@
+.club-management{display:grid;gap:12px;margin:16px 0;color:#111}
+.club-management-card{background:#fff;border:1px solid #c8d8ec;border-radius:12px;padding:clamp(12px,2vw,20px);box-shadow:0 2px 7px #213c6016}
+.club-management-card h2,.club-management-item h3{margin:0 0 8px;color:#111}
+.club-management-card p,.club-management-item p{margin:4px 0;color:#40536d}
+.club-management-list,.club-management-grid{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.club-management-item,.club-management-grid>a,.club-management-grid>div{display:grid;gap:4px;background:#eef4fc;padding:11px;border-radius:9px}
+#contentArea .club-management :is(a,.club-management-btn),.club-management-btn{color:#111!important;text-decoration:none}
+.club-management-grid strong{font-size:1.35rem}
+.club-management-grid small,.club-management-row span,.club-management-item small{color:#40536d}
+.club-management-row{display:grid;gap:2px;padding:8px 0;border-bottom:1px solid #d9e4f1}.club-management-row .is-critical{color:#a3233b}
+.club-management-buttons{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0 0}
+.club-management-btn{background:#fff;border:1px solid #c3d2e6;border-radius:7px;padding:6px 9px}
+#contentArea .club-management-btn.is-primary,.club-management-btn.is-primary{color:#fff!important;background:#c8102e;border-color:#a80d27}
+.club-management[hidden]{display:none!important}
+.sc-employment{padding-left:14px;margin:8px 0}
+.sc-employment li{margin:10px 0;padding-left:6px}
+.sc-employment img{width:28px;height:28px;object-fit:contain;margin-right:6px}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="category_fanshop_navlabel">Fanshop</message>
+	<message id="fanshop_product_category_navlabel">Fanshop: Kategorien</message>
+	<message id="fanshop_product_navlabel">Fanshop: Produkte</message>
+	<message id="fanshop_collection_navlabel">Fanshop: Kollektionen</message>
+	<message id="fanshop_special_edition_navlabel">Fanshop: Sondereditionen</message>
+	<message id="fanshop_player_presentation_navlabel">Fanshop: Spielerpräsentationen</message>
+	<message id="fanshop-diagnostics_navlabel">Fanshop: Diagnose</message>
+	<message id="settings_label_fanshop_store_enabled">Stationären Fanshop aktivieren</message>
+	<message id="settings_label_fanshop_online_enabled">Online-Fanshop aktivieren</message>
+	<message id="settings_label_fanshop_collections_enabled">Fanshop-Kollektionen aktivieren</message>
+	<message id="settings_label_fanshop_editions_enabled">Fanshop-Sondereditionen aktivieren</message>
+	<message id="settings_label_fanshop_presentations_enabled">Spielerpräsentationen aktivieren</message>
+</messages>

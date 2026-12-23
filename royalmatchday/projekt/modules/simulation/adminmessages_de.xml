@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_tab_simulation">Simulation</message> 
+	<message id="settings_tab_simulation_expert">Simulation (für Experten)</message> 
+	
+	<message id="settings_label_sim_interval">Simulationsintervall</message> 
+	<message id="settings_label_sim_interval_help">Minuten; Wieviele Spielminuten pro Ausführung simuliert werden sollen. 150 bedeutet, dass das komplette Spiel auf einmal berechnet wird.</message> 
+	
+	<message id="settings_label_sim_max_matches_per_run">Max. Spiele pro Minute</message> 
+	<message id="settings_label_sim_max_matches_per_run_help">Höchstanzahl an Spiele, die pro Berechnungslauf simuliert werden. Auf langsamen Servern sollte dieser Wert reduziert werden, um grössere Zeitverzögerungen bei der Berechnungen zu vermeiden.</message> 
+
+	<message id="settings_label_sim_batch_cap_enabled">Batch-Drossel bei vielen parallelen Spielen</message>
+	<message id="settings_label_sim_batch_cap_enabled_help">Nur auf langsamen Servern aktivieren. Wenn aus, gilt immer das volle Simulationsintervall (wie früher). Wenn an, wird bei Spieltagen die Spielminuten-Anzahl pro Lauf begrenzt (siehe nächste Einstellung).</message>
+	<message id="settings_label_sim_batch_max_minutes_per_match">Max. Spielminuten pro Lauf (Batch-Drossel)</message>
+	<message id="settings_label_sim_batch_max_minutes_per_match_help">Nur wenn Batch-Drossel aktiv ist: bei mehreren gleichzeitigen Spielen höchstens so viele Spielminuten pro Cron-Lauf. Mindestens so hoch wie das Simulationsintervall (z. B. beide 7), sonst dauern Partien unnötig lange.</message>
+	<message id="settings_label_sim_skip_kickoff_delay">Anpfiff-Verzögerung überspringen</message>
+	<message id="settings_label_sim_skip_kickoff_delay_help">Wenn an, startet die Simulation sofort (empfohlen). Wenn aus, bleibt ein einzelnes Spiel in der ersten Minute nach Anpfiff auf 0' (kann bei Cron-Problemen hängen wirken).</message>
+	<message id="settings_label_sim_catchup_after_real_minutes">Nachholen: nach so vielen echten Minuten</message>
+	<message id="settings_label_sim_catchup_after_real_minutes_help">Offene Spiele, deren Anpfiff länger zurückliegt, werden in einem Lauf schneller bis zum Ende simuliert (Rückstand aufholen).</message>
+	<message id="settings_label_sim_catchup_max_minutes">Nachholen: max. Spielminuten pro Lauf</message>
+	<message id="settings_label_sim_catchup_max_minutes_help">Obergrenze für den Nachhol-Modus (150 = komplettes Spiel in einem Lauf).</message>
+	
+	<message id="settings_label_sim_noformation_oneteam">Keine Aufstellung durch User</message> 
+	<message id="settings_label_sim_noformation_oneteam_help">Folge, wenn ein User keine Aufstellung für das Spiel abgegeben hat.</message>
+	
+	<message id="settings_label_sim_noformation_bothteams">Keine Aufstellung bei beiden Teams</message> 
+	<message id="settings_label_sim_noformation_bothteams_help">Folge, wenn beide Teams eines Spiels keine gesetzte Aufstellung haben.</message>
+	
+	<message id="option_computer">Aufstellung durch System generieren</message> 
+	<message id="option_0_0">Spiel 0:0 werten</message> 
+	<message id="option_3_0">Spiel 3:0 für das gegenerische Team werten</message> 
+	
+	<message id="settings_label_sim_createformation_without_manager">Das System soll eine Aufstellung automatisch generieren, wenn das Team keinen Manager hat.</message> 
+	
+	<message id="settings_label_sim_createformation_without_manager_offensive">Offensivtaktik bei Computeraufstellung</message> 
+	<message id="settings_label_sim_createformation_without_manager_offensive_help">Offensivität in Prozent bei Aufstellungen, die vom System generiert werden.</message> 
+	
+	<message id="settings_label_sim_income_trough_friendly">Ticketverkäufe auch bei Freundschaftsspielen zulassen. Damit können Vereine Einnahmen durch Freundschaftsspiele generieren.</message>
+	
+	<message id="settings_label_player_data_engine_allow_live_fetch">FMInside-Live-Abruf nach Nutzungsfreigabe zulassen</message>
+	<message id="settings_label_player_data_engine_allow_live_fetch_help">Erlaubt öffentliche HTTPS-Profile von FMInside im Vereinsimport. Erst nach Klärung der Nutzungsrechte einschalten.</message>
+	<message id="settings_label_player_data_engine_allow_preseason_reset">Spielerwerte in der Vorsaison neu initialisieren</message>
+	<message id="settings_label_player_data_engine_allow_preseason_reset_help">Ermöglicht im Import Center eine geprüfte Übernahme mit Vorschau und Wiederherstellung vor dem ersten berechneten Saisonspiel.</message>
+	<message id="settings_label_sim_strategy">Simulationstrategie</message> 
+    <message id="settings_label_sim_match_rng_v21">Gespeicherter Zufallszustand je Partie</message>
+    <message id="settings_label_sim_match_rng_v21_help">Für den räumlichen Engine-Kandidaten erforderlich. Benötigt PHP 8.2 oder neuer und die separate Laufzeittabelle. Erst nach lokaler Abnahme aktivieren; keine Umstellung laufender Altpartien.</message>
+	<message id="settings_label_sim_strategy_help">Klassenname einer eigenen Spielberechnung.</message> 
+	
+	<message id="settings_label_sim_goaly_influence">Einfluss des Torwarts</message> 
+	<message id="settings_label_sim_goaly_influence_help">in Prozent; Einfluss der Stärke des Torwarts bei Torschüssen.</message> 
+	
+	<message id="settings_label_sim_shootprobability">Torschusshäufigkeit</message>
+	<message id="settings_label_sim_shootprobability_help">in Prozent; 100% bedeutet normale Häufigkeit.</message>
+	
+	<message id="settings_label_sim_cardsprobability">Kartenhäufigkeit nach Fouls</message>
+	<message id="settings_label_sim_cardsprobability_help">in Prozent; 100% bedeutet normale Häufigkeit. Empfehlung für die aktuelle Engine: 100.</message>
+	<message id="settings_label_sim_shot_on_target_scale_pct">Schüsse-aufs-Tor-Skalierung</message>
+	<message id="settings_label_sim_shot_on_target_scale_pct_help">Skaliert nur, ob Abschlüsse aufs Tor gehen. Die Gesamtzahl der Schüsse bleibt davon weitgehend unberührt. Empfehlung: 128.</message>
+	<message id="settings_label_sim_strength_gap_attack_scale_pct">Stärkegefälle: Offensivwirkung</message>
+	<message id="settings_label_sim_strength_gap_attack_scale_pct_help">Gewichtet nur deutliche Unterschiede der durchschnittlichen Elf-Stärke in Chancenentstehung und Abschlussduellen. 0 lässt die Wirkung weg; 75 ist die empfohlene, begrenzte Kalibrierung.</message>
+	<message id="settings_label_sim_max_cards_per_match">Max. Karten pro Spiel</message>
+	<message id="settings_label_sim_max_cards_per_match_help">Gelbe, Gelb-Rote und Rote zusammen. 0 = kein Limit.</message>
+	<message id="settings_label_sim_card_foul_check_pct">Foul-Wahrscheinlichkeit pro Zweikampf</message>
+	<message id="settings_label_sim_card_foul_check_pct_help">Anteil gewonnener Zweikämpfe, die als Foul gepfiffen werden. Ein Foul kann ohne Karte, mit Gelb oder mit Rot enden (empfohlen: 15–25).</message>
+	<message id="settings_label_sim_pre_shot_duel_ticker_pct">Sichtbare Abschlussduelle</message>
+	<message id="settings_label_sim_pre_shot_duel_ticker_pct_help">Grundwahrscheinlichkeit in Prozent, mit der ein simuliertes Duell unmittelbar vor einem Abschluss zusätzlich im Liveticker erscheint. Großchancen werden etwas häufiger gezeigt.</message>
+	<message id="settings_label_sim_open_play_goal_scale_pct">Torquote aus dem offenen Spiel</message>
+	<message id="settings_label_sim_open_play_goal_scale_pct_help">Skaliert ausschließlich die Trefferwahrscheinlichkeit offener Abschlüsse. Standards und Elfmeterschießen bleiben unverändert. Empfehlung: 68.</message>
+	<message id="settings_label_sim_chance_quality_conversion_cap">Einfluss der Chancenqualität auf den Abschluss</message>
+	<message id="settings_label_sim_chance_quality_conversion_cap_help">Maximaler Zu- oder Abschlag in Prozentpunkten durch die konkrete Chancenqualität. Empfehlung: 7; erhöht nicht pauschal die Torquote.</message>
+	<message id="settings_label_sim_own_half_goal_cap_pct">Maximale Torquote aus eigener Hälfte</message>
+	<message id="settings_label_sim_own_half_goal_cap_pct_help">Maximale Trefferwahrscheinlichkeit für einen Abschluss aus mindestens 50 Metern in der eigenen Hälfte. Empfehlung: 1.</message>
+	<message id="settings_label_sim_var_enabled">Video-Assistent (VAR) aktivieren</message>
+	<message id="settings_label_sim_var_enabled_help">Aktiviert VAR-Spielberichtsszenen. Ohne zugewiesenen Schiedsrichter wird ein neutrales VAR-Profil verwendet.</message>
+	<message id="settings_label_sim_var_goal_review_pct">VAR-Prüfquote bei Toren</message>
+	<message id="settings_label_sim_var_goal_review_pct_help">Prozentuale Chance, dass ein Torereignis im Spielbericht durch den VAR geprüft wird (empfohlen: 8–15).</message>
+	<message id="settings_label_sim_var_goal_overturn_pct">Aberkennungsquote geprüfter Tore</message>
+	<message id="settings_label_sim_var_goal_overturn_pct_help">Anteil sichtbarer Torprüfungen, bei denen ein vorheriger Regelverstoß den Treffer aberkennt. Empfehlung: 40.</message>
+	<message id="settings_label_sim_var_goal_offside_weight">Gewicht Torprüfung: Abseits</message>
+	<message id="settings_label_sim_var_goal_offside_weight_help">Relatives Gewicht für Abseits als Anlass einer sichtbaren Torprüfung.</message>
+	<message id="settings_label_sim_var_goal_foul_weight">Gewicht Torprüfung: Foul</message>
+	<message id="settings_label_sim_var_goal_foul_weight_help">Relatives Gewicht für ein mögliches Angreiferfoul vor dem Treffer.</message>
+	<message id="settings_label_sim_var_goal_handball_weight">Gewicht Torprüfung: Handspiel</message>
+	<message id="settings_label_sim_var_goal_handball_weight_help">Relatives Gewicht für ein mögliches Handspiel vor dem Treffer.</message>
+	<message id="settings_label_sim_var_penalty_review_pct">VAR-Prüfquote bei Elfmetern</message>
+	<message id="settings_label_sim_var_penalty_review_pct_help">Sichtbare Prüfquote bei auf dem Feld gegebenen Elfmetern. Empfehlung: 20.</message>
+	<message id="settings_label_sim_var_missed_penalty_review_pct">VAR bei übersehenem Strafraumvergehen</message>
+	<message id="settings_label_sim_var_missed_penalty_review_pct_help">Chance, dass ein zunächst nicht als Elfmeter gewertetes, geeignetes Strafraumvergehen sichtbar geprüft wird. Empfehlung: 5.</message>
+	<message id="settings_label_sim_var_penalty_overturn_pct">Zurückgenommene Elfmeter</message>
+	<message id="settings_label_sim_var_penalty_overturn_pct_help">Anteil geprüfter Feld-Elfmeter, die nach der Prüfung zurückgenommen werden. Empfehlung: 28.</message>
+	<message id="settings_label_sim_var_penalty_handball_pct">Handspielanteil bei VAR-Elfmetern</message>
+	<message id="settings_label_sim_var_penalty_handball_pct_help">Anteil der VAR-Elfmeterprüfungen mit Handspiel als Ursache. Empfehlung: 30.</message>
+	<message id="settings_label_sim_var_red_review_pct">VAR-Einfluss bei direkter Roter Karte</message>
+	<message id="settings_label_sim_var_red_review_pct_help">Prüfquote geeigneter direkter Platzverweise; zweite Gelbe Karten sind ausgeschlossen. Der Langzeittest bewertet den Anteil an allen sichtbaren VAR-Fällen. Empfehlung: 28.</message>
+	<message id="settings_label_sim_var_max_visible_per_match">Maximale sichtbare VAR-Szenen</message>
+	<message id="settings_label_sim_var_max_visible_per_match_help">Sicherheitsgrenze für sichtbare Prüfungen pro Spiel. Stille Routinechecks bleiben unberührt. Empfehlung: 2.</message>
+	<message id="settings_label_sim_glt_goal_incident_basis_points">Torlinientechnik: Tor</message>
+	<message id="settings_label_sim_glt_goal_incident_basis_points_help">Basispunkte innerhalb einer echten knappen Großchance aus kurzer Distanz. 180 entsprechen 1,80 Prozent der geeigneten Szenen.</message>
+	<message id="settings_label_sim_glt_no_goal_incident_basis_points">Torlinientechnik: kein Tor</message>
+	<message id="settings_label_sim_glt_no_goal_incident_basis_points_help">Basispunkte für kein Tor innerhalb einer echten knappen Großchance aufs Tor. Empfehlung: 720.</message>
+	<message id="settings_label_sim_match_trace_auto_enabled">Match-Engine-Trace automatisch aktivieren</message>
+	<message id="settings_label_sim_match_trace_auto_enabled_help">Bei aktiver Option erhalten Profispiele einen Diagnose-Trace. Vier Stunden nach Spielende wird er automatisch bereinigt. Jugend- und Reservespiele erzeugen keine Engine-Traces.</message>
+	
+	<message id="settings_label_sim_injuredprobability">Verletzungshäufigkeit</message>
+	<message id="settings_label_sim_injuredprobability_help">in Prozent; 100% bedeutet normale Häufigkeit.</message>
+	
+	<message id="settings_label_sim_weight_strength">Gewichtung Stärke</message> 
+	<message id="settings_label_sim_weight_strength_help">in Prozent; Anteil des Spielerattributs Stärke an der Gesamtspielerstärke.</message> 
+	
+	<message id="settings_label_sim_weight_strengthTech">Gewichtung Technik</message> 
+	<message id="settings_label_sim_weight_strengthTech_help">in Prozent; Anteil des Spielerattributs Technik an der Gesamtspielerstärke.</message> 
+
+	<message id="settings_label_sim_weight_strengthStamina">Gewichtung Kondition</message> 
+	<message id="settings_label_sim_weight_strengthStamina_help">in Prozent; Anteil des Spielerattributs Kondition an der Gesamtspielerstärke.</message> 
+
+	<message id="settings_label_sim_weight_strengthFreshness">Gewichtung Frische</message> 
+	<message id="settings_label_sim_weight_strengthFreshness_help">in Prozent; Anteil des Spielerattributs Frische an der Gesamtspielerstärke.</message>
+
+	<message id="settings_label_sim_weight_strengthSatisfaction">Gewichtung Zufriedenheit</message> 
+	<message id="settings_label_sim_weight_strengthSatisfaction_help">in Prozent; Anteil des Spielerattributs Zufriedenheit an der Gesamtspielerstärke.</message>
+	<message id="settings_label_sim_effective_strength_max_delta">Maximale Abweichung der effektiven Stärke</message>
+	<message id="settings_label_sim_effective_strength_max_delta_help">Maximaler Zu- oder Abschlag in Stärkepunkten durch Form, Fitness und taktische Einflüsse. Empfehlung: 8.</message>
+	<message id="settings_label_sim_tactic_influence_cap">Obergrenze für Taktikeinfluss</message>
+	<message id="settings_label_sim_tactic_influence_cap_help">Maximaler Taktikeinfluss auf die Aktionswahl. Empfehlung: 15; eine Taktik ersetzt keine Kaderqualität.</message>
+
+	<message id="settings_label_sim_shootstrength_defense">Schusskraft: Abwehrspieler</message> 
+	<message id="settings_label_sim_shootstrength_defense_help">in Prozent der Gesamtspielerstärke.</message> 
+	
+	<message id="settings_label_sim_shootstrength_midfield">Schusskraft: Mittelfeldspieler</message> 
+	<message id="settings_label_sim_shootstrength_midfield_help">in Prozent der Gesamtspielerstärke.</message>
+	
+	<message id="settings_label_sim_shootstrength_striker">Schusskraft: Stürmer</message> 
+	<message id="settings_label_sim_shootstrength_striker_help">in Prozent der Gesamtspielerstärke.</message> 
+	
+	<message id="settings_label_sim_played_min_minutes">Mindestspielminuten für Stärkeauswirkungen</message> 
+	<message id="settings_label_sim_played_min_minutes_help">in Minuten; ab wievielen Minuten ein Spieler als "hat gespielt" markiert wird. Wirkt sich auf Zufriedenheit und Kondition aus. Empfehlung für ausgewogenes Spielgefühl: 10–15 (höher = mehr Spieler gelten als Einsatz, weniger harte „unter Grenze“-Effekte).</message> 
+	
+	<message id="settings_label_sim_block_player_after_yellowcards">Sperre nach Anzahl gelber Karten</message> 
+	<message id="settings_label_sim_block_player_after_yellowcards_help">Nach wievielen gelben Karten ein Spieler für ein Spiel gesperrt wird. 0 für nie sperren. Die Gelbsperre wird nach jedem Vielfachen wiederholt (z.B. wenn Wert=5, dann Sperre nach 5, 10, 15, ... Karten)</message> 
+
+	<message id="settings_label_sim_allow_livechanges">Änderungen an der Taktik während einer Live-Spielberechnung durch den User erlauben.</message> 
+	<message id="settings_label_sim_allow_offensivechanges">Erlaubte Live-Änderungen der Taktik</message>
+	<message id="settings_label_sim_allow_offensivechanges_help">Wie oft ein Benutzer während dem Spiel die Offensivtaktik und andere Optionen ändern darf. 0 für gar nicht.</message>
+
+	<message id="settings_label_sim_decrease_freshness">Spieler ermüden (verlieren an Frische), wenn sie spielen. Die Höhe ist abhängig von gespielten Minuten, Alter, Kondition und Offensivität.</message> 
+	<message id="settings_label_sim_strengthchange_stamina">Änderung Kondition</message> 
+	<message id="settings_label_sim_strengthchange_stamina_help">Basis für Konditionszuwachs (genug Minuten) bzw. anteiligen Verlust (unter der Mindestminute). Zusammen mit „Max. Konditionsänderung“ und der neuen Staffelung entstehen sanfte Kurven; typisch 1.</message> 
+	<message id="settings_label_sim_stamina_max_delta_per_match">Max. Konditionsänderung pro Spiel</message>
+	<message id="settings_label_sim_stamina_max_delta_per_match_help">Obergrenze für den Konditionsverlust pro Pflichtspiel (Anteil unterhalb der Mindestminuten). Gewinn bei ausreichender Spielzeit bleibt unverändert. 0 = keine Obergrenze beim Verlust.</message>
+	<message id="settings_label_sim_strengthchange_satisfaction">Änderung Zufriedenheit</message> 
+	<message id="settings_label_sim_strengthchange_satisfaction_help">Wieviel Punkte der Spieler gewinnt bzw. verliert, wenn er spielt bzw. nicht spielt.</message> 
+	<message id="settings_label_sim_strengthchange_freshness_notplayed">Frischegewinn bei Nichtspielen</message> 
+	<message id="settings_label_sim_strengthchange_freshness_notplayed_help">Wieviele Punkte der Spieler gewinnt, wenn er nicht gespielt hat.</message> 
+
+	<message id="settings_label_sim_strength_reduction_secondary">Stärkeschwächung auf Nebenposition</message>
+	<message id="settings_label_sim_strength_reduction_secondary_help">in Prozent; Schwächung der Spieler, die auf ihrer Nebenposition spielen.</message>
+	
+	<message id="settings_label_sim_strength_reduction_wrongposition">Stärkeschwächung auf fremder Position</message>
+	<message id="settings_label_sim_strength_reduction_wrongposition_help">in Prozent; Schwächung der Spieler, die weder auf ihrer Haupt- noch Nebenposition spielen.</message>
+	
+	<message id="settings_label_sim_home_field_advantage">Heimvorteil</message>
+	<message id="settings_label_sim_home_field_advantage_help">Anzahl Stärkepunkte, die die Spieler der Heimmannschaft gewinnen, wenn das Stadion ausverkauft ist. 0 für kein Heimvorteil.</message>
+	
+	<message id="settings_label_sim_maxmatches_injured">Max. Spiele verletzt</message>
+	<message id="settings_label_sim_maxmatches_injured_help">Höchstanzahl an Spiele, für die ein Spieler verletzt ausfällt. Beachten Sie, dass die Wahrscheinlichkeit, dass ein Spieler für mehr als 7 Spiele gesperrt wird nur bei 1% liegt.</message>
+	
+	<message id="settings_label_sim_maxmatches_blocked">Max. Spiele gesperrt</message>
+	<message id="settings_label_sim_maxmatches_blocked_help">Höchstanzahl an Spiele, für die ein Spieler wegen einer roten Karte gesperrt wird.</message>
+
+	<message id="settings_label_sim_injured_after_friendly">Spieler können sich auch in einem Freundschaftsspiel verletzen und fallen danach für einige Spiele aus.</message>
+	
+	<message id="settings_label_sim_simulation_observers">Simulation Observers</message>
+	<message id="settings_label_sim_simulation_observers_help">Kommaseparierte Liste von PHP-Klassen, die die Schnittstelle <em>ISimulationObserver</em> implementieren und in der Spielesimulation aktiv sein sollen.</message>
+	
+	<message id="settings_label_sim_simulator_observers">Simulator Observers</message>
+	<message id="settings_label_sim_simulator_observers_help">Kommaseparierte Liste von PHP-Klassen, die die Schnittstelle <em>ISimulatorObserver</em> implementieren und in der Spielesimulation aktiv sein sollen.</message>
+
+	<message id="settings_label_sim_createformation_on_invalidsubmission">Eine neue Aufstellung generieren, wenn der Benutzer weniger als 11 Spieler aufgestellt hat (z.B. weil sich ein Spieler in der Zwischenzeit verletzt hat).</message>
+	
+	<message id="settings_label_sim_tiredness_through_friendly">Spieler verlieren auch durch Freundschaftsspiele an Frische und können Kondition aufbauen.</message>
+	<message id="settings_label_sim_tiredness_through_friendly_help">Deaktiviert: Freundschaftsspiele verändern weder Frische noch Kondition. Verletzungen werden unabhängig über die Einstellung „Verletzungen in Freundschaftsspielen“ gesteuert. Sind beide Optionen deaktiviert, haben Testspiele keine Auswirkungen auf den Spielerkader.</message>
+	
+	<message id="settings_label_sim_createformation_strength">Spielerstärke bei Computeraufstellung</message>
+	<message id="settings_label_sim_createformation_strength_help">in Prozent; Weniger als 100% bedeutet eine Schwächung von Spielern, die vom System aufgestellt werden.</message>
+	
+	<message id="settings_label_sim_playerupdate_through_nationalteam">Spieler verändern auch in Nationalmannschaftsspielen Frische, Kondition und Zufriedenheit.</message>
+	<message id="settings_label_sim_competition_group_max_matchday">Gruppenphase: max. Spieltag (Heuristik)</message>
+	<message id="settings_label_sim_competition_group_max_matchday_help">Für CL/EL/WM/EM ohne eindeutige Rundenbezeichnung: Spieltage 1 bis N gelten als Gruppenphase, wenn keine K.-o.-Runde im Namen erkannt wird.</message>
+
+	<!-- Ambient simulation pulse (hidden minute events) -->
+	<message id="settings_label_sim_ambient_pulse_min">Ambient-Pulse: Minimum Aktionen/Minute</message>
+	<message id="settings_label_sim_ambient_pulse_max">Ambient-Pulse: Maximum Aktionen/Minute</message>
+	<message id="settings_label_sim_ambient_pulse_cap">Ambient-Pulse: Harte Obergrenze</message>
+	<message id="settings_label_sim_ambient_pulse_offensive_thresh">Ambient-Pulse: Offensiv-Schwelle</message>
+	<message id="settings_label_sim_ambient_pulse_press_sum">Ambient-Pulse: Pressing-Summe Schwelle</message>
+	<message id="settings_label_sim_ambient_branch_1">Ambient-Branches 1 (Pass)</message>
+	<message id="settings_label_sim_ambient_branch_2">Ambient-Branches 2 (Ballverlust)</message>
+	<message id="settings_label_sim_ambient_branch_3">Ambient-Branches 3 (Micro-Duell)</message>
+	<message id="settings_label_sim_ambient_branch_4">Ambient-Branches 4 (Standard)</message>
+	<message id="settings_label_sim_treatment_pause_enabled">Kurze Behandlungspausen aktivieren</message>
+	<message id="settings_label_sim_treatment_pause_scale_pct">Behandlungspausen: Häufigkeit in Prozent</message>
+
+	<!-- Corners after missed shots (silent corner model) -->
+	<message id="settings_label_sim_corner_miss_base">Ecke nach Fehlschuss: Basis (%)</message>
+	<message id="settings_label_sim_corner_miss_strength_per">Ecke nach Fehlschuss: Stärke-Faktor (pro 100)</message>
+	<message id="settings_label_sim_corner_miss_cap">Ecke nach Fehlschuss: Cap (%)</message>
+	<message id="settings_label_sim_corner_miss_wings">Ecke nach Fehlschuss: Bonus bei Flügelspiel</message>
+	<message id="settings_label_sim_corner_miss_longpass">Ecke nach Fehlschuss: Bonus bei langen Bällen</message>
+	<message id="settings_label_sim_corner_miss_weather">Ecke nach Fehlschuss: Bonus bei Regen/Schnee</message>
+	<message id="settings_label_sim_corner_after_miss_min_p">Ecke (nach Fehlschuss): Min. Prozent</message>
+	<message id="settings_label_sim_corner_after_miss_max_p">Ecke (nach Fehlschuss): Max. Prozent</message>
+	<message id="settings_label_sim_corner_silent_weight_base">Stille Ecken: Basis-Gewichtung</message>
+	<message id="settings_label_sim_corner_silent_wings_bonus">Stille Ecken: Bonus bei Flügelspiel</message>
+	<message id="settings_label_sim_corner_silent_longpass_def_mod">Stille Ecken: Mod. bei langen Bällen (Defensiv)</message>
+	<message id="settings_label_sim_corner_silent_roll_cap">Stille Ecken: Roll-Cap</message>
+
+	<message id="settings_label_sim_confidence_enabled">Selbstvertrauen-System aktivieren</message>
+	<message id="settings_label_sim_confidence_scale_pct">Selbstvertrauen: Stärke aller Stufen-Effekte (%)</message>
+	<message id="settings_label_sim_confidence_max_delta_match">Selbstvertrauen: max. Änderung pro Spiel (Punkte)</message>
+	<message id="settings_label_sim_confidence_event_cap">Selbstvertrauen: max. Event-Summe (±)</message>
+	<message id="settings_label_sim_confidence_perm_decay">Selbstvertrauen: Abbau pro Spiel bei „dauerhaften“ Events (Punkte)</message>
+	<message id="settings_label_sim_confidence_bank_bonus">Selbstvertrauen: Bonus nur Bank (Punkte pro Spieltag)</message>
+	<message id="settings_label_sim_confidence_analyst_neg_reduce_pct">Taktikanalyst: Abschwächung negativer Match-Deltas (%)</message>
+	<message id="settings_label_sim_confidence_injury_return_dip">Nach Genesung (nicht gespielt): Selbstvertrauen-Abfall (Punkte, 0=aus)</message>
+	<message id="settings_label_sim_confidence_tier1_max">Stufe 1: Obergrenze Note (≤ = schwächste Stufe)</message>
+	<message id="settings_label_sim_confidence_tier2_max">Stufe 2: Obergrenze</message>
+	<message id="settings_label_sim_confidence_tier3_max">Stufe 3: Obergrenze (neutral)</message>
+	<message id="settings_label_sim_confidence_tier4_max">Stufe 4: Obergrenze</message>
+	<message id="settings_label_sim_confidence_mult_tier1">Effekt Stufe 1 (%-Punkte Erfolgswahrscheinlichkeit)</message>
+	<message id="settings_label_sim_confidence_mult_tier2">Effekt Stufe 2</message>
+	<message id="settings_label_sim_confidence_mult_tier3">Effekt Stufe 3 (neutral)</message>
+	<message id="settings_label_sim_confidence_mult_tier4">Effekt Stufe 4</message>
+	<message id="settings_label_sim_confidence_mult_tier5">Effekt Stufe 5 (stärkste)</message>
+	<message id="settings_label_sim_confidence_crisis_threshold">Formkrise ab effektivem Wert unter</message>
+	<message id="settings_label_sim_confidence_crisis_pass_penalty">Formkrise: Extra-Fehlpass-Risiko (%-Punkte)</message>
+	<message id="settings_label_sim_confidence_hot_threshold">Hot-Streak ab effektivem Wert über</message>
+	<message id="settings_label_sim_confidence_hot_pass_bonus">Hot-Streak: Extra-Pass-Erfolg (%-Punkte)</message>
+	<message id="settings_label_sim_confidence_delta_goal">Match: Delta pro Tor</message>
+	<message id="settings_label_sim_confidence_delta_assist">Match: Delta pro Vorlage</message>
+	<message id="settings_label_sim_confidence_delta_grade_good">Match: Delta bei guter Note (bis Note ≤ …)</message>
+	<message id="settings_label_sim_confidence_delta_grade_bad">Match: Delta bei schlechter Note (ab Note ≥ …)</message>
+	<message id="settings_label_sim_confidence_grade_good_max">„Gute Note“: maximal diese Note (1–6)</message>
+	<message id="settings_label_sim_confidence_grade_bad_min">„Schlechte Note“: ab dieser Note (1–6)</message>
+	<message id="settings_label_sim_confidence_delta_duels_won">Match: Delta bei vielen gewonnenen Zweikämpfen</message>
+	<message id="settings_label_sim_confidence_delta_duels_lost">Match: Delta bei vielen verlorenen Zweikämpfen</message>
+	<message id="settings_label_sim_confidence_duels_won_threshold">Schwelle gewonnene Zweikämpfe</message>
+	<message id="settings_label_sim_confidence_duels_lost_threshold">Schwelle verlorene Zweikämpfe</message>
+	<message id="settings_label_sim_confidence_delta_failpass">Match: Delta bei hoher Fehlpassquote</message>
+	<message id="settings_label_sim_confidence_pass_fail_ratio_pct">Fehlpassquote ab (% verworfene Pässe)</message>
+	<message id="settings_label_sim_confidence_delta_pen_miss">Match: Delta pro verschossenem Elfmeter</message>
+	<message id="settings_label_sim_confidence_delta_win">Match: Delta bei Sieg</message>
+	<message id="settings_label_sim_confidence_delta_loss">Match: Delta bei Niederlage</message>
+	<message id="settings_label_sim_confidence_delta_bad_streak">Match: Extra bei 3. schlechter Note in Folge</message>
+	<message id="settings_label_sim_confidence_evt_title">Event: Pokalsieg / Titel (Stärke, permanent abbauend)</message>
+	<message id="settings_label_sim_confidence_evt_award">Event: Auszeichnung (Stärke)</message>
+	<message id="settings_label_sim_confidence_evt_promotion">Event: Aufstieg (Stärke, permanent abbauend)</message>
+	<message id="settings_label_sim_confidence_evt_transfer_up">Event: Wechsel zu stärkerem Verein (Stärke)</message>
+	<message id="settings_label_sim_confidence_evt_contract_up">Event: Vertrag mit mehr Gehalt (Stärke)</message>
+	<message id="settings_label_sim_confidence_evt_relegation">Event: Abstieg (Stärke, permanent abbauend)</message>
+	<message id="settings_label_sim_confidence_evt_final_loss">Event: verlorenes Finale (Stärke)</message>
+	<message id="settings_label_sim_confidence_evt_contract_down">Event: Vertrag mit weniger Gehalt (Stärke)</message>
+	<message id="settings_label_sim_confidence_evt_transfer_down">Event: Wechsel zu schwächerem Verein (Stärke)</message>
+	<message id="settings_label_sim_confidence_evt_award_games">Event: Auszeichnung – Dauer (Spiele)</message>
+	<message id="settings_label_sim_confidence_evt_transfer_games">Event: Transfer – Dauer (Spiele)</message>
+	<message id="settings_label_sim_confidence_evt_contract_games">Event: Vertrag – Dauer (Spiele)</message>
+	<message id="settings_label_sim_confidence_evt_final_loss_games">Event: Finalniederlage – Dauer (Spiele)</message>
+	<message id="settings_label_sim_confidence_evt_league_champion">Event: Ligameister (Stärke, permanent abbauend)</message>
+	<message id="settings_label_sim_confidence_team_of_day_enabled">„Elf des Spieltags“ vergeben, wenn der Spieltag vollständig simuliert ist</message>
+	<message id="settings_label_sim_confidence_transfer_strength_margin">Transfer: min. Kader-Durchschnittsabstand (Punkte, 0=aus)</message>
+	<message id="settings_label_sim_confidence_transfer_apply_loan">Selbstvertrauen bei Leihen wie bei festen Transfers</message>
+	<message id="settings_label_sim_confidence_league_move_min_gap">Auf-/Abstieg: min. Abstand der Ligamittel (Stärke)</message>
+	<message id="settings_label_sim_confidence_display_red_below">Anzeige: unter diesem effektiven Wert = „rot“ (niedrig)</message>
+	<message id="settings_label_sim_confidence_display_green_above">Anzeige: über diesem effektiven Wert = „grün“ (sehr hoch)</message>
+	
+	<message id="weather-config_navlabel">Wetter &amp; Jahreszeiten</message>
+	<message id="settings_label_sim_weather_enabled">Dynamisches Wetter in Ligaspielen aktivieren</message>
+	<message id="settings_label_sim_weather_live_chance">Chance auf Wetterwechsel während des Spiels (0–25, Prozent je Prüfung um ca. Minute 30 und 60)</message>
+	<message id="settings_label_sim_weather_rain_cap_pct">Wetterprofil: Regen-Obergrenze (%)</message>
+	<message id="settings_label_sim_weather_rain_cap_pct_help">Begrenzt den Regenanteil aus vorhandenen Länderprofilen und verteilt den Rest auf klar/bewölkt. So bleiben eigene Profilwerte erhalten, ohne dass Regen die Ergebnisverteilung dominiert. 0 deaktiviert die Begrenzung.</message>
+	<message id="settings_label_sim_weather_season_json">Jahreszeiten-Spieltagbereiche (JSON, leer = Standard). Beispiel: {"summer":[[1,5],[19,22]],"autumn":[[6,10]],"winter":[[11,13]],"spring":[[14,18]]}</message>
+	
+	<message id="settings_label_sim_weather_impact_global_pct">Wetter: Gesamtstärke aller Spielauswirkungen (%)</message>
+	<message id="settings_label_sim_weather_impact_global_pct_help">100 = wie im Standardcode. 50 = halbe Wirkung. 0 = kein Einfluss auf Pässe/Schüsse etc. (Ticker &amp; Anzeige können weiterhin aktiv sein). Max. sinnvoll bis ca. 200.</message>
+	<message id="settings_label_sim_weather_pass_effect_pct">Wetter: Extra-Fehlpass-Risiko (relativ, %)</message>
+	<message id="settings_label_sim_weather_pass_effect_pct_help">Skaliert nur den Pass-Teil (Boden + lange Bälle). 100 = Standard.</message>
+	<message id="settings_label_sim_weather_shoot_effect_pct">Wetter: Tor-Chance-Abzug beim Schuss (relativ, %)</message>
+	<message id="settings_label_sim_weather_shoot_effect_pct_help">Regen/Schnee/Bewölktung + Wind-Anteil am Schuss. 100 = Standard.</message>
+	<message id="settings_label_sim_weather_dribble_effect_pct">Wetter: Dribbling / Zweikampf im Regen &amp; Schnee (relativ, %)</message>
+	<message id="settings_label_sim_weather_dribble_effect_pct_help">Stärke von Nachteil und „Chaos“ beim Schnee. 100 = Standard.</message>
+	<message id="settings_label_sim_weather_injury_effect_pct">Wetter: Verletzungszusatz bei Hitze/Kälte/Schnee (relativ, %)</message>
+	<message id="settings_label_sim_weather_injury_effect_pct_help">Nur der zusätzliche Faktor zum bestehenden Verletzungsmodell. 100 = Standard, 0 = diesen Zusatz abstellen.</message>
+	<message id="settings_label_sim_weather_wind_effect_pct">Wetter: Wind-Anteil bei Pässen &amp; Schüssen (relativ, %)</message>
+	<message id="settings_label_sim_weather_wind_effect_pct_help">Extra-Fehlmenge durch Wind. 100 = Standard.</message>
+	<message id="settings_label_sim_weather_heat_fatigue_pct">Wetter: Hitze-Zusatzbelastung (Frische, relativ %)</message>
+	<message id="settings_label_sim_weather_heat_fatigue_pct_help">Wahrscheinlichkeit und Stärke der Extra-Frischeverluste ab ca. 28°C. 100 = Standard, 0 = aus.</message>
+
+	<!-- Mentale Faktoren & Persönlichkeit (subtil) -->
+	<message id="settings_label_sim_mentality_enabled">Mentale Faktoren aktivieren</message>
+	<message id="settings_label_sim_mentality_pressure_max_pct">Max. Einfluss: Druck (%)</message>
+	<message id="settings_label_sim_mentality_relation_max_pct">Max. Einfluss: Beziehungen (%)</message>
+	<message id="settings_label_sim_mentality_fear_max_pct">Max. Einfluss: Respekt/Angst (%)</message>
+	<message id="settings_label_sim_mentality_combined_cap_pct">Kombinierter Max.-Einfluss gesamt (%)</message>
+
+	<message id="settings_label_ref_enabled">Schiedsrichter-System in der Simulation aktivieren</message>
+	<message id="settings_label_ref_smart_matching">Intelligente Schiri-Zuteilung (Liga-Pool, Stufe, Stress bei Topspielen)</message>
+	<message id="settings_label_ref_evolution_enabled">Saisonende: KI-Anpassung der Schiri-Attribute (VAR, Entscheidungen, Stress …)</message>
+	<message id="settings_label_ref_season_promote_avg">Saisonende: Aufstieg Karrierestufe ab Ø-Note (1–10)</message>
+	<message id="settings_label_ref_season_demote_avg">Saisonende: Abstieg Karrierestufe bei Ø-Note unter / bei vielen Fehlern</message>
+	<message id="settings_label_ref_season_min_matches">Saisonende: Mindestanzahl bewerteter Spiele für klaren Auf-/Abstieg</message>
+	<message id="settings_label_ref_season_promote_max_wrong_ratio">Saisonende: max. Anteil „falsche“ Szenen für Aufstieg (0–1)</message>
+	<message id="settings_label_ref_season_scandal_var_wrong">Saisonende: VAR-Fehler ab dieser Zahl gelten als Skandal-Risiko</message>
+
+	<message id="settings_label_board_system_enabled">Vorstand / Managerentlassung aktivieren</message>
+	<message id="settings_label_board_sender_name">Postfach-Absendername (Vorstand)</message>
+	<message id="settings_label_board_fan_min_popularity">Fanbeliebtheit: Mindest-% (darunter zählt die Serie)</message>
+	<message id="settings_label_board_fan_md_warn1">Fan: Stufe 1 ab aufeinanderfolgenden betroffenen Spieltagen</message>
+	<message id="settings_label_board_fan_md_warn2">Fan: Stufe 2 ab …</message>
+	<message id="settings_label_board_fan_md_fire">Fan: Entlassung ab …</message>
+	<message id="settings_label_board_relegation_places">Abstiegszone: Anzahl Plätze von unten</message>
+	<message id="settings_label_board_rel_md_warn1">Abstieg: Stufe 1 ab Spieltagen</message>
+	<message id="settings_label_board_rel_md_warn2">Abstieg: Stufe 2 ab …</message>
+	<message id="settings_label_board_rel_md_fire">Abstieg: Entlassung ab …</message>
+	<message id="settings_label_board_budget_md_warn1">Budget: Stufe 1 ab Spieltagen im Minus</message>
+	<message id="settings_label_board_budget_md_warn2">Budget: Stufe 2 ab …</message>
+	<message id="settings_label_board_budget_md_fire">Budget: Entlassung ab …</message>
+	<message id="settings_label_board_budget_instant_fire">Budget: Sofort-Entlassung bei Saldo ≤ (negativer Wert)</message>
+	<message id="settings_label_board_takeover_ban_hours">Sperre: keine neue Vereinsübernahme nach Entlassung (Stunden)</message>
+
+	<message id="settings_label_veteran_system_enabled">Veteran-System (Reputation, Euphorie, Mentor) aktivieren</message>
+	<message id="settings_label_veteran_euphoria_min_reputation">Euphorie: Mindest-Karriere-Reputation (0–100)</message>
+	<message id="settings_label_veteran_euphoria_cooldown_days">Euphorie: Cooldown pro Verein (Tage)</message>
+	<message id="settings_label_veteran_euphoria_days">Euphorie: Dauer Training-Bonus (Tage)</message>
+	<message id="settings_label_veteran_mentor_days">Mentor-Effekt nach Verpflichtung (Tage)</message>
+	<message id="settings_label_veteran_loan_multiplier_pct">Leihe: Euphorie-Stärke in % (vs. Kauf)</message>
+	<message id="settings_label_veteran_fan_delta_max">Fanbeliebtheit: max. Bonus/Malus pro Ereignis</message>
+	<message id="settings_label_veteran_mentor_min_value">Mannschafts-Mentor: Mindest-Mentor-Wert</message>
+	<message id="settings_label_veteran_mentor_min_age">Mannschafts-Mentor: Mindestalter</message>
+	<message id="settings_label_veteran_tm_sync_enabled">Transfermarkt-Sync für Reputation aktivieren</message>
+	<message id="settings_label_veteran_mentor_job_enabled">Wöchentlicher Mentor-Job aktivieren</message>
+	<message id="settings_label_veteran_mentor_weekly_days">Mentor-Job: Intervall (Tage)</message>
+	<message id="settings_label_veteran_mentor_youth_max_age">Mentor-Job: max. Alter Nachwuchs-Boost</message>
+	<message id="settings_label_veteran_mentor_youth_potential_boost">Mentor-Job: Potenzial-Boost pro Lauf</message>
+	<message id="settings_label_veteran_disillusion_min_reputation">Enttäuschung: Mindest-Reputation beim Star-Verkauf</message>
+	<message id="settings_label_veteran_disillusion_days">Enttäuschung: Training-Malus (Tage)</message>
+	<message id="settings_label_veteran_euphoria_morale_pct">Euphorie: Match-Moral-Bonus (%)</message>
+	<message id="settings_label_veteran_euphoria_attendance_pct">Euphorie: Ticket-Nachfrage-Bonus (%)</message>
+	<message id="settings_label_veteran_disillusion_morale_pct">Enttäuschung: Match-Moral-Malus (%)</message>
+	<message id="settings_label_veteran_disillusion_attendance_pct">Enttäuschung: Ticket-Nachfrage-Malus (%)</message>
+	<message id="settings_label_veteran_captain_morale_boost_pct">Kapitän/Mentor Star: Extra-Moral pro Spiel (%)</message>
+	<message id="settings_label_veteran_dressing_room_enabled">Kabinenklima durch Veteranen und Mentoren aktivieren</message>
+	<message id="settings_label_veteran_dressing_room_mentor_pts">Kabinenklima: Punkte durch Mannschaftsmentor</message>
+	<message id="settings_label_veteran_dressing_room_star_pts">Kabinenklima: Punkte je Star-Veteran</message>
+	<message id="settings_label_veteran_dressing_room_star_max_pts">Kabinenklima: maximale Punkte durch Star-Veteranen</message>
+	<message id="settings_label_veteran_dressing_room_youth_pts">Kabinenklima: Punkte je integriertem Nachwuchsspieler</message>
+	<message id="settings_label_veteran_dressing_room_youth_max_pts">Kabinenklima: maximale Punkte durch Nachwuchsspieler</message>
+	<message id="settings_label_veteran_dressing_room_disillusion_penalty">Kabinenklima: Malus bei Enttäuschung eines Veteranen</message>
+	<message id="settings_label_veteran_dressing_room_training_bonus_mid_pct">Kabinenklima mittel: Trainingsbonus (%)</message>
+	<message id="settings_label_veteran_dressing_room_training_bonus_high_pct">Kabinenklima hoch: Trainingsbonus (%)</message>
+	<message id="settings_label_veteran_dressing_room_training_malus_pct">Kabinenklima schlecht: Trainingsmalus (%)</message>
+	<message id="settings_label_veteran_dressing_room_morale_bonus_mid">Kabinenklima mittel: Moralbonus pro Spiel</message>
+	<message id="settings_label_veteran_dressing_room_morale_bonus_high">Kabinenklima hoch: Moralbonus pro Spiel</message>
+	<message id="settings_label_veteran_reserve_star_bench_enabled">Star-Veteranen in der Reserve automatisch nachrangig aufstellen</message>
+	<message id="settings_label_veteran_reserve_star_bench_penalty">Reserve: Aufstellungsabzug für Star-Veteranen</message>
+	<message id="settings_label_live_match_output_enabled">Live-Ausgabe aktiv</message>
+	<message id="settings_label_live_match_max_duration_minutes">Maximale Live-Dauer (Echtzeitminuten)</message>
+	<message id="settings_description_live_match_max_duration_minutes">Zeitbudget der Live-Präsentation einschließlich Pausen. Die Basisgeschwindigkeit wird bei Bedarf begrenzt. Ein regelmäßig laufender Cronjob bleibt erforderlich.</message>
+	<message id="settings_label_live_match_dynamic_clock">Dynamische Spieluhr</message>
+	<message id="settings_label_live_match_seconds_per_minute">Basisgeschwindigkeit: Sekunden je Spielminute</message>
+	<message id="settings_label_live_match_event_gap_seconds">Mindestabstand normaler Ereignisse (Sekunden)</message>
+	<message id="settings_label_live_match_poll_seconds">Aktualisierungsintervall im Matchcenter (Sekunden)</message>
+	<message id="settings_label_live_match_halftime_pause_seconds">Halbzeitpause (Sekunden)</message>
+	<message id="settings_label_live_match_engine_chunk_minutes">Engine-Vorausberechnung je Live-Schritt (Spielminuten)</message>
+	<message id="settings_label_live_match_engine_lead_minutes">Maximaler Vorsprung der Engine vor der Live-Uhr (Spielminuten)</message>
+	<message id="settings_label_live_match_extra_time_pause_seconds">Pause in der Verlängerung (Sekunden)</message>
+	<message id="settings_label_live_match_var_duration_seconds">VAR-Prüfdauer (Sekunden)</message>
+	<message id="settings_label_live_match_glt_duration_seconds">GLT-Prüfdauer (Sekunden)</message>
+	<message id="settings_label_live_match_shootout_gap_seconds">Abstand im Elfmeterschießen (Sekunden)</message>
+	<message id="settings_label_live_match_popups_enabled">Popup-System aktiv</message>
+	<message id="settings_label_live_match_goal_popup_enabled">Tor-Popup</message>
+	<message id="settings_label_live_match_goal_popup_seconds">Tor-Popup-Dauer (Sekunden)</message>
+	<message id="settings_label_live_match_var_popup_enabled">VAR-Popup</message>
+	<message id="settings_label_live_match_glt_popup_enabled">Torlinientechnik-Popup</message>
+	<message id="settings_label_live_match_cards_popup_enabled">Karten-Popups</message>
+	<message id="settings_label_live_match_cards_popup_seconds">Karten-Popup-Dauer (Sekunden)</message>
+	<message id="settings_label_live_match_injury_popup_enabled">Verletzungs-Popup</message>
+	<message id="settings_label_live_match_injury_popup_seconds">Verletzungs-Popup-Dauer (Sekunden)</message>
+	<message id="settings_label_live_match_substitution_popup_enabled">Wechsel-Popup</message>
+	<message id="settings_label_live_match_substitution_popup_seconds">Wechsel-Popup-Dauer (Sekunden)</message>
+	<message id="settings_label_live_match_tactic_popup_enabled">Taktik-Popup</message>
+	<message id="settings_label_live_match_tactic_popup_seconds">Taktik-Popup-Dauer (Sekunden)</message>
+	<message id="settings_label_live_match_formation_popup_enabled">Formations-Popup</message>
+	<message id="settings_label_live_match_formation_popup_seconds">Formations-Popup-Dauer (Sekunden)</message>
+	<message id="settings_label_live_match_stoppage_popup_enabled">Nachspielzeit-Popup</message>
+	<message id="settings_label_live_match_stoppage_popup_seconds">Nachspielzeit-Popup-Dauer (Sekunden)</message>
+	<message id="settings_label_live_match_show_sub_preparation">Wechselvorbereitung anzeigen</message>
+	<message id="settings_label_live_match_show_position_changes">Positionsänderungen anzeigen</message>
+	<message id="settings_label_live_match_auto_scroll">Ticker automatisch zum neuen Ereignis scrollen</message>
+  <message id="settings_label_sim_sub_league_maximum">Liga: Maximale Wechsel</message>
+  <message id="settings_label_sim_sub_league_windows">Liga: Wechselfenster</message>
+  <message id="settings_label_sim_sub_league_extra_maximum">Liga: Zusätzliche Wechsel in Verlängerung</message>
+  <message id="settings_label_sim_sub_league_extra_windows">Liga: Zusätzliche Fenster in Verlängerung</message>
+  <message id="settings_label_sim_sub_cup_maximum">Pokal: Maximale Wechsel</message>
+  <message id="settings_label_sim_sub_cup_windows">Pokal: Wechselfenster</message>
+  <message id="settings_label_sim_sub_cup_extra_maximum">Pokal: Zusätzliche Wechsel in Verlängerung</message>
+  <message id="settings_label_sim_sub_cup_extra_windows">Pokal: Zusätzliche Fenster in Verlängerung</message>
+  <message id="settings_label_sim_sub_international_maximum">International: Maximale Wechsel</message>
+  <message id="settings_label_sim_sub_international_windows">International: Wechselfenster</message>
+  <message id="settings_label_sim_sub_international_extra_maximum">International: Zusätzliche Wechsel in Verlängerung</message>
+  <message id="settings_label_sim_sub_international_extra_windows">International: Zusätzliche Fenster in Verlängerung</message>
+  <message id="settings_label_sim_sub_friendly_maximum">Freundschaft: Maximale Wechsel</message>
+  <message id="settings_label_sim_sub_friendly_windows">Freundschaft: Wechselfenster</message>
+  <message id="settings_label_sim_sub_friendly_extra_maximum">Freundschaft: Zusätzliche Wechsel in Verlängerung</message>
+  <message id="settings_label_sim_sub_friendly_extra_windows">Freundschaft: Zusätzliche Fenster in Verlängerung</message>
+  <message id="settings_label_sim_match_drain">Matchworker: keine neuen Partien starten (laufende abschließen)</message>
+</messages>

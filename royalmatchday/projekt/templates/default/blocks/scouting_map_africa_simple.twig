@@ -1,0 +1,84 @@
+{# CAF map with clickable flag pins. expects: env, i18n, countries, countryPoints, skin #}
+{% set available = countries|default([]) %}
+{% set pts = countryPoints|default({}) %}
+{% set pinCoords = {
+	'Marokko':[362,96],
+	'Algerien':[430,108],
+	'Tunesien':[488,120],
+	'Aegypten':[585,128],
+	'Senegal':[323,178],
+	'Mali':[382,178],
+	'Ghana':[416,222],
+	'Elfenbeinkueste':[393,230],
+	'Nigeria':[454,220],
+	'Kamerun':[498,238],
+	'DRKongo':[512,296],
+	'Angola':[488,355],
+	'Uganda':[560,262],
+	'Kenia':[590,276],
+	'Tansania':[594,312],
+	'Aethiopien':[586,226],
+	'Sambia':[548,338],
+	'Simbabwe':[575,366],
+	'Suedafrika':[548,430]
+} %}
+{% macro country_label(i18n, key) %}
+	{% if i18n.hasMessage("option_" ~ key) %}{{ i18n.getMessage("option_" ~ key) }}{% else %}{{ key }}{% endif %}
+{% endmacro %}
+{% import _self as m %}
+
+<svg class="scoutmap-svg scoutmap-caf" viewBox="0 0 980 520" role="img" aria-label="Afrika Karte (Scouting)" xmlns="http://www.w3.org/2000/svg">
+	<rect x="0" y="0" width="980" height="520" rx="18" fill="#080808"/>
+	<image href="https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Blank_Map-Africa.svg/960px-Blank_Map-Africa.svg.png"
+		x="250" y="8" width="480" height="504" preserveAspectRatio="xMidYMid meet" />
+
+	{% set imgX = 210 %}
+	{% set imgY = 8 %}
+	{% set imgW = 560 %}
+	{% set imgH = 504 %}
+	{% set minX = 44.0 %}
+	{% set maxX = 63.5 %}
+	{% set minY = 39.5 %}
+	{% set maxY = 72.5 %}
+
+	{% for country in available %}
+		{% if pinCoords[country] is defined or pts[country] is defined %}
+			{% if pinCoords[country] is defined %}
+				{% set x = pinCoords[country][0] %}
+				{% set y = pinCoords[country][1] %}
+			{% else %}
+				{% set px = pts[country][0] %}
+				{% set py = pts[country][1] %}
+				{% set nx = (px - minX) / (maxX - minX) %}
+				{% set ny = (py - minY) / (maxY - minY) %}
+				{% set x = imgX + (nx * imgW) %}
+				{% set y = imgY + (ny * imgH) %}
+			{% endif %}
+			{% set flag = skin.getImage("flags/players/" ~ country ~ ".png") %}
+			{% set label = m.country_label(i18n, country)|trim %}
+			{% set abbr = label|slice(0,2)|upper %}
+			<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=' ~ country ~ '&duration=' ~ scoutDuration) }}"
+			   class="scoutmap-pinlink" aria-label="{{ label }}">
+				<g class="scoutmap-pin" transform="translate({{ x }}, {{ y }})">
+					<title>{{ label }}</title>
+					<circle class="scoutmap-pin-ring" cx="0" cy="0" r="13"/>
+					<circle class="scoutmap-pin-core" cx="0" cy="0" r="11"/>
+					{% if flag %}
+						<clipPath id="clip_caf_{{ country|replace({' ': '_'}) }}">
+							<circle cx="0" cy="0" r="9"/>
+						</clipPath>
+						<image href="{{ flag }}" x="-9" y="-9" width="18" height="18"
+							clip-path="url(#clip_caf_{{ country|replace({' ': '_'}) }})" />
+					{% else %}
+						<text x="0" y="4" class="scoutmap-pin-fallback">{{ abbr }}</text>
+					{% endif %}
+				</g>
+			</a>
+		{% endif %}
+	{% endfor %}
+
+	<g class="scoutmap-text">
+		<text x="24" y="42" class="scoutmap-sub">Klicke auf eine Länderflagge, um den Scout zu senden.</text>
+	</g>
+</svg>
+

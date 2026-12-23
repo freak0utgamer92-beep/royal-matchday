@@ -1,0 +1,18 @@
+{% if breadcrumbItems is defined %}
+<ul class="breadcrumb">
+	{% for breadcrumbItemKey,breadcrumbItemLabel in breadcrumbItems %}
+		{% if loop.last %}
+		<li class="active">{{ breadcrumbItemLabel }}</li>
+		{% else %}
+		<li>
+			{% if breadcrumbItemKey == 'nav_club' %}
+			<span>{{ breadcrumbItemLabel }}</span>
+			{% else %}
+			<a href="{{ env.getInternalUrl(breadcrumbItemKey) }}">{{ breadcrumbItemLabel }}</a>
+			{% endif %}
+			<span class="divider">/</span>
+		</li>
+		{% endif %}
+	{% endfor %}
+</ul>
+{% endif %}

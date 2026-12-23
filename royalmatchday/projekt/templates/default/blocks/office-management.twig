@@ -1,0 +1,17 @@
+{% if management.draws %}<template data-office-draws>
+{% for show in management.draws|default([])|slice(0,3) %}
+{% include 'blocks/fmtv-round.twig' with {show:show,env:env} only %}
+{% endfor %}
+</template>{% endif %}
+{% if management.proposals or management.fanApprovals or management.trainingApprovals %}<template data-office-approvals>
+{% include 'blocks/club-shop-approvals.twig' with {proposals:management.proposals,token:management.token,returnPage:'office'} only %}
+{% include 'blocks/club-training-approvals.twig' with {proposals:management.trainingApprovals,token:management.fanToken,returnPage:'office'} only %}
+{% for row in management.fanApprovals %}
+<div class="club-management-row">
+<a href="{{ env.getInternalUrl('fan-ecosystem','tab=actions') }}"><strong>{{ management.fanLabels[row.code][0]|default('Fanaktion') }}</strong></a><span>{{ row.cost|number_format(0,',','.') }} €</span>
+<form method="post" class="club-management-buttons"><input type="hidden" name="page" value="office"><input type="hidden" name="action" value="manage-fan-center">
+<input type="hidden" name="fan_token" value="{{ management.fanToken }}"><input type="hidden" name="proposal" value="{{ row.id }}">
+<button class="club-management-btn" type="submit" name="operation" value="decline">Ablehnen</button>
+<button class="club-management-btn" type="submit" name="operation" value="approve">Genehmigen</button></form>
+</div>{% endfor %}
+</template>{% endif %}

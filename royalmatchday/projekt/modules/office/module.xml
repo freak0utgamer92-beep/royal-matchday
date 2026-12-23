@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="users" version="1.0.0" />
+    </dependencies>
+    
+    <admin>
+      <adminpage id="ticketing-diagnostics" permissionrole="r_admin" navcategory="system" filename="ticketing-diagnostics" />
+      <adminpage id="office-ticket-designs" permissionrole="r_admin" navcategory="system" filename="office-ticket-designs" />
+      <adminpage id="stockmarket_monitor" permissionrole="r_admin" navcategory="season" filename="stockmarket-monitor" />
+      <adminpage id="stockmarket_investors" permissionrole="r_admin" navcategory="season" filename="stockmarket-investors" />
+      <adminpage id="reserve-squad-applications" permissionrole="r_admin" navcategory="league" filename="reserve-squad-applications" />
+    </admin>
+    
+    <settings>
+      <setting id="office_contract_critical_days" category="game" type="number" default="30" />
+      <setting id="office_contract_urgent_days" category="game" type="number" default="90" />
+      <setting id="office_contract_observe_days" category="game" type="number" default="180" />
+      <setting id="office_contract_warning_seasons" category="game" type="number" default="1" />
+      <setting id="contract_max_number_of_remaining_matches" category="game" type="number" default="1" />
+      <setting id="finances_fixedcosts_avg_days" category="game" type="number" default="28" />
+      <setting id="finance_salaries_at_season_end" category="game" type="boolean" default="1" />
+      <setting id="finance_staff_weekly_salary_weeks_per_season" category="game" type="number" default="34" />
+      <setting id="stockmarket_enabled" category="game" type="boolean" default="1" />
+      <setting id="stockmarket_max_league_tier" category="game" type="number" default="2" />
+      <setting id="stockmarket_min_club_value" category="game" type="number" default="40000000" />
+      <setting id="stockmarket_max_sell_percent" category="game" type="number" default="49" />
+      <setting id="stockmarket_shares_total" category="game" type="number" default="10000" />
+      <setting id="stockmarket_ipo_initial_max_percent" category="game" type="number" default="20" />
+      <setting id="stockmarket_ipo_min_league_seasons" category="game" type="number" default="1" />
+      <setting id="stockmarket_secondary_sell_max_percent" category="game" type="number" default="10" />
+      <setting id="stockmarket_allow_buyback" category="game" type="boolean" default="1" />
+      <setting id="stockmarket_buyback_seasons_delay" category="game" type="number" default="1" />
+      <setting id="stockmarket_bank_fee_pct" category="game" type="number" default="1.5" />
+      <setting id="stockmarket_dividend_rate_pct" category="game" type="number" default="0.6" />
+      <setting id="stockmarket_volatility_pct" category="game" type="number" default="4" />
+      <setting id="stockmarket_auto_enabled" category="game" type="boolean" default="1" />
+      <setting id="stockmarket_social_feed_enabled" category="game" type="boolean" default="1" />
+      <setting id="stockmarket_social_feed_actor_name" category="game" type="text" default="BoersenTicker" />
+      <setting id="stockmarket_social_feed_min_change_pct" category="game" type="number" default="8" />
+      <setting id="stockmarket_newsmagazine_enabled" category="game" type="boolean" default="1" />
+      <setting id="seasontickets_enabled" category="game" type="boolean" default="1" />
+      <setting id="seasontickets_quota" category="game" type="number" default="90" />
+      <setting id="seasontickets_min_price" category="game" type="number" default="5" />
+      <setting id="seasontickets_max_price" category="game" type="number" default="3000" />
+      <setting id="seasontickets_discount" category="game" type="number" default="15" />
+      <setting id="seasontickets_sale_days" category="game" type="number" default="7" />
+      <setting id="seasontickets_renewal_days" category="game" type="number" default="14" />
+      <setting id="seasontickets_close_hours" category="game" type="number" default="2" />
+      <setting id="seasontickets_weight_popularity" category="game" type="number" default="45" />
+      <setting id="seasontickets_weight_sport" category="game" type="number" default="18" />
+      <setting id="seasontickets_weight_comfort" category="game" type="number" default="12" />
+      <setting id="seasontickets_weight_league" category="game" type="number" default="15" />
+      <setting id="seasontickets_weight_price" category="game" type="number" default="85" />
+      <setting id="seasontickets_weight_fans" category="game" type="number" default="27" />
+      <setting id="seasontickets_renew" category="game" type="number" default="78" />
+      <setting id="seasontickets_attendance" category="game" type="number" default="91" />
+      <setting id="seasontickets_exchange" category="game" type="boolean" default="1" />
+      <setting id="seasontickets_release" category="game" type="number" default="65" />
+      <setting id="seasontickets_rebate" category="game" type="number" default="80" />
+      <setting id="seasontickets_priority" category="game" type="number" default="42" />
+      <setting id="seasontickets_facility_cap" category="game" type="number" default="12" />
+      <setting id="seasontickets_hospitality_cost" category="game" type="number" default="12" />
+      <setting id="seasontickets_models" category="game" type="text" default="standing,seat,premium,vip,family,youth,business" />
+      <setting id="seasontickets_ai" category="game" type="boolean" default="1" />
+      <setting id="tickets_defaults_league" category="game" type="text" default="10,20,10,12,24,100" />
+      <setting id="tickets_defaults_cup" category="game" type="text" default="11,22,11,13,26,110" />
+      <setting id="tickets_defaults_international" category="game" type="text" default="14,30,14,18,36,150" />
+      <setting id="tickets_defaults_friendly" category="game" type="text" default="8,16,8,10,20,80" />
+      <setting id="tickets_auto_enabled" category="game" type="boolean" default="0" />
+      <setting id="tickets_individual_enabled" category="game" type="boolean" default="1" />
+      <setting id="tickets_guest_share" category="game" type="number" default="0.15" />
+      <setting id="tickets_derby_bonus" category="game" type="number" default="0.10" />
+      <setting id="tickets_form_weight" category="game" type="number" default="0.06" />
+      <setting id="tickets_table_weight" category="game" type="number" default="0.06" />
+      <setting id="tickets_history_weight" category="game" type="number" default="0.06" />
+      <setting id="tickets_final_bonus" category="game" type="number" default="0.12" />
+      <setting id="tickets_fanbase_weight" category="game" type="number" default="0.05" />
+      <setting id="tickets_popularity_weight" category="game" type="number" default="0.238095" />
+      <setting id="tickets_sensitivity_stands" category="game" type="number" default="1.15" />
+      <setting id="tickets_sensitivity_seats" category="game" type="number" default="1" />
+      <setting id="tickets_sensitivity_guest" category="game" type="number" default="1.25" />
+      <setting id="tickets_sensitivity_stands_grand" category="game" type="number" default="0.9" />
+      <setting id="tickets_sensitivity_seats_grand" category="game" type="number" default="0.85" />
+      <setting id="tickets_sensitivity_vip" category="game" type="number" default="0.65" />
+      <setting id="tickets_price_min" category="game" type="number" default="1" />
+      <setting id="tickets_price_max" category="game" type="number" default="1000" />
+      <setting id="tickets_demand_mult_league" category="game" type="number" default="1.00" />
+      <setting id="tickets_demand_mult_cup" category="game" type="number" default="1.10" />
+      <setting id="tickets_demand_mult_international" category="game" type="number" default="1.30" />
+      <setting id="tickets_demand_mult_friendly" category="game" type="number" default="0.70" />
+      <setting id="tickets_home_bonus_full" category="game" type="number" default="5" />
+      <setting id="tickets_home_bonus_high" category="game" type="number" default="3" />
+      <setting id="tickets_home_bonus_mid" category="game" type="number" default="1" />
+      <setting id="tickets_home_bonus_low" category="game" type="number" default="0" />
+      <setting id="tickets_home_bonus_very_low" category="game" type="number" default="-2" />
+      <setting id="tickets_audience_variance_pct" category="game" type="number" default="8" />
+      <setting id="team_hierarchy_lead_threshold" category="game" type="number" default="80" />
+      <setting id="team_hierarchy_very_threshold" category="game" type="number" default="65" />
+      <setting id="team_hierarchy_inf_threshold" category="game" type="number" default="40" />
+      <setting id="team_hierarchy_max_leaders" category="game" type="number" default="4" />
+  	</settings>
+    
+    <pages>
+        <page
+            id="office"
+            template="office-overview"
+            model="OfficeModel"
+            navitem="true"
+            navweight="2"
+            parentItem="nav_club"
+            role="user">
+            <!-- Workspace assets are scoped to office-overview.twig, not inherited by child modules. -->
+            
+	        <page
+	            id="myteam"
+	            template="myteam-overview"
+	            model="MyTeamModel"
+	            navitem="true"
+	            navweight="2"
+	            role="user">
+	            <css file="transfermarket-cards.css" />
+	            <css file="myteam-squad.css?v=3" />
+	            <css file="squad-numbers.css?v=20260802b" />
+	            <css file="ftg-blue-overrides.css?v=2026080202" />
+	            <script file="squad-numbers.js?v=20260802b" />
+		        <page
+		            id="myteam-hierarchy"
+		            template="team-hierarchy"
+		            model="TeamHierarchyModel"
+		            navitem="true"
+		            navweight="1"
+	            role="user">
+	            <css file="team-hierarchy.css?v=2" />
+	        </page>
+		        <page
+		            id="extend-contract"
+		            model="PlayerDetailsModel"
+		            template="extend-contract"
+		            role="user" />
+	  		</page>
+
+	        <page
+	            id="injury-list"
+	            template="injury-list"
+	            model="InjuryListModel"
+	            navitem="false"
+	            navweight="3"
+	            role="user">
+	            <css file="myteam-squad.css?v=3" />
+	            <css file="injury-hub.css?v=20260801" />
+	        </page>
+
+	        <page
+	            id="reserve"
+	            template="reserve-home"
+	            model="ReserveOverviewModel"
+	            navitem="true"
+	            navweight="4"
+	            role="user">
+	            <page
+		            id="reserve-squad"
+		            template="myteam-overview"
+		            model="ReserveTeamModel"
+		            navitem="true"
+		            navweight="0"
+		            role="user">
+		            <css file="transfermarket-cards.css" />
+		            <css file="myteam-squad.css?v=3" />
+		            <css file="ftg-blue-overrides.css?v=2026080202" />
+		        </page>
+	        </page>
+	  		
+	        <page
+	            id="finances"
+	            template="finances"
+	            model="FinancesModel"
+	            navitem="true"
+	            navweight="5"
+	            role="user"/>
+	        
+	        <page
+	            id="tickets"
+	            template="tickets"
+	            model="TicketsModel"
+	            navitem="true"
+	            navweight="6"
+	            role="user"/>
+	        <page
+	            id="stockmarket"
+	            template="stockmarket"
+	            model="StockMarketModel"
+	            navitem="true"
+	            navweight="7"
+	            role="user"/>
+            
+         </page>
+
+    </pages> 
+    
+    <blocks>
+
+        <block
+            id="extend-contract-form"
+            template="extend-contract-form"
+            model="PlayerDetailsModel"
+            includepages="extend-contract"
+            area="content_bottom"
+            weight="0"
+            role="user" />
+        
+       <!-- finances-summary moved into finances tabs -->
+        
+    </blocks>
+    
+  <actions>
+    <action id="decide-club-training-proposal" controller="DecideClubTrainingProposalController" role="user" />
+	<action id="extend-contract" controller="ExtendContractController" role="user" log="true">
+		<param id="salary" type="number" required="true" max="1000000000" />
+		<param id="goal_bonus" type="number" required="false"/>
+		<param id="appearance_bonus" type="number" required="false" min="0" max="1000000000"/>
+		<param id="assist_bonus" type="number" required="false" min="0" max="1000000000"/>
+		<param id="title_bonus" type="number" required="false" min="0" max="1000000000"/>
+		<param id="clean_sheet_bonus" type="number" required="false" min="0" max="1000000000"/>
+		<param id="release_clause" type="number" required="false" min="0" max="300000000"/>
+		<param id="seasons" type="number" required="true" min="1" max="6"/>
+		<param id="id" type="number" required="true" />
+	</action>
+	
+	<action id="save-tickets" controller="SaveTicketsController" role="user" log="true" />
+	
+	<action id="markAsUnsellable" controller="MarkAsUnsellableController" role="user">
+		<param id="id" type="number" required="true" min="1" max="1000000000" />
+	</action>
+	
+	<action id="unmarkUnsellable" controller="UnmarkUnsellableController" role="user">
+		<param id="id" type="number" required="true" min="1" max="1000000000" />
+	</action>
+	
+	<action id="select-captain" controller="SelectCaptainController" role="user" log="true">
+		<param id="id" type="number" required="true" min="1" max="1000000000" />
+	</action>
+
+	<action id="move-player-between-reserve" controller="MovePlayerBetweenReserveController" role="user" log="true">
+		<param id="id" type="number" required="true" min="1" max="1000000000" />
+		<param id="target" type="text" required="true" />
+	</action>
+	<action id="apply-reserve-squad" controller="ApplyReserveSquadController" role="user" log="true" />
+	<action id="adjust-player-position" controller="AdjustPlayerPositionController" role="user" log="true">
+		<param id="id" type="number" required="true" min="1" max="1000000000" />
+		<param id="dir" type="text" required="true" max="16" />
+		<param id="return" type="text" required="false" max="32" />
+	</action>
+	<action id="save-squad-number" controller="SaveSquadNumberController" role="user" log="true">
+		<param id="player_id" type="number" required="true" min="1" max="1000000000" />
+		<param id="number" type="number" required="true" min="1" max="99" />
+		<param id="scope" type="text" required="true" max="16" />
+	</action>
+
+	<action id="finance-dismiss-player-clauses" controller="FinanceDismissPlayerClausesController" role="user" log="true">
+		<param id="player_id" type="number" required="true" min="1" max="1000000000" />
+		<param id="clause_direction" type="text" required="true" max="16" />
+		<param id="youth" type="boolean" />
+		<param id="tab" type="text" max="32" />
+	</action>
+
+	<action id="stock-start-ipo" controller="StartStockIpoController" role="user" log="true">
+		<param id="sell_percent" type="text" max="5" />
+	</action>
+
+	<action id="stock-buyback" controller="StockBuybackController" role="user" log="true">
+		<param id="buyback_percent" type="text" max="5" />
+	</action>
+	
+  </actions>
+    
+</module>

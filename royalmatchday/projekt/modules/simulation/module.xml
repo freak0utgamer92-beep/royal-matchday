@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="referees" version="1.0.0" />
+	</dependencies>
+    
+  <settings>
+      <setting id="sim_noformation_oneteam" category="simulation" type="select" selection="computer,0_0,3_0" default="computer" />
+      <setting id="sim_noformation_bothteams" category="simulation" type="select" selection="computer,0_0" default="computer" />
+      <setting id="sim_createformation_without_manager" category="simulation" type="boolean" default="1" />
+      <setting id="sim_createformation_without_manager_offensive" category="simulation" type="number" default="50" />
+      <setting id="sim_createformation_on_invalidsubmission" category="simulation" type="boolean" default="0" />
+      <setting id="sim_createformation_strength" category="simulation" type="number" default="100" />
+      
+      <setting id="sim_income_trough_friendly" category="simulation" type="boolean" default="1" />
+      <setting id="sim_injured_after_friendly" category="simulation" type="boolean" default="0" />
+      <setting id="sim_tiredness_through_friendly" category="simulation" type="boolean" default="0" />
+      <setting id="sim_playerupdate_through_nationalteam" category="simulation" type="boolean" default="1" />
+      <setting id="sim_competition_group_max_matchday" category="simulation" type="number" default="6" />
+      
+      <setting id="sim_goaly_influence" category="simulation" type="number" default="25" />
+      <setting id="sim_shootprobability" category="simulation" type="number" default="90" />
+      <setting id="sim_cardsprobability" category="simulation" type="number" default="100" />
+	  <setting id="sim_open_play_goal_scale_pct" category="simulation_expert" type="number" default="68" />
+	  <setting id="sim_chance_quality_conversion_cap" category="simulation_expert" type="number" default="7" />
+	  <setting id="sim_shot_on_target_scale_pct" category="simulation_expert" type="number" default="128" />
+	  <setting id="sim_strength_gap_attack_scale_pct" category="simulation_expert" type="number" default="75" />
+	  <setting id="sim_own_half_goal_cap_pct" category="simulation_expert" type="number" default="1" />
+	  <setting id="sim_standard_origin_max_actions" category="simulation_expert" type="number" default="0" />
+	  <setting id="sim_direct_free_kick_position_pct" category="simulation_expert" type="number" default="24" />
+	  <setting id="sim_quick_free_kick_pct" category="simulation_expert" type="number" default="14" />
+	  <setting id="sim_corner_goal_scale_pct" category="simulation_expert" type="number" default="48" />
+	  <setting id="sim_goalkeeper_rush_frequency_pct" category="simulation_expert" type="number" default="45" />
+	  <setting id="sim_outside_box_goal_scale_pct" category="simulation_expert" type="number" default="33" />
+	  <setting id="sim_penalty_area_foul_pct" category="simulation_expert" type="number" default="17" />
+	  <setting id="sim_standard_event_history_cap" category="simulation_expert" type="number" default="1000" />
+	  <setting id="sim_red_card_scale_pct" category="simulation_expert" type="number" default="20" />
+	  <setting id="sim_own_half_goal_basis_points" category="simulation_expert" type="number" default="3" />
+	  <setting id="sim_rebound_save_pct" category="simulation_expert" type="number" default="65" />
+	  <setting id="sim_rebound_post_pct" category="simulation_expert" type="number" default="75" />
+	  <setting id="sim_rebound_block_pct" category="simulation_expert" type="number" default="68" />
+	  <setting id="sim_ticker_routine_visibility_pct" category="simulation_expert" type="number" default="65" />
+	  <setting id="sim_ticker_pressing_visibility_pct" category="simulation_expert" type="number" default="25" />
+      <setting id="sim_max_cards_per_match" category="simulation" type="number" default="0" />
+      <setting id="sim_card_foul_check_pct" category="simulation" type="number" default="22" />
+	  <setting id="sim_pre_shot_duel_ticker_pct" category="simulation_expert" type="number" default="12" />
+	  <setting id="sim_var_enabled" category="simulation" type="boolean" default="1" />
+	  <setting id="sim_var_goal_review_pct" category="simulation_expert" type="number" default="8" />
+	  <setting id="sim_var_goal_overturn_pct" category="simulation_expert" type="number" default="40" />
+	  <setting id="sim_var_goal_offside_weight" category="simulation_expert" type="number" default="52" />
+	  <setting id="sim_var_goal_foul_weight" category="simulation_expert" type="number" default="20" />
+	  <setting id="sim_var_goal_handball_weight" category="simulation_expert" type="number" default="14" />
+	  <setting id="sim_var_penalty_review_pct" category="simulation_expert" type="number" default="20" />
+	  <setting id="sim_var_missed_penalty_review_pct" category="simulation_expert" type="number" default="5" />
+	  <setting id="sim_var_penalty_overturn_pct" category="simulation_expert" type="number" default="28" />
+	  <setting id="sim_var_penalty_handball_pct" category="simulation_expert" type="number" default="30" />
+	  <setting id="sim_var_red_review_pct" category="simulation_expert" type="number" default="28" />
+	  <setting id="sim_var_max_visible_per_match" category="simulation_expert" type="number" default="2" />
+	  <setting id="sim_glt_goal_incident_basis_points" category="simulation_expert" type="number" default="180" />
+	  <setting id="sim_glt_no_goal_incident_basis_points" category="simulation_expert" type="number" default="720" />
+	  <setting id="sim_match_trace_auto_enabled" category="simulation_expert" type="boolean" default="0" />
+      <setting id="sim_injuredprobability" category="simulation" type="number" default="84" />
+	  <setting id="sim_treatment_pause_enabled" category="simulation" type="boolean" default="1" />
+	  <setting id="sim_treatment_pause_scale_pct" category="simulation_expert" type="number" default="100" />
+      
+      <setting id="sim_weight_strength" category="simulation" type="number" default="32" />
+      <setting id="sim_weight_strengthTech" category="simulation" type="number" default="26" />
+      <setting id="sim_weight_strengthStamina" category="simulation" type="number" default="18" />
+      <setting id="sim_weight_strengthFreshness" category="simulation" type="number" default="12" />
+      <setting id="sim_weight_strengthSatisfaction" category="simulation" type="number" default="12" />
+      <setting id="sim_effective_strength_max_delta" category="simulation" type="number" default="8" />
+      <setting id="sim_tactic_influence_cap" category="simulation" type="number" default="15" />
+      <setting id="sim_tactic_influence_soft_scale" category="simulation" type="number" default="26" />
+      
+      <setting id="sim_strength_reduction_secondary" category="simulation" type="number" default="5" />
+      <setting id="sim_strength_reduction_wrongposition" category="simulation" type="number" default="50" />
+      
+      <setting id="sim_home_field_advantage" category="simulation" type="number" default="2" />
+      
+      <setting id="sim_shootstrength_defense" category="simulation" type="number" default="70" />
+      <setting id="sim_shootstrength_midfield" category="simulation" type="number" default="90" />
+      <setting id="sim_shootstrength_striker" category="simulation" type="number" default="100" />
+      
+      <setting id="sim_block_player_after_yellowcards" category="simulation" type="number" default="5" />
+      
+      <setting id="sim_played_min_minutes" category="simulation" type="number" default="12" />
+      
+      <setting id="sim_decrease_freshness" category="simulation" type="boolean" default="1" />
+      <setting id="sim_strengthchange_stamina" category="simulation" type="number" default="1" />
+      <setting id="sim_stamina_max_delta_per_match" category="simulation" type="number" default="3" />
+      <setting id="sim_strengthchange_satisfaction" category="simulation" type="number" default="1" />
+      <setting id="sim_strengthchange_freshness_notplayed" category="simulation" type="number" default="4" />
+
+      <setting id="sim_confidence_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="sim_confidence_scale_pct" category="simulation" type="number" default="100" />
+      <setting id="sim_confidence_max_delta_match" category="simulation" type="number" default="8" />
+      <setting id="sim_confidence_event_cap" category="simulation" type="number" default="15" />
+      <setting id="sim_confidence_perm_decay" category="simulation" type="number" default="1" />
+      <setting id="sim_confidence_bank_bonus" category="simulation" type="number" default="2" />
+      <setting id="sim_confidence_analyst_neg_reduce_pct" category="simulation" type="number" default="25" />
+      <setting id="sim_confidence_injury_return_dip" category="simulation" type="number" default="3" />
+      <setting id="sim_confidence_tier1_max" category="simulation" type="number" default="30" />
+      <setting id="sim_confidence_tier2_max" category="simulation" type="number" default="45" />
+      <setting id="sim_confidence_tier3_max" category="simulation" type="number" default="60" />
+      <setting id="sim_confidence_tier4_max" category="simulation" type="number" default="75" />
+      <setting id="sim_confidence_mult_tier1" category="simulation" type="number" default="-10" />
+      <setting id="sim_confidence_mult_tier2" category="simulation" type="number" default="-5" />
+      <setting id="sim_confidence_mult_tier3" category="simulation" type="number" default="0" />
+      <setting id="sim_confidence_mult_tier4" category="simulation" type="number" default="5" />
+      <setting id="sim_confidence_mult_tier5" category="simulation" type="number" default="10" />
+      <setting id="sim_confidence_crisis_threshold" category="simulation" type="number" default="25" />
+      <setting id="sim_confidence_crisis_pass_penalty" category="simulation" type="number" default="5" />
+      <setting id="sim_confidence_hot_threshold" category="simulation" type="number" default="80" />
+      <setting id="sim_confidence_hot_pass_bonus" category="simulation" type="number" default="3" />
+      <setting id="sim_confidence_delta_goal" category="simulation" type="number" default="5" />
+      <setting id="sim_confidence_delta_assist" category="simulation" type="number" default="4" />
+      <setting id="sim_confidence_delta_grade_good" category="simulation" type="number" default="3" />
+      <setting id="sim_confidence_delta_grade_bad" category="simulation" type="number" default="-4" />
+      <setting id="sim_confidence_grade_good_max" category="simulation" type="number" default="2" />
+      <setting id="sim_confidence_grade_bad_min" category="simulation" type="number" default="5" />
+      <setting id="sim_confidence_delta_duels_won" category="simulation" type="number" default="2" />
+      <setting id="sim_confidence_delta_duels_lost" category="simulation" type="number" default="-3" />
+      <setting id="sim_confidence_duels_won_threshold" category="simulation" type="number" default="5" />
+      <setting id="sim_confidence_duels_lost_threshold" category="simulation" type="number" default="5" />
+      <setting id="sim_confidence_delta_failpass" category="simulation" type="number" default="-2" />
+      <setting id="sim_confidence_pass_fail_ratio_pct" category="simulation" type="number" default="40" />
+      <setting id="sim_confidence_delta_pen_miss" category="simulation" type="number" default="-5" />
+      <setting id="sim_confidence_delta_win" category="simulation" type="number" default="2" />
+      <setting id="sim_confidence_delta_loss" category="simulation" type="number" default="-2" />
+      <setting id="sim_confidence_delta_bad_streak" category="simulation" type="number" default="-2" />
+      <setting id="sim_confidence_evt_title" category="simulation" type="number" default="8" />
+      <setting id="sim_confidence_evt_award" category="simulation" type="number" default="5" />
+      <setting id="sim_confidence_evt_promotion" category="simulation" type="number" default="6" />
+      <setting id="sim_confidence_evt_transfer_up" category="simulation" type="number" default="4" />
+      <setting id="sim_confidence_evt_contract_up" category="simulation" type="number" default="3" />
+      <setting id="sim_confidence_evt_relegation" category="simulation" type="number" default="-8" />
+      <setting id="sim_confidence_evt_final_loss" category="simulation" type="number" default="-5" />
+      <setting id="sim_confidence_evt_contract_down" category="simulation" type="number" default="-3" />
+      <setting id="sim_confidence_evt_transfer_down" category="simulation" type="number" default="-4" />
+      <setting id="sim_confidence_evt_award_games" category="simulation" type="number" default="4" />
+      <setting id="sim_confidence_evt_transfer_games" category="simulation" type="number" default="3" />
+      <setting id="sim_confidence_evt_contract_games" category="simulation" type="number" default="3" />
+      <setting id="sim_confidence_evt_final_loss_games" category="simulation" type="number" default="4" />
+      <setting id="sim_confidence_evt_league_champion" category="simulation" type="number" default="8" />
+      <setting id="sim_confidence_team_of_day_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="sim_confidence_transfer_strength_margin" category="simulation" type="number" default="2" />
+      <setting id="sim_confidence_transfer_apply_loan" category="simulation" type="boolean" default="0" />
+      <setting id="sim_confidence_league_move_min_gap" category="simulation" type="number" default="1" />
+      <setting id="sim_confidence_display_red_below" category="simulation" type="number" default="40" />
+      <setting id="sim_confidence_display_green_above" category="simulation" type="number" default="85" />
+      
+      <setting id="sim_maxmatches_injured" category="simulation" type="number" default="12" />
+      <setting id="sim_maxmatches_blocked" category="simulation" type="number" default="5" />
+      
+      <setting id="sim_allow_livechanges" category="simulation" type="boolean" default="1" />
+      <setting id="sim_allow_offensivechanges" category="simulation" type="number" default="8" />
+      
+      <setting id="sim_ambient_pulse_min" category="simulation" type="number" default="2" />
+      <setting id="sim_ambient_pulse_max" category="simulation" type="number" default="4" />
+      <setting id="sim_ambient_pulse_cap" category="simulation" type="number" default="7" />
+      <setting id="sim_ambient_pulse_offensive_thresh" category="simulation" type="number" default="64" />
+	  <setting id="sim_ambient_pulse_press_sum" category="simulation" type="number" default="3" />
+      <setting id="sim_flow_no_event_pct" category="simulation" type="number" default="12" />
+      <setting id="sim_flow_ambient_no_event_pct" category="simulation" type="number" default="34" />
+      <setting id="sim_flow_quiet_shotless_min" category="simulation" type="number" default="8" />
+      <setting id="sim_flow_quiet_comment_pct" category="simulation" type="number" default="22" />
+      <setting id="sim_flow_quiet_comment_cooldown" category="simulation" type="number" default="12" />
+      <setting id="sim_flow_phase_comment_match_cap" category="simulation" type="number" default="6" />
+      <setting id="sim_flow_phase_comment_cooldown" category="simulation" type="number" default="10" />
+      <setting id="sim_flow_event_soft_cap" category="simulation" type="number" default="5" />
+
+      <!-- Mental factors & personality (subtle) -->
+      <setting id="sim_mentality_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="sim_mentality_pressure_max_pct" category="simulation" type="number" default="5" />
+      <setting id="sim_mentality_relation_max_pct" category="simulation" type="number" default="4" />
+      <setting id="sim_mentality_fear_max_pct" category="simulation" type="number" default="5" />
+      <setting id="sim_mentality_combined_cap_pct" category="simulation" type="number" default="10" />
+      <setting id="sim_ambient_branch_1" category="simulation" type="number" default="30" />
+      <setting id="sim_ambient_branch_2" category="simulation" type="number" default="47" />
+      <setting id="sim_ambient_branch_3" category="simulation" type="number" default="84" />
+      <setting id="sim_ambient_branch_4" category="simulation" type="number" default="90" />
+      <setting id="sim_corner_miss_base" category="simulation" type="number" default="9" />
+      <setting id="sim_corner_miss_strength_per" category="simulation" type="number" default="18" />
+      <setting id="sim_corner_miss_cap" category="simulation" type="number" default="40" />
+      <setting id="sim_corner_miss_wings" category="simulation" type="number" default="3" />
+      <setting id="sim_corner_miss_longpass" category="simulation" type="number" default="2" />
+      <setting id="sim_corner_miss_weather" category="simulation" type="number" default="2" />
+      <setting id="sim_corner_after_miss_min_p" category="simulation" type="number" default="4" />
+      <setting id="sim_corner_after_miss_max_p" category="simulation" type="number" default="40" />
+      <setting id="sim_corner_silent_weight_base" category="simulation" type="number" default="27" />
+      <setting id="sim_corner_silent_wings_bonus" category="simulation" type="number" default="5" />
+      <setting id="sim_corner_silent_longpass_def_mod" category="simulation" type="number" default="-5" />
+      <setting id="sim_corner_silent_roll_cap" category="simulation" type="number" default="70" />
+      
+      <setting id="veteran_system_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="veteran_euphoria_min_reputation" category="simulation" type="number" default="35" />
+      <setting id="veteran_euphoria_cooldown_days" category="simulation" type="number" default="90" />
+      <setting id="veteran_euphoria_days" category="simulation" type="number" default="7" />
+      <setting id="veteran_mentor_days" category="simulation" type="number" default="14" />
+      <setting id="veteran_loan_multiplier_pct" category="simulation" type="number" default="50" />
+      <setting id="veteran_fan_delta_max" category="simulation" type="number" default="5" />
+      <setting id="veteran_mentor_min_value" category="simulation" type="number" default="50" />
+      <setting id="veteran_mentor_min_age" category="simulation" type="number" default="30" />
+      <setting id="veteran_tm_sync_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="veteran_mentor_job_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="veteran_mentor_weekly_days" category="simulation" type="number" default="7" />
+      <setting id="veteran_mentor_youth_max_age" category="simulation" type="number" default="21" />
+      <setting id="veteran_mentor_youth_potential_boost" category="simulation" type="number" default="1" />
+      <setting id="veteran_disillusion_min_reputation" category="simulation" type="number" default="55" />
+      <setting id="veteran_disillusion_days" category="simulation" type="number" default="5" />
+      <setting id="veteran_euphoria_morale_pct" category="simulation" type="number" default="2" />
+      <setting id="veteran_euphoria_attendance_pct" category="simulation" type="number" default="1.5" />
+      <setting id="veteran_disillusion_morale_pct" category="simulation" type="number" default="1.5" />
+      <setting id="veteran_disillusion_attendance_pct" category="simulation" type="number" default="2.5" />
+      <setting id="veteran_captain_morale_boost_pct" category="simulation" type="number" default="2" />
+      <setting id="veteran_dressing_room_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="veteran_dressing_room_mentor_pts" category="simulation" type="number" default="15" />
+      <setting id="veteran_dressing_room_star_pts" category="simulation" type="number" default="4" />
+      <setting id="veteran_dressing_room_star_max_pts" category="simulation" type="number" default="20" />
+      <setting id="veteran_dressing_room_youth_pts" category="simulation" type="number" default="2" />
+      <setting id="veteran_dressing_room_youth_max_pts" category="simulation" type="number" default="10" />
+      <setting id="veteran_dressing_room_disillusion_penalty" category="simulation" type="number" default="22" />
+      <setting id="veteran_dressing_room_training_bonus_mid_pct" category="simulation" type="number" default="1" />
+      <setting id="veteran_dressing_room_training_bonus_high_pct" category="simulation" type="number" default="2" />
+      <setting id="veteran_dressing_room_training_malus_pct" category="simulation" type="number" default="2" />
+      <setting id="veteran_dressing_room_morale_bonus_mid" category="simulation" type="number" default="1" />
+      <setting id="veteran_dressing_room_morale_bonus_high" category="simulation" type="number" default="2" />
+      <setting id="veteran_reserve_star_bench_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="veteran_reserve_star_bench_penalty" category="simulation" type="number" default="120" />
+
+      <setting id="sim_interval" category="simulation_expert" type="number" default="2" />
+
+      <!-- Presentation only: these settings never alter simulation outcomes. -->
+      <setting id="live_match_output_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_max_duration_minutes" category="simulation" type="number" default="25" />
+      <setting id="live_match_dynamic_clock" category="simulation" type="boolean" default="1" />
+      <!-- 45 Spielminuten à 20 Sekunden ergeben die gewünschte Halbzeit mit 15 Minuten Echtzeit. -->
+      <setting id="live_match_seconds_per_minute" category="simulation" type="number" default="20" />
+      <setting id="live_match_event_gap_seconds" category="simulation" type="number" default="4" />
+      <setting id="live_match_poll_seconds" category="simulation" type="number" default="2" />
+      <setting id="live_match_halftime_pause_seconds" category="simulation" type="number" default="60" />
+      <setting id="live_match_engine_chunk_minutes" category="simulation" type="number" default="2" />
+      <setting id="live_match_engine_lead_minutes" category="simulation" type="number" default="3" />
+      <setting id="live_match_extra_time_pause_seconds" category="simulation" type="number" default="25" />
+      <setting id="live_match_var_duration_seconds" category="simulation" type="number" default="12" />
+      <setting id="live_match_glt_duration_seconds" category="simulation" type="number" default="7" />
+      <setting id="live_match_shootout_gap_seconds" category="simulation" type="number" default="11" />
+      <setting id="live_match_popups_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_goal_popup_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_goal_popup_seconds" category="simulation" type="number" default="9" />
+      <setting id="live_match_var_popup_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_glt_popup_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_cards_popup_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_cards_popup_seconds" category="simulation" type="number" default="5" />
+      <setting id="live_match_injury_popup_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_injury_popup_seconds" category="simulation" type="number" default="8" />
+      <setting id="live_match_substitution_popup_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_substitution_popup_seconds" category="simulation" type="number" default="6" />
+      <setting id="live_match_tactic_popup_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_tactic_popup_seconds" category="simulation" type="number" default="7" />
+      <setting id="live_match_formation_popup_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_formation_popup_seconds" category="simulation" type="number" default="7" />
+      <setting id="live_match_stoppage_popup_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_stoppage_popup_seconds" category="simulation" type="number" default="5" />
+      <setting id="live_match_show_sub_preparation" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_show_position_changes" category="simulation" type="boolean" default="1" />
+      <setting id="live_match_auto_scroll" category="simulation" type="boolean" default="1" />
+      <setting id="sim_max_matches_per_run" category="simulation_expert" type="number" default="15" />
+      <setting id="sim_batch_cap_enabled" category="simulation_expert" type="boolean" default="0" />
+      <setting id="sim_batch_max_minutes_per_match" category="simulation_expert" type="number" default="15" />
+      <setting id="sim_skip_kickoff_delay" category="simulation_expert" type="boolean" default="1" />
+      <setting id="sim_catchup_after_real_minutes" category="simulation_expert" type="number" default="20" />
+      <setting id="sim_catchup_max_minutes" category="simulation_expert" type="number" default="150" />
+      <setting id="player_data_engine_allow_live_fetch" category="simulation_expert" type="boolean" default="0" />
+      <setting id="player_data_engine_allow_preseason_reset" category="simulation_expert" type="boolean" default="0" />
+      <setting id="sim_strategy" category="simulation_expert" type="text" default="DefaultSimulationStrategy" />
+      <setting id="sim_match_rng_v21" category="simulation_expert" type="boolean" default="0" />
+      <setting id="sim_native_archive_enabled" category="simulation_expert" type="boolean" default="0" />
+      <setting id="sim_native_archive_directory" category="simulation_expert" type="text" default="" />
+      <setting id="sim_native_archive_after_days" category="simulation_expert" type="int" default="1" />
+      <setting id="sim_native_archive_batch_size" category="simulation_expert" type="int" default="50" />
+      <setting id="sim_simulation_observers" category="simulation_expert" type="tags" default="MatchReportSimulationObserver" />
+      <setting id="sim_simulator_observers" category="simulation_expert" type="tags" default="MatchReportSimulatorObserver,DataUpdateSimulatorObserver,WeatherMatchSimulatorObserver,RefereeMatchSimulatorObserver" />
+      
+      <setting id="sim_weather_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="sim_weather_live_chance" category="simulation" type="number" default="8" />
+	  <setting id="sim_weather_rain_cap_pct" category="simulation" type="number" default="18" />
+      <setting id="sim_weather_season_json" category="simulation_expert" type="text" default="" />
+      
+      <setting id="sim_weather_impact_global_pct" category="simulation" type="number" default="80" />
+      <setting id="sim_weather_pass_effect_pct" category="simulation" type="number" default="85" />
+      <setting id="sim_weather_shoot_effect_pct" category="simulation" type="number" default="80" />
+      <setting id="sim_weather_dribble_effect_pct" category="simulation" type="number" default="85" />
+      <setting id="sim_weather_injury_effect_pct" category="simulation" type="number" default="104" />
+      <setting id="sim_weather_wind_effect_pct" category="simulation" type="number" default="85" />
+      <setting id="sim_weather_heat_fatigue_pct" category="simulation" type="number" default="106" />
+
+      <setting id="ref_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="ref_smart_matching" category="simulation" type="boolean" default="1" />
+      <setting id="ref_evolution_enabled" category="simulation" type="boolean" default="1" />
+      <setting id="ref_season_promote_avg" category="simulation" type="number" default="7.5" />
+      <setting id="ref_season_demote_avg" category="simulation" type="number" default="5" />
+      <setting id="ref_season_min_matches" category="simulation" type="number" default="4" />
+      <setting id="ref_season_promote_max_wrong_ratio" category="simulation" type="number" default="0.22" />
+      <setting id="ref_season_scandal_var_wrong" category="simulation" type="number" default="2" />
+      <setting id="sim_sub_league_maximum" category="simulation" type="number" default="5" />
+      <setting id="sim_sub_league_windows" category="simulation" type="number" default="3" />
+      <setting id="sim_sub_league_extra_maximum" category="simulation" type="number" default="1" />
+      <setting id="sim_sub_league_extra_windows" category="simulation" type="number" default="1" />
+      <setting id="sim_sub_cup_maximum" category="simulation" type="number" default="5" />
+      <setting id="sim_sub_cup_windows" category="simulation" type="number" default="3" />
+      <setting id="sim_sub_cup_extra_maximum" category="simulation" type="number" default="1" />
+      <setting id="sim_sub_cup_extra_windows" category="simulation" type="number" default="1" />
+      <setting id="sim_sub_international_maximum" category="simulation" type="number" default="5" />
+      <setting id="sim_sub_international_windows" category="simulation" type="number" default="3" />
+      <setting id="sim_sub_international_extra_maximum" category="simulation" type="number" default="1" />
+      <setting id="sim_sub_international_extra_windows" category="simulation" type="number" default="1" />
+      <setting id="sim_sub_friendly_maximum" category="simulation" type="number" default="5" />
+      <setting id="sim_sub_friendly_windows" category="simulation" type="number" default="3" />
+      <setting id="sim_sub_friendly_extra_maximum" category="simulation" type="number" default="1" />
+      <setting id="sim_sub_friendly_extra_windows" category="simulation" type="number" default="1" />
+      <setting id="sim_match_drain" category="simulation" type="boolean" default="0" />
+  </settings>
+  <admin>
+    <adminpage id="weather-config" permissionrole="r_admin" navcategory="settings" filename="weather-config"/>
+  </admin>
+</module>

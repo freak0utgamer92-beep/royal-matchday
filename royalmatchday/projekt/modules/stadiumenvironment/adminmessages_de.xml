@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_infra_penalty_force_relegation_enabled">Vereinsgelände: Zwangsabstieg aktiv</message>
+	<message id="settings_label_infra_penalty_international_exclusion_enabled">Vereinsgelände: internationalen Ausschluss aktiv</message>
+	<message id="entity_stadiuminfrasanctionlog">Vereinsgelände-Sanktionsprotokoll</message>
+	<message id="entity_stadiuminfrasanctionlog_created_at">Zeitpunkt</message>
+	<message id="entity_stadiuminfrasanctionlog_season_id">Saison-ID</message>
+	<message id="entity_stadiuminfrasanctionlog_league_name">Liga</message>
+	<message id="entity_stadiuminfrasanctionlog_team_name">Verein</message>
+	<message id="entity_stadiuminfrasanctionlog_is_affected">Nur betroffene Vereine</message>
+	<message id="entity_stadiuminfrasanctionlog_failed_national">Fehler (national)</message>
+	<message id="entity_stadiuminfrasanctionlog_failed_international">Fehler (international)</message>
+	<message id="entity_stadiuminfrasanctionlog_points_deduction">Punkteabzug</message>
+	<message id="entity_stadiuminfrasanctionlog_fine_amount">Geldstrafe</message>
+	<message id="entity_stadiuminfrasanctionlog_forced_relegation">Zwangsabstieg</message>
+	<message id="entity_stadiuminfrasanctionlog_international_exclusion">International ausgeschlossen</message>
+	<message id="option_media">Medienbereich</message>
+	<message id="option_floodlight">Flutlichtanlage</message>
+	<message id="option_security">Security / Sicherheitssystem</message>
+	<message id="option_ambience">Stadionambiente</message>
+	<message id="option_parking">Parkplatzanlagen</message>
+	<message id="option_transport">Haltestellenanbindung</message>
+	<message id="settings_tab_federations">Verbände</message>
+	<message id="settings_label_infra_sanctions_enabled">Vereinsgelände-Sanktionen aktiv</message>
+	<message id="settings_label_infra_required_level_national_1">Pflichtstufe 1. Liga</message>
+	<message id="settings_label_infra_required_level_national_2">Pflichtstufe 2. Liga</message>
+	<message id="settings_label_infra_required_level_international">Pflichtstufe international</message>
+	<message id="settings_label_infra_penalty_all6_force_relegate">Bei 6 Verstößen Zwangsabstieg</message>
+	<message id="settings_label_infra_penalty_3to5_points">Punkteabzug bei 3-5 Verstößen</message>
+	<message id="settings_label_infra_penalty_3to5_fine">Geldstrafe bei 3-5 Verstößen</message>
+	<message id="settings_label_infra_penalty_2_points">Punkteabzug bei 2 Verstößen</message>
+	<message id="settings_label_infra_penalty_2_fine">Geldstrafe bei 2 Verstößen</message>
+	<message id="settings_label_infra_penalty_1_fine">Geldstrafe bei 1 Verstoß</message>
+	<message id="settings_label_infra_penalty_international_fine">Geldstrafe international (bei Ausschluss)</message>
+	<message id="settings_label_infra_penalty_replacement_fail_fine">Geldstrafe Ersatzverein bei Fristverstoß</message>
+	<message id="settings_tab_stadium">Stadion</message>
+	<message id="settings_label_campus_construction_cancel_refund_pct">Erstattung bei Campus-Bauabbruch in Prozent</message>
+<message id="club-ground-editor_navlabel">Vereinsgelände – Editor</message>
+    <message id="settings_label_campus_v3_project_limit">Vereinsgelände: parallele Bauplätze</message>
+    <message id="settings_label_campus_v3_project_unlock_step">Vereinsgelände: zusätzliche Bauplätze je Stufenintervall</message>
+    <message id="settings_label_campus_v3_thresholds">Vereinsgelände: zwanzig Punktschwellen, kommasepariert</message>
+    <message id="settings_label_campus_v3_max_images">Vereinsgelände: Bilder je Verein</message>
+    <message id="settings_label_campus_v3_max_image_mb">Vereinsgelände: maximale Bildgröße in MB</message>
+    <message id="settings_label_campus_v3_legacy_spatial">Vereinsgelände: räumliche Altwerkzeuge freigeben</message>
+    <message id="settings_label_campus_v3_training_cap">Vereinsgelände: Obergrenze Trainingsbonus</message>
+    <message id="settings_label_campus_v3_youth_cap">Vereinsgelände: Obergrenze Nachwuchsbonus</message>
+    <message id="settings_label_campus_v3_ticket_cap">Vereinsgelände: Obergrenze Nachfragebonus</message>
+    <message id="settings_label_campus_v3_injury_cap">Vereinsgelände: Obergrenze Medizinbonus</message>
+    <message id="campus-center_navlabel">Vereinsgelände 3.0</message>
+</messages>

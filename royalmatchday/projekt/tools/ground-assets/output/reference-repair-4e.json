@@ -1,0 +1,23 @@
+{
+  "schema": "blueprint-fm.reference-repair.v1",
+  "architecture_verified": false,
+  "review_file": "output/reference-review-4e.json",
+  "items": [
+    {
+      "object_id": "auto_stadium_osm_relation_7115752_0",
+      "status": "reused_verified",
+      "reference_file": "references/auto_stadium_osm_relation_7115752_0.jpg"
+    },
+    {
+      "object_id": "auto_stadium_osm_way_937020587_0",
+      "status": "reused_verified",
+      "reference_file": "references/auto_stadium_osm_way_937020587_0.jpg"
+    },
+    {
+      "object_id": "auto_stadium_osm_relation_18413487_0",
+      "status": "downloaded_pending_review",
+      "reference_file": "references/auto_stadium_osm_relation_18413487_0_4e.jpg",
+      "sha256": "0ff4468896ec615e168449e4e2906ac36936a5176f23952c5224147f844dc6e0"
+    }
+  ]
+}

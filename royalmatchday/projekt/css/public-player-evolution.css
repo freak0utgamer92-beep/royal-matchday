@@ -1,0 +1,81 @@
+.pe {max-width:1480px!important; color:#14223a}
+.pe [hidden] {display:none!important}
+.pe-hero,.pe-closing {color:white;background:linear-gradient(115deg,#0b172e,#193858);border-radius:20px;padding:clamp(22px,4vw,48px)}
+.pe-hero h1 {font-size:clamp(2rem,4.2vw,3.8rem);line-height:1.08;max-width:25ch;margin:0;text-wrap:balance;color:white}
+.pe-hero > p:not(.pwg-kicker) {max-width:80ch;font-size:1.12rem;color:#e0e9fa;line-height:1.55}
+.pe-brand {margin:24px 0 16px;display:grid;gap:6px;border-left:4px solid #d8243c;padding-left:16px}
+.pe-brand strong {font-size:clamp(1.5rem,3vw,2.4rem);line-height:1;color:white}
+.pe-brand span:first-child {font-size:.77rem;letter-spacing:.08em;font-weight:700}
+.pe-facts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;margin:0}
+.pe-facts div {display:flex;flex-direction:column;gap:5px;border-top:1px solid #8193ad;padding:12px 0}
+.pe-facts dt {font-size:.88rem}
+.pe-facts dd {order:-1;font-size:clamp(1.5rem,3vw,2.25rem);font-weight:800;margin:0;font-variant-numeric:tabular-nums}
+.pe-facts.light div {background:#f1f5fb;border:0;border-radius:10px;padding:12px}
+.pe-facts.light dd {order:0;color:#14223a}
+.pe-facts.light small {color:#157347}
+.pe-tabs {display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid #d6dfec;background:#fff;border-radius:14px}
+.pe-tabs a {flex:1 1 auto;padding:10px 12px;border-radius:8px;font-weight:700;color:#1b2a42;text-decoration:none;text-align:center;white-space:normal}
+.pe-tabs a:hover,.pe-tabs a:focus-visible {background:#e8eff9}
+.pe-tabs a[aria-current="true"] {background:#b91f36;color:#fff}
+.pe-section {display:grid;gap:18px;min-width:0;scroll-margin-top:12px}
+.pe-panel {background:#fff;min-width:0;padding:clamp(18px,3vw,30px)!important;border-radius:16px}
+.pe-panel h2,.pe-closing h2 {margin-top:0;font-size:clamp(1.4rem,2.5vw,2rem);line-height:1.2}
+.pe h3 {font-size:1.15rem;line-height:1.3;margin:20px 0 10px}
+.pe h4 {margin:12px 0 4px}
+.pe p {line-height:1.55}
+.pe-grid {display:grid;gap:16px;min-width:0}
+.pe-grid.two {grid-template-columns:repeat(2,minmax(0,1fr))}
+.pe-grid.three {grid-template-columns:repeat(3,minmax(0,1fr))}
+.pe-card {min-width:0;border:1px solid #dae2ed;border-radius:14px;padding:16px;background:#fcfdff}
+.pe-card h3:first-child {margin-top:0}
+.pe-card p {margin:8px 0}
+.pe-photo {display:block;width:100%;height:auto;max-height:300px;object-fit:contain;background:#fff;border-radius:10px}
+.pe-portrait .pe-photo {height:clamp(140px,25vw,270px);object-fit:contain;background:#fff}
+.pe-table {overflow:auto;width:100%;margin:12px 0 16px}
+.pe-table table {border-collapse:collapse;width:100%;font-size:.94rem;text-align:left}
+.pe-table th,.pe-table td {padding:10px 12px;border-bottom:1px solid #dce4ef;vertical-align:top}
+.pe-table thead th {background:#e9eff8;color:#14223a}
+.pe-table tbody th {font-weight:600}
+.pe-table tbody tr:nth-child(even) {background:#f7f9fc}
+.pe-bar {margin:12px 0}
+.pe-bar>div:first-child {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:5px;font-size:.92rem}
+.pe-track {display:flex;height:10px;border-radius:20px;overflow:hidden;background:#e6ecf3}
+.pe-track span {display:block;height:100%;border-radius:inherit}
+.pe-blue,.pe-dot.blue {background:#2866cf}.pe-red {background:#c71137}.pe-slate {background:#8499b4}.pe-green,.pe-dot.green {background:#159855}
+.pe-stacked {height:22px;margin-top:12px}.pe-stacked span {border-radius:0}
+.pe-dot {display:inline-block;width:10px;height:10px;border-radius:50%}
+.pe-comparison {padding:4px 10px;border-bottom:1px solid #e0e7f1}
+.pe-comparison .pe-bar {margin:6px 0}
+.pe-note {font-size:.88rem;color:#52637a}
+.pe-flow,.pe-timeline {list-style:none;padding:0;display:grid;gap:10px;margin:16px 0}
+.pe-flow {grid-template-columns:repeat(5,minmax(0,1fr))}
+.pe-flow li,.pe-timeline li {padding:14px;border:1px solid #dbe5f1;background:#edf3fb;border-radius:10px;display:grid;gap:5px;text-align:center}
+.pe-flow li span,.pe-timeline li span {font-size:.85rem;color:#52637a}
+.pe-timeline {grid-template-columns:repeat(5,minmax(0,1fr))}
+.pe-timeline li {border-top:4px solid #2866cf}
+.pe-timeline li.update {border-top-color:#159855;background:#e8f7ef}
+.pe-timeline li.update span {color:#157347;font-weight:700}
+.pe-calculator {max-width:800px;margin:12px auto}
+.pe-calculator select {padding:8px 12px;border:1px solid #b9c9de;border-radius:8px;background:#fff;color:#14223a;font:inherit;max-width:100%}
+.pe-result {background:#e7f0fc;text-align:center;padding:16px;border-radius:12px;margin:16px 0}
+.pe-result output {display:block;font-size:2.5rem;font-weight:800;color:#0d2448;margin:6px 0 12px}
+.pe-slider {display:grid;gap:6px;margin:14px 0}
+.pe-slider label {display:flex;justify-content:space-between;gap:8px;font-weight:650}
+.pe-slider input {width:100%;accent-color:#2866cf;margin:0;cursor:pointer}
+.pe-calculator button {margin-top:8px;width:100%}
+.pe-career-person {display:flex;align-items:center;gap:12px;min-height:84px}
+.pe-career-person .pe-photo {width:76px;height:76px;object-fit:cover;flex-shrink:0}
+.pe-career-person p {margin:4px 0;font-size:.88rem}
+.pe-positive {color:#137844}.pe-negative {color:#b91f36}
+.pe-chart {margin:18px 0}
+.pe-chart canvas {display:block;width:100%;height:185px}
+.pe-chart-values {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;text-align:center;font-size:.85rem}
+.pe-chart-values span {display:grid;gap:3px}
+.pe-chart-values small {color:#52637a}
+.pe-report {max-width:850px;margin:auto}
+.pe-report-head {background:#0b172e;color:white;border-radius:12px;padding:16px;margin-bottom:20px}
+.pe-report-head h3 {color:white;margin:5px 0}
+.pe-checks {padding-left:22px;color:#137844;line-height:1.8}
+.pe-closing h2,.pe-closing h3 {color:white}
+@media(max-width:850px) {.pe-grid.three {grid-template-columns:repeat(2,minmax(0,1fr))}.pe-flow,.pe-timeline {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px) {.pe-grid.two,.pe-grid.three {grid-template-columns:minmax(0,1fr)}.pe-flow,.pe-timeline {grid-template-columns:1fr}.pe-tabs a {flex:1 1 43%;font-size:.85rem}.pe-panel {padding:16px!important}.pe-card {padding:12px}.pe-table td,.pe-table th {padding:8px}.pe-chart-values {font-size:.72rem}.pe-chart canvas {height:150px}.pe-portrait .pe-photo {height:230px}}

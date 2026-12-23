@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+
+	<message id="social-feed-reports_navlabel">Social Feed — Meldungen</message>
+	<message id="social_feed_admin_reports_intro">Hier erscheinen von Nutzern gemeldete Kommentare. Du kannst den Kommentar löschen oder die Meldung als erledigt markieren.</message>
+	<message id="social_feed_admin_reports_empty">Keine offenen Meldungen.</message>
+	<message id="social_feed_admin_col_date">Zeit</message>
+	<message id="social_feed_admin_col_comment">Kommentar</message>
+	<message id="social_feed_admin_col_reporter">Melder</message>
+	<message id="social_feed_admin_col_post">Thread</message>
+	<message id="social_feed_admin_open_thread">Im Feed öffnen</message>
+	<message id="social_feed_admin_dismiss">Erledigt</message>
+	<message id="social_feed_admin_dismiss_ok">Meldung wurde als erledigt markiert.</message>
+	<message id="social_feed_deleted_comment">Kommentar wurde gelöscht.</message>
+	<message id="social_feed_delete_confirm_cmt">Diesen Kommentar wirklich löschen?</message>
+	<message id="social_feed_delete_comment">Kommentar löschen</message>
+	<message id="entity_rumorjournalist">Transfer-Journalisten</message>
+	<message id="entity_rumortemplate">Gerücht-Textbausteine</message>
+	<message id="rumorjournalist_navlabel">Transfer-Journalisten</message>
+	<message id="rumortemplate_navlabel">Gerücht-Texte</message>
+	<message id="entity_rumorjournalist_name">Name</message>
+	<message id="entity_rumorjournalist_picture">Bild</message>
+	<message id="entity_rumorjournalist_credibility">Glaubwürdigkeit (0-100)</message>
+	<message id="entity_rumorjournalist_activity">Aktivität (0-100)</message>
+	<message id="entity_rumorjournalist_speciality_scope">Spezialgebiet-Typ</message>
+	<message id="entity_rumorjournalist_speciality_value">Spezialgebiet-Wert</message>
+	<message id="entity_rumorjournalist_source_type">Quellentyp</message>
+	<message id="entity_rumorjournalist_enabled">Aktiv</message>
+	<message id="entity_rumortemplate_rumor_type">Gerücht-Typ</message>
+	<message id="entity_rumortemplate_template_text">Textbaustein</message>
+	<message id="entity_rumortemplate_enabled">Aktiv</message>
+	<message id="option_insider">Insider</message>
+	<message id="option_mixed">Gemischt</message>
+	<message id="option_boulevard">Boulevard</message>
+	<message id="option_country">Land</message>
+	<message id="option_transfer">Transfer</message>
+	<message id="option_loan">Leihe</message>
+	<message id="option_free">Ablösefrei</message>
+	<message id="option_uncertain">Unsicher</message>
+	<message id="option_hit_offer">Echtes Angebot</message>
+	<message id="option_hit_offer_insider">Echtes Angebot (Insider)</message>
+	<message id="option_hit_offer_normal">Echtes Angebot (Normales Gerücht)</message>
+	<message id="option_hit_offer_spec">Echtes Angebot (Spekulation)</message>
+	<message id="option_hit_talks">Verhandlungen</message>
+	<message id="option_hit_talks_insider">Verhandlungen (Insider)</message>
+	<message id="option_hit_talks_normal">Verhandlungen (Normales Gerücht)</message>
+	<message id="option_hit_talks_spec">Verhandlungen (Spekulation)</message>
+	<message id="option_hit_near_done">Fast geschafft</message>
+	<message id="option_hit_herewego">Here we go</message>
+	<message id="option_transfer_failed">Transfer gescheitert</message>
+	<message id="option_loan_failed">Leihe gescheitert</message>
+	<message id="option_player_rejected">Spieler lehnt ab</message>
+	<message id="option_talks_delayed">Verhandlungen verzoegert</message>
+	<message id="option_contract_failed">Vertragsverlaengerung abgelehnt</message>
+	<message id="settings_label_social_feed_rumor_halfseason_matches">Gerüchte-Sperre nach Wechsel (halbe Saison in Spielen)</message>
+	<message id="settings_label_social_feed_rumor_halfseason_matches_help">Bis zu dieser Anzahl Saisonspiele nach einem Wechsel sind keine Gerüchte erlaubt.</message>
+	<message id="settings_label_social_feed_rumor_fullseason_matches">Gerüchte-Sperre nach Wechsel (ganze Saison in Spielen)</message>
+	<message id="settings_label_social_feed_rumor_fullseason_matches_help">Wenn der Spieler normal spielt, bleibt die Sperre bis zu dieser Anzahl Saisonspiele aktiv.</message>
+	<message id="settings_label_social_feed_profile_mixed_success_pct">Profil Gemischt: Transfer klappt (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_failed_pct">Profil Gemischt: Transfer scheitert (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_delayed_pct">Profil Gemischt: Verzoegert sich (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_rejected_pct">Profil Gemischt: Spieler lehnt ab (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_quality_insider_pct">Profil Gemischt: Insider-Qualitaet (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_quality_normal_pct">Profil Gemischt: Normale Qualitaet (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_quality_spec_pct">Profil Gemischt: Spekulation (%)</message>
+	<message id="settings_label_social_feed_profile_insider_success_pct">Profil Insider: Transfer klappt (%)</message>
+	<message id="settings_label_social_feed_profile_insider_failed_pct">Profil Insider: Transfer scheitert (%)</message>
+	<message id="settings_label_social_feed_profile_insider_delayed_pct">Profil Insider: Verzoegert sich (%)</message>
+	<message id="settings_label_social_feed_profile_insider_rejected_pct">Profil Insider: Spieler lehnt ab (%)</message>
+	<message id="settings_label_social_feed_profile_insider_quality_insider_pct">Profil Insider: Insider-Qualitaet (%)</message>
+	<message id="settings_label_social_feed_profile_insider_quality_normal_pct">Profil Insider: Normale Qualitaet (%)</message>
+	<message id="settings_label_social_feed_profile_insider_quality_spec_pct">Profil Insider: Spekulation (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_success_pct">Profil Boulevard: Transfer klappt (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_failed_pct">Profil Boulevard: Transfer scheitert (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_delayed_pct">Profil Boulevard: Verzoegert sich (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_rejected_pct">Profil Boulevard: Spieler lehnt ab (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_quality_insider_pct">Profil Boulevard: Insider-Qualitaet (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_quality_normal_pct">Profil Boulevard: Normale Qualitaet (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_quality_spec_pct">Profil Boulevard: Spekulation (%)</message>
+	<message id="settings_label_social_feed_profile_weights_help">Hinweis: Werte muessen nicht exakt 100 ergeben. Das System nutzt relative Gewichte.</message>
+
+	<!-- System settings -->
+	<message id="settings_label_social_feed_wordblock">Wortfilter / Blockliste (ein Wort pro Zeile)</message>
+
+</messages>

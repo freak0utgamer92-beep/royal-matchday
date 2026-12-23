@@ -1,0 +1,50 @@
+{% if home_dashboard_clubs|default([])|length %}
+<section class="hd-club-switch hd-side-card">
+	<button type="button" class="hd-club-switch__current" data-toggle="dropdown">
+		{% if home_dashboard_club.team_picture|default('')|length %}
+		<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ home_dashboard_club.team_picture }}" alt="" />
+		{% endif %}
+		<span><b>{{ env.user.username|default('Manager')|e }}</b><small>{{ home_dashboard_club.team_name|default('Verein')|e }}</small></span>
+		<i class="icon-chevron-down"></i>
+	</button>
+	<ul class="dropdown-menu hd-club-switch__menu">
+		{% for club in home_dashboard_clubs %}
+		<li class="{% if club.selected %}active{% endif %}">
+			<a href="{{ env.getInternalActionUrl('select-team', 'id=' ~ club.id, 'home') }}">
+				{% if club.picture|length %}<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ club.picture }}" alt="" />{% endif %}
+				<span>{{ club.name|e }}<small>{{ club.league_name|default('')|e }}</small></span>
+			</a>
+		</li>
+		{% endfor %}
+	</ul>
+</section>
+{% endif %}
+
+{{ viewHandler.renderBlock('global-search')|raw }}
+
+{% if home_dashboard_status %}
+<section class="hd-side-card hd-status-card">
+	<h3>Vereinsstatus</h3>
+	<div class="hd-status-row"><span><i class="icon-briefcase"></i>Budget</span><strong>{{ home_dashboard_status.budget|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</strong></div>
+	<div class="hd-status-row"><span><i class="icon-heart"></i>Fans</span><strong>{{ home_dashboard_status.fans|number_format(0, ',', ' ') }}</strong></div>
+	<div class="hd-status-row"><span><i class="icon-info-sign"></i>Vereinswert</span><strong>{{ home_dashboard_status.club_value|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</strong></div>
+	<div class="hd-status-meter"><span>Fanbeliebtheit</span><b>{{ home_dashboard_status.fan_popularity }}%</b><em><i style="width: {{ home_dashboard_status.fan_popularity }}%"></i></em></div>
+	<div class="hd-status-meter"><span>Vorstandsvertrauen</span><b>{{ home_dashboard_status.board_trust }}%</b><em><i style="width: {{ home_dashboard_status.board_trust }}%"></i></em></div>
+	<div class="hd-status-meter"><span>Teamchemie</span><b>{{ home_dashboard_status.team_chemistry }}%</b><em><i style="width: {{ home_dashboard_status.team_chemistry }}%"></i></em></div>
+</section>
+{% endif %}
+
+{% if home_dashboard_tasks|default([])|length %}
+<section class="hd-side-card hd-tasks-card">
+	<header><h3>Aufgaben & Benachrichtigungen</h3><a href="{{ env.getInternalUrl('notifications') }}">Alle anzeigen</a></header>
+	<div class="hd-task-list">
+		{% for task in home_dashboard_tasks %}
+		<a class="hd-task hd-task--{{ task.tone|e }}" href="{{ env.getInternalUrl(task.url_page, task.url_query|default('')) }}">
+			<i class="{{ task.icon|e }}"></i>
+			<span>{{ task.label|e }}</span>
+			<small>{{ task.meta|e }}</small>
+		</a>
+		{% endfor %}
+	</div>
+</section>
+{% endif %}

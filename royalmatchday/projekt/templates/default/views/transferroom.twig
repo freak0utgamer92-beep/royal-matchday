@@ -1,0 +1,950 @@
+{% extends "base.twig" %}
+
+{% block page_title %}TransferRoom{% endblock %}
+
+{% block page_columns %}
+<div class="row ws-sidebar-layout ws-sidebar-layout--full tr-page-row">
+	<div class="span12" id="contentArea">
+		<div id="messages">
+			{% block messages_block %}
+			{{ viewHandler.renderBlock("messagesblock")|raw }}
+			{% endblock %}
+		</div>
+		<div id="pagecontent" class="tr-pagecontent">
+			{{ block("page_content") }}
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block page_content %}
+{% set tr_initial_tab = env.getRequestParameter('tab')|default('active') %}
+{% if tr_initial_tab not in ['active','offered','market','feed','my-requests','my-suggestions'] %}
+	{% set tr_initial_tab = 'active' %}
+{% endif %}
+{% set tr_market_type = env.getRequestParameter('type')|default('transfer') %}
+{% if tr_market_type not in ['all','transfer','loan','free','auction','latest','mybids','mytransfers','youth'] %}
+	{% set tr_market_type = 'transfer' %}
+{% endif %}
+{% set tr_market_mode = 'transfer' %}
+{% set tr_market_players = transferplayers|default([]) %}
+{% if tr_market_type == 'loan' %}
+	{% set tr_market_players = loanplayers|default([]) %}
+	{% set tr_market_mode = 'loan' %}
+{% elseif tr_market_type == 'free' %}
+	{% set tr_market_players = freeplayers|default([]) %}
+	{% set tr_market_mode = 'free' %}
+{% elseif tr_market_type == 'all' %}
+	{% set tr_market_players = transferplayers|default([])|merge(loanplayers|default([]))|merge(freeplayers|default([])) %}
+{% endif %}
+{% set tr_market_per_page = 10 %}
+{% set tr_market_total = tr_market_players|length %}
+{% set tr_market_page = env.getRequestParameter('tr_market_page')|default(1) + 0 %}
+{% if tr_market_page < 1 %}
+	{% set tr_market_page = 1 %}
+{% endif %}
+{% set tr_market_pages = (tr_market_total / tr_market_per_page)|round(0, 'ceil') %}
+{% if tr_market_pages < 1 %}
+	{% set tr_market_pages = 1 %}
+{% endif %}
+{% if tr_market_page > tr_market_pages %}
+	{% set tr_market_page = tr_market_pages %}
+{% endif %}
+{% set tr_market_start = (tr_market_page - 1) * tr_market_per_page %}
+{% set tr_market_page_players = tr_market_players|slice(tr_market_start, tr_market_per_page) %}
+{% set tr_market_page_base = 'tab=market&type=' ~ tr_market_type %}
+{% for tr_qp in ['f_keyword','sort','position','position_main','f_min_strength','f_max_strength','f_min_age','f_max_age','f_min_marketvalue','f_max_marketvalue','f_min_salary','f_max_salary','f_listing','f_play_style'] %}
+	{% if env.getRequestParameter(tr_qp)|default('') != '' %}
+		{% set tr_market_page_base = tr_market_page_base ~ '&' ~ tr_qp ~ '=' ~ env.getRequestParameter(tr_qp)|url_encode %}
+	{% endif %}
+{% endfor %}
+{% set tr_market_title = 'Transfermarkt' %}
+{% if tr_market_type == 'loan' %}
+	{% set tr_market_title = 'Leihliste' %}
+{% elseif tr_market_type == 'free' %}
+	{% set tr_market_title = 'Vertragslose Spieler' %}
+{% elseif tr_market_type == 'auction' %}
+	{% set tr_market_title = 'Auktionen' %}
+{% elseif tr_market_type == 'latest' %}
+	{% if env.getRequestParameter('tf_view') == 'records' %}
+		{% set tr_market_title = 'Rekordtransfers' %}
+	{% elseif env.getRequestParameter('tf_view') == 'rumors' %}
+		{% set tr_market_title = 'Transfergerüchte' %}
+	{% else %}
+		{% set tr_market_title = 'Neueste Transfers' %}
+	{% endif %}
+{% elseif tr_market_type == 'mybids' %}
+	{% set tr_market_title = 'Meine Gebote' %}
+{% elseif tr_market_type == 'mytransfers' %}
+	{% set tr_market_title = 'Meine Transfers' %}
+{% endif %}
+<div class="tr-shell{% if tr_initial_tab == 'market' %} tr-shell--market{% endif %}" data-tr-initial-tab="{{ tr_initial_tab }}">
+	<aside class="tr-nav">
+		<h3>Transfers</h3>
+		<a class="{% if tr_initial_tab == 'market' and tr_market_type in ['transfer','all'] %}is-sub-active{% endif %}" href="{{ env.getInternalUrl('transferroom', 'tab=market&type=transfer') }}"><span class="tr-ico">▣</span>Transferliste</a>
+		<a class="{% if tr_initial_tab == 'market' and tr_market_type == 'loan' %}is-sub-active{% endif %}" href="{{ env.getInternalUrl('transferroom', 'tab=market&type=loan') }}"><span class="tr-ico">▤</span>Leihliste</a>
+		<a class="{% if tr_initial_tab == 'market' and tr_market_type == 'free' %}is-sub-active{% endif %}" href="{{ env.getInternalUrl('transferroom', 'tab=market&type=free') }}"><span class="tr-ico">□</span>Vertragslose Spieler</a>
+		{% if env.getConfig("playerauction_enabled") == "1" %}
+		<a href="{{ env.getInternalUrl('transfer-auctions') }}"><span class="tr-ico">♙</span>Auktionen</a>
+		{% endif %}
+		<a class="{% if tr_initial_tab == 'market' and tr_market_type == 'latest' %}is-sub-active{% endif %}" href="{{ env.getInternalUrl('transferroom', 'tab=market&type=latest') }}"><span class="tr-ico">↯</span>Neueste Transfers</a>
+		<a class="{% if tr_initial_tab in ['active','offered','feed'] %}is-active{% endif %}" href="{{ env.getInternalUrl('transferroom') }}"><span class="tr-ico">⇄</span>TransferRoom <span class="tr-arrow">›</span></a>
+		<a class="{% if tr_initial_tab == 'my-requests' %}is-sub-active{% endif %}" href="#" data-tr-nav="my-requests"><span class="tr-ico">◎</span>Meine Gesuche</a>
+		<a class="{% if tr_initial_tab == 'my-suggestions' %}is-sub-active{% endif %}" href="#" data-tr-nav="my-suggestions"><span class="tr-ico">◇</span>Meine Vorschläge</a>
+		<a class="{% if tr_initial_tab == 'market' and tr_market_type == 'mybids' %}is-sub-active{% endif %}" href="{{ env.getInternalUrl('transferroom', 'tab=market&type=mybids') }}"><span class="tr-ico">▧</span>Meine Gebote</a>
+		<a class="{% if tr_initial_tab == 'market' and tr_market_type == 'mytransfers' %}is-sub-active{% endif %}" href="{{ env.getInternalUrl('transferroom', 'tab=market&type=mytransfers') }}"><span class="tr-ico">↝</span>Meine Transfers</a>
+
+		<div class="tr-nav__budget">
+			<div>
+				<span>Transferbudget</span>
+				<strong>{{ tr_budget }}</strong>
+			</div>
+			<div>
+				<span>Gehaltsbudget</span>
+				<strong>{{ tr_salary_budget }}</strong>
+			</div>
+			<div>
+				<span>Scouts</span>
+				<strong>0 / 0</strong>
+				<i></i>
+			</div>
+			<button type="button">Budget anzeigen</button>
+		</div>
+	</aside>
+
+	<main class="tr-main">
+		<header class="tr-head">
+			<div>
+				<h1>TransferRoom</h1>
+				<p>Das Netzwerk für smarte Transfers</p>
+			</div>
+			<button type="button" class="tr-create tr-open-create">+ Gesuch erstellen</button>
+		</header>
+
+		<nav class="tr-tabs" aria-label="TransferRoom">
+			<button class="{% if tr_initial_tab == 'active' %}is-active{% endif %}" type="button" data-tr-tab="active">Aktive Gesuche</button>
+			<button class="{% if tr_initial_tab == 'offered' %}is-active{% endif %}" type="button" data-tr-tab="offered">Spieler angeboten</button>
+			<button class="{% if tr_initial_tab == 'market' %}is-active{% endif %}" type="button" data-tr-tab="market">Transfermarkt</button>
+			<button class="{% if tr_initial_tab == 'feed' %}is-active{% endif %}" type="button" data-tr-tab="feed">Live-Feed</button>
+			<button class="{% if tr_initial_tab == 'my-requests' %}is-active{% endif %}" type="button" data-tr-tab="my-requests">Meine Gesuche</button>
+			<button class="{% if tr_initial_tab == 'my-suggestions' %}is-active{% endif %}" type="button" data-tr-tab="my-suggestions">Meine Vorschläge</button>
+		</nav>
+
+		<section class="tr-tab-panel{% if tr_initial_tab == 'active' %} is-active{% endif %}" data-tr-panel="active">
+			<div class="tr-tab-intro">
+				<div>
+					<h2>Aktive Gesuche</h2>
+					<p>Suchanzeigen anderer Vereine. Öffne ein Gesuch und schlage einen passenden Spieler aus deinem Kader vor.</p>
+				</div>
+				<div class="tr-searchbar">
+					<input type="text" placeholder="Verein, Position oder Land suchen..." />
+					<select><option>Alle Positionen</option></select>
+					<select><option>Alle Transferarten</option></select>
+				</div>
+			</div>
+			<div class="tr-market-list">
+				{% if tr_open_requests|length %}
+					{% for item in tr_open_requests %}
+					<article class="tr-request-line">
+						<div class="tr-club">
+							<span class="tr-crest">{{ item.crest }}</span>
+							<div><strong>{{ item.club }}</strong><small>sucht</small></div>
+						</div>
+						<div class="tr-request-line__need">
+							<h2>{{ item.need }}</h2>
+							<div class="tr-facts">
+								<span>Position <b>{{ item.position|default(item.need) }}</b></span>
+								<span>Budget <b>{{ item.budget }}</b></span>
+								<span>Stärke <b>{{ item.strength|strength }}</b></span>
+								<span>Alter <b>{{ item.age }}</b></span>
+								<span>Transfer <b>{{ item.type }}</b></span>
+								<span>Frist <b>{{ item.deadline }}</b></span>
+							</div>
+						</div>
+						<div class="tr-request-line__actions">
+							<button type="button" class="tr-small-btn tr-toggle-details" data-tr-details="tr-request-details-{{ item.id }}">Details</button>
+							<button type="button" class="tr-primary-action tr-open-proposal"
+								data-request-id="{{ item.id }}"
+								data-transfer-type="{{ item.transfer_type|default('buy') }}"
+								data-position-codes="{{ item.position_codes|default('') }}"
+								data-strength-min="{{ item.strength_min|default(0) }}"
+								data-strength-max="{{ item.strength_max|default(0) }}"
+								data-age-min="{{ item.age_min|default(0) }}"
+								data-age-max="{{ item.age_max|default(0) }}">Spieler + Konditionen vorschlagen</button>
+						</div>
+						<div class="tr-inline-details" id="tr-request-details-{{ item.id }}" hidden>
+							<div class="tr-inline-details__head">
+								<strong>{{ item.club }} sucht {{ item.need }}</strong>
+								<span>Ablauf: {{ item.deadline_at|default(item.deadline) }}</span>
+							</div>
+							{% set suggestions = tr_request_suggestions[item.id]|default([]) %}
+							{% if suggestions|length %}
+								<div class="tr-offer-mini-list">
+									{% for proposal in suggestions %}
+									<article class="{% if proposal.accepted %}is-accepted{% endif %}">
+										<div>
+											<b>{{ proposal.player }}</b>
+											<small>{{ proposal.suggesting_club }} → {{ proposal.request_club }} · {{ proposal.type }} · {{ proposal.created }}</small>
+										</div>
+										<span>{{ proposal.terms }}</span>
+										<em>{{ proposal.status }}{% if proposal.offer_id %} #{{ proposal.offer_id }}{% endif %}</em>
+									</article>
+									{% endfor %}
+								</div>
+							{% else %}
+								<p>Noch kein Spieler für dieses Gesuch angeboten.</p>
+							{% endif %}
+						</div>
+					</article>
+					{% endfor %}
+				{% else %}
+					<article class="tr-request-line tr-request-line--empty">
+						<div class="tr-club">
+							<span class="tr-crest">+</span>
+							<div><strong>Keine aktiven Gesuche</strong><small>von anderen Vereinen</small></div>
+						</div>
+						<div class="tr-request-line__need">
+							<h2>TransferRoom bereit</h2>
+							<p>Sobald ein Verein ein Gesuch veröffentlicht, erscheint es hier als eigene Suchanzeige mit Details und Vorschlagsfunktion.</p>
+						</div>
+						<div class="tr-request-line__actions">
+							<span class="tr-status">Offen</span>
+						</div>
+					</article>
+				{% endif %}
+			</div>
+		</section>
+
+		<section class="tr-tab-panel{% if tr_initial_tab == 'offered' %} is-active{% endif %}" data-tr-panel="offered">
+			<div class="tr-tab-intro">
+				<div>
+					<h2>Spieler angeboten</h2>
+					<p>Hier erscheinen nur Spieler, die dir von Managern oder der KI auf ein Gesuch vorgeschlagen wurden. Jeder Vorschlag hat eine 24-Stunden-Frist.</p>
+				</div>
+				<div class="tr-pill-tabs">
+					<button type="button" class="is-active">Alle Vorschläge</button>
+					<button type="button">Offen</button>
+					<button type="button">Interessiert</button>
+					<button type="button">Abgelehnt</button>
+				</div>
+			</div>
+			<div class="tr-player-showcase">
+				{% if tr_offered_players|length %}
+					{% for p in tr_offered_players %}
+					<article class="tr-offer-player">
+						{% if p.club_logo|default('')|length > 0 %}
+							<img class="tr-offer-club-logo" src="{{ env.getConfig('context_root') }}/uploads/club/{{ p.club_logo|e('html_attr') }}" alt="{{ p.club|e('html_attr') }}" />
+						{% else %}
+							<span class="tr-offer-club-logo tr-offer-club-logo--fallback">{{ p.club|slice(0,1)|upper }}</span>
+						{% endif %}
+						<a class="tr-player" href="{{ env.getInternalUrl('player', 'id=' ~ p.player_id) }}">
+							<i>{{ p.position }}</i>
+							<span><b>{{ p.name }}</b><small>{{ p.club }} schlägt diesen Spieler vor</small></span>
+						</a>
+						<div class="tr-facts tr-facts--compact">
+							<span>Stärke <b>{{ p.strength|strength }}</b></span>
+							<span>Marktwert <b>{{ format_market_value(p.marketvalue, env.getConfig('game_currency', '€')) }}</b></span>
+							<span>Transfer <b>{{ p.type|default('Kauf / Leihe') }}</b></span>
+							<span>Matching <b>{{ p.match|default(0) }}%</b></span>
+							<span>Status <b>{{ p.status|default('Offen') }}</b></span>
+							<span>Frist <b>{{ p.deadline|default('24 Std.') }}</b></span>
+							<span>Konditionen <b>{{ p.terms|default(p.asking_price) }}</b></span>
+						</div>
+						<div class="tr-card-actions">
+							<a class="tr-small-btn" href="{{ env.getInternalUrl('player', 'id=' ~ p.player_id) }}">Details</a>
+							<form method="post">
+								<input type="hidden" name="page" value="transferroom" />
+								<input type="hidden" name="action" value="transferroom-suggestion-interest" />
+								<input type="hidden" name="id" value="{{ p.id }}" />
+								<button type="submit" class="tr-primary-action">Konditionen annehmen &amp; Angebot erstellen</button>
+							</form>
+							<form method="post">
+								<input type="hidden" name="page" value="transferroom" />
+								<input type="hidden" name="action" value="transferroom-suggestion-reject" />
+								<input type="hidden" name="id" value="{{ p.id }}" />
+								<button type="submit" class="tr-small-btn tr-small-btn--danger ajaxSubmit" data-ajaxtarget="pagecontent">Ablehnen</button>
+							</form>
+						</div>
+					</article>
+					{% endfor %}
+				{% else %}
+					<div class="tr-empty">
+						<strong>Keine Spielervorschläge offen</strong>
+						<p>Wenn ein Manager oder die KI auf eines deiner Gesuche reagiert, erscheint der vorgeschlagene Spieler hier mit 24-Stunden-Frist zur Annahme oder Ablehnung.</p>
+					</div>
+				{% endif %}
+			</div>
+		</section>
+
+		<section class="tr-tab-panel{% if tr_initial_tab == 'market' %} is-active{% endif %} tr-market-panel" data-tr-panel="market" data-market-type="{{ tr_market_type }}">
+			<div class="tr-tab-intro tr-market-intro">
+				<div>
+					<h2>{{ tr_market_title }}</h2>
+					<p>{{ tr_market_title }} direkt im TransferRoom. Die Bereiche wechselst du links, die Chips sind nur Schnellfilter.</p>
+				</div>
+				{% if tr_market_type != 'latest' %}<div class="tr-market-count">
+					<strong>{{ tr_market_players|length }}</strong>
+					<span>Spieler gefunden</span>
+				</div>{% endif %}
+			</div>
+
+			{% set tr_market_quick_base = 'tab=market&type=' ~ tr_market_type %}
+			{% if tr_market_type == 'latest' and env.getRequestParameter('tf_view')|default('') != '' %}{% set tr_market_quick_base = tr_market_quick_base ~ '&tf_view=' ~ env.getRequestParameter('tf_view')|url_encode %}{% endif %}
+			{% if tr_market_type == 'latest' and env.getRequestParameter('tf_season')|default('') != '' %}{% set tr_market_quick_base = tr_market_quick_base ~ '&tf_season=' ~ env.getRequestParameter('tf_season')|url_encode %}{% endif %}
+			<nav class="tr-market-chips" aria-label="Schnellfilter Transfermarkt">
+				<a class="tr-chip{% if env.getRequestParameter('f_max_age') == '' and env.getRequestParameter('f_min_strength') == '' and env.getRequestParameter('f_max_marketvalue') == '' and env.getRequestParameter('f_max_salary') == '' and env.getRequestParameter('sort') == '' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base) }}">Alle</a>
+				<a class="tr-chip{% if env.getRequestParameter('f_max_age') == '21' and env.getRequestParameter('sort') == 'age_asc' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&f_max_age=21&sort=age_asc') }}">Unter 21</a>
+				<a class="tr-chip{% if env.getRequestParameter('f_min_strength') == '75' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&f_min_strength=75&sort=strength_desc') }}">Topspieler</a>
+				<a class="tr-chip{% if env.getRequestParameter('f_max_marketvalue') == '1000000' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&f_max_marketvalue=1000000&sort=marketvalue_asc') }}">Günstig</a>
+				<a class="tr-chip{% if env.getRequestParameter('f_max_salary') == '50000' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&f_max_salary=50000&sort=marketvalue_asc') }}">Niedriges Gehalt</a>
+				<a class="tr-chip{% if env.getRequestParameter('sort') == 'marketvalue_desc' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&sort=marketvalue_desc') }}">Marktwert hoch</a>
+				<a class="tr-chip{% if env.getRequestParameter('f_max_age') == '23' and env.getRequestParameter('f_min_strength') == '65' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&f_max_age=23&f_min_strength=65&sort=strength_desc') }}">Jung & stark</a>
+				<a class="tr-chip{% if env.getRequestParameter('f_min_strength') == '70' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&f_min_strength=70&sort=strength_desc') }}">Stärke 70+</a>
+				<a class="tr-chip{% if env.getRequestParameter('sort') == 'new_desc' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&sort=new_desc') }}">Neu eingestellt</a>
+				<a class="tr-chip{% if env.getRequestParameter('sort') == 'deadline_asc' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&sort=deadline_asc') }}">Endet heute</a>
+				<a class="tr-chip{% if env.getRequestParameter('sort') == 'contract_asc' %} is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_quick_base ~ '&sort=contract_asc') }}">Kurzvertrag</a>
+			</nav>
+
+			<div class="tr-market-grid">
+				<div class="tr-market-content">
+					<div class="tr-market-toolbar">
+						<form class="tr-market-search" method="get" action="{{ env.getInternalUrl('transferroom') }}">
+							<input type="hidden" name="page" value="transferroom" />
+							<input type="hidden" name="tab" value="market" />
+							<input type="hidden" name="type" value="{{ tr_market_type }}" />
+							{% if tr_market_type == 'latest' and env.getRequestParameter('tf_view')|default('') != '' %}<input type="hidden" name="tf_view" value="{{ env.getRequestParameter('tf_view')|e('html_attr') }}" />{% endif %}
+							{% if tr_market_type == 'latest' and env.getRequestParameter('tf_season')|default('') != '' %}<input type="hidden" name="tf_season" value="{{ env.getRequestParameter('tf_season')|e('html_attr') }}" />{% endif %}
+							<input type="text" name="f_keyword" value="{{ env.getRequestParameter('f_keyword')|e }}" placeholder="Verein, Spieler oder Land suchen..." />
+							<button type="submit">⌕</button>
+						</form>
+						<form class="tr-market-sort" method="get" action="{{ env.getInternalUrl('transferroom') }}">
+							<input type="hidden" name="page" value="transferroom" />
+							<input type="hidden" name="tab" value="market" />
+							<input type="hidden" name="type" value="{{ tr_market_type }}" />
+							{% if tr_market_type == 'latest' and env.getRequestParameter('tf_view')|default('') != '' %}<input type="hidden" name="tf_view" value="{{ env.getRequestParameter('tf_view')|e('html_attr') }}" />{% endif %}
+							{% if tr_market_type == 'latest' and env.getRequestParameter('tf_season')|default('') != '' %}<input type="hidden" name="tf_season" value="{{ env.getRequestParameter('tf_season')|e('html_attr') }}" />{% endif %}
+							<label>Sortierung</label>
+							<select name="sort" onchange="this.form.submit()">
+								{% if tr_market_type == 'latest' %}<option value="new_desc"{% if env.getRequestParameter('sort') == 'new_desc' or env.getRequestParameter('sort') == '' %} selected{% endif %}>Neueste zuerst</option>{% endif %}
+								<option value="name_asc"{% if env.getRequestParameter('sort') == 'name_asc' or (env.getRequestParameter('sort') == '' and tr_market_type != 'latest') %} selected{% endif %}>Name (A–Z)</option>
+								<option value="marketvalue_desc"{% if env.getRequestParameter('sort') == 'marketvalue_desc' %} selected{% endif %}>Marktwert</option>
+								<option value="strength_desc"{% if env.getRequestParameter('sort') == 'strength_desc' %} selected{% endif %}>Stärke</option>
+								<option value="age_asc"{% if env.getRequestParameter('sort') == 'age_asc' %} selected{% endif %}>Alter</option>
+							</select>
+						</form>
+					</div>
+
+					{% if tr_market_type == 'auction' %}
+						<div class="tr-empty tr-market-embed">
+							<strong>Auktionen bleiben technisch eigenständig.</strong>
+							<p>Der Einstieg liegt jetzt im TransferRoom. Die Detailseite kann später ebenfalls vollständig hier eingebettet werden.</p>
+							<a class="tr-primary-action" href="{{ env.getInternalUrl('transfer-auctions') }}">Auktionen öffnen</a>
+						</div>
+					{% elseif tr_market_type == 'mybids' %}
+						<div class="tr-market-embed">{{ viewHandler.renderBlock("transfermarket-mybids")|raw }}</div>
+					{% elseif tr_market_type == 'mytransfers' %}
+						<div class="tr-market-embed">{{ viewHandler.renderBlock("transfermarket-mytransfers")|raw }}</div>
+					{% elseif tr_market_type == 'latest' %}
+						<div class="tr-market-embed">{{ viewHandler.renderBlock("transfermarket-lasttransfers")|raw }}</div>
+					{% elseif tr_market_type == 'youth' %}
+						<div class="tr-empty tr-market-embed">
+							<strong>Jugend-Marktplatz vorbereitet</strong>
+							<p>Die eigene Jugendlogik kann hier als naechster Schritt angeschlossen werden, ohne die TransferRoom-Struktur erneut umzubauen.</p>
+						</div>
+					{% else %}
+						<div class="tm-card-list tr-market-card-list">
+							{% for player in tr_market_page_players %}
+								{% include "blocks/transfermarket-player-card.twig" with { player: player, card_mode: tr_market_mode } %}
+							{% else %}
+								<div class="tr-empty">
+									<strong>Keine Spieler gefunden</strong>
+									<p>Bitte Filter lockern oder eine andere Marktliste wählen.</p>
+								</div>
+							{% endfor %}
+						</div>
+						{% if tr_market_pages > 1 %}
+							<nav class="tr-market-pagination" aria-label="{{ tr_market_title }} Seiten">
+								{% if tr_market_page > 1 %}
+									<a href="{{ env.getInternalUrl('transferroom', tr_market_page_base ~ '&tr_market_page=' ~ (tr_market_page - 1)) }}">‹</a>
+								{% endif %}
+								{% for p in 1..tr_market_pages %}
+									{% if p == tr_market_page or p == 1 or p == tr_market_pages or (p >= tr_market_page - 2 and p <= tr_market_page + 2) %}
+										<a class="{% if p == tr_market_page %}is-active{% endif %}" href="{{ env.getInternalUrl('transferroom', tr_market_page_base ~ '&tr_market_page=' ~ p) }}">{{ p }}</a>
+									{% elseif p == tr_market_page - 3 or p == tr_market_page + 3 %}
+										<span>…</span>
+									{% endif %}
+								{% endfor %}
+								{% if tr_market_page < tr_market_pages %}
+									<a href="{{ env.getInternalUrl('transferroom', tr_market_page_base ~ '&tr_market_page=' ~ (tr_market_page + 1)) }}">›</a>
+								{% endif %}
+							</nav>
+						{% endif %}
+					{% endif %}
+				</div>
+
+				<aside class="tr-market-filter">
+					<form class="tm-filter-form" method="get" action="{{ env.getInternalUrl('transferroom') }}">
+						<input type="hidden" name="page" value="transferroom" />
+						<input type="hidden" name="tab" value="market" />
+						<input type="hidden" name="type" value="{{ tr_market_type }}" />
+						<h4>Filter <a href="{{ env.getInternalUrl('transferroom', 'tab=market&type=' ~ tr_market_type) }}">↻ Zurücksetzen</a></h4>
+						<label>Position
+							<select name="position">
+								<option value="">Alle Positionen</option>
+								<option value="goaly"{% if env.getRequestParameter('position') == 'goaly' %} selected{% endif %}>Torwart</option>
+								<option value="defense"{% if env.getRequestParameter('position') == 'defense' %} selected{% endif %}>Abwehr</option>
+								<option value="midfield"{% if env.getRequestParameter('position') == 'midfield' %} selected{% endif %}>Mittelfeld</option>
+								<option value="striker"{% if env.getRequestParameter('position') == 'striker' %} selected{% endif %}>Sturm</option>
+							</select>
+						</label>
+						<label>Unterposition
+							<select name="position_main">
+								<option value="">Alle</option>
+								{% for sp in ['T','LV','IV','RV','LM','DM','ZM','OM','RM','LS','MS','RS'] %}
+									<option value="{{ sp }}"{% if env.getRequestParameter('position_main') == sp %} selected{% endif %}>{{ sp }}</option>
+								{% endfor %}
+							</select>
+						</label>
+						<div class="tr-market-filter__grid">
+							<label>Stärke min.<input type="number" name="f_min_strength" step="0.1" min="1" max="100" value="{{ env.getRequestParameter('f_min_strength')|e }}" /></label>
+							<label>Stärke max.<input type="number" name="f_max_strength" step="0.1" min="1" max="100" value="{{ env.getRequestParameter('f_max_strength')|e }}" /></label>
+							<label>Alter min.<input type="number" name="f_min_age" min="16" max="50" value="{{ env.getRequestParameter('f_min_age')|e }}" /></label>
+							<label>Alter max.<input type="number" name="f_max_age" min="16" max="50" value="{{ env.getRequestParameter('f_max_age')|e }}" /></label>
+							<label>Marktwert min.<input type="number" name="f_min_marketvalue" min="0" step="1000" value="{{ env.getRequestParameter('f_min_marketvalue')|e }}" /></label>
+							<label>Marktwert max.<input type="number" name="f_max_marketvalue" min="0" step="1000" value="{{ env.getRequestParameter('f_max_marketvalue')|e }}" /></label>
+							<label>Gehalt min.<input type="number" name="f_min_salary" min="0" step="1000" value="{{ env.getRequestParameter('f_min_salary')|e }}" /></label>
+							<label>Gehalt max.<input type="number" name="f_max_salary" min="0" step="1000" value="{{ env.getRequestParameter('f_max_salary')|e }}" /></label>
+						</div>
+						<label>Transferart
+							<select name="f_listing">
+								<option value="all"{% if env.getRequestParameter('f_listing') == '' or env.getRequestParameter('f_listing') == 'all' %} selected{% endif %}>Alle</option>
+								<option value="with_club"{% if env.getRequestParameter('f_listing') == 'with_club' %} selected{% endif %}>Mit Verein</option>
+								<option value="without_club"{% if env.getRequestParameter('f_listing') == 'without_club' %} selected{% endif %}>Vertragslos</option>
+							</select>
+						</label>
+						<label>Spielstil
+							<select name="f_play_style">
+								<option value="">Alle Spielstile</option>
+								{% for ps in transfermarket_playstyles|default([]) %}
+									<option value="{{ ps.id|e('html_attr') }}"{% if env.getRequestParameter('f_play_style') == ps.id %} selected{% endif %}>{{ ps.label|e }}</option>
+								{% endfor %}
+							</select>
+						</label>
+						<button class="tr-primary-action" type="submit">{{ tr_market_players|length }} Spieler anzeigen</button>
+					</form>
+
+					<section class="tr-market-overview">
+						<h4>Marktübersicht</h4>
+						<div class="tr-market-overview__row"><span>📈 Neue Spieler heute</span><b>{{ tr_market_stats.new_today|default(0) }}</b></div>
+						<div class="tr-market-overview__row"><span>💰 Gesamtmarktwert</span><b>{{ tr_market_stats.total_value_formatted|default('0 €') }}</b></div>
+						<div class="tr-market-overview__row"><span>🔥 Beliebteste Position</span><b>{{ tr_market_stats.popular_position|default('-') }}</b></div>
+						<div class="tr-market-overview__row"><span>⏳ Auktionen enden heute</span><b>{{ tr_market_stats.auctions_today|default(0) }}</b></div>
+						<div class="tr-market-overview__row"><span>🌍 Länder vertreten</span><b>{{ tr_market_stats.countries|default(0) }}</b></div>
+					</section>
+				</aside>
+			</div>
+		</section>
+
+		<section class="tr-tab-panel{% if tr_initial_tab == 'feed' %} is-active{% endif %}" data-tr-panel="feed">
+			<div class="tr-tab-intro">
+				<div>
+					<h2>Live-Feed</h2>
+					<p>Chronologischer TransferRoom-Stream. Nur Atmosphaere und Marktbewegung, keine versteckten Funktionen.</p>
+				</div>
+			</div>
+			<div class="tr-feed-stream">
+				{% if tr_feed|length %}
+					{% for f in tr_feed %}
+					<article>
+						<span class="tr-feed-dot"></span>
+						<div><b>{{ f.kind }}</b><p>{{ f.text }}</p></div>
+						<time>{{ f.time }}</time>
+					</article>
+					{% endfor %}
+				{% else %}
+					<div class="tr-empty">
+						<strong>Der Live-Feed ist leer</strong>
+						<p>Hier erscheinen spaeter kurze Meldungen wie neue Gesuche, Vorschlaege und abgeschlossene Vorgänge.</p>
+					</div>
+				{% endif %}
+			</div>
+		</section>
+
+		<section class="tr-tab-panel{% if tr_initial_tab == 'my-requests' %} is-active{% endif %}" data-tr-panel="my-requests">
+			<div class="tr-workspace-grid">
+				<section class="tr-panel tr-proposals">
+					<h3>Meine Gesuche <span>{{ tr_own_requests|length }}</span></h3>
+				{% if tr_own_requests|length %}
+				<div class="tr-table">
+					<div class="tr-row tr-row--head">
+						<span>Gesuch</span><span>Status</span><span>Vorschläge</span><span>Frist</span><span></span>
+					</div>
+					{% for item in tr_own_requests %}
+					<div class="tr-row tr-row--link">
+						<span><b>{{ item.title }}</b><small>{{ item.position }}</small></span>
+						<span>{{ item.status }}</span>
+						<span class="tr-gold">{{ item.suggestions }}</span>
+						<span><b>{{ item.deadline }}</b><small>bis {{ item.deadline_at }}</small></span>
+						<span><button type="button" class="tr-small-btn tr-toggle-details" data-tr-details="tr-own-request-details-{{ item.id }}">Details</button></span>
+					</div>
+					<div class="tr-row-details" id="tr-own-request-details-{{ item.id }}" hidden>
+						{% set suggestions = tr_request_suggestions[item.id]|default([]) %}
+						<div class="tr-row-details__top">
+							<div>
+								<strong>{{ item.title }}</strong>
+								<small>Status: {{ item.status }} · Frist endet am {{ item.deadline_at }}</small>
+							</div>
+							{% if item.raw_status == 'active' %}
+							<form method="post">
+								<input type="hidden" name="page" value="transferroom" />
+								<input type="hidden" name="action" value="transferroom-close-request" />
+								<input type="hidden" name="id" value="{{ item.id }}" />
+								<button type="submit" class="tr-small-btn tr-small-btn--danger ajaxSubmit" data-ajaxtarget="pagecontent">Beenden</button>
+							</form>
+							{% endif %}
+						</div>
+						{% if suggestions|length %}
+							<div class="tr-offer-mini-list">
+								{% for proposal in suggestions %}
+								<article class="{% if proposal.accepted %}is-accepted{% endif %}">
+									<div>
+										<b>{{ proposal.player }}</b>
+										<small>{{ proposal.suggesting_club }} bietet an · Stärke {{ proposal.strength|strength }} · Matching {{ proposal.match }}%</small>
+									</div>
+									<span>{{ proposal.type }} · {{ proposal.terms }}</span>
+									<em>{{ proposal.status }}{% if proposal.offer_id %} #{{ proposal.offer_id }}{% endif %}</em>
+								</article>
+								{% endfor %}
+							</div>
+						{% else %}
+							<p>Noch keine konkreten Spielervorschläge eingegangen. Sobald KI oder Manager reagieren, stehen die angebotenen Spieler hier.</p>
+						{% endif %}
+					</div>
+					{% endfor %}
+				</div>
+				{% else %}
+				<div class="tr-empty">
+					<strong>Du hast noch kein aktives Gesuch</strong>
+					<p>Erstelle rechts oben ein Gesuch. Danach landen hier deine Suchaufträge und eingegangene Vorschläge.</p>
+				</div>
+				{% endif %}
+					<div class="tr-timeline">
+						<h4>Verlauf</h4>
+						<p>Gesuch erstellt</p>
+						<p>Vorschläge erhalten</p>
+						<p>Interessiert markiert</p>
+						<p>Transferangebot erstellt</p>
+					</div>
+				</section>
+
+				<section class="tr-panel tr-create-callout">
+					<span class="tr-status">Neu</span>
+					<h3>Transfergesuch erstellen</h3>
+					<p>Definiere Position, Transferart und den passenden Rahmen in einem übersichtlichen Formular.</p>
+					<button type="button" class="tr-primary-action tr-open-create">+ Neues Gesuch erstellen</button>
+				</section>
+			</div>
+		</section>
+
+		<section class="tr-tab-panel{% if tr_initial_tab == 'my-suggestions' %} is-active{% endif %}" data-tr-panel="my-suggestions">
+			<section class="tr-panel tr-proposals">
+				<h3>Meine Vorschläge <span>{{ tr_my_suggestions|length }}</span></h3>
+				{% if tr_my_suggestions|length %}
+				<div class="tr-table">
+					<div class="tr-row tr-row--head">
+						<span>Spieler</span><span>Gesuch</span><span>Status</span><span>Matching</span><span></span>
+					</div>
+					{% for item in tr_my_suggestions %}
+					<div class="tr-row tr-row--link">
+						<span><b>{{ item.player }}</b><small>{{ item.club }}</small></span>
+						<span>{{ item.request }}</span>
+						<span>{{ item.status }}</span>
+						<span class="tr-match tr-match--mid">{{ item.match }}%</span>
+						<span><button type="button" class="tr-small-btn tr-toggle-details" data-tr-details="tr-my-suggestion-details-{{ item.id }}">Details</button></span>
+					</div>
+					<div class="tr-row-details" id="tr-my-suggestion-details-{{ item.id }}" hidden>
+						<div class="tr-row-details__top">
+							<div>
+								<strong>{{ item.player }} an {{ item.club }}</strong>
+								<small>{{ item.type }} · Status: {{ item.status }} · Frist bis {{ item.deadline_at }}</small>
+							</div>
+							<a class="tr-small-btn" href="{{ env.getInternalUrl('player', 'id=' ~ item.player_id) }}">Spieler</a>
+						</div>
+						<p>Konditionen: {{ item.terms }}</p>
+					</div>
+					{% endfor %}
+				</div>
+				{% else %}
+				<div class="tr-empty">
+					<strong>Keine eigenen Vorschläge</strong>
+					<p>Wenn du auf ein offenes Gesuch reagierst und einen Spieler vorschlägst, landet der Vorgang hier.</p>
+				</div>
+				{% endif %}
+				<div class="tr-match-breakdown">
+					<h4>Matching-Analyse</h4>
+					{% for row in tr_match_breakdown %}
+						<p><span>{{ row.label }} <small>{{ row.note }}</small></span><b>{{ row.stars }}</b></p>
+					{% endfor %}
+				</div>
+			</section>
+		</section>
+	</main>
+
+	<aside class="tr-side">
+		<section class="tr-filter">
+			<header><h3>Filter</h3><a href="javascript:void(0)">↻ Zurücksetzen</a></header>
+			<label>Position<select><option>Alle Positionen</option></select></label>
+			<label>Transferart<select><option>Alle</option><option>Kauf</option><option>Leihe</option></select></label>
+			<label>Stärke<span><select><option>Min.</option></select><select><option>Max.</option></select></span></label>
+			<label>Alter<span><select><option>Min.</option></select><select><option>Max.</option></select></span></label>
+			<label>Liga<select><option>Alle Ligen</option></select></label>
+			<label>Land<select><option>Alle Länder</option></select></label>
+			<label>Budget<select><option>Alle Budgets</option></select></label>
+			<label>Spielstil<select><option>Alle Spielstile</option></select></label>
+			<button type="button">Filter anwenden</button>
+		</section>
+
+		<section class="tr-feed">
+			<h3>Live-Feed</h3>
+			{% if tr_feed|length %}
+				{% for f in tr_feed %}
+				<article>
+					<span class="tr-crest tr-crest--mini">{{ f.crest }}</span>
+					<div><b>{{ f.kind }}</b><p>{{ f.text }}</p></div>
+					<time>{{ f.time }}</time>
+				</article>
+				{% endfor %}
+			{% else %}
+				<div class="tr-empty tr-empty--compact">
+					<strong>Der Live-Feed ist leer</strong>
+					<p>Hier erscheinen später nur kurze Markt-Meldungen. Funktionen liegen in den Bereichen links.</p>
+				</div>
+			{% endif %}
+		</section>
+	</aside>
+</div>
+
+<div class="tr-dialog" id="trCreateDialog" hidden>
+	<button type="button" class="tr-dialog__backdrop tr-close-create" aria-label="Dialog schließen"></button>
+	<div class="tr-dialog__window" role="dialog" aria-modal="true" aria-labelledby="trCreateDialogTitle">
+		<header class="tr-dialog__head">
+			<div>
+				<span>TransferRoom</span>
+				<h2 id="trCreateDialogTitle">Transfergesuch erstellen</h2>
+				<p>Lege fest, welchen Spielertyp dein Verein sucht.</p>
+			</div>
+			<button type="button" class="tr-dialog__close tr-close-create" aria-label="Dialog schließen">&times;</button>
+		</header>
+
+		<form method="post" class="tr-request-form">
+			<input type="hidden" name="page" value="transferroom" />
+			<input type="hidden" name="action" value="transferroom-create-request" />
+
+			<div class="tr-request-form__scroll">
+			<section class="tr-form-section">
+				<div class="tr-form-section__title"><b>1</b><span><strong>Gesuchte Position</strong><small>Welche Rolle soll verstärkt werden?</small></span></div>
+				<div class="tr-choice-grid tr-choice-grid--positions">
+					<label><input type="radio" name="position" value="goalkeeper" required /><span>Torwart</span></label>
+					<label><input type="radio" name="position" value="center_back" required /><span>Innenverteidiger</span></label>
+					<label><input type="radio" name="position" value="full_back" required /><span>Außenverteidiger</span></label>
+					<label><input type="radio" name="position" value="midfield" required /><span>Mittelfeld</span></label>
+					<label><input type="radio" name="position" value="wing" required /><span>Flügel</span></label>
+					<label><input type="radio" name="position" value="striker" required /><span>Stürmer</span></label>
+				</div>
+			</section>
+
+			<section class="tr-form-section">
+				<div class="tr-form-section__title"><b>2</b><span><strong>Transferart</strong><small>Welche Vertragsform kommt infrage?</small></span></div>
+				<div class="tr-choice-grid tr-choice-grid--types">
+					<label><input type="radio" name="transfer_type" value="buy" required /><span>Kauf</span></label>
+					<label><input type="radio" name="transfer_type" value="loan" required /><span>Leihe</span></label>
+					<label><input type="radio" name="transfer_type" value="loan_or_buy" required /><span>Kauf oder Leihe</span></label>
+					<label><input type="radio" name="transfer_type" value="loan_with_option" required /><span>Leihe mit Kaufoption</span></label>
+				</div>
+			</section>
+
+			<section class="tr-form-section tr-form-section--details">
+				<div class="tr-form-section__title"><b>3</b><span><strong>Suchrahmen</strong><small>Optionale Kriterien grenzen passende Vorschläge ein.</small></span></div>
+				<div class="tr-field-grid">
+					<label class="tr-field">
+						<span>Maximales Budget</span>
+						<div class="tr-input-suffix"><input type="text" name="budget_max" class="tr-money-input" inputmode="numeric" data-number-format autocomplete="off" placeholder="2.000.000" /><em>€</em></div>
+					</label>
+					<label class="tr-field">
+						<span>Nationalität</span>
+						<input type="text" name="nationality" maxlength="64" placeholder="Optional" />
+					</label>
+					<label class="tr-field">
+						<span>Stärke</span>
+						<div class="tr-range-inputs"><input type="number" name="strength_min" min="0" max="99" placeholder="Min." /><i>bis</i><input type="number" name="strength_max" min="0" max="99" placeholder="Max." /></div>
+					</label>
+					<label class="tr-field">
+						<span>Alter</span>
+						<div class="tr-range-inputs"><input type="number" name="age_min" min="0" max="50" placeholder="Min." /><i>bis</i><input type="number" name="age_max" min="0" max="50" placeholder="Max." /></div>
+					</label>
+					<label class="tr-field">
+						<span>Spielstil</span>
+						<input type="text" name="play_style" maxlength="64" placeholder="Optional" />
+					</label>
+					<label class="tr-field">
+						<span>Frist</span>
+						<div class="tr-input-suffix"><input type="number" name="deadline_days" min="1" max="30" value="3" required /><em>Tag(e)</em></div>
+					</label>
+				</div>
+			</section>
+			</div>
+
+			<footer class="tr-dialog__actions">
+				<button type="button" class="tr-secondary-action tr-close-create">Abbrechen</button>
+				<button type="submit" class="tr-primary-action">Gesuch veröffentlichen</button>
+			</footer>
+		</form>
+	</div>
+</div>
+
+<div class="tr-dialog" id="trProposalDialog" hidden>
+	<button type="button" class="tr-dialog__backdrop tr-close-proposal" aria-label="Dialog schließen"></button>
+	<div class="tr-dialog__window" role="dialog" aria-modal="true" aria-labelledby="trProposalDialogTitle">
+		<header class="tr-dialog__head">
+			<div>
+				<span>Verbindlicher Vorschlag</span>
+				<h2 id="trProposalDialogTitle">Spieler und Transferkonditionen</h2>
+				<p>Bei Annahme wird daraus automatisch ein reguläres Transferangebot.</p>
+			</div>
+			<button type="button" class="tr-dialog__close tr-close-proposal" aria-label="Dialog schließen">&times;</button>
+		</header>
+		<form method="post" class="tr-request-form">
+			<input type="hidden" name="page" value="transferroom" />
+			<input type="hidden" name="action" value="transferroom-create-suggestion" />
+			<input type="hidden" name="request_id" id="trProposalRequestId" value="" />
+			<div class="tr-request-form__scroll">
+				<section class="tr-form-section">
+					<div class="tr-form-section__title"><b>1</b><span><strong>Spieler</strong><small>Nur verfügbare Spieler aus deinem Kader.</small></span></div>
+					<div class="tr-market-chips" style="margin:0 0 10px" aria-label="Kaderbereich">
+						{% for group in ['Profis','Reserve','U19'] %}{% set count = 0 %}{% for candidate in tr_suggestion_candidates if candidate.group == group %}{% set count = count + 1 %}{% endfor %}<button type="button" class="tr-chip tr-squad-filter" data-squad="{{ group }}">{{ group }} ({{ count }})</button>{% endfor %}
+					</div>
+					<label class="tr-field"><span>Spieler auswählen</span>
+						<select name="player_id" id="trProposalPlayerSelect" required>
+							<option value="">Bitte wählen</option>
+						{% for player in tr_suggestion_candidates %}
+							<option value="{{ player.id }}" data-squad="{{ player.group }}"{% if player.disabled %} disabled{% endif %}
+									data-position="{{ player.position }}"
+									data-secondary="{{ player.secondary }}"
+									data-strength="{{ player.strength }}"
+									data-age="{{ player.age }}">{{ player.name }} · {{ player.position }} · Stärke {{ player.strength|strength }} · {{ player.age }} Jahre · {{ format_market_value(player.marketvalue, env.getConfig('game_currency', '€')) }}</option>
+						{% endfor %}
+						</select>
+					</label>
+					<div class="tr-proposal-hint" id="trProposalHint" hidden></div>
+				</section>
+				<section class="tr-form-section tr-form-section--details">
+					<div class="tr-form-section__title"><b>2</b><span><strong>Transfer und Ablöse</strong><small>Diese Daten werden unverändert ins offizielle Angebot übernommen.</small></span></div>
+					<div class="tr-field-grid">
+						<label class="tr-field"><span>Transferart</span><select name="transfer_type" id="trProposalType" required><option value="buy">Kauf</option><option value="loan">Leihe</option><option value="loan_with_option">Leihe mit Kaufoption</option><option value="loan_or_buy">Kauf oder Leihe</option></select></label>
+						<label class="tr-field"><span>Ablösesumme</span><input type="text" name="offer_amount" inputmode="numeric" data-number-format value="0" /></label>
+						<label class="tr-field"><span>Raten (Saisons)</span><input type="number" name="installment_seasons" min="1" max="5" value="1" /></label>
+						<label class="tr-field"><span>Weiterverkaufsbeteiligung %</span><input type="number" name="resale_bonus_pct" min="0" max="100" value="0" /></label>
+						<label class="tr-field"><span>Leistungsbonus</span><input type="text" name="performance_bonus_amount" inputmode="numeric" data-number-format value="0" /></label>
+						<label class="tr-field"><span>Bonus nach Einsätzen</span><input type="number" name="performance_target" min="0" value="0" /><input type="hidden" name="performance_metric" value="matches" /></label>
+					</div>
+				</section>
+				<section class="tr-form-section tr-form-section--details">
+					<div class="tr-form-section__title"><b>3</b><span><strong>Spielervertrag</strong><small>Laufzeit, Gehalt und Boni des Käufers.</small></span></div>
+					<div class="tr-field-grid">
+						<label class="tr-field"><span>Vertrag (Saisons)</span><input type="number" name="contract_matches" min="1" max="6" value="3" required /></label>
+						<label class="tr-field"><span>Gehalt</span><input type="text" name="contract_salary" inputmode="numeric" data-number-format value="1000" required /></label>
+						<label class="tr-field"><span>Torbonus</span><input type="text" name="contract_goal_bonus" inputmode="numeric" data-number-format value="0" /></label>
+						<label class="tr-field"><span>Einsatzbonus</span><input type="text" name="contract_appearance_bonus" inputmode="numeric" data-number-format value="0" /></label>
+						<label class="tr-field"><span>Vorlagenbonus</span><input type="text" name="contract_assist_bonus" inputmode="numeric" data-number-format value="0" /></label>
+						<label class="tr-field"><span>Zu-Null-Bonus</span><input type="text" name="contract_clean_sheet_bonus" inputmode="numeric" data-number-format value="0" /></label>
+						<label class="tr-field"><span>Titelbonus</span><input type="text" name="contract_title_bonus" inputmode="numeric" data-number-format value="0" /></label>
+						<label class="tr-field"><span>Ausstiegsklausel</span><input type="text" name="contract_release_clause" inputmode="numeric" data-number-format value="0" /></label>
+					</div>
+				</section>
+				<section class="tr-form-section tr-form-section--details">
+					<div class="tr-form-section__title"><b>4</b><span><strong>Leihklauseln</strong><small>Nur bei Leihe relevant.</small></span></div>
+					<div class="tr-field-grid">
+						<label class="tr-field"><span>Leihdauer</span><input type="number" name="loan_seasons" min="1" max="2" value="1" /></label>
+						<label class="tr-field"><span>Leihgebühr</span><input type="text" name="loan_fee" inputmode="numeric" data-number-format value="0" /></label>
+						<label class="tr-field"><span>Gehaltsanteil Leihverein %</span><input type="number" name="loan_salary_share_pct" min="0" max="100" value="100" /></label>
+						<label class="tr-field"><span>Mindesteinsätze %</span><input type="number" name="loan_min_play_pct" min="0" max="100" value="0" /></label>
+						<label class="tr-field"><span>Kaufoption</span><input type="text" name="loan_buy_option_price" inputmode="numeric" data-number-format value="0" /></label>
+						<label class="tr-field"><span>Kaufoptions-Raten</span><input type="number" name="loan_buy_option_installment_seasons" min="1" max="5" value="1" /></label>
+					</div>
+				</section>
+				<label class="tr-field"><span>Nachricht</span><textarea name="comment" maxlength="500">TransferRoom-Vorschlag</textarea></label>
+			</div>
+			<footer class="tr-dialog__actions"><button type="button" class="tr-secondary-action tr-close-proposal">Abbrechen</button><button type="submit" class="tr-primary-action" id="trProposalSubmit">Verbindlich vorschlagen</button></footer>
+		</form>
+	</div>
+</div>
+<script>
+(function () {
+	var root = document.querySelector('.tr-shell');
+	if (!root) {
+		return;
+	}
+	var tabs = root.querySelectorAll('[data-tr-tab]');
+	var panels = root.querySelectorAll('[data-tr-panel]');
+	var navs = root.querySelectorAll('[data-tr-nav]');
+	var dialog = document.getElementById('trCreateDialog');
+	var openButtons = document.querySelectorAll('.tr-open-create');
+	var closeButtons = document.querySelectorAll('.tr-close-create');
+	var proposalDialog = document.getElementById('trProposalDialog');
+	var proposalButtons = document.querySelectorAll('.tr-open-proposal');
+	var proposalCloseButtons = document.querySelectorAll('.tr-close-proposal');
+	var proposalPlayerSelect = document.getElementById('trProposalPlayerSelect');
+	var proposalHint = document.getElementById('trProposalHint');
+	var proposalSubmit = document.getElementById('trProposalSubmit');
+	var squadFilters = document.querySelectorAll('.tr-squad-filter');
+	if (dialog && dialog.parentNode !== document.body) {
+		document.body.appendChild(dialog);
+	}
+	if (proposalDialog && proposalDialog.parentNode !== document.body) {
+		document.body.appendChild(proposalDialog);
+	}
+
+	function each(list, fn) {
+		Array.prototype.forEach.call(list, fn);
+	}
+
+	function show(name) {
+		each(tabs, function (tab) {
+			tab.classList.toggle('is-active', tab.getAttribute('data-tr-tab') === name);
+		});
+		if (root) {
+			root.classList.toggle('tr-shell--market', name === 'market');
+		}
+		each(panels, function (panel) {
+			panel.classList.toggle('is-active', panel.getAttribute('data-tr-panel') === name);
+		});
+		each(navs, function (nav) {
+			nav.classList.toggle('is-sub-active', nav.getAttribute('data-tr-nav') === name);
+		});
+	}
+
+	each(tabs, function (tab) {
+		tab.addEventListener('click', function () {
+			show(tab.getAttribute('data-tr-tab'));
+		});
+	});
+	each(squadFilters, function (button) {
+		button.addEventListener('click', function () {
+			each(squadFilters, function (b) { b.classList.toggle('is-active', b === button); });
+			if (!proposalPlayerSelect) return;
+			var group = button.getAttribute('data-squad');
+			var first = null;
+			each(proposalPlayerSelect.options, function (option) {
+				if (!option.value) return;
+				var belongs = option.getAttribute('data-squad') === group;
+				option.hidden = !belongs;
+				if (!first && !option.disabled && belongs) first = option;
+			});
+			proposalPlayerSelect.value = first ? first.value : '';
+			proposalPlayerSelect.dispatchEvent(new Event('change'));
+			if (!first && proposalHint) { proposalHint.hidden = false; proposalHint.textContent = group === 'U19' ? 'U19-Spieler werden über den Jugendtransfer-Workflow angeboten; die technische Zusammenführung folgt separat.' : 'In diesem Kaderbereich ist aktuell kein verfügbarer Spieler vorhanden.'; }
+		});
+	});
+	each(navs, function (nav) {
+		nav.addEventListener('click', function (event) {
+			event.preventDefault();
+			show(nav.getAttribute('data-tr-nav'));
+		});
+	});
+	each(document.querySelectorAll('.tr-toggle-details'), function (button) {
+		button.addEventListener('click', function () {
+			var id = button.getAttribute('data-tr-details') || '';
+			var target = id ? document.getElementById(id) : null;
+			if (!target) return;
+			var isHidden = target.hidden;
+			target.hidden = !isHidden;
+			target.classList.toggle('is-open', isHidden);
+			button.classList.toggle('is-active', isHidden);
+			button.textContent = isHidden ? 'Schließen' : 'Details';
+		});
+	});
+
+	function openDialog() {
+		if (!dialog) {
+			return;
+		}
+		dialog.hidden = false;
+		dialog.classList.add('is-open');
+		document.body.classList.add('tr-dialog-open');
+		var firstChoice = dialog.querySelector('input[name="position"]');
+		if (firstChoice) {
+			firstChoice.focus();
+		}
+	}
+
+	function closeDialog() {
+		if (!dialog) {
+			return;
+		}
+		dialog.classList.remove('is-open');
+		dialog.hidden = true;
+		document.body.classList.remove('tr-dialog-open');
+	}
+
+	each(openButtons, function (button) {
+		button.addEventListener('click', openDialog);
+	});
+	each(closeButtons, function (button) {
+		button.addEventListener('click', closeDialog);
+	});
+	each(proposalButtons, function (button) {
+		button.addEventListener('click', function () {
+			if (!proposalDialog) return;
+			document.getElementById('trProposalRequestId').value = button.getAttribute('data-request-id') || '';
+			document.getElementById('trProposalType').value = button.getAttribute('data-transfer-type') || 'buy';
+			filterProposalPlayers(button);
+			if (squadFilters.length) squadFilters[0].click();
+			proposalDialog.hidden = false;
+			proposalDialog.classList.add('is-open');
+			document.body.classList.add('tr-dialog-open');
+		});
+	});
+	each(proposalCloseButtons, function (button) {
+		button.addEventListener('click', function () {
+			proposalDialog.classList.remove('is-open');
+			proposalDialog.hidden = true;
+			document.body.classList.remove('tr-dialog-open');
+		});
+	});
+	document.addEventListener('keydown', function (event) {
+		if (event.key === 'Escape' && dialog && !dialog.hidden) {
+			closeDialog();
+		}
+		if (event.key === 'Escape' && proposalDialog && !proposalDialog.hidden) {
+			proposalDialog.classList.remove('is-open');
+			proposalDialog.hidden = true;
+			document.body.classList.remove('tr-dialog-open');
+		}
+	});
+
+	function filterProposalPlayers(button) {
+		if (!proposalPlayerSelect) return;
+		var visible = 0;
+		each(proposalPlayerSelect.options, function (option, index) {
+			if (index === 0) {
+				option.hidden = false;
+				option.disabled = false;
+				return;
+			}
+			option.hidden = false;
+			if (!option.disabled) visible++;
+		});
+		proposalPlayerSelect.value = '';
+		if (proposalHint) {
+			proposalHint.hidden = false;
+			proposalHint.textContent = visible > 0 ? 'Stärke, Alter und Budget sind Empfehlungen. Du kannst bewusst auch einen abweichenden Spieler vorschlagen.' : 'Aktuell ist kein abgebbarer Spieler vorhanden.';
+		}
+		if (proposalSubmit) {
+			proposalSubmit.disabled = visible < 1;
+			proposalSubmit.classList.toggle('is-disabled', visible < 1);
+		}
+	}
+	show(root.getAttribute('data-tr-initial-tab') || 'active');
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="referee-season-ratings_navlabel">Referee season ratings</message>
+	<message id="referee-career_navlabel">Referee career &amp; overrides</message>
+	<message id="referee_season_ratings_intro">Per-referee results for completed league seasons (ratings, VAR, actions).</message>
+	<message id="referee_season_ratings_filter_season">Season</message>
+	<message id="referee_season_ratings_all">All</message>
+	<message id="referee_season_ratings_th_referee">Referee</message>
+	<message id="referee_season_ratings_th_season">Season</message>
+	<message id="referee_season_ratings_th_matches">Matches</message>
+	<message id="referee_season_ratings_th_avg">Avg. rating</message>
+	<message id="referee_season_ratings_th_wrong">Wrong calls</message>
+	<message id="referee_season_ratings_th_var">VAR (wrong/total)</message>
+	<message id="referee_season_ratings_th_action">Action</message>
+	<message id="referee_season_ratings_th_levels">Tier before → after</message>
+	<message id="referee_career_intro">Career tier, suspension, and optional re-run of season evaluation.</message>
+	<message id="referee_career_pick">Referee</message>
+	<message id="referee_career_btn_load">Show</message>
+	<message id="referee_career_current">Current</message>
+	<message id="referee_career_level_label">Set career tier</message>
+	<message id="referee_career_suspend_days">Suspension (days from now)</message>
+	<message id="referee_career_btn_level">Save tier</message>
+	<message id="referee_career_btn_suspend">Apply suspension</message>
+	<message id="referee_career_btn_clear_susp">Clear suspension</message>
+	<message id="referee_career_reprocess_title">Re-process season</message>
+	<message id="referee_career_reprocess_help">Use with care: removes evaluation for that season and re-runs promotion/demotion &amp; AI (season counters are restored first).</message>
+	<message id="referee_career_btn_reprocess">Re-process</message>
+	<message id="referee_career_history">Latest season evaluations</message>
+	<message id="referee_career_ok">Saved.</message>
+	<message id="referee_career_err_demo">No changes allowed in demo mode.</message>
+	<message id="referee-bulk-import_navlabel">Referee bulk import</message>
+	<message id="referee_bulk_intro">Import referees via copy/paste block format. League mapping to pool (referee_liga) is created automatically.</message>
+	<message id="referee_bulk_label_league">League</message>
+	<message id="referee_bulk_label_nation_default">Default nationality</message>
+	<message id="referee_bulk_label_update_existing">Update existing referees with same name</message>
+	<message id="referee_bulk_label_payload">Input text</message>
+	<message id="referee_bulk_submit">Start import</message>
+	<message id="referee_bulk_result">Import finished: New %d, updated %d, skipped %d.</message>
+	<message id="referee_bulk_error">Import error: %s</message>
+	<message id="referee_seed_title">Referee data pack 2026/27</message>
+	<message id="referee_seed_intro">Synchronizes 266 referees across 14 domestic league pools. Repeated runs preserve career progression, appointment counters and the current domestic league of previously seeded referees.</message>
+	<message id="referee_seed_submit">Synchronize data pack</message>
+	<message id="referee_seed_result">Data pack synchronized: New %d, adopted %d, already present %d, skipped for missing league %d.</message>
+	<message id="referee_seed_missing">League pools not installed yet: %s</message>
+</messages>

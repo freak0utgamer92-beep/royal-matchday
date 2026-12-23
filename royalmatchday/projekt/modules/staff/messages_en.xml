@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="mitarbeiter_navlabel">Staff</message>
+
+	<message id="mitarbeiter_title">Staff</message>
+	<message id="mitarbeiter_tab_menustab">My Staff</message>
+	<message id="mitarbeiter_tab_market">Market</message>
+
+	<message id="mitarbeiter_tab_nostaff">No active staff</message>
+
+	<message id="mitarbeiter_position">Position</message>
+	<message id="mitarbeiter_position_youth_director">Youth director</message>
+	<message id="mitarbeiter_position_fan_officer">Fan liaison officer</message>
+	<message id="mitarbeiter_position_stadium_announcer">Stadium announcer</message>
+	<message id="mitarbeiter_position_fanshop_manager">Fan shop manager</message>
+	<message id="mitarbeiter_name">Name</message>
+	<message id="mitarbeiter_strength">Strength</message>
+	<message id="mitarbeiter_nationality">Nationality</message>
+	<message id="mitarbeiter_staff_effects">Effects</message>
+	<message id="mitarbeiter_salary_week">Salary/Week</message>
+	<message id="mitarbeiter_salary_season">Salary/Season</message>
+	<message id="mitarbeiter_contract_remaining">Contract remaining (seasons)</message>
+
+	<message id="mitarbeiter_hire">Hire</message>
+	<message id="mitarbeiter_fire">Dismiss</message>
+
+	<message id="mitarbeiter_market_empty">No staff available in the market.</message>
+	<message id="mitarbeiter_market_not_hireable">Not hireable</message>
+	<message id="mitarbeiter_market_blocked_position_occupied">Position already occupied in your current staff.</message>
+	<message id="mitarbeiter_market_blocked_cooldown">Hiring locked: %d hours remaining.</message>
+
+	<message id="mitarbeiter_success_hired">Staff has been hired.</message>
+	<message id="mitarbeiter_success_fired">Staff has been dismissed.</message>
+	<message id="mitarbeiter_error_slot_not_free">This position is already occupied.</message>
+
+	<message id="mitarbeiter_error_hire_cooldown">You can hire a new staff member again in %d hours.</message>
+	<message id="mitarbeiter_error_confirm_required">Please confirm the dismissal again.</message>
+
+	<message id="mitarbeiter_fire_modal_penalty_intro">For this dismissal, you must pay the full salary until contract end immediately.</message>
+	<message id="mitarbeiter_fire_modal_no_penalty">No compensation is due. (But the 24h hiring lock still applies.)</message>
+	<message id="mitarbeiter_fire_modal_cooldown_hint">After dismissal, there is a 24 hour waiting period before you can hire again.</message>
+	<message id="mitarbeiter_fire_modal_confirm">Confirm dismissal</message>
+	<message id="mitarbeiter_fire_modal_once_per_season_hint">Note: You may dismiss a staff member only once per position per season.</message>
+	<message id="mitarbeiter_fire_modal_already_used">Dismissal for this position has already been used in this season.</message>
+	<message id="mitarbeiter_fire_modal_confirm_disabled">Dismissal not possible</message>
+	<message id="mitarbeiter_error_dismiss_limit_per_season">Only one dismissal per position is allowed per season.</message>
+
+	<message id="mitarbeiter_info_hire_cooldown">Hiring locked: %d hours remaining.</message>
+	<message id="button_all">All</message>
+	<message id="button_filter">Filter</message>
+</messages>

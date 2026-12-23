@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="clubs" version="1.0.0" />
+		<dependency module="matches" version="1.0.0" />
+		<dependency module="office" version="1.0.0" />
+	</dependencies>
+
+	<admin>
+		<adminpage id="fanforum-admin" permissionrole="r_admin" navcategory="website" filename="fanforum-admin" />
+		<adminpage id="community-forum-admin" permissionrole="r_admin" navcategory="community" filename="community-forum-admin" />
+	</admin>
+
+	<settings>
+		<setting id="fanforum_enabled" category="game" type="boolean" default="1" />
+		<setting id="fanforum_debug" category="game" type="boolean" default="0" />
+		<setting id="fanforum_after_match_enabled" category="game" type="boolean" default="1" />
+		<setting id="fanforum_include_friendlies" category="game" type="boolean" default="1" />
+		<setting id="fanforum_event_engine_enabled" category="game" type="boolean" default="1" />
+		<setting id="fanforum_max_threads_per_match" category="game" type="number" default="8" />
+		<setting id="fanforum_title_cooldown_days" category="game" type="number" default="365" />
+		<setting id="fanforum_weekly_enabled" category="game" type="boolean" default="0" />
+		<setting id="fanforum_max_threads_per_week" category="game" type="number" default="2" />
+		<setting id="fanforum_ambient_enabled" category="game" type="boolean" default="1" />
+		<setting id="fanforum_ambient_chance_pct" category="game" type="number" default="15" />
+		<setting id="fanforum_ambient_max_per_week" category="game" type="number" default="2" />
+		<setting id="fanforum_evolve_enabled" category="game" type="boolean" default="1" />
+		<setting id="fanforum_evolve_min_delay_minutes" category="game" type="number" default="30" />
+		<setting id="fanforum_evolve_bucket_minutes" category="game" type="number" default="60" />
+		<setting id="fanforum_evolve_lookback_days" category="game" type="number" default="21" />
+		<setting id="fanforum_evolve_max_posts_per_tick" category="game" type="number" default="4" />
+		<setting id="fanforum_evolve_max_per_thread_per_week" category="game" type="number" default="14" />
+		<setting id="fanforum_night_brake_enabled" category="game" type="boolean" default="1" />
+		<setting id="fanforum_night_start_hour" category="game" type="number" default="2" />
+		<setting id="fanforum_night_end_hour" category="game" type="number" default="6" />
+		<setting id="fanforum_night_activity_pct" category="game" type="number" default="35" />
+		<setting id="fanforum_posts_min" category="game" type="number" default="5" />
+		<setting id="fanforum_posts_max" category="game" type="number" default="12" />
+		<setting id="fanforum_fanpop_delta_max" category="game" type="number" default="2" />
+		<setting id="fanforum_toxicity_level" category="game" type="text" default="low" />
+		<setting id="fanforum_country_style_json" category="game" type="text" default="" />
+		<setting id="fanforum_trend_negative_threshold" category="game" type="number" default="4" />
+
+		<setting id="fanforum_gpt_enabled" category="game" type="boolean" default="0" />
+		<setting id="fanforum_gpt_api_key" category="game" type="text" default="" />
+		<setting id="fanforum_gpt_model" category="game" type="text" default="gpt-4o-mini" />
+		<setting id="fanforum_gpt_temperature" category="game" type="number" default="0.9" />
+
+		<setting id="fanforum_tone" category="game" type="text" default="realistisch" />
+		<setting id="fanforum_emotion" category="game" type="text" default="gemischt" />
+	</settings>
+
+	<pages>
+		<page
+			id="fanforum"
+			model="FanForumModel"
+			template="fanforum"
+			navitem="true"
+			navweight="14"
+			parentItem="office"
+			role="user" />
+	</pages>
+
+	<plugins>
+		<eventlistener event="MatchCompletedEvent" class="FanForumPlugin" method="onMatchCompleted" />
+	</plugins>
+
+</module>

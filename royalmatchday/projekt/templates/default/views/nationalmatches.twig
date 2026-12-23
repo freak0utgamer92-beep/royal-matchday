@@ -1,0 +1,37 @@
+{% extends "base.twig" %}
+{% block page_title %}{{ national_mc_team.team_name|default(i18n.getMessage("nationalmatches_title")) }} - Matchcenter{% endblock %}
+{% block page_content %}
+{% set ctx = env.getConfig('context_root') %}{% set team = national_mc_team %}{% set dash = national_mc_dashboard %}{% set rank = national_mc_ranking %}{% set filters = national_mc_filters %}
+<div class="ntmc">
+	<nav class="ntmc-breadcrumb"><i class="icon-globe"></i> {{ i18n.getMessage('nationalteam_navlabel') }} <i class="icon-angle-right"></i> {{ i18n.getMessage('nationalmatches_navlabel') }}</nav>
+	<header class="ntmc-hero" style="--nt-primary:{{ team.team_color_primary|default('#d4af37')|e('html_attr') }};--nt-secondary:{{ team.team_color_secondary|default('#c9152a')|e('html_attr') }}">
+		<div class="ntmc-hero__crest">{% if team.team_logo|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ team.team_logo|e('html_attr') }}" alt="">{% else %}<i class="icon-globe"></i>{% endif %}</div>
+		<div class="ntmc-hero__copy"><strong>{{ team.team_name|default('Nationalteam')|e }}</strong><h1>{{ national_mc_is_u19 ? 'U19-Nationalmannschaft' : 'Nationalmannschaft' }}</h1><p>Alle Länderspiele, Ergebnisse und kommenden Aufgaben auf einen Blick.</p></div>
+		<div class="ntmc-hero__motto">Ein Team.<br>Ein Land.<br>Eine Leidenschaft.</div>
+	</header>
+	<section class="ntmc-kpis" aria-label="Nationalteam-Kennzahlen">
+		<div class="ntmc-kpi"><i class="icon-globe"></i><span>Weltrangliste</span><strong>{% if rank.rank %}{{ rank.rank }}. Platz{% else %}-{% endif %}</strong>{% if rank.delta %}<small class="is-{{ rank.delta > 0 ? 'up' : 'down' }}">{{ rank.delta > 0 ? '+' : '' }}{{ rank.delta }}</small>{% endif %}</div>
+		<div class="ntmc-kpi"><i class="icon-shield"></i><span>Teamstärke</span><strong>{{ dash.avg_strength|default(team.team_strength)|default('-')|strength }}</strong></div>
+		<div class="ntmc-kpi"><i class="icon-group"></i><span>Kader</span><strong>{{ dash.total|default(0) }} / {{ dash.max|default(26) }}</strong></div>
+		<div class="ntmc-kpi"><i class="icon-calendar"></i><span>Ø Alter</span><strong>{% if dash.avg_age|default(0) %}{{ dash.avg_age|number_format(1, ',', '.') }} Jahre{% else %}-{% endif %}</strong></div>
+		<div class="ntmc-kpi ntmc-kpi--meter"><i class="icon-group"></i><span>Teamchemie</span><strong>{{ dash.chemistry|default(0) }}%</strong><em><b style="width:{{ dash.chemistry|default(0) }}%"></b></em></div>
+		<div class="ntmc-kpi ntmc-kpi--meter"><i class="icon-thumbs-up"></i><span>Trainervertrauen</span><strong>{{ dash.trust|default(0) }}%</strong><em><b style="width:{{ dash.trust|default(0) }}%"></b></em></div>
+	</section>
+	<section class="ntmc-games">
+		<header class="ntmc-section-title"><i class="icon-calendar"></i><h2>Spiele</h2></header>
+		<div class="ntmc-toolbar">
+			<div class="ntmc-tabs">{% set tabs = {'all':'Alle Spiele','world-cup':'WM','euro':'EM','nations':'Nations League','qualification':'Qualifikation','friendly':'Freundschaft'} %}{% for key,label in tabs %}<a class="{% if filters.competition == key %}is-active{% endif %}" href="{{ env.getInternalUrl(env.getPageId(), 'competition=' ~ key ~ '&season=' ~ filters.season ~ '&venue=' ~ filters.venue) }}">{{ label }}</a>{% endfor %}</div>
+			<form method="get" class="ntmc-selects"><input type="hidden" name="page" value="{{ env.getPageId() }}"><input type="hidden" name="competition" value="{{ filters.competition }}"><label><span>Saison</span><select name="season" onchange="this.form.submit()"><option value="0">Alle Saisons</option>{% for id,label in filters.seasons %}<option value="{{ id }}"{% if filters.season == id %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label><label><span>Spielort</span><select name="venue" onchange="this.form.submit()"><option value="all"{% if filters.venue == 'all' %} selected{% endif %}>Alle Spielorte</option><option value="home"{% if filters.venue == 'home' %} selected{% endif %}>Heim</option><option value="away"{% if filters.venue == 'away' %} selected{% endif %}>Auswärts</option><option value="neutral"{% if filters.venue == 'neutral' %} selected{% endif %}>Neutral</option></select></label></form>
+		</div>
+		<div class="ntmc-list">
+		{% for match in national_mc_matches %}
+			<article class="ntmc-match ntmc-match--{{ match.competition_key }} {% if match.simulated != 1 %}is-upcoming{% endif %}">
+				<div class="ntmc-match__meta"><div><b>{{ match.competition_label|e }}</b>{% if match.cup_round|default('')|length %}<span>{{ match.cup_round|e }}</span>{% endif %}</div><time>{{ env.getFormattedDatetime(match.date, i18n) }}</time>{% if match.stadium|default('')|length %}<small><i class="icon-map-marker"></i>{{ match.stadium|e }}</small>{% endif %}</div>
+				<div class="ntmc-match__teams"><div class="ntmc-side">{% if match.home_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ match.home_team_picture|e('html_attr') }}" alt="">{% else %}<i class="icon-flag"></i>{% endif %}<strong>{{ match.home_team|e }}</strong></div><div class="ntmc-score"><strong>{% if match.simulated == 1 %}{{ match.home_goals }} : {{ match.guest_goals }}{% else %}VS{% endif %}</strong></div><div class="ntmc-side ntmc-side--away"><strong>{{ match.guest_team|e }}</strong>{% if match.guest_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ match.guest_team_picture|e('html_attr') }}" alt="">{% else %}<i class="icon-flag"></i>{% endif %}</div></div>
+				<div class="ntmc-match__state">{% if match.simulated == 1 %}<span class="ntmc-result ntmc-result--{{ match.result_status }}"><i class="{% if match.result_status == 'win' %}icon-trophy{% elseif match.result_status == 'loss' %}icon-remove-sign{% else %}icon-minus-sign{% endif %}"></i>{% if match.result_status == 'win' %}Sieg{% elseif match.result_status == 'loss' %}Niederlage{% else %}Unentschieden{% endif %}</span><a href="{{ env.getInternalUrl('match', 'id=' ~ match.id) }}">Spielbericht</a>{% else %}<span class="ntmc-lineup {% if match.formation_missing %}is-open{% endif %}"><i class="{{ match.formation_missing ? 'icon-warning-sign' : 'icon-ok-sign' }}"></i>{{ match.formation_missing ? 'Aufstellung noch nicht abgegeben' : 'Aufstellung abgegeben' }}</span><a class="ntmc-action" href="{{ env.getInternalUrl(match.formation_page, match.formation_query) }}">Aufstellung</a>{% endif %}<i class="icon-angle-right"></i></div>
+			</article>
+		{% else %}<div class="ntmc-empty"><i class="icon-circle"></i><strong>Keine Spiele gefunden</strong><p>Für die ausgewählten Filter wurden keine Spiele gefunden.<br>Sobald neue Länderspiele angesetzt werden, erscheinen sie automatisch hier.</p></div>{% endfor %}
+		</div>
+	</section>
+</div>
+{% endblock %}

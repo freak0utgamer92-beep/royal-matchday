@@ -1,0 +1,33 @@
+{% extends "admin.twig" %}
+
+{% block content %}
+<h1>Sanktionen Übersicht</h1>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Manager</th>
+            <th>Strafe</th>
+            <th>Grund</th>
+            <th>Datum</th>
+            <th>Aktion</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for sanction in sanctions %}
+        <tr>
+            <td>{{ sanction.user_name }}</td>
+            <td>{{ sanction.type }}: {{ sanction.amount }}</td>
+            <td>{{ sanction.reason }}</td>
+            <td>{{ sanction.date }}</td>
+            <td>
+                {% if not sanction.reversed %}
+                <a href="?site=sanctions&action=reverse&id={{ sanction.id }}" class="btn btn-danger">Zurücknehmen</a>
+                {% else %}
+                Zurückgenommen
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

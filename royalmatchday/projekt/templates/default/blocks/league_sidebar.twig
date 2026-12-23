@@ -1,0 +1,87 @@
+{% set ctx = env.getConfig("context_root") %}
+{% set side = central.sidebar|default({}) %}
+{% set glance = side.glance|default({}) %}
+{% set topMatch = side.top_match|default({}) %}
+
+<aside class="lch-sidebar">
+	<section class="lch-side-card">
+		<h4 class="lch-side-head">Liga auf einen Blick</h4>
+		<div class="lch-side-body">
+			{% set rows = [
+				{'icon':'🏆','label':'Tabellenführer','item':glance.leader|default({})},
+				{'icon':'⚽','label':'Top-Torschütze','item':glance.top_scorer|default({})},
+				{'icon':'🥅','label':'Beste Offensive','item':glance.best_offense|default({})},
+				{'icon':'🛡','label':'Beste Defensive','item':glance.best_defense|default({})},
+				{'icon':'👥','label':'Zuschauer gesamt','item':glance.attendance|default({})},
+				{'icon':'🔥','label':'Formstärkstes Team','item':glance.form_strong|default({})},
+				{'icon':'📉','label':'Schwächstes Team','item':glance.form_weak|default({})}
+			] %}
+			{% for row in rows %}
+			{% set item = row.item|default({}) %}
+			<div class="lch-side-row">
+				<span class="lch-side-icon">{{ row.icon }}</span>
+				<div class="lch-side-text">
+					<b>{{ row.label }}</b>
+					<span>
+						{% if item.logo|default('')|length > 0 %}
+							{% if item.type|default('team') == 'player' %}
+							<img class="lch-side-mini lch-side-mini--player" src="{{ ctx }}/uploads/player/{{ item.logo|e('html_attr') }}" alt="">
+							{% else %}
+							<img class="lch-side-mini" src="{{ ctx }}/uploads/club/{{ item.logo|e('html_attr') }}" alt="">
+							{% endif %}
+						{% endif %}
+						{{ item.name|default('—')|e }}
+					</span>
+				</div>
+				<strong>{{ item.value|default('')|e }}</strong>
+			</div>
+			{% endfor %}
+		</div>
+	</section>
+
+	<section class="lch-side-card">
+		<h4 class="lch-side-head">Nächstes Topspiel</h4>
+		<div class="lch-side-body">
+			{% if topMatch.id|default(0) > 0 %}
+			<div class="lch-topmatch">
+				<div class="lch-topmatch__teams">
+					<div>
+						{% if topMatch.home_logo|default('')|length > 0 %}<img src="{{ ctx }}/uploads/club/{{ topMatch.home_logo|e('html_attr') }}" alt="">{% endif %}
+						<span>{{ topMatch.home_name|e }}</span>
+					</div>
+					<b>VS</b>
+					<div>
+						{% if topMatch.guest_logo|default('')|length > 0 %}<img src="{{ ctx }}/uploads/club/{{ topMatch.guest_logo|e('html_attr') }}" alt="">{% endif %}
+						<span>{{ topMatch.guest_name|e }}</span>
+					</div>
+				</div>
+				<p class="lch-topmatch__meta">🕒 {{ env.getFormattedDatetime(topMatch.date, i18n) }}</p>
+				{% if topMatch.stadium_name|default('')|length > 0 %}
+				<p class="lch-topmatch__meta">🏟 {{ topMatch.stadium_name|e }}</p>
+				{% endif %}
+				<a class="lch-side-button" href="{{ env.getInternalUrl('match', 'id=' ~ topMatch.id) }}">Zum Spiel</a>
+			</div>
+			{% else %}
+			<p class="lch-side-empty">Aktuell ist kein kommendes Ligaspiel angesetzt.</p>
+			{% endif %}
+		</div>
+	</section>
+
+	<section class="lch-side-card">
+		<h4 class="lch-side-head">Liga-Highlights</h4>
+		<div class="lch-side-body">
+			{% for h in side.highlights|default([]) %}
+			<div class="lch-highlight">
+				{% if h.logo|default('')|length > 0 %}<img src="{{ ctx }}/uploads/club/{{ h.logo|e('html_attr') }}" alt="">{% endif %}
+				<div>
+					<b>{{ h.label|e }}</b>
+					<strong>{{ h.title|default('—')|e }}</strong>
+					<span>{{ h.text|default('')|e }}</span>
+				</div>
+			</div>
+			{% else %}
+			<p class="lch-side-empty">Noch keine Highlights für diese Liga.</p>
+			{% endfor %}
+		</div>
+	</section>
+</aside>

@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="transfermarket" version="1.0.0"/>
+    </dependencies>
+    
+    <admin>
+        <adminpage id="transfer-negotiation-admin" permissionrole="r_admin" navcategory="league" filename="transfer-negotiation-admin" />
+        <adminpage
+            id="transfer_offer"
+            entity="transfer_offer"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="transfer_offer AS OfferTab" >
+
+                <overview add="false" delete="true" edit="false" >
+
+                    <column
+                        id="entity_transfer_offer_submitted_date"
+                        field="OfferTab.submitted_date"
+                        type="timestamp"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_transfer_offer_player_id"
+                        field="CONCAT(PlayerTab.vorname, ' ', IF(PlayerTab.kunstname IS NOT NULL, CONCAT('\'', PlayerTab.kunstname, '\' '), ''), PlayerTab.nachname)"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_transfer_offer_receiver_club_id"
+                        field="ClubTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_transfer_offer_sender_club_id"
+                        field="SenderClubTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_transfer_offer_offer_amount"
+                        field="OfferTab.offer_amount"
+                        type="number"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_transfer_offer_offer_player1"
+                        field="CONCAT(ExPlayer1Tab.vorname, ' ', ExPlayer1Tab.nachname)"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_transfer_offer_offer_player2"
+                        field="CONCAT(ExPlayer2Tab.vorname, ' ', ExPlayer2Tab.nachname)"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_transfer_offer_rejected_date"
+                        field="OfferTab.rejected_date"
+                        type="timestamp"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_transfer_offer_admin_approval_pending"
+                        field="OfferTab.admin_approval_pending"
+                        type="boolean"
+                        sort="true" 
+                        filter="true"
+                        converter="TransferOfferApprovalLinkConverter" />
+
+                    <join type="INNER" jointable="spieler AS PlayerTab" joincondition="OfferTab.player_id = PlayerTab.id" />
+                	<join type="INNER" jointable="verein AS ClubTab" joincondition="OfferTab.receiver_club_id = ClubTab.id" />
+                	<join type="INNER" jointable="verein AS SenderClubTab" 
+                	    joincondition="OfferTab.sender_club_id = SenderClubTab.id" />
+                	<join type="LEFT" jointable="spieler AS ExPlayer1Tab" joincondition="OfferTab.offer_player1 = ExPlayer1Tab.id" />
+                	<join type="LEFT" jointable="spieler AS ExPlayer2Tab" joincondition="OfferTab.offer_player2 = ExPlayer2Tab.id" />
+                </overview>
+
+                <editform>
+                    <field id="submitted_date" type="timestamp" required="true" />
+                    <field id="player_id" type="foreign_key" entity="player" 
+					    jointable="spieler" labelcolumns="nachname, vorname" required="true" />
+					<field id="receiver_club_id" type="foreign_key" entity="club" 
+					    jointable="verein" labelcolumns="name" required="true" />
+					<field id="sender_club_id" type="foreign_key" entity="club" 
+					    jointable="verein" labelcolumns="name" required="true" />
+					<field id="sender_user_id" type="foreign_key" entity="users" 
+					    jointable="user" labelcolumns="nick" required="true" />
+					
+					<field id="offer_amount" type="number" required="true" />
+					<field id="offer_message" type="textarea" required="false" />
+					
+					<field id="offer_player1" type="foreign_key" entity="player" 
+					    jointable="spieler" labelcolumns="nachname, vorname" required="false" />
+					
+					<field id="offer_player2" type="foreign_key" entity="player" 
+					    jointable="spieler" labelcolumns="nachname, vorname" required="false" />
+					
+                </editform>
+            </entity>
+        </adminpage>
+        
+    </admin>
+    
+	<settings>
+	    <setting id="transferoffers_enabled" category="transfermarket" type="boolean" default="1" />
+	    <setting id="transferoffers_transfer_stop_days" category="transfermarket" type="number" default="30" />
+	    <setting id="transferoffers_adminapproval_required" category="transfermarket" type="boolean" default="0" />
+	    <setting id="transferoffers_contract_matches" category="transfermarket" type="number" default="2" />
+	    <setting id="transferoffers_club_acceptance_hours" category="transfermarket" type="number" default="72" />
+
+	    <!-- WoltLab Forum Bridge (requires WoltLab-side endpoint/plugin for thread create/edit) -->
+	    <setting id="woltlab_forum_base_url" category="transfermarket" type="text" default="https://forum.football-to-glory.de/forum" />
+	    <setting id="woltlab_forum_board_id" category="transfermarket" type="number" default="12" />
+	    <setting id="woltlab_forum_board_id_transfer" category="transfermarket" type="number" default="20" />
+	    <setting id="woltlab_forum_board_id_transfer_loan" category="transfermarket" type="number" default="21" />
+	    <setting id="woltlab_forum_board_id_transfer_free" category="transfermarket" type="number" default="0" />
+	    <setting id="woltlab_forum_api_endpoint" category="transfermarket" type="text" default="https://forum.football-to-glory.de/forum/websoccer-squadbridge.php" />
+	    <setting id="woltlab_forum_api_key" category="transfermarket" type="text" default="8f4d9c3b7a1e4e2db6c9a1f0d7e3b8a5c2f9e1d4a7b6c0e8f3d1a9b5c7e2f6a1" />
+	    <setting id="woltlab_forum_transfer_root_board_id" category="transfermarket" type="number" default="11" />
+	    <setting id="woltlab_forum_transfer_root_title" category="transfermarket" type="text" default="FTG-Transfermarkt" />
+	    <setting id="woltlab_forum_transfer_visible_board_ids" category="transfermarket" type="text" default="11,12,14,15,17,18,19,20,21" />
+	    <setting id="woltlab_forum_transfer_hidden_board_ids" category="transfermarket" type="text" default="" />
+	    <setting id="woltlab_forum_transfer_create_board_ids" category="transfermarket" type="text" default="12,14,15,17,18,19" />
+	    <setting id="woltlab_forum_transfer_reply_board_ids" category="transfermarket" type="text" default="12,14,15,17,18,19" />
+	</settings>
+	
+    <pages>
+        <page
+            id="transferoffers"
+            template="transferoffers"
+            model="TransferOffersModel"
+            role="user"
+            navitem="true"
+            navweight="2"
+            parentItem="transfermarket"
+            navitemOnlyForConfigEnabled="transferoffers_enabled" />
+
+        <page
+            id="squad-offer"
+            template="squad-offer"
+            model="SquadOfferModel"
+            role="user"
+            navitem="true"
+            navweight="3"
+            parentItem="transfermarket" />
+
+        <page
+            id="transferforum"
+            template="transferforum"
+            model="TransferForumModel"
+            role="user"
+            navitem="true"
+            navweight="4"
+            parentItem="transfermarket" />
+
+        <page
+            id="transfer-negotiation"
+            template="transfer-negotiation"
+            model="TransferNegotiationModel"
+            role="user"
+            navitem="false" />
+
+		<page
+			id="transfer-completed"
+			template="transfer-completed"
+			model="TransferCompletedModel"
+			role="user"
+			navitem="false">
+			<css file="transfer-completed.css?v=20260802" />
+		</page>
+    </pages> 
+  
+    <blocks>
+        
+        <block
+            id="directtransfer-sentoffers"
+            template="directtransfer-sentoffers"
+            model="TransferOffersSentModel"
+            includepages="none"
+            area="custom"
+            role="user" />
+
+        <block
+            id="directtransfer-offer"
+            template="directtransfer-offer"
+            model="DirectTransferOfferModel"
+            includepages="player"
+            area="content_top"
+            weight="0"
+            role="user" />
+        
+        <block
+            id="directtransfer-offer-form"
+            template="directtransfer-offer-form"
+            model="DirectTransferOfferModel"
+            includepages="none"
+            area="custom"
+            role="user" />
+        
+    </blocks>
+    
+	<actions>
+		<action id="publish-squad-offer" controller="PublishSquadOfferController" role="user" log="true">
+			<param id="overwrite" type="boolean" />
+			<param id="sort_positions" type="boolean" />
+			<param id="show_marketvalue" type="boolean" />
+			<param id="show_attributes" type="boolean" />
+			<param id="show_strength" type="boolean" />
+			<param id="show_age" type="boolean" />
+			<param id="show_contract" type="boolean" />
+			<param id="show_picture" type="boolean" />
+		</action>
+
+		<action id="transferforum-reply" controller="TransferForumReplyController" role="user" log="true">
+			<param id="thread_id" type="number" required="true" />
+			<param id="board_id" type="number" required="false" />
+			<param id="message" type="text" required="true" min="1" max="5000" />
+		</action>
+
+		<action id="transferforum-create-thread" controller="TransferForumCreateThreadController" role="user" log="true">
+			<param id="board_id" type="number" required="true" />
+			<param id="title" type="text" required="true" min="1" max="120" />
+			<param id="message" type="text" required="true" min="1" max="10000" />
+		</action>
+
+		<action id="transferforum-edit-post" controller="TransferForumEditPostController" role="user" log="true">
+			<param id="post_id" type="number" required="true" />
+			<param id="thread_id" type="number" required="true" />
+			<param id="board_id" type="number" required="false" />
+			<param id="message" type="text" required="true" min="1" max="5000" />
+		</action>
+
+		<action id="transferforum-delete-post" controller="TransferForumDeletePostController" role="user" log="true">
+			<param id="post_id" type="number" required="true" />
+			<param id="thread_id" type="number" required="true" />
+			<param id="board_id" type="number" required="false" />
+		</action>
+
+		<action id="directtransfer-offer" controller="DirectTransferOfferController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+			<param id="amount" type="number" required="false" min="0" max="1000000000" />
+			<param id="contract_matches" type="number" min="1" max="6" />
+			<param id="contract_salary" type="number" min="0" max="1000000000" />
+			<param id="contract_goal_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_appearance_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_assist_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_title_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_clean_sheet_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_release_clause" type="number" min="0" max="300000000" />
+			<param id="exchangeplayer1" type="number" />
+			<param id="exchangeplayer2" type="number" />
+			<param id="exchange_out_1" type="number" />
+			<param id="exchange_out_2" type="number" />
+			<param id="exchange_out_3" type="number" />
+			<param id="exchange_out_4" type="number" />
+			<param id="exchange_out_5" type="number" />
+			<param id="exchange_in_1" type="number" />
+			<param id="exchange_in_2" type="number" />
+			<param id="exchange_in_3" type="number" />
+			<param id="exchange_in_4" type="number" />
+			<param id="exchange_in_5" type="number" />
+			<param id="resale_bonus_pct" type="number" min="0" max="100" />
+			<param id="performance_metric" type="text" max="16" />
+			<param id="performance_target" type="number" min="0" max="1000000" />
+			<param id="performance_bonus_amount" type="number" min="0" max="1000000000" />
+			<param id="loan_enabled" type="boolean" />
+			<param id="loan_seasons" type="number" min="1" max="2" />
+			<param id="loan_fee" type="number" min="0" max="1000000000" />
+			<param id="loan_salary_share_pct" type="number" min="0" max="100" />
+			<param id="loan_min_play_pct" type="number" min="0" max="100" />
+			<param id="loan_buy_option_price" type="number" min="0" max="1000000000" />
+			<param id="loan_buy_option_installment_seasons" type="number" min="1" max="5" />
+			<param id="loan_buy_obligation" type="boolean" />
+			<param id="loan_buy_obligation_price" type="number" min="0" max="1000000000" />
+			<param id="loan_buy_obligation_installment_seasons" type="number" min="1" max="5" />
+			<param id="installment_seasons" type="number" min="1" max="5" />
+			<param id="comment" type="text" max="255" />
+		</action>
+		
+		<action id="directtransfer-accept" controller="DirectTransferAcceptController" role="user">
+			<param id="id" type="number" required="true" />
+			<param id="seller_confirm_release_clause" type="boolean" />
+		</action>
+
+		<action id="directtransfer-contract-offer" controller="DirectTransferContractOfferController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+			<param id="contract_matches" type="number" min="1" max="6" required="true" />
+			<param id="contract_salary" type="number" min="1" max="1000000000" required="true" />
+			<param id="contract_goal_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_appearance_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_assist_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_title_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_clean_sheet_bonus" type="number" min="0" max="1000000000" />
+			<param id="contract_release_clause" type="number" min="0" max="1000000000" />
+		</action>
+
+		<action id="directtransfer-complete" controller="DirectTransferCompleteController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+		</action>
+
+		<action id="directtransfer-counter" controller="DirectTransferCounterController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+			<param id="amount" type="number" min="0" max="1000000000" required="true" />
+			<param id="installment_seasons" type="number" min="1" max="5" />
+			<param id="resale_bonus_pct" type="number" min="0" max="100" />
+			<param id="performance_bonus_amount" type="number" min="0" max="1000000000" />
+		</action>
+
+		<action id="directtransfer-accept-counter" controller="DirectTransferAcceptCounterController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+		</action>
+		
+		<action id="directtransfer-cancel" controller="DirectTransferCancelController" role="user">
+			<param id="id" type="number" required="true" />
+		</action>
+		
+		<action id="directtransfer-reject" controller="DirectTransferRejectController" role="user">
+			<param id="id" type="number" required="true" />
+			<param id="comment" type="text" max="255" />
+			<param id="allow_alternative" type="boolean" />
+		</action>
+		
+	</actions>
+  
+</module>

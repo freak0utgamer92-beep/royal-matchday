@@ -1,0 +1,52 @@
+{
+  "schema": "blueprint-fm.architecture-manifest.v1",
+  "status": "not_published",
+  "note": "Keine Architekturbestätigung und keine generierten 2.5D-Assets. Entscheidungen nur manuell.",
+  "items": [
+    {
+      "object_id": "auto_stadium_osm_relation_7115752_0",
+      "name": "Parkhaus der Allianz-Arena",
+      "reference_file": "references/auto_stadium_osm_relation_7115752_0.jpg",
+      "sha256": "256c986589a076eaafab9f46367de4d48198d53605461f964b538c0e3bdcbd12",
+      "reference_status": "ready_for_visual_review",
+      "architecture_verified": false,
+      "asset_status": "not_generated",
+      "asset_file": null,
+      "admin_review_required": true,
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Parkhaus_der_Allianz-Arena_01.jpg",
+      "production_notes": "Foto ist nur Referenz; originalgetreues 2.5D-Asset separat erzeugen und prüfen."
+    },
+    {
+      "object_id": "auto_stadium_osm_way_937020587_0",
+      "name": "Allianz Arena Gästeparkhaus",
+      "reference_file": "references/auto_stadium_osm_way_937020587_0.jpg",
+      "sha256": "e6c90fd396c87e3b37e6dafe9b0e6afc9987ab0a8fd34965eefcddb4dd5db5b7",
+      "reference_status": "ready_for_visual_review",
+      "architecture_verified": false,
+      "asset_status": "not_generated",
+      "asset_file": null,
+      "admin_review_required": true,
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "source_url": "https://commons.wikimedia.org/wiki/File:G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_(M%C3%BCnchen)_01.jpg",
+      "production_notes": "Foto ist nur Referenz; originalgetreues 2.5D-Asset separat erzeugen und prüfen."
+    },
+    {
+      "object_id": "auto_stadium_osm_relation_18413487_0",
+      "name": "Allianz Arena.",
+      "reference_file": "references/auto_stadium_osm_relation_18413487_0_4e.jpg",
+      "sha256": "0ff4468896ec615e168449e4e2906ac36936a5176f23952c5224147f844dc6e0",
+      "reference_status": "ready_for_visual_review",
+      "architecture_verified": false,
+      "asset_status": "not_generated",
+      "asset_file": null,
+      "admin_review_required": true,
+      "license": "CC BY-SA 2.5",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Allianz_arena_daylight_Richard_Bartz.jpg",
+      "production_notes": "Foto ist nur Referenz; originalgetreues 2.5D-Asset separat erzeugen und prüfen."
+    }
+  ]
+}

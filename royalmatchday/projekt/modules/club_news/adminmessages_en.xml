@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<messages>
+    <message id="club-news-admin_navlabel">Club news (moderation)</message>
+    <message id="club_news_admin_intro">Delete any club news article; managers can edit via the frontend.</message>
+    <message id="club_news_admin_empty">No articles.</message>
+    <message id="club_news_admin_col_date">Time</message>
+    <message id="club_news_admin_col_title">Title</message>
+    <message id="club_news_admin_col_club">Club</message>
+    <message id="club_news_admin_open">Open</message>
+    <message id="club_news_admin_deleted">Article deleted.</message>
+</messages>

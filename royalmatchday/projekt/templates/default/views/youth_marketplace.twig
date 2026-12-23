@@ -1,0 +1,146 @@
+{% extends "base.twig" %}
+{% import "macros/messagebox.twig" as messagebox %}
+{% import "macros/statisticelements.twig" as statisticelements %}
+{% import "macros/paginator.twig" as pagination %}
+
+{% block page_title %}
+{{ i18n.getMessage("youth-marketplace_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+
+    <form class="form-inline">
+  		<label for="position">{{ i18n.getMessage("transfermarket_filter_by_position") }}</label>
+  		<select name="position" id="position">
+  			<option></option>
+  			<option value="Torwart"{% if env.getRequestParameter("position") == "Torwart" %} selected{% endif %}>{{ i18n.getMessage("option_Torwart") }}</option>
+  			<option value="Abwehr"{% if env.getRequestParameter("position") == "Abwehr" %} selected{% endif %}>{{ i18n.getMessage("option_Abwehr") }}</option>
+  			<option value="Mittelfeld"{% if env.getRequestParameter("position") == "Mittelfeld" %} selected{% endif %}>{{ i18n.getMessage("option_Mittelfeld") }}</option>
+  			<option value="Sturm"{% if env.getRequestParameter("position") == "Sturm" %} selected{% endif %}>{{ i18n.getMessage("option_Sturm") }}</option>
+  		</select>
+		<label for="position_main">{{ i18n.getMessage("transfermarket_filter_by_subposition") }}</label>
+		<select name="position_main" id="position_main">
+			<option value=""></option>
+			<option value="T"{% if env.getRequestParameter("position_main") == "T" %} selected{% endif %}>T</option>
+			<option value="LV"{% if env.getRequestParameter("position_main") == "LV" %} selected{% endif %}>LV</option>
+			<option value="IV"{% if env.getRequestParameter("position_main") == "IV" %} selected{% endif %}>IV</option>
+			<option value="RV"{% if env.getRequestParameter("position_main") == "RV" %} selected{% endif %}>RV</option>
+			<option value="LM"{% if env.getRequestParameter("position_main") == "LM" %} selected{% endif %}>LM</option>
+			<option value="DM"{% if env.getRequestParameter("position_main") == "DM" %} selected{% endif %}>DM</option>
+			<option value="ZM"{% if env.getRequestParameter("position_main") == "ZM" %} selected{% endif %}>ZM</option>
+			<option value="OM"{% if env.getRequestParameter("position_main") == "OM" %} selected{% endif %}>OM</option>
+			<option value="RM"{% if env.getRequestParameter("position_main") == "RM" %} selected{% endif %}>RM</option>
+			<option value="LS"{% if env.getRequestParameter("position_main") == "LS" %} selected{% endif %}>LS</option>
+			<option value="MS"{% if env.getRequestParameter("position_main") == "MS" %} selected{% endif %}>MS</option>
+			<option value="RS"{% if env.getRequestParameter("position_main") == "RS" %} selected{% endif %}>RS</option>
+		</select>
+	  	<button type="submit" class="btn btn-primary">{{ i18n.getMessage("button_display") }}</button>
+	  	<a href="{{ env.getInternalUrl("youth-marketplace") }}" class="btn">{{ i18n.getMessage("button_reset") }}</a>
+	  	
+	  	<input type="hidden" name="page" value="youth-marketplace" />
+	</form>
+
+	{% if youth_transfer_offers_enabled %}
+	<p><a href="{{ env.getInternalUrl("youth-transferoffers") }}" class="btn btn-small"><i class="icon-inbox"></i> {{ i18n.getMessage("youth_transferoffers_navlabel") }}</a></p>
+	{% endif %}
+
+{% set activeTab = env.getRequestParameter('tab') %}
+{% if activeTab|length < 1 %}{% set activeTab = 'sell' %}{% endif %}
+
+<ul class="nav nav-tabs">
+	<li{% if activeTab == 'sell' %} class="active"{% endif %}><a href="#selloffers" data-toggle="tab">Kaufangebote</a></li>
+	<li{% if activeTab == 'loan' %} class="active"{% endif %}><a href="#loanoffers" data-toggle="tab">Leihangebote</a></li>
+	<li{% if activeTab == 'free' %} class="active"{% endif %}><a href="#freeagents" data-toggle="tab">Vertragslose (U18)</a></li>
+</ul>
+<div class="tab-content" style="margin-top: 10px;">
+	<div class="tab-pane{% if activeTab == 'sell' %} active{% endif %}" id="selloffers">
+	{% if players is defined and players|length > 0 %}
+	<table class="table table-striped">
+		<thead><tr><th>{{ i18n.getMessage("playertable_head_name") }}</th><th>{{ i18n.getMessage("entity_youthplayer_team_id") }}</th><th>{{ i18n.getMessage("playertable_head_strength") }}</th><th>{{ i18n.getMessage("entity_youthplayer_transfer_fee") }}</th></tr></thead>
+		<tbody>
+		{% for player in players %}
+			<tr>
+				<td>{{ player.firstname }} {{ player.lastname }} ({{ player.age }}){% if player.position_main|length %} - {{ player.position_main }}{% endif %}</td>
+				<td><a href="{{ env.getInternalUrl("team", "id=" ~ player.team_id) }}">{{ player.team_name }}</a></td>
+				<td>{{ statisticelements.progressbar(player.strength, "noBottomMargin", true) }}</td>
+				<td>
+					{{ player.transfer_fee|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}<br>
+					{% if env.user.clubId != player.team_id %}
+						<a href="{{ env.getInternalUrl("youthplayer-buy", "id=" ~ player.player_id) }}" class="btn btn-small"><i class="icon-shopping-cart"></i> {{ i18n.getMessage("youthteam_action_buy") }}</a>
+					{% else %}
+						<a href="{{ env.getInternalActionUrl("remove-youthplayer-from-market", "id=" ~ player.player_id) }}" class="btn btn-small">{{ i18n.getMessage("youthteam_action_removefrommarket") }}</a>
+					{% endif %}
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{{ pagination.paginator(paginator) }}
+	{% else %}{{ messagebox.box(i18n.getMessage("youthmarketplace_no_players"), "", "info") }}{% endif %}
+	</div>
+	<div class="tab-pane{% if activeTab == 'loan' %} active{% endif %}" id="loanoffers">
+	{% if loanplayers is defined and loanplayers|length > 0 %}
+	<table class="table table-striped">
+		<thead><tr><th>{{ i18n.getMessage("playertable_head_name") }}</th><th>{{ i18n.getMessage("entity_youthplayer_team_id") }}</th><th>Leihgebühr</th><th>Aktion</th></tr></thead>
+		<tbody>
+		{% for player in loanplayers %}
+			<tr>
+				<td>{{ player.firstname }} {{ player.lastname }} ({{ player.age }}){% if player.position_main|length %} - {{ player.position_main }}{% endif %}</td>
+				<td><a href="{{ env.getInternalUrl("team", "id=" ~ player.team_id) }}">{{ player.team_name }}</a></td>
+				<td>{{ player.loan_market_fee|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				<td>
+					{% if env.user.clubId != player.team_id and youth_transfer_offers_enabled and player.age >= youth_offer_min_age %}
+						<a href="{{ env.getInternalUrl("youth-directtransfer-offer", "id=" ~ player.player_id ~ "&loadformdata=1&loan_enabled=1&loan_fee=" ~ player.loan_market_fee) }}" class="btn btn-small">Leihangebot senden</a>
+					{% else %}
+						-
+					{% endif %}
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% else %}{{ messagebox.box("Derzeit werden keine Jugendspieler zur Leihe angeboten.", "", "info") }}{% endif %}
+	</div>
+	<div class="tab-pane{% if activeTab == 'free' %} active{% endif %}" id="freeagents">
+	{% if freeplayers is defined and freeplayers|length > 0 %}
+	<table class="table table-striped">
+		<thead><tr><th>{{ i18n.getMessage("playertable_head_name") }}</th><th>{{ i18n.getMessage("playertable_head_position_abbr") }}</th><th>{{ i18n.getMessage("playertable_head_strength") }}</th></tr></thead>
+		<tbody>
+		{% for player in freeplayers %}
+			<tr><td>{{ player.firstname }} {{ player.lastname }} ({{ player.age }})</td><td>{{ player.position_main|default(player.position) }}</td><td>{{ statisticelements.progressbar(player.strength, "noBottomMargin", true) }}</td></tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% else %}{{ messagebox.box("Keine vertragslosen Jugendspieler gefunden.", "", "info") }}{% endif %}
+	</div>
+</div>
+<script type="text/javascript">
+(function() {
+	var position = document.getElementById('position');
+	var sub = document.getElementById('position_main');
+	if (!position || !sub) return;
+	var map = {
+		'Torwart': ['T'],
+		'Abwehr': ['LV','IV','RV'],
+		'Mittelfeld': ['LM','DM','ZM','OM','RM'],
+		'Sturm': ['LS','MS','RS']
+	};
+	var selected = sub.value;
+	function rebuild() {
+		var v = position.value;
+		var opts = map[v] || [];
+		sub.innerHTML = '<option value=""></option>';
+		for (var i = 0; i < opts.length; i++) {
+			var o = document.createElement('option');
+			o.value = opts[i];
+			o.text = opts[i];
+			if (opts[i] === selected) o.selected = true;
+			sub.appendChild(o);
+		}
+	}
+	position.addEventListener('change', function(){ selected = ''; rebuild(); });
+	rebuild();
+})();
+</script>
+
+{% endblock %}

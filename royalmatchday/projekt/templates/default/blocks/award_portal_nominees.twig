@@ -1,0 +1,70 @@
+<header class="award-portal-hero"><p>RMD League Awards · The Golden Night</p><h1>Nominierungen</h1><p>Veröffentlichte Kandidaten und ihre Saisonleistungen</p></header>
+{% set data = nominationData|default({}) %}
+{% set selected = data.selected|default(null) %}
+<form action="{{ env.getConfig('context_root') }}/" method="get" class="award-portal-panel award-portal-filters" data-nomination-editions>
+    <input type="hidden" name="page" value="halloffame"><input type="hidden" name="section" value="nominees">
+    {% if previewQuery %}<input type="hidden" name="award_preview" value="1">{% endif %}
+    {% for field,label in {season_id:'Saison',country:'Land',league_id:'Liga',code:'Auszeichnung'} %}
+        <label>{{ label }}
+            <select name="{{ field }}" data-nomination-scope><option value="">Alle</option>
+                {% for value,name in data.options[field].choices|default({}) %}
+                    <option value="{{ value }}"{% if data.options[field].selected == value %} selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    {% endfor %}
+    {% if data.editions|default([]) %}
+        <label>Ausgabe<select name="edition">
+            {% for row in data.editions %}
+                <option value="{{ row.key }}"{% if row.key == selected.key %} selected{% endif %}>{{ row.label }} · {{ row.league ?: (row.kind == 'global' ? 'The Golden Night' : row.country) }} · {{ row.season }}</option>
+            {% endfor %}
+        </select></label>
+    {% endif %}
+    <button class="award-portal-button" type="submit">Anzeigen</button>
+</form>
+{% if selected %}
+    <section class="award-portal-panel" data-nomination-view>
+        <div class="award-panel-heading">
+            <div><h2>{{ selected.label }}</h2><p>{{ selected.season }}{% if selected.league %} · {{ selected.league }}{% endif %}</p></div>
+            {% if selected.kind == 'league' %}<a href="{{ env.getInternalUrl('awards-center','id=' ~ selected.id ~ previewQuery) }}">Zur Abstimmung →</a>
+            {% else %}<a href="{{ env.getInternalUrl('halloffame','section=golden&ceremony=' ~ selected.id ~ previewQuery) }}">Zur Golden Night →</a>{% endif %}
+        </div>
+        {% if data.candidates %}
+            <div class="award-portal-filters award-nominee-tools">
+                <label>Name <input type="search" data-nominee-search></label>
+                {% for key,label in {position:'Position',club:'Verein',nation:'Nationalität'} %}
+                    {% set entries = [] %}{% for p in data.candidates if p[key]|default('') and p[key] not in entries %}{% set entries=entries|merge([p[key]]) %}{% endfor %}
+                    {% if entries %}<label>{{ label }}<select data-nominee-filter="{{ key }}"><option value="">Alle</option>{% for value in entries|sort %}<option>{{ value }}</option>{% endfor %}</select></label>{% endif %}
+                {% endfor %}
+                <label>Ansicht<select data-nominee-layout><option value="cards">Karten</option><option value="list">Liste</option></select></label>
+            </div>
+            <p class="award-count" data-nominee-count role="status">{{ data.candidates|length }} Nominierte</p>
+            <div data-nominee-list class="award-portal-grid award-nominee-grid">
+                {% for person in data.candidates %}
+                <article class="award-gallery-card award-nominee-card" data-nominee data-name="{{ person.name }}" data-position="{{ person.position|default('') }}"
+                    data-club="{{ person.club|default('') }}" data-nation="{{ person.nation|default('') }}">
+                    <div class="award-nominee-media">
+                        {% if previewQuery and person.demo_portrait|default(false) %}{% include "blocks/award_demo_face.twig" with {demoFace:person.demo_portrait} %}
+                        {% elseif person.portrait_url %}<img class="award-nominee-photo" src="{{ person.portrait_url }}" alt="" loading="lazy">
+                        {% else %}<span class="award-avatar" aria-hidden="true">{{ person.initials }}</span>{% endif %}
+                        {% if person.crest_url %}<img class="award-crest" src="{{ person.crest_url }}" alt="" loading="lazy">{% endif %}
+                    </div>
+                    <div class="award-nominee-copy">
+                        <h3>{% if person.profile_id and person.profile_page and not previewQuery %}<a href="{{ env.getInternalUrl(person.profile_page,'id=' ~ person.profile_id) }}">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}</h3>
+                        <p>{{ person.club|default('') }}{% if person.position|default('') %} · {{ person.position }}{% endif %}</p>
+                        <p>{% if person.flag_symbol %}<svg class="award-flag" aria-hidden="true" viewBox="0 0 4 3"><use href="{{ person.flag_symbol }}"></use></svg>{% endif %}{{ person.nation|default('') }}{% if person.age|default(0) %} · {{ person.age }} Jahre{% endif %}</p>
+                        <dl class="award-stat-lines">{% for label,value in person.statistics %}<div><dt>{{ label }}</dt><dd data-nominee-stat="{{ label }}">{{ value }}</dd></div>{% endfor %}</dl>
+                        {% if person.reason %}<details><summary>Nominierungsbegründung</summary><p>{{ person.reason }}</p></details>{% endif %}
+                    </div>
+                    <label class="award-compare-choice"><input type="checkbox" data-nominee-compare> Vergleichen <span class="award-sr">{{ person.name }}</span></label>
+                </article>
+                {% endfor %}
+            </div>
+            <div class="award-ranking-pagination" data-nominee-pagination hidden><button type="button" data-nominee-step="-1">Zurück</button><span data-nominee-page></span><button type="button" data-nominee-step="1">Weiter</button></div>
+            <p data-nominee-empty hidden>Zu diesen Filtern gibt es keine Nominierungen.</p>
+            <section class="award-comparison" data-nominee-comparison hidden>
+                <h3>Kandidatenvergleich</h3><div class="award-table-box" tabindex="0" aria-label="Vergleichswerte"><table><thead></thead><tbody></tbody></table></div>
+            </section>
+        {% else %}<p>Für diese Auszeichnung sind keine Nominierungen veröffentlicht.</p>{% endif %}
+    </section>
+{% else %}<p class="award-portal-panel">Für diese Auswahl sind noch keine Nominierungen veröffentlicht.</p>{% endif %}

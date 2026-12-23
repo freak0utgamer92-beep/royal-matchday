@@ -1,0 +1,98 @@
+{# Profi/Reserve: Aktionen; Jugend: separates Partial #}
+{% if not squad_can_manage|default(true) %}
+{% elseif squad_is_youth|default(false) %}
+	{% include "blocks/youth-squad-player-actions.twig" %}
+{% elseif player.lending_owner_id == 0 and
+	(player.transfermarket == 0
+	or env.getConfig("enable_player_resignation", 0)
+	or player.contract_matches <= env.getConfig("contract_max_number_of_remaining_matches", 0))
+	or env.getConfig("lending_enabled", 0) == 0
+	or player.id != captain_id %}
+	{% set ap = squad_ajax_page|default('myteam') %}
+	{% set squad_return_qs = current_is_reserve|default(0) ? '&return=reserve-squad' : '' %}
+	<div class="msq-actions">
+		<div class="btn-group">
+			<a class="btn btn-mini dropdown-toggle" data-toggle="dropdown" href="#">{{ i18n.getMessage("myteam_action_button") }} <span class="caret"></span></a>
+			<ul class="dropdown-menu dropdown-menu-right msq-actions-menu">
+				{% if player.unsellable == 1 %}
+					<li><a class="ajaxLink" href="#" title="{{ i18n.getMessage("myteam_unsellable_unmark_tooltip") }}"
+						data-ajaxtarget="pagecontent" data-ajaxquerystr="page={{ ap }}&action=unmarkUnsellable&id={{ player.id }}"><i class="icon-eye-open"></i> {{ i18n.getMessage("myteam_unsellable_unmark_tooltip") }}</a></li>
+				{% elseif player.unsellable == 0 %}
+					{% if env.getConfig("transfermarket_enabled", 0) and player.lending_fee == 0 %}
+						{% if player.transfermarket == 0 %}
+							<li><a href="{{ env.getInternalUrl("sell-player", "id=" ~ player.id) }}"><i class="icon-share"></i> {{ i18n.getMessage("myteam_player_sell") }}</a></li>
+						{% else %}
+							<li><a href="{{ env.getInternalActionUrl("remove-player-from-transfermarket", "id=" ~ player.id) }}"><i class="icon-remove-circle"></i> {{ i18n.getMessage("myteam_remove_from_transfermarket") }}</a></li>
+						{% endif %}
+					{% endif %}
+					<li><a class="ajaxLink" href="#" title="{{ i18n.getMessage("myteam_unsellable_tooltip") }}"
+						data-ajaxtarget="pagecontent" data-ajaxquerystr="page={{ ap }}&action=markAsUnsellable&id={{ player.id }}"><i class="icon-eye-close"></i> {{ i18n.getMessage("myteam_unsellable") }}</a></li>
+					{% if player.transfermarket == 0 and player.lending_fee == 0 and env.getConfig("lending_enabled", 0) %}
+						<li><a href="{{ env.getInternalUrl("lend-player", "id=" ~ player.id) }}"><i class="icon-share-alt"></i> {{ i18n.getMessage("lending_lend_button") }}</a></li>
+					{% elseif player.transfermarket == 0 and player.lending_fee > 0 and env.getConfig("lending_enabled", 0) and player.lending_owner_id == 0 %}
+						<li><a class="ajaxLink" href="#"
+							data-ajaxtarget="pagecontent" data-ajaxquerystr="page={{ ap }}&action=unmarkLendable&id={{ player.id }}"><i class="icon-remove-circle"></i> {{ i18n.getMessage("lending_lendable_unmark", [player.lending_fee]) }}</a></li>
+					{% endif %}
+				{% endif %}
+				{% if player.contract_matches <= env.getConfig("contract_max_number_of_remaining_matches", 0) %}
+					<li><a href="{{ env.getInternalUrl("extend-contract", "id=" ~ player.id) }}"><i class="icon-briefcase"></i> {{ i18n.getMessage("myteam_player_extend_contract") }}</a></li>
+				{% endif %}
+				{% if current_is_reserve|default(0) == 0 and player.id != captain_id %}
+					<li><a href="{{ env.getInternalActionUrl("select-captain", "id=" ~ player.id) }}"><i class="icon-group"></i> {{ i18n.getMessage("myteam_player_select_as_captain") }}</a></li>
+				{% endif %}
+				{% if player.transfermarket == 0 and player.lending_owner_id == 0 %}
+					{% for opt in player.position_adjust_options|default([]) %}
+						<li><a href="{{ env.getInternalActionUrl("adjust-player-position", "id=" ~ player.id ~ "&dir=" ~ opt.dir ~ squad_return_qs) }}"><i class="icon-exchange"></i> {{ i18n.getMessage(opt.message_id) }}</a></li>
+					{% endfor %}
+				{% endif %}
+				{% if reserve_club_id|default(0) > 0 and player.transfermarket == 0 and player.lending_owner_id == 0 %}
+					{% if current_is_reserve|default(0) == 0 %}
+						<li><a href="{{ env.getInternalActionUrl("move-player-between-reserve", "id=" ~ player.id ~ "&target=reserve") }}"><i class="icon-random"></i> {{ i18n.getMessage("myteam_player_move_to_reserve") }}</a></li>
+					{% else %}
+						<li><a href="{{ env.getInternalActionUrl("move-player-between-reserve", "id=" ~ player.id ~ "&target=professional") }}"><i class="icon-random"></i> {{ i18n.getMessage("myteam_player_move_to_professional") }}</a></li>
+					{% endif %}
+				{% endif %}
+				{% if env.getConfig("youth_enabled", 0) and
+					player.age >= env.getConfig("youth_min_age_professional", 0) and
+					player.age <= (env.getConfig("youth_min_age_professional", 0) + 2) and
+					player.transfermarket == 0 and
+					player.lending_owner_id == 0 and
+					current_is_reserve|default(0) == 0 %}
+					<li><a href="{{ env.getInternalActionUrl("move-player-to-youth", "id=" ~ player.id) }}"><i class="icon-random"></i> {{ i18n.getMessage("youthteam_action_move_to_youth") }}</a></li>
+				{% endif %}
+				{% if env.getConfig("enable_player_resignation", 0) %}
+					<li><a href="#fire{{ player.id }}Modal" role="button" data-toggle="modal"><i class="icon-remove-circle"></i> {{ i18n.getMessage("fireplayer_button") }}</a></li>
+				{% endif %}
+				{% if squad_strength_report_club_id|default(0) > 0 %}
+					<li class="msq-action-report-item">
+						<form method="post" action="{{ env.getInternalUrl(ap, 'action=report-player-strength') }}" onsubmit="return confirm('Stärke dieses Spielers zur Admin-Prüfung melden?');">
+							<input type="hidden" name="player_id" value="{{ player.id }}">
+							<input type="hidden" name="club_id" value="{{ squad_strength_report_club_id }}">
+							<input type="hidden" name="return_page" value="{{ ap }}">
+							<button type="submit"><i class="icon-flag"></i> Stärke melden</button>
+						</form>
+					</li>
+				{% endif %}
+			</ul>
+		</div>
+		{% if env.getConfig("enable_player_resignation", 0) %}
+			<div id="fire{{ player.id }}Modal" class="modal hide fade" tabindex="-1" role="dialog"
+				aria-labelledby="fire{{ player.id }}ModalLabel" aria-hidden="true">
+				<div class="modal-header">
+					<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+					<h3 id="fire{{ player.id }}ModalLabel">{{ i18n.getMessage("fireplayer_modal_title" ) }}</h3>
+				</div>
+				<div class="modal-body">
+					<p>{{ i18n.getMessage("fireplayer_modal_content",player.firstname ~ " " ~ player.lastname) }}</p>
+					{% if env.getConfig("player_resignation_compensation_matches", 0) > 0 %}
+						<p>{{ i18n.getMessage("fireplayer_modal_compensation")|format((env.getConfig("player_resignation_compensation_matches", 0) * player.contract_salary)|number_format(0, ',', ' '), env.getConfig("game_currency", "€"))|raw }}</p>
+					{% endif %}
+				</div>
+				<div class="modal-footer">
+					<a href="{{ env.getInternalActionUrl("fire-player", "id=" ~ player.id) }}" class="btn btn-primary">{{ i18n.getMessage("fireplayer_modal_confirm") }}</a>
+					<a href="#" class="btn" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage("button_cancel") }}</a>
+				</div>
+			</div>
+		{% endif %}
+	</div>
+{% endif %}

@@ -1,0 +1,101 @@
+/* Blueprint FM Live-Match Cockpit: light colour system, compact desktop workspace. */
+.mc-page--hub{background:#eef3f7!important;color:#18304f!important}.mc-page--hub .mc-hero{margin:0 0 8px!important;min-height:115px!important;background:linear-gradient(100deg,rgba(255,255,255,.94),rgba(229,240,250,.9))!important;border:1px solid #d8e3ea!important;box-shadow:0 3px 12px rgba(24,48,79,.08)!important}.mc-page--hub .mc-hero-meta{background:#f7fafc!important;border-bottom-color:#d8e3ea!important;color:#65768b!important}.mc-page--hub .mc-hero-score,.mc-page--hub .mc-hero-team,.mc-page--hub .mc-hero-team--home,.mc-page--hub .mc-hero-team--guest,.mc-page--hub .mc-hero-result{background:transparent!important}.mc-page--hub .mc-hero-team__text strong,.mc-page--hub .mc-hero-result__score span{color:#142b47!important}.mc-page--hub .mc-hero-team__text span,.mc-page--hub .mc-hero-team__text span a{color:#65768b!important}.mc-page--hub .mc-hero-result__score span{background:#fff!important;border-color:#d8e3ea!important}.mc-page--hub .mc-hero-result__score em,.mc-page--hub .mc-hero-result__time,.mc-page--hub .mc-hero__live{background:transparent!important;color:#20b995!important}.mc-page--hub .mc-tabs{margin:0 0 8px!important;padding:5px!important;justify-content:flex-start!important;background:#fff!important;border-color:#d8e3ea!important;box-shadow:0 3px 12px rgba(24,48,79,.06)!important}.mc-page--hub .mc-tabs>li>a{padding:8px 12px!important;color:#18304f!important;background:#f7fafc!important;border:1px solid #d8e3ea!important;border-radius:6px!important;text-transform:none!important;font-size:12px!important}.mc-page--hub .mc-tabs>li.active>a,.mc-page--hub .mc-tabs>li>a:hover{background:#39d6b0!important;border-color:#39d6b0!important;color:#142b47!important}.mc-page--hub .mc-toolbar{margin:0 0 8px!important;background:#fff!important;border-color:#d8e3ea!important}.mc-page--hub .mc-filter{padding:6px 9px!important;background:#f7fafc!important;border-color:#d8e3ea!important;color:#18304f!important}.mc-page--hub .mc-filter.is-active,.mc-page--hub .mc-filter:hover{background:#ddf8f1!important;border-color:#39d6b0!important;color:#142b47!important}
+.bp-match-workspace{display:grid;grid-template-columns:minmax(190px,19fr) minmax(340px,35fr) minmax(300px,29fr) minmax(190px,19fr);grid-template-rows:auto auto;gap:10px;color:#18304f!important;align-items:start}.bp-match-top,.bp-match-bottom{display:contents}.bp-match-card,.bp-match-workspace .mc-hub-panel{background:#fff!important;border:1px solid #d8e3ea!important;border-radius:9px!important;box-shadow:0 3px 12px rgba(24,48,79,.08)!important;overflow:hidden}.bp-match-card__head{padding:10px 12px;background:#f7fafc!important;border-bottom:1px solid #d8e3ea!important;color:#142b47!important;font-size:12px!important}.bp-match-card__head span{color:#20b995!important}.bp-match-top>.bp-lineup:not(.bp-lineup--guest){grid-column:1;grid-row:1 / span 2}.bp-match-top>.bp-live2{grid-column:3;grid-row:1}.bp-match-top>.bp-lineup--guest{grid-column:4;grid-row:1 / span 2}.bp-match-bottom>.bp-timeline-card{grid-column:2;grid-row:1 / span 2}.bp-match-bottom>.mc-hub-column:first-child{grid-column:3;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:10px}.bp-match-bottom>.mc-hub-column:last-child{display:none}.bp-lineup{padding:9px}.bp-lineup__title{color:#142b47!important;margin-bottom:7px!important;font-size:11px!important}.bp-lineup__title small{color:#20b995!important}.bp-lineup-pitch{height:430px!important;background:linear-gradient(180deg,#eef8f5,#e3f2ec)!important;border-color:#a8d8c9!important}.bp-lineup-pitch:before,.bp-lineup-pitch:after{border-color:rgba(32,185,149,.28)!important}.bp-lineup-pitch i{width:24px!important;height:24px!important;background:#4b86c6!important;border:1px solid #fff!important;color:#fff!important;font-size:9px!important}.bp-lineup--guest .bp-lineup-pitch i{background:#65768b!important;color:#fff!important}.bp-lineup-pitch i.is-goalkeeper{background:#20b995!important}.bp-lineup-name{margin-top:27px!important;margin-left:-25px!important;color:#18304f!important;font-size:8px!important}.bp-live2 .live-2d-tactical{margin:0!important;border:0!important;border-radius:0!important;background:#fff!important;color:#18304f!important}.bp-live2 .live-2d-tactical>header,.bp-live2 .live-2d-tactical>footer{background:#f7fafc!important;border-color:#d8e3ea!important}.bp-live2 .live-2d-tactical header strong,.bp-live2 .live-2d-live-dot,.bp-live2 .live-2d-tactical footer b{color:#20b995!important}.bp-live2 .live-2d-tactical button{background:#fff!important;border-color:#b9ccda!important;color:#18304f!important}.bp-live2 .live-2d-lineup{display:none!important}.bp-live2 .live-2d-grid{grid-template-columns:1fr!important;min-height:0!important;padding:9px!important}.bp-live2 .live-2d-pitch{height:auto!important;min-height:250px!important;aspect-ratio:16/9;background:linear-gradient(90deg,#b8e2d6 0 49.7%,#a9d9cb 50%)!important;border-color:#78bba7!important}.bp-live2 .live-2d-status,.bp-live2 .live-2d-tactical footer{color:#65768b!important}.bp-live2 .live-2d-player.home{background:#4b86c6!important}.bp-live2 .live-2d-player.away{background:#65768b!important;color:#fff!important}.bp-live2 .live-2d-player small{color:#18304f!important}.bp-live2 .live-2d-pitch path{stroke:#20b995!important}.bp-live2 .live-2d-pitch [data-live-2d-run]{stroke:#e8b9a7!important}.bp-timeline-card{max-height:650px;display:flex;flex-direction:column}.bp-timeline-card #reportarea{min-height:0!important;overflow-y:auto}.bp-timeline-card .mc-timeline{border:0!important;background:#fff!important}.bp-timeline-card .mc-tl-item{padding:10px 12px!important;background:#fff!important;border:0!important;border-bottom:1px solid #dce5ec!important;border-radius:0!important;color:#18304f!important}.bp-timeline-card .mc-tl-item strong{color:#20b995!important}.bp-timeline-card .mc-tl-item p,.bp-timeline-card .mc-tl-item span{color:#18304f!important}.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel{margin:0!important;padding:10px!important}.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel:nth-child(2){display:none!important}.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel h3{color:#142b47!important;font-size:12px!important}.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel:nth-child(3){display:block!important}.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel *{color:#18304f!important}.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel .mc-hub-dualbar i:first-child,.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel .mc-hub-momentum .is-home{background:#4b86c6!important}.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel .mc-hub-dualbar i:last-child,.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel .mc-hub-momentum .is-guest{background:#e8b9a7!important}
+@media(max-width:1439px){.bp-match-workspace{grid-template-columns:minmax(170px,18fr) minmax(300px,34fr) minmax(270px,30fr) minmax(170px,18fr)}.bp-lineup-pitch{height:370px!important}}@media(max-width:1099px){.bp-match-workspace{display:grid;grid-template-columns:1fr 1fr}.bp-match-top,.bp-match-bottom{display:contents}.bp-match-top>.bp-lineup:not(.bp-lineup--guest){grid-column:1;grid-row:auto}.bp-match-top>.bp-live2{grid-column:1 / -1;grid-row:auto}.bp-match-top>.bp-lineup--guest{grid-column:2;grid-row:auto}.bp-match-bottom>.bp-timeline-card{grid-column:1 / -1;grid-row:auto}.bp-match-bottom>.mc-hub-column:first-child{grid-column:1 / -1;grid-row:auto}.bp-lineup-pitch{height:280px!important}}@media(max-width:700px){.bp-match-workspace{grid-template-columns:1fr}.bp-match-top>.bp-lineup:not(.bp-lineup--guest),.bp-match-top>.bp-live2,.bp-match-top>.bp-lineup--guest,.bp-match-bottom>.bp-timeline-card,.bp-match-bottom>.mc-hub-column:first-child{grid-column:1}.bp-match-bottom>.mc-hub-column:first-child{grid-template-columns:1fr}.bp-timeline-card{max-height:none}}
+
+/* Desktop-Cockpit: Statistik unter Heimaufstellung, Momentum unter Gastaufstellung. */
+@media(min-width:1100px){
+  .bp-match-bottom>.mc-hub-column:first-child{display:contents!important}
+  .bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel{margin:0!important;padding:10px!important}
+  .bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel:nth-child(1){display:block!important;grid-column:1!important;grid-row:2!important}
+  .bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel:nth-child(2){display:none!important}
+  .bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel:nth-child(3){display:block!important;grid-column:4!important;grid-row:2!important}
+  .bp-lineup-pitch{height:335px!important}
+}
+.bp-lineup-pitch i{width:24px!important;height:24px!important;border:2px solid #fff!important;border-radius:50%!important;font-style:normal!important;line-height:20px!important;text-align:center!important;box-shadow:0 1px 3px rgba(24,48,79,.18)!important}
+.bp-lineup-name{display:none!important}
+
+/* The legacy pitch only positions .mc-mini-pitch markers. The cockpit has its
+   own positioning contract, otherwise every player collapses into the top row. */
+.bp-lineup-pitch{position:relative!important;display:block!important;overflow:hidden!important;padding:0!important}
+.bp-lineup-pitch i{position:absolute!important;left:var(--mc-player-x,50%)!important;top:var(--mc-player-y,50%)!important;transform:translate(-50%,-50%)!important;display:grid!important;place-items:center!important;z-index:2!important}
+.bp-lineup-pitch i b{font:700 9px/1 Arial,sans-serif!important;color:inherit!important}
+.bp-lineup-pitch i small{position:absolute!important;top:24px!important;left:50%!important;transform:translateX(-50%)!important;display:block!important;min-width:58px!important;white-space:nowrap!important;text-align:center!important;color:#18304f!important;font:700 8px/1.1 Arial,sans-serif!important;text-shadow:0 1px 0 #fff!important}
+.bp-lineup--guest .bp-lineup-pitch i small{color:#18304f!important}
+.bp-timeline-card{height:calc(100vh - 270px)!important;min-height:560px!important;max-height:820px!important}
+.bp-timeline-card #reportarea{height:100%!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+
+/* Current cockpit proportions: team | ticker | large 2D/analysis | team. */
+@media(min-width:1440px){
+  .bp-match-workspace{grid-template-columns:minmax(200px,17fr) minmax(330px,27fr) minmax(430px,39fr) minmax(200px,17fr)!important}
+  .bp-match-bottom>.mc-hub-column:first-child{display:grid!important;grid-column:3!important;grid-row:2!important;grid-template-columns:1fr 1fr!important;gap:10px!important}
+  .bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel:nth-child(1),.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel:nth-child(3){grid-column:auto!important;grid-row:auto!important}
+}
+.bp-live2 .live-2d-ball,.bp-live2 .live-2d-player{transition:left .7s ease,top .7s ease,transform .7s ease!important}
+
+/* Full narrative stays available, but each normal timeline entry must not waste
+   half a screen. The ticker itself, not the entire match page, scrolls. */
+.bp-timeline-card .mc-tl-item{display:grid!important;grid-template-columns:42px 28px minmax(0,1fr)!important;gap:7px!important;min-height:0!important;padding:8px 10px!important}
+.bp-timeline-card .mc-tl-minute{grid-column:1!important;align-self:start!important;color:#18334d!important;font-weight:800!important}
+.bp-timeline-card .mc-tl-icon{grid-column:2!important;align-self:start!important}
+.bp-timeline-card .mc-tl-card{grid-column:3!important;min-width:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.bp-timeline-card .mc-tl-head{min-height:0!important;margin:0 0 3px!important;gap:6px!important}
+.bp-timeline-card .mc-tl-head img{width:18px!important;height:18px!important}
+.bp-timeline-card .mc-tl-type,.bp-timeline-card .mc-tl-team-name{font-size:11px!important;line-height:1.2!important}
+.bp-timeline-card .mc-tl-card p{margin:0!important;font-size:12px!important;line-height:1.35!important}
+.bp-timeline-card .mc-tl-player-name{font-size:10px!important}
+.bp-timeline-card #reportarea{scrollbar-gutter:stable!important}
+
+/* No pseudo live-2D until the engine provides actual scene coordinates.
+   The freed column is used for the two live analysis cards. */
+@media(min-width:1100px){
+  .bp-match-bottom>.mc-hub-column:first-child{display:grid!important;grid-column:3!important;grid-row:1 / span 2!important;grid-template-columns:1fr!important;align-content:start!important;gap:10px!important}
+  .bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel:nth-child(1),.bp-match-bottom>.mc-hub-column:first-child .mc-hub-panel:nth-child(3){display:block!important;grid-column:auto!important;grid-row:auto!important}
+}
+
+/* V20 presentation: the database text is the normal commentary. */
+.mc-page--hub .mc-tabs>li>a { background:#fff!important; color:#10264a!important; border-color:#d4e1ef!important; }
+.mc-page--hub .mc-tabs>li.active>a { background:#eaf2ff!important; color:#3567c8!important; border-color:#3567c8!important; }
+.bp-timeline-card .mc-tl-item--important { box-shadow:inset 3px 0 #3567c8!important; background:#f2f8fc!important; }
+.bp-timeline-card .mc-tl-item--substitution { box-shadow:inset 3px 0 #f3a477!important; }
+.bp-timeline-card .mc-tl-event-label { font-size:11px!important; color:#10264a!important; }
+.bp-timeline-card .mc-tl-head--compact { display:flex; align-items:center; gap:8px; }
+.bp-timeline-card .mc-tl-score { font-size:14px!important; padding:0!important; background:transparent!important; }
+body:has(.mc-page--hub),
+body:has(.mc-page--hub) #content,
+body:has(.mc-page--hub) .content,
+body:has(.mc-page--hub) #main,
+body:has(.mc-page--hub) .main-content {
+	background:linear-gradient(180deg,#edf7fc 0%,#f7f9fb 43%,#fff4ee 74%,#ffdcca 100%)!important;
+}
+.mc-page--hub,
+.mc-page--hub .tab-content,
+.mc-page--hub #live,
+.mc-page--hub .bp-match-workspace {
+	background:transparent!important;
+}
+.bp-timeline-card .mc-tl-item,
+.bp-timeline-card .mc-tl-item:nth-child(even) {
+	background:#fff!important;
+	border-bottom:1px solid #dfe7ef!important;
+}
+.bp-timeline-card .mc-tl-item.is-focused {
+	background:#eaf2ff!important;
+	box-shadow:inset 3px 0 0 #3567c8!important;
+}
+.bp-timeline-card .mc-tl-minute {
+	border-color:#dfe7ef!important;
+	color:#10264a!important;
+}
+.bp-timeline-card .mc-tl-card { color:#10264a!important; }
+.bp-timeline-card .mc-tl-msg {
+	color:#18334d!important;
+	font-size:12px!important;
+	line-height:1.42!important;
+}
+.bp-timeline-card .mc-tl-item--goal .mc-tl-card { background:#e8f7ef!important; }
+.bp-timeline-card .mc-tl-item--card .mc-tl-card { background:#fff5dc!important; }
+.bp-timeline-card .mc-tl-item--injury .mc-tl-card { background:#fff0e7!important; }
+.bp-timeline-card .mc-tl-item[data-is-var="1"] .mc-tl-card { background:#eaf2ff!important; }
+.bp-timeline-card .mc-tl-item--important { background:#f2f8fc!important; box-shadow:inset 3px 0 #3567c8!important; }
+.mc-momentum-event--second_yellow { color:#df5b62!important; }

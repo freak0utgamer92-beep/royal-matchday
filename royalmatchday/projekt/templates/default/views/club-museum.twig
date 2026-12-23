@@ -1,0 +1,7 @@
+{% set suppress_global_sidebar = true %}
+{% extends "base.twig" %}
+{% block page_title %}Vereinsmuseum · {{ team.team_name }}{% endblock %}
+{% block page_columns %}<main class="ftgm-page-shell" id="contentArea"><div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>{{ block("page_content") }}</main>{% endblock %}
+{% block page_content %}
+{% include "blocks/club-museum.twig" %}
+{% endblock %}

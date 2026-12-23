@@ -1,0 +1,61 @@
+{% extends "layoutwithoutsidebar.twig" %}
+{% block page_head_assets %}<link href="{{ env.getConfig('context_root') }}/css/youth-academy-sites.css?v=2" rel="stylesheet">{% endblock %}
+{% block page_title %}Akademie-Standorte{% endblock %}
+{% block page_content %}
+{% set ctx = env.getConfig('context_root') %}
+<div class="yas">
+  <aside class="yas-left">
+    <section class="yas-panel yas-menu"><h2>JUGEND</h2>
+      <a href="{{ env.getInternalUrl('youth-academy') }}">⌂ <span>Übersicht</span></a>
+      <a href="{{ env.getInternalUrl('youth-academy') }}">⚙ <span>Jugendakademie</span></a>
+      <a class="active" href="{{ env.getInternalUrl('youth-camp') }}">▣ <span>Standorte</span></a>
+      <a href="{{ env.getInternalUrl('youth-academy') }}#overview">♜ <span>Ausbau</span></a>
+      <a href="{{ env.getInternalUrl('youth-academy') }}#squad">♙ <span>Akademiekader</span></a>
+      <a href="{{ env.getInternalUrl('youth-academy') }}#development">♧ <span>Entwicklung</span></a>
+      <a href="{{ env.getInternalUrl('youth-academy') }}#matches">▣ <span>Akademiespiele</span></a>
+      <a href="{{ env.getInternalUrl('youth-academy') }}#scouting">⌕ <span>Jugendscouting</span></a>
+      <a href="{{ env.getInternalUrl('youth-academy') }}#history">▤ <span>Historie</span></a>
+    </section>
+    <section class="yas-panel yas-level"><h2>AKADEMIE STUFE</h2><div class="yas-level-head"><b>{{ academy.level }}</b><p>Stufe {{ academy.level }}<small>{% if academy.level == 1 %}Basisakademie{% elseif academy.level == 2 %}Leistungszentrum{% else %}Eliteakademie{% endif %}</small></p></div><div class="yas-stars">{% for n in 1..5 %}{{ n <= academy.level + 2 ? '★' : '☆' }}{% endfor %}</div><div class="yas-meter"><i style="width:{{ academyPlayerCount / academy.capacity * 100 }}%"></i></div><p class="yas-level-progress">{{ academyPlayerCount }} / {{ academy.capacity }} Akademieplätze</p><ul><li>✓ {{ academy.capacity }} Plätze im Kader</li><li>✓ {{ activeLocations }} Standorte ({{ activeLocations }}/{{ maxCamps }})</li><li>✓ Trainingsqualität {{ academy.training_quality|default(50) }}/100</li></ul><a class="yas-outline" href="{{ env.getInternalUrl('youth-academy') }}">ZUR AKADEMIE</a></section>
+  </aside>
+
+  <main class="yas-main">
+    <div class="yas-crumb">JUGEND &nbsp;›&nbsp; JUGENDAKADEMIE &nbsp;›&nbsp; STANDORTE</div>
+    <header class="yas-title"><h1>AKADEMIE STANDORTE</h1><p>Verwalte deine Scoutingstandorte und entdecke Talente weltweit.</p></header>
+    <section class="yas-stats">
+      <div><i>⌖</i><b>{{ activeLocations }} / {{ maxCamps }}</b><span>Aktive Standorte</span></div>
+      <div><i>▤</i><b>{{ foundTotal }}</b><span>Spieler entdeckt</span></div>
+      <div><i>◷</i><b>{% if nextScoutTs > 0 %}{{ nextScoutDays }} Tage{% else %}–{% endif %}</b><span>Nächster Scout</span></div>
+      <div><i>▣</i><b>{{ dailyLocationCost|number_format(0, ',', '.') }} €</b><span>Unterhalt / Tag</span></div>
+      <a href="#standorte-errichten"><strong>＋</strong><span>Neuen Standort<br>errichten</span></a>
+    </section>
+
+    <section class="yas-section"><h2>MEINE STANDORTE</h2><div class="yas-owned-grid">
+      {% for camp in teamCamps %}
+      <article class="yas-location">
+        <div class="yas-image"><img src="{% if camp.visual_external %}{{ camp.visual_path }}{% else %}{{ ctx }}/{{ camp.visual_path }}{% endif %}" alt="{{ camp.camp_name }}"><span class="yas-flag">{{ camp.flag }}</span>{% if camp.status == 'active' %}<em>Aktiv</em>{% elseif camp.status == 'building' %}<em class="building">Im Bau</em>{% else %}<em class="closed">Geschlossen</em>{% endif %}</div>
+        <div class="yas-location-body"><h3>{{ camp.display_name }}</h3><div class="yas-country"><span>{{ camp.camp_country }}</span><b>{% for n in 1..5 %}{{ n <= camp.rating ? '★' : '☆' }}{% endfor %}</b></div><dl><div><dt>Spezialisierung</dt><dd>{{ camp.specialization }}</dd></div><div><dt>Nächster Scout</dt><dd>{% if camp.status == 'building' %}{{ env.getFormattedDate(camp.build_end_ts) }}{% elseif camp.next_generation_ts > 0 %}{{ env.getFormattedDate(camp.next_generation_ts) }}{% else %}–{% endif %}</dd></div><div><dt>Spieler entdeckt</dt><dd>{{ camp.generated_players_total|default(0) }}</dd></div><div><dt>Unterhaltskosten / Tag</dt><dd>{{ camp.daily_cost|number_format(0, ',', '.') }} €</dd></div></dl>
+          {% if camp.status == 'active' %}<form class="yas-manage" method="post"><input type="hidden" name="page" value="youth-camp"><input type="hidden" name="action" value="manage-youth-academy"><input type="hidden" name="operation" value="scouting_focus"><input type="hidden" name="returnpage" value="youth-camp"><input type="hidden" name="teamcampid" value="{{ camp.id }}"><select name="scouting_focus"><option value="random">Zufall</option><option value="goalkeeper">Torwart</option><option value="defense">Abwehr</option><option value="midfield">Mittelfeld</option><option value="attack">Sturm</option></select><button>VERWALTEN</button><a title="Standort schließen" href="{{ env.getInternalActionUrl('close-youthcamp','teamcampid=' ~ camp.id) }}">⚙</a></form>{% elseif camp.status == 'closed' %}<a class="yas-green" href="{{ env.getInternalActionUrl('reopen-youthcamp','teamcampid=' ~ camp.id) }}">WIEDER ÖFFNEN</a>{% endif %}
+        </div>
+      </article>
+      {% else %}<div class="yas-empty">Noch kein Standort aktiv. Errichte unten deinen ersten internationalen Scoutingstandort.</div>{% endfor %}
+    </div></section>
+
+    <section class="yas-section" id="standorte-errichten"><h2>STANDORTE ERRICHTEN</h2><div class="yas-build-grid">
+      {% for camp in campDefinitions %}{% if teamCampByCamp[camp.id]|default(null) is null %}
+      <article class="yas-location yas-build"><div class="yas-image"><img src="{% if camp.visual_external %}{{ camp.visual_path }}{% else %}{{ ctx }}/{{ camp.visual_path }}{% endif %}" alt="{{ camp.name }}"><span class="yas-flag">{{ camp.flag }}</span></div><div class="yas-location-body"><h3>{{ camp.display_name }}</h3><div class="yas-country"><span>{{ camp.country }}</span><b>{% for n in 1..5 %}{{ n <= camp.rating ? '★' : '☆' }}{% endfor %}</b></div><dl><div><dt>Spezialisierung</dt><dd>{{ camp.specialization }}</dd></div><div><dt>Baukosten</dt><dd>{{ camp.build_cost|number_format(0, ',', '.') }} €</dd></div><div><dt>Unterhalt / Tag</dt><dd>{{ camp.daily_cost|number_format(0, ',', '.') }} €</dd></div></dl><a class="yas-green" href="{{ env.getInternalActionUrl('build-youthcamp','campid=' ~ camp.id) }}">ERRICHTEN</a></div></article>
+      {% endif %}{% else %}<div class="yas-empty">Alle verfügbaren Standorte wurden bereits errichtet.</div>{% endfor %}
+    </div></section>
+
+    <section class="yas-section yas-talents"><div class="yas-section-heading"><h2>ENTDECKTE TALENTE</h2><span>Standorte liefern Spieler für Beobachtung, Akademie oder U19.</span></div><div class="yas-talent-grid">
+      {% for offer in offers %}<article class="yas-talent"><header><span>{{ offer.observation_status == 'observing' ? 'BEOBACHTUNG' : 'NEU ENTDECKT' }}</span><b>Noch {{ offer.remaining_days }} Tage</b></header><h3>{{ offer.firstname }} {{ offer.lastname }}</h3><p>{{ offer.age }} Jahre · {{ offer.position }} · {{ offer.nation }}</p><dl><div><dt>Talent</dt><dd>{% if offer.talent_visible %}{% for n in 1..5 %}{{ n <= offer.talent_visible ? '★' : '☆' }}{% endfor %}{% else %}Noch unbekannt{% endif %}</dd></div><div><dt>Potential</dt><dd>{{ offer.potential_label }}</dd></div><div><dt>Herkunft</dt><dd>{{ offer.camp_name }}</dd></div></dl><footer>{% if offer.observation_status != 'observing' %}<a href="{{ env.getInternalActionUrl('manage-youth-academy','operation=observe&offerid=' ~ offer.id ~ '&returnpage=youth-camp') }}">BEOBACHTEN</a>{% endif %}<a href="{{ env.getInternalActionUrl('manage-youth-academy','operation=academy_accept&offerid=' ~ offer.id ~ '&returnpage=youth-camp') }}">IN AKADEMIE</a><a href="{{ env.getInternalActionUrl('accept-youthcamp-player','offerid=' ~ offer.id) }}">DIREKT U19</a><a class="danger" href="{{ env.getInternalActionUrl('reject-youthcamp-player','offerid=' ~ offer.id) }}">ABLEHNEN</a></footer></article>{% else %}<div class="yas-empty">Noch kein Talent entdeckt. Aktive Standorte melden automatisch neue Spieler im eingestellten Scoutingintervall.</div>{% endfor %}
+    </div></section>
+  </main>
+
+  <aside class="yas-right">
+    <section class="yas-panel yas-club"><h2>VEREINSINFO</h2><div class="yas-club-head">{% if club.team_logo|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ club.team_logo }}" alt="">{% else %}<span>⚽</span>{% endif %}<div><b>{{ club.name }}</b><small>Dein Verein</small></div></div><dl><div><dt>Budget</dt><dd>{{ club.finanz_budget|number_format(0, ',', '.') }} €</dd></div><div><dt>Standorte</dt><dd>{{ activeLocations }} / {{ maxCamps }}</dd></div><div><dt>Talente offen</dt><dd>{{ offers|length }}</dd></div></dl><a class="yas-outline" href="{{ env.getInternalUrl('club') }}">ZUM VEREIN</a></section>
+    <section class="yas-panel yas-academy-info"><h2>JUGENDAKADEMIE INFO</h2><dl><div><dt>♙ Kapazität</dt><dd>{{ academyPlayerCount }} / {{ academy.capacity }} Plätze</dd></div><div><dt>♧ Jugendtrainer</dt><dd>{{ staff.youth_trainer.firstname|default('Nicht besetzt') }} {{ staff.youth_trainer.lastname|default('') }}{% if staff.youth_trainer.strength|default(0) %} ({{ staff.youth_trainer.strength }}){% endif %}</dd></div><div><dt>♧ Jugendleiter</dt><dd>{{ staff.youth_director.firstname|default('Nicht besetzt') }} {{ staff.youth_director.lastname|default('') }}{% if staff.youth_director.strength|default(0) %} ({{ staff.youth_director.strength }}){% endif %}</dd></div><div><dt>Akademie Stufe</dt><dd>Stufe {{ academy.level }}</dd></div></dl><a class="yas-outline" href="{{ env.getInternalUrl('youth-academy') }}">ZUR AKADEMIE ÜBERSICHT</a></section>
+    <section class="yas-panel yas-news"><h2>AKTUELLE MELDUNGEN</h2>{% set newestOffer = offers|first %}{% if newestOffer %}<div><i>★</i><p><b>Neues Talent entdeckt</b><span>{{ newestOffer.firstname }} {{ newestOffer.lastname }} wurde in {{ newestOffer.camp_name }} entdeckt.</span></p></div>{% endif %}{% set lastMatch = academyMatches|first %}{% if lastMatch %}<div><i>⚽</i><p><b>Akademiespiel</b><span>Ergebnis gegen {{ lastMatch.opponent_name }}: {{ lastMatch.goals_for }}:{{ lastMatch.goals_against }}</span></p></div>{% endif %}{% if readyPlayer %}<div><i>♙</i><p><b>Spieler bereit für U19</b><span>{{ readyPlayer.firstname }} {{ readyPlayer.lastname }} erfüllt den Reifegrad.</span></p></div>{% endif %}{% if not newestOffer and not lastMatch and not readyPlayer %}<p class="yas-muted">Noch keine aktuellen Akademiemeldungen.</p>{% endif %}</section>
+  </aside>
+</div>
+{% endblock %}

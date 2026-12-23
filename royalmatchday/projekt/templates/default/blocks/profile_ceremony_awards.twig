@@ -1,0 +1,14 @@
+{% if profileAwards|default([]) %}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-award-ceremonies.css?v=1">
+<details class="rmd-ceremonies-panel">
+    <summary>Auszeichnungen · {{ profileAwards|length }}</summary>
+    <ul class="rmd-ceremonies-awardlist">
+        {% for award in profileAwards %}
+            <li>{% if award.code|default('') %}{% set icon = 'media/fmtv/awards/trophies/' ~ award.code ~ '.webp' %}
+                <img src="{{ env.getConfig('context_root') }}/{{ icon }}" alt="" width="24" height="24" loading="lazy" onerror="this.hidden=true">{% endif %}<a href="{{ env.getInternalUrl(award.page,award.args) }}">{{ award.title }}</a>
+                <small>{{ award.season }}{% if award.club %} · {{ award.club }}{% endif %}</small>
+                {% if award.name and award.name != award.club %}<small>{{ award.name }}</small>{% endif %}</li>
+        {% endfor %}
+    </ul>
+</details>
+{% endif %}

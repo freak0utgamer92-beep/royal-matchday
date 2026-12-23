@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="category_league_navlabel">Fussball Ligen</message>
+
+	<message id="entity_league_prize_money">Liga Preisgeld</message>
+	<message id="entity_league_prize_money_league_id">Liga</message>
+	<message id="entity_league_prize_money_rank">Platz</message>
+	<message id="entity_league_prize_money_amount">Preisgeld (€)</message>
+
+	<message id="entity_league_promote_target_league_id">Aufstieg: Ziel-Liga</message>
+	<message id="entity_league_promote_count">Aufsteiger (Anzahl)</message>
+	<message id="entity_league_relegate_target_league_id">Abstieg: Ziel-Liga</message>
+	<message id="entity_league_relegate_count">Absteiger (Anzahl)</message>
+	<message id="entity_league_visibility_mode">Liga-Modus</message>
+	<message id="entity_league_league_level">Liga-Hierarchie / Spielklasse</message>
+	<message id="entity_league_simulation_depth">Simulationsbetrieb</message>
+	<message id="entity_league_visibility_mode_help">Aktive Ligen sind sichtbar und für die Vereinsvergabe geöffnet. Hintergrundligen sind intern einsehbar. Pokalteilnahme, internationale Qualifikation und Transfers folgen ihren eigenen Einstellungen.</message>
+	<message id="entity_league_simulation_depth_help">Die vollständige Simulation nutzt auch für Hintergrundligen die reguläre Match-Engine. Die drei reduzierten Altmodi verwenden gemeinsam die bisherige Hintergrundsimulation.</message>
+	<message id="option_visibility_mode_active">Aktiv</message>
+	<message id="option_visibility_mode_background">Hintergrund</message>
+	<message id="option_visibility_mode_disabled">Deaktiviert</message>
+	<message id="option_simulation_depth_full">Vollständige Simulation</message>
+	<message id="option_simulation_depth_table_stats_development">Reduzierte Simulation · Tabelle, Statistik und Entwicklung</message>
+	<message id="option_simulation_depth_table_stats">Reduzierte Simulation · Tabelle und Statistik</message>
+	<message id="option_simulation_depth_table_only">Reduzierte Simulation · Tabelle</message>
+	<message id="entity_league_national_cup_eligible">Teilnahme am nationalen Pokal</message>
+	<message id="entity_league_international_eligible">Teilnahme an internationalen Wettbewerben</message>
+	<message id="entity_league_public_transfer_access">Transfers mit öffentlichen Vereinen erlauben</message>
+	<message id="entity_league_background_promote_count">Zusatz: Hintergrund-Aufsteiger</message>
+	<message id="entity_league_background_relegate_count">Zusatz: Hintergrund-Absteiger</message>
+	<message id="entity_league_visibility_mode_active">Öffentliche Liga</message>
+	<message id="entity_league_visibility_mode_background">Hintergrundliga</message>
+	<message id="entity_league_visibility_mode_disabled">Deaktiviert</message>
+
+	<message id="league_prize_money_bulk_navlabel">Liga-Preisgeld</message>
+	<message id="league_prize_money_navlabel">Liga-Preisgeld</message>
+	<message id="league-prize-money-bulk_navlabel">Liga-Preisgeld</message>
+	<message id="sanctions_navlabel">Sanktionen</message>
+	<message id="league_news_admin_navlabel">Liga-News Beiträge</message>
+	<message id="league_storyline_admin_navlabel">Dynamische Storylines</message>
+	<message id="competition_auto_news_admin_navlabel">Auto Vor-/Nachberichte</message>
+	<message id="license-fees_navlabel">Lizenzgebühren Übersicht</message>
+	<message id="economy-report_navlabel">Wirtschafts- &amp; Finanzbericht</message>
+	<message id="league_international_qualification_navlabel">Internationale Qualifikation</message>
+	
+</messages>

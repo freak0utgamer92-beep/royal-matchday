@@ -1,0 +1,59 @@
+{% import "macros/navitem.twig" as navitemTemplate %}
+
+{# Top-level navigation entry (with optional submenu). #}
+{% macro top(item) %}
+{% import _self as navTree %}
+{% if item.children|length > 0 %}
+	<li class="wst-accordion-item{% if item.isActive %} active{% endif %}">
+		{% set navIsCustomKey = (item.pageId|default('') starts with 'custom_') %}
+		{% set navHref = '#' %}
+		{% if item.url|default('')|length > 0 %}
+			{% set navHref = item.url %}
+		{% elseif not navIsCustomKey %}
+			{% set navHref = env.getInternalUrl(item.pageId) %}
+		{% endif %}
+		<a class="wst-accordion-link" id="wstLabel{{ item.pageId }}" href="{{ navHref }}">
+			{{ item.label }}
+			<span class="wst-caret-toggle dropdown-toggle" role="button" aria-expanded="false" aria-controls="wstSub{{ item.pageId }}">
+				<b class="caret"></b>
+			</span>
+		</a>
+		<ul id="wstSub{{ item.pageId }}" class="wst-accordion-submenu dropdown-menu" role="menu" aria-labelledby="wstLabel{{ item.pageId }}">
+			{% for child in item.children %}
+				{{ navTree.child(child) }}
+			{% endfor %}
+		</ul>
+	</li>
+{% else %}
+	{{ navitemTemplate.item(item.pageId, item.label, item.isActive, item.url|default(''), item.icon|default('')) }}
+{% endif %}
+{% endmacro %}
+
+{# Nested submenu entry (e.g. Internationaler Wettbewerb under Ligabetrieb). #}
+{% macro child(item) %}
+{% import _self as navTree %}
+{% if item.children|length > 0 %}
+	<li class="wst-accordion-item wst-accordion-item--nested{% if item.isActive %} active{% endif %}">
+		{% set navIsCustomKey = (item.pageId|default('') starts with 'custom_') %}
+		{% set navHref = '#' %}
+		{% if item.url|default('')|length > 0 %}
+			{% set navHref = item.url %}
+		{% elseif not navIsCustomKey %}
+			{% set navHref = env.getInternalUrl(item.pageId) %}
+		{% endif %}
+		<a class="wst-accordion-link wst-accordion-link--nested" id="wstLabel{{ item.pageId }}" href="{{ navHref }}">
+			{{ item.label }}
+			<span class="wst-caret-toggle dropdown-toggle" role="button" aria-expanded="false" aria-controls="wstSub{{ item.pageId }}">
+				<b class="caret"></b>
+			</span>
+		</a>
+		<ul id="wstSub{{ item.pageId }}" class="wst-accordion-submenu wst-accordion-submenu--nested dropdown-menu" role="menu" aria-labelledby="wstLabel{{ item.pageId }}">
+			{% for sub in item.children %}
+				{{ navitemTemplate.item(sub.pageId, sub.label, sub.isActive, sub.url|default(''), sub.icon|default('')) }}
+			{% endfor %}
+		</ul>
+	</li>
+{% else %}
+	{{ navitemTemplate.item(item.pageId, item.label, item.isActive, item.url|default(''), item.icon|default('')) }}
+{% endif %}
+{% endmacro %}

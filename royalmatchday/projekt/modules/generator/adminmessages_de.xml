@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="teamsgenerator_navlabel">Vereine generieren</message>
+    
+    <message id="teamsgenerator_intro">In der Regel erlauben die bekannten Fussballverbände keine Benutzung von realen Namen in Spielen, es sei denn der Betreiber hat bei dem jeweiligen Verband eine entsprechende Lizenz erworben. Mit diesem Tool können Sie ganz einfach Vereine mit zufällig generierten Fantasienamen erzeugen, die zwar im Einzelfall den Originalnamen ähneln, aber grundsätzlich nicht identisch sind.</message>
+    
+    <message id="generator_label_league">Liga</message>
+    <message id="generator_label_numberofteams">Anzahl Teams</message>
+    <message id="generator_label_budget">Budget pro Team</message>
+    <message id="generator_label_generatestadium">Für jedes Team auch ein Stadion generieren</message>
+    <message id="generator_label_stadiumpattern">Stadionname</message>
+    <message id="generator_label_stadiumpattern_help">wobei "%s" ein Platzhalter für den Stadtnamen ist.</message>
+    
+    <message id="generator_label">Datensätze automatisch generieren</message>
+    <message id="generator_button">Generieren</message>
+    
+    <message id="generator_label_stadium_p_stands">Stehplätze Nebentribüne</message>
+    <message id="generator_label_stadium_p_seats">Sitzplätze Nebentribüne</message>
+    <message id="generator_label_stadium_p_stands_grand">Stehplätze Haupttribüne</message>
+    <message id="generator_label_stadium_p_seats_grand">Sitzplätze Haupttribüne</message>
+    <message id="generator_label_stadium_p_vip">VIP Logen</message>
+    
+    <message id="generator_validationerror_numberofitems">Sie müssen mindestens ein Datensatz generieren lassen.</message>
+    <message id="generator_validationerror_numberofitems_max">Sie können höchstens 100 Datensätze af einmal generieren lassen.</message>
+    <message id="generator_validationerror_noleague">Es muss eine Liga ausgewählt werden.</message>
+    
+    <message id="generator_success">Daten wurden erfolgreich generiert.</message>
+    
+	<message id="generator_err_filedoesnotexist">Um Daten für diese Liga generieren zu können, benötigen Sie die Datei: %s</message>
+	<message id="generator_err_emptyfile">Die folgende Datei hat keine gültigen Einträge: %s</message>
+	
+	<message id="playersgenerator_navlabel">Spieler generieren</message>
+	<message id="playersgenerator_noteams">In der ausgewählten Liga sind noch keine Teams vorhanden.</message>
+	<message id="playersgenerator_create_for_all_teams">Spieler für alle Teams generieren</message>
+	<message id="playersgenerator_create_for_single_teams">Spieler für ausgewählte Teams separat erzeugen</message>
+	
+	<message id="playersgenerator_label_deviation">Max. Stärkeabweichung</message>
+	<message id="playersgenerator_label_deviation_help">Wenn Stärkewerte zufällig abweichen sollen, kann z.B. 10% für Abweichungen von -10 bis +10 Stärkepunkten gewählt werden.</message>
+	
+	<message id="playersgenerator_head_playerscount">Anzahl vorhandener Spieler</message>
+	<message id="player_age">Spieleralter</message>
+	<message id="player_age_help">in Jahren</message>
+	
+	<message id="player_age_deviation">Max. Altersabweichung</message>
+	<message id="player_age_deviation_help">Wenn das Spieleralter zufällig schwanken soll, kann z.B. 5 für eine Abweichung zwischen -5 und +5 Jahren gewählt werden.</message>
+	
+	<message id="playersgenerator_generator_for_transfermarket">Für den Transfermarkt generieren</message>
+
+	<message id="transfermarkt_import_legend">Von Transfermarkt importieren</message>
+	<message id="transfermarkt_import_intro">Geben Sie die URL einer Vereins-„Startseite“ oder „Kader“-Seite von transfermarkt.de ein (z. B. …/startseite/verein/27). Es werden Vereinsname, Liga (als Hinweis), Wappen, Stadion (falls angegeben), Kader mit Positionen, Geburtsdatum/Alter, Nationalität und Marktwert ausgelesen und ein neuer Verein in der gewählten Liga angelegt. Spiel- und Saisonstatistiken werden auf 0 gesetzt. Hinweis: Nutzung nur im Rahmen gültiger Rechte/Lizenzen; automatisiertes Auslesen kann gegen die Nutzungsbedingungen von Transfermarkt verstoßen.</message>
+	<message id="transfermarkt_import_url_label">Transfermarkt.de-URL</message>
+	<message id="transfermarkt_import_submit">Verein importieren</message>
+	<message id="transfermarkt_import_label_tm_league">Ziel-Liga (OpenWebSoccer)</message>
+	<message id="transfermarkt_import_label_tm_budget">Startbudget des Vereins</message>
+	<message id="transfermarkt_import_label_tm_download_portraits">Spielerporträts herunterladen (optional, langsamer)</message>
+	<message id="transfermarkt_import_label_tm_remove_white_bg">Porträts freistellen (Hintergrund entfernen, benötigt GD, optional)</message>
+	<message id="transfermarkt_import_label_tm_check_duplicate_tm">Import verweigern, wenn diese Transfermarkt-Vereins-ID bereits importiert wurde</message>
+	<message id="transfermarkt_import_label_tm_check_duplicate_name">Import verweigern, wenn bereits ein Verein mit gleichem Namen in dieser Liga existiert</message>
+	<message id="transfermarkt_import_label_tm_import_u23">U23 / II Mannschaft automatisch mit importieren</message>
+	<message id="transfermarkt_import_label_tm_import_u19">U19 Mannschaft automatisch mit importieren</message>
+	<message id="transfermarkt_import_label_tm_u23_url">Optionale U23-URL (falls Auto-Suche nichts findet)</message>
+	<message id="transfermarkt_import_label_tm_u19_url">Optionale U19-URL (falls Auto-Suche nichts findet)</message>
+	<message id="transfermarkt_import_success_title">Verein erfolgreich importiert</message>
+	<message id="transfermarkt_import_running">Import läuft…</message>
+	<message id="transfermarkt_import_success_detail">Interne Vereins-ID: %d. Importierte Spieler: %d. Liga laut Transfermarkt: %s. Stadion: %s (ca. %d Plätze laut Transfermarkt).</message>
+	<message id="transfermarkt_import_error_title">Fehler beim Import</message>
+	<message id="transfermarkt_import_err_invalid_url">Bitte eine gültige Transfermarkt-URL angeben (Vereinsseite mit /verein/&lt;ID&gt;).</message>
+	<message id="transfermarkt_import_err_no_club_id">In der URL wurde keine Transfermarkt-Vereins-ID gefunden.</message>
+	<message id="transfermarkt_import_err_no_slug">In der URL fehlt der Vereins-Pfad (z. B. fc-bayern-muenchen).</message>
+	<message id="transfermarkt_import_err_no_curl">PHP-cURL ist auf dem Server nicht verfügbar (Import nicht möglich).</message>
+	<message id="transfermarkt_import_err_http">Die Transfermarkt-Seite konnte nicht geladen werden.</message>
+	<message id="transfermarkt_import_err_parse_club">Die Vereinsseite konnte nicht ausgewertet werden (Layout geändert oder Zugriff blockiert).</message>
+	<message id="transfermarkt_import_err_league">Die gewählte Liga existiert nicht.</message>
+	<message id="transfermarkt_import_err_duplicate_tm">Dieser Transfermarkt-Verein wurde bereits importiert (%s, interne ID %d).</message>
+	<message id="transfermarkt_import_err_duplicate_name">In dieser Liga existiert bereits ein Verein mit dem Namen „%s“ (interne ID %d).</message>
+
+	<message id="transfermarkt_reprocess_legend">Transfermarkt-Porträts nachträglich freistellen</message>
+	<message id="transfermarkt_reprocess_intro">Wenn bereits Spieler mit Transfermarkt-Porträts importiert wurden, können Sie hier alle bestehenden Bilder (tm_p_*) erneut freistellen und die Dateinamen in der Datenbank automatisch auf PNG umstellen. Das dauert je nach Anzahl etwas.</message>
+	<message id="transfermarkt_reprocess_submit">Porträts neu freistellen</message>
+	<message id="transfermarkt_reprocess_success_title">Porträts wurden verarbeitet</message>
+	<message id="transfermarkt_reprocess_success_detail">Geprüft: %d. Freigestellt: %d. DB aktualisiert: %d. Übersprungen: %d.</message>
+	<message id="transfermarkt_reprocess_error_title">Fehler bei der Porträt-Verarbeitung</message>
+</messages>

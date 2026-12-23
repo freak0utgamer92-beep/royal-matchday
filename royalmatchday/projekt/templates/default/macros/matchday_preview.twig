@@ -1,0 +1,60 @@
+{% macro crest(url, size='') %}
+<span class="rmd-md-crest {{ size }}">{% if url %}<img src="{{ url }}" alt="" decoding="async">{% else %}<i class="icon-shield" aria-hidden="true"></i>{% endif %}</span>
+{% endmacro %}
+
+{% macro heading(title, icon) %}
+<h2>{% if icon %}<i class="{{ icon }}" aria-hidden="true"></i>{% endif %}{{ title }}</h2>
+{% endmacro %}
+
+{% macro form(entries) %}
+{% if entries %}
+<div class="rmd-md-form" aria-label="Ergebnisse, ältestes Spiel zuerst">
+{% for points in entries %}<span class="rmd-md-result rmd-md-result-{{ points }}" title="{{ points == 3 ? 'Sieg' : (points == 1 ? 'Unentschieden' : 'Niederlage') }}">{{ points == 3 ? 'S' : (points == 1 ? 'U' : 'N') }}</span>{% endfor %}
+</div>
+{% else %}<span class="rmd-md-muted">Noch keine Ergebnisse</span>{% endif %}
+{% endmacro %}
+
+{% macro stats(summary) %}
+{% if summary.matches %}
+<dl class="rmd-md-kpis">
+ <div><dt>Tore</dt><dd>{{ summary.goals }}:{{ summary.against }}</dd></div>
+ <div><dt>Formpunkte</dt><dd>{{ summary.points }}</dd></div>
+ <div><dt>Ø Note</dt><dd>{{ summary.grade is not null ? summary.grade|number_format(2, ',', '.') : '—' }}</dd></div>
+</dl>
+{% endif %}
+{% endmacro %}
+
+{% macro matchrow(game, env, route, season, competition, league) %}
+{% import _self as ui %}
+<tr data-history-row data-venue="{{ game.venue }}" data-season="{{ season and game.season_id == season ? 'current' : 'previous' }}" data-competition="{{ game.competition_key == competition and (not league or competition not in ['Ligaspiel','Jugendliga'] or game.league_id == league) ? 'current' : 'other' }}">
+ <td><time datetime="{{ game.date|date('c') }}">{{ game.date|date('d.m.Y') }}</time></td>
+ <td><div class="rmd-md-inline">{% if game.league_logo %}{{ ui.crest(game.league_logo,'rmd-md-xs') }}{% endif %}{{ game.competition }}</div></td>
+ <td><div class="rmd-md-fixture"><span>{{ ui.crest(game.home_logo,'rmd-md-xs') }}{{ game.home_name }}</span><span>{{ ui.crest(game.guest_logo,'rmd-md-xs') }}{{ game.guest_name }}</span></div></td>
+ <td>{{ game.venue == 'home' ? 'Heim' : 'Auswärts' }}</td>
+ <td><a class="rmd-md-score" aria-label="Spielbericht {{ game.home_name }} – {{ game.guest_name }}" href="{{ env.getInternalUrl(route,'id=' ~ game.id) }}">{{ game.home_goals }}:{{ game.guest_goals }}</a></td>
+</tr>
+{% endmacro %}
+
+{% macro history(summary, matchday, env) %}
+{% import _self as ui %}
+{% if summary.rows %}
+<div class="rmd-md-scroll" tabindex="0" role="region" aria-label="Spielhistorie">
+<table><thead><tr><th>Datum</th><th>Wettbewerb</th><th>Begegnung</th><th>Spielort</th><th>Ergebnis</th></tr></thead><tbody>
+ {% for game in summary.rows|slice(0,12) %}{{ ui.matchrow(game,env,matchday.fixtureRoute,matchday.season,matchday.competitionKey,matchday.leagueId) }}{% endfor %}
+</tbody></table>
+</div>
+{% else %}<p class="rmd-md-empty">Für diesen Zeitraum sind keine Spiele erfasst.</p>{% endif %}
+{% endmacro %}
+
+{% macro player(player, team, env, route, featured=false) %}
+{% import _self as ui %}
+<div class="rmd-md-person{{ featured ? ' rmd-md-person-featured' : '' }}">
+ <span class="rmd-md-face">{% if player.portrait %}<img src="{{ player.portrait }}" alt="" loading="lazy">{% else %}<i class="icon-user" aria-hidden="true"></i>{% endif %}</span>
+ <div><h3><a href="{{ env.getInternalUrl(route == 'youth-match' ? 'youthplayer' : 'player','id=' ~ player.id) }}">{{ player.name }}</a></h3>
+ <p class="rmd-md-inline">{{ ui.crest(team.logo,'rmd-md-xs') }} {{ team.name }}{% if player.position %} · {{ player.position }}{% endif %}</p>
+ {% if player.nation or player.age %}<p class="rmd-md-muted">{{ player.nation }}{% if player.nation and player.age %} · {% endif %}{% if player.age %}{{ player.age }} Jahre{% endif %}</p>{% endif %}
+ <div class="rmd-md-player-stats">{% if player.strength is not null %}<span>Stärke {{ player.strength|strength }}</span>{% endif %}{% if player.games is not null %}<span>{{ player.games }} Spiele</span>{% endif %}{% if player.goals is not null %}<span>{{ player.goals }} Tore</span>{% endif %}{% if player.assists is not null %}<span>{{ player.assists }} Vorlagen</span>{% endif %}{% if player.grade is not null %}<span>Ø {{ player.grade|number_format(2,',','.') }}</span>{% endif %}</div>
+ </div>
+</div>
+{% endmacro %}
+

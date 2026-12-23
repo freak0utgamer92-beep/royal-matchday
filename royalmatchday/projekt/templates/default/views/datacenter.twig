@@ -1,0 +1,653 @@
+{% extends "base.twig" %}
+
+{% block page_title %}RMD Data Hub{% endblock %}
+{% block page_container_class %}{{ parent() }} rmd-datahub-container{% endblock %}
+
+{% block page_content %}
+{% set ctx = env.getConfig('context_root') %}
+{% set activeCategory = dc_categories[dc_filter.category]|default(null) %}
+
+<style>
+	html body > .container.rmd-datahub-container {
+		width: 100% !important;
+		max-width: none !important;
+		margin-inline: 0 !important;
+		padding-inline: clamp(8px, 1vw, 22px) !important;
+		box-sizing: border-box;
+	}
+	.dc-page {
+		color: #eaf2ff;
+		margin: 0 auto 34px;
+	}
+	.dc-page a { color: inherit; text-decoration: none; }
+	.dc-hero {
+		align-items: center;
+		background: linear-gradient(135deg, rgba(9, 34, 70, .95), rgba(5, 18, 38, .92));
+		border: 1px solid rgba(70, 132, 255, .28);
+		border-radius: 8px;
+		box-shadow: 0 18px 48px rgba(0, 0, 0, .26);
+		display: flex;
+		gap: 18px;
+		margin-bottom: 16px;
+		padding: 22px 24px;
+	}
+	.dc-hero-icon {
+		align-items: center;
+		background: rgba(245, 203, 86, .12);
+		border: 1px solid rgba(245, 203, 86, .42);
+		border-radius: 8px;
+		color: #ffd65c;
+		display: flex;
+		font-size: 34px;
+		height: 68px;
+		justify-content: center;
+		width: 68px;
+	}
+	.dc-hero h1 {
+		color: #fff;
+		font-size: 34px;
+		font-weight: 900;
+		letter-spacing: 0;
+		line-height: 1.1;
+		margin: 0;
+		text-transform: uppercase;
+	}
+	.dc-hero p { color: #b9c8e8; font-size: 16px; margin: 5px 0 0; }
+	.dc-tabs {
+		border-bottom: 1px solid rgba(80, 142, 255, .25);
+		display: flex;
+		margin-bottom: 0;
+		overflow-x: auto;
+	}
+	.dc-tabs a {
+		background: rgba(9, 25, 53, .88);
+		border: 1px solid rgba(80, 142, 255, .20);
+		border-bottom: 0;
+		color: #d8e3fa;
+		font-weight: 800;
+		min-width: 132px;
+		padding: 14px 18px;
+		text-align: center;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+	.dc-tabs a.is-active {
+		background: linear-gradient(180deg, #3158de, #163997);
+		box-shadow: 0 0 22px rgba(62, 113, 255, .42);
+		color: #ffe47a;
+	}
+	.dc-filter {
+		align-items: end;
+		background: rgba(6, 20, 43, .92);
+		border: 1px solid rgba(80, 142, 255, .22);
+		border-radius: 0 0 8px 8px;
+		display: grid;
+		gap: 12px;
+		grid-template-columns: 1.3fr 1fr .8fr 1fr 1fr auto;
+		margin-bottom: 16px;
+		padding: 14px;
+	}
+	.dc-field label {
+		color: #9fb0d1;
+		display: block;
+		font-size: 12px;
+		font-weight: 800;
+		margin-bottom: 6px;
+		text-transform: uppercase;
+	}
+	.dc-field select,
+	.dc-field input {
+		background: #111d34;
+		border: 1px solid rgba(116, 141, 181, .35);
+		border-radius: 6px;
+		color: #f4ead6;
+		font-size: 14px;
+		height: 42px;
+		padding: 0 12px;
+		width: 100%;
+	}
+	.dc-button {
+		align-items: center;
+		background: linear-gradient(180deg, #315be6, #163994);
+		border: 1px solid rgba(105, 154, 255, .55);
+		border-radius: 6px;
+		color: #fff;
+		display: inline-flex;
+		font-weight: 800;
+		gap: 8px;
+		height: 42px;
+		justify-content: center;
+		padding: 0 22px;
+	}
+	.dc-layout {
+		display: grid;
+		gap: 16px;
+		grid-template-columns: minmax(0, 1fr) 330px;
+	}
+	.dc-main-grid {
+		display: grid;
+		gap: 14px;
+		grid-template-columns: minmax(0, 1fr) 300px;
+	}
+	.dc-card {
+		background: linear-gradient(180deg, rgba(9, 28, 60, .94), rgba(5, 18, 38, .96));
+		border: 1px solid rgba(78, 140, 255, .28);
+		border-radius: 8px;
+		box-shadow: 0 12px 34px rgba(0, 0, 0, .22);
+		overflow: hidden;
+	}
+	.dc-card-header {
+		align-items: center;
+		border-bottom: 1px solid rgba(83, 139, 242, .20);
+		display: flex;
+		justify-content: space-between;
+		padding: 16px 18px;
+	}
+	.dc-card h2,
+	.dc-card h3 {
+		color: #fff;
+		font-size: 20px;
+		font-weight: 900;
+		letter-spacing: 0;
+		margin: 0;
+		text-transform: uppercase;
+	}
+	.dc-card h2 i,
+	.dc-card h3 i { color: #f5cd58; margin-right: 8px; }
+	.dc-pill {
+		background: rgba(49, 89, 223, .45);
+		border: 1px solid rgba(98, 144, 255, .36);
+		border-radius: 999px;
+		color: #c8d8ff;
+		font-size: 12px;
+		font-weight: 800;
+		padding: 4px 9px;
+	}
+	.dc-table-wrap { overflow-x: auto; }
+	.dc-table {
+		border-collapse: collapse;
+		min-width: 760px;
+		width: 100%;
+	}
+	.dc-table th {
+		background: rgba(8, 22, 48, .75);
+		color: #99abcf;
+		font-size: 12px;
+		font-weight: 900;
+		padding: 12px 14px;
+		text-align: left;
+		text-transform: uppercase;
+	}
+	.dc-table td {
+		border-top: 1px solid rgba(78, 140, 255, .13);
+		color: #dce7fb;
+		padding: 12px 14px;
+		vertical-align: middle;
+	}
+	.dc-rank { color: #fff; font-weight: 900; width: 42px; }
+	.dc-person,
+	.dc-club-cell {
+		align-items: center;
+		display: flex;
+		gap: 11px;
+		min-width: 210px;
+	}
+	.dc-avatar,
+	.dc-logo {
+		align-items: center;
+		background: linear-gradient(135deg, #4b5362, #151c2a);
+		border: 1px solid rgba(255, 214, 92, .28);
+		border-radius: 50%;
+		color: #fff;
+		display: flex;
+		flex: 0 0 38px;
+		font-weight: 900;
+		height: 38px;
+		justify-content: center;
+		overflow: hidden;
+		width: 38px;
+	}
+	.dc-logo { background: transparent; border-radius: 6px; }
+	.dc-avatar img,
+	.dc-logo img {
+		height: 100%;
+		object-fit: cover;
+		width: 100%;
+	}
+	.dc-name { color: #fff; font-weight: 900; line-height: 1.15; }
+	.dc-sub { color: #91a2c3; font-size: 12px; margin-top: 3px; }
+	.dc-value {
+		color: #ffd85e;
+		font-size: 18px;
+		font-weight: 900;
+	}
+	.dc-quick-grid {
+		display: grid;
+		gap: 10px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		padding: 14px;
+	}
+	.dc-quick {
+		align-items: center;
+		background: rgba(12, 27, 57, .84);
+		border: 1px solid rgba(90, 141, 255, .25);
+		border-radius: 7px;
+		color: #fff;
+		display: flex;
+		flex-direction: column;
+		font-weight: 800;
+		gap: 8px;
+		min-height: 86px;
+		justify-content: center;
+		text-align: center;
+	}
+	.dc-quick i { color: #fff; font-size: 24px; }
+	.dc-quick.is-active {
+		background: linear-gradient(135deg, rgba(71, 51, 9, .82), rgba(18, 38, 76, .9));
+		border-color: rgba(245, 203, 86, .52);
+		color: #ffe27a;
+	}
+	.dc-section-grid {
+		display: grid;
+		gap: 12px;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		margin-top: 14px;
+	}
+	.dc-section-card {
+		background: rgba(8, 26, 56, .88);
+		border: 1px solid rgba(78, 140, 255, .24);
+		border-radius: 8px;
+		padding: 15px;
+	}
+	.dc-section-card strong {
+		color: #ffe27a;
+		display: block;
+		font-size: 15px;
+		margin-bottom: 8px;
+		text-transform: uppercase;
+	}
+	.dc-section-card span { color: #b6c4dd; line-height: 1.4; }
+	.dc-side { display: flex; flex-direction: column; gap: 14px; }
+	.dc-side .dc-card-header {
+		background: linear-gradient(180deg, #3158df, #183d9d);
+	}
+	.dc-list { padding: 12px 16px 16px; }
+	.dc-stat-row,
+	.dc-record-row {
+		align-items: center;
+		border-bottom: 1px solid rgba(78, 140, 255, .13);
+		display: flex;
+		gap: 10px;
+		justify-content: space-between;
+		padding: 11px 0;
+	}
+	.dc-stat-row:last-child,
+	.dc-record-row:last-child { border-bottom: 0; }
+	.dc-stat-row span:first-child,
+	.dc-record-meta { color: #b9c6df; }
+	.dc-stat-row strong,
+	.dc-record-value { color: #fff; font-weight: 900; }
+	.dc-record-left {
+		align-items: center;
+		display: flex;
+		gap: 10px;
+		min-width: 0;
+	}
+	.dc-record-icon {
+		align-items: center;
+		background: rgba(245, 203, 86, .12);
+		border-radius: 50%;
+		color: #ffd85e;
+		display: flex;
+		flex: 0 0 34px;
+		height: 34px;
+		justify-content: center;
+		width: 34px;
+	}
+	.dc-record-media {
+		align-items: center;
+		background: linear-gradient(135deg, #4b5362, #151c2a);
+		border: 1px solid rgba(255, 214, 92, .28);
+		border-radius: 50%;
+		color: #fff;
+		display: flex;
+		flex: 0 0 42px;
+		font-weight: 900;
+		height: 42px;
+		justify-content: center;
+		overflow: hidden;
+		width: 42px;
+	}
+	.dc-record-media.is-club {
+		background: rgba(4, 14, 30, .74);
+		border-radius: 7px;
+		padding: 4px;
+	}
+	.dc-record-media img {
+		height: 100%;
+		object-fit: cover;
+		width: 100%;
+	}
+	.dc-record-media.is-club img { object-fit: contain; }
+	.dc-record-name {
+		color: #fff;
+		font-weight: 900;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.dc-empty {
+		border: 1px dashed rgba(112, 153, 229, .35);
+		border-radius: 8px;
+		color: #b6c4dd;
+		margin: 16px;
+		padding: 24px;
+		text-align: center;
+	}
+	@media (max-width: 1280px) {
+		.dc-layout,
+		.dc-main-grid { grid-template-columns: 1fr; }
+		.dc-side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+	}
+	@media (max-width: 860px) {
+		.dc-hero { align-items: flex-start; padding: 18px; }
+		.dc-hero h1 { font-size: 28px; }
+		.dc-filter { grid-template-columns: 1fr; }
+		.dc-section-grid,
+		.dc-side { grid-template-columns: 1fr; }
+		.dc-tabs a { min-width: 118px; padding: 12px 14px; }
+	}
+	@media (max-width: 560px) {
+		.dc-hero-icon { height: 54px; width: 54px; }
+		.dc-hero h1 { font-size: 24px; }
+		.dc-quick-grid { grid-template-columns: 1fr; }
+		.dc-card h2, .dc-card h3 { font-size: 18px; }
+	}
+
+	.dc-page {color:#1c2b45}
+	.dc-hero h1 {font-size:clamp(20px,1.5vw,25px);text-transform:none}
+	.dc-hero .dc-hero-icon {height:44px;width:44px;font-size:21px}
+	.dc-hero {padding:12px 16px}
+	.dc-hero {
+		background: linear-gradient(90deg, #0b1730, #12274d80), url('{{ ctx|e('html_attr') }}/img/assets/stadium/match-munich-night.webp') center 53% / cover;
+	}
+	.dc-tabs { margin-bottom: 5px; gap: 4px; }
+	.dc-tabs a { flex: 1 0 auto; border: 1px solid #c5d6e8; border-radius: 6px; min-width: 106px; }
+	.dc-tabs a, .dc-filter, .dc-quick, .dc-section-card { background: #edf4fc; color: #122443; }
+	.dc-button, .dc-tabs a.is-active, .dc-quick.is-active { background: #b20f29; border-color: #b20f29; box-shadow: none; color: #fff; }
+	.dc-quick i, .dc-section-card strong { color: #ab1028; }
+	.dc-quick.is-active i { color: #fff; }
+	.dc-field select, .dc-field input { background: #fff; border-color: #c5d6e8; color: #152642; }
+	.dc-field label, .dc-sub, .dc-stat-row span:first-child, .dc-record-meta, .dc-section-card span, .dc-empty { color: #405470; }
+	.dc-card { background: #f9fcff; border-color: #c5d6e8; box-shadow: 0 2px 6px #0e2d5924; }
+	.dc-card-header, .dc-side .dc-card-header { background: linear-gradient(120deg, #122747, #203b5e); }
+	.dc-table th { background: #e2edf8; color: #152642; }
+	.dc-table td, .dc-name, .dc-stat-row strong, .dc-record-name { color: #152642; }
+	.dc-table td.dc-value, .dc-record-value { color: #a20d24; }
+	.dc-record-icon { color: #a20d24; background: #f8e6e9; }
+	.dc-record-media.is-club { background: #edf4fc; }
+	@media (max-width: 560px) {
+		.dc-hero { padding: 14px; gap: 12px; }
+		.dc-hero h1 { font-size: 24px; }
+		.dc-hero-icon { flex: 0 0 44px; height: 44px; font-size: 22px; }
+		.dc-field { min-width: 0; }
+	}
+</style>
+
+<div class="dc-page">
+	<header class="dc-hero">
+		<div class="dc-hero-icon"><i class="fa fa-line-chart"></i></div>
+		<div>
+			<h1>RMD Data Hub</h1>
+			<p>{{ i18n.getMessage("datacenter_subtitle") }}</p>
+		</div>
+	</header>
+
+	<nav class="dc-tabs" aria-label="Datencenter Bereiche">
+		{% for tab in dc_tabs %}
+			<a href="{{ env.getInternalUrl('datacenter', 'tab=' ~ tab.id) }}"{% if tab.id == dc_filter.tab %} class="is-active"{% endif %}>{{ tab.label|e }}</a>
+		{% endfor %}
+	</nav>
+
+	<form class="dc-filter" method="get" action="{{ env.getInternalUrl('datacenter') }}">
+		<input type="hidden" name="page" value="datacenter" />
+		<input type="hidden" name="tab" value="{{ dc_filter.tab|e('html_attr') }}" />
+		<div class="dc-field">
+			<label for="dc_category">Kategorie</label>
+			<select id="dc_category" name="category">
+				{% for key, cat in dc_categories %}
+					<option value="{{ key|e('html_attr') }}"{% if key == dc_filter.category %} selected{% endif %}>{{ cat.label|e }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<div class="dc-field">
+			<label for="dc_period">Zeitraum</label>
+			<select id="dc_period" name="period">
+				{% for key, label in dc_periods %}
+					<option value="{{ key|e('html_attr') }}"{% if key == dc_filter.period %} selected{% endif %}>{{ label|e }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<div class="dc-field">
+			<label for="dc_top">Top</label>
+			<select id="dc_top" name="top">
+				{% for value in dc_top_options %}
+					<option value="{{ value }}"{% if value == dc_filter.top %} selected{% endif %}>Top {{ value }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<div class="dc-field">
+			<label for="dc_league">Liga</label>
+			<select id="dc_league" name="league">
+				<option value="0">Alle Ligen</option>
+				{% for league in dc_leagues %}
+					<option value="{{ league.id }}"{% if league.id == dc_filter.league %} selected{% endif %}>{{ league.name|e }}{% if league.land|default('')|length %} - {{ league.land|e }}{% endif %}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<div class="dc-field">
+			<label for="dc_country">Land</label>
+			<select id="dc_country" name="country">
+				<option value="">Alle Länder</option>
+				{% for country in dc_countries %}
+					<option value="{{ country.name|e('html_attr') }}"{% if country.name == dc_filter.country %} selected{% endif %}>{{ country.name|e }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<button class="dc-button" type="submit"><i class="fa fa-search"></i> Anzeigen</button>
+	</form>
+	<div class="dc-card" style="margin-bottom:16px;padding:14px 18px;">
+		<strong style="color:#ffe27a;">Einheitliche Datenbasis:</strong>
+		<span style="color:#b9c8e8;"> {{ dc_data_principle.primary|e }} {{ dc_data_principle.calculated|e }} {{ dc_data_principle.history|e }}</span>
+	</div>
+
+	<div class="dc-layout">
+		<div>
+			<div class="dc-main-grid">
+				<section class="dc-card">
+					<header class="dc-card-header">
+						<h2><i class="fa {{ activeCategory.icon|default('fa-line-chart') }}"></i>{{ dc_leaderboard.title|e }}</h2>
+						<span class="dc-pill">Top {{ dc_filter.top }}</span>
+					</header>
+					{% if dc_leaderboard.rows|length %}
+						<div class="dc-table-wrap">
+							<table class="dc-table">
+								<thead>
+									<tr>
+										<th>#</th>
+										{% if dc_leaderboard.type == 'players' %}
+											<th>Spieler</th>
+											<th>Verein</th>
+											<th>Liga</th>
+											<th>{{ dc_leaderboard.value_label|e }}</th>
+											<th>Spiele</th>
+											<th>Schnitt</th>
+										{% elseif dc_leaderboard.type == 'clubs' %}
+											<th>Verein</th>
+											<th>Liga</th>
+											<th>{{ dc_leaderboard.value_label|e }}</th>
+											<th>Spiele</th>
+											<th>Tore</th>
+											<th>Siege</th>
+										{% else %}
+											<th>Manager</th>
+											<th>{{ dc_leaderboard.value_label|e }}</th>
+										{% endif %}
+									</tr>
+								</thead>
+								<tbody>
+									{% for row in dc_leaderboard.rows %}
+										<tr>
+											<td class="dc-rank">{{ loop.index }}</td>
+											{% if dc_leaderboard.type == 'players' %}
+												<td>
+													<a class="dc-person" href="{{ env.getInternalUrl('player', 'id=' ~ row.id) }}">
+														<span class="dc-avatar">{% if row.picture|default('')|length %}<img src="{{ ctx }}/uploads/player/{{ row.picture|e('html_attr') }}" alt="" />{% else %}{{ row.name|slice(0, 1)|upper }}{% endif %}</span>
+														<span>
+															<span class="dc-name">{{ row.name|e }}</span>
+															<span class="dc-sub">{{ row.position_main|default(row.position|default(''))|e }}</span>
+														</span>
+													</a>
+												</td>
+												<td>
+													{% if row.team_id|default(0) > 0 %}
+														<a class="dc-club-cell" href="{{ env.getInternalUrl('team', 'id=' ~ row.team_id) }}">
+															<span class="dc-logo">{% if row.team_picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ row.team_picture|e('html_attr') }}" alt="" />{% endif %}</span>
+															<span>{{ row.team_name|default('-')|e }}</span>
+														</a>
+													{% else %}
+														<span class="dc-sub">Vereinslos</span>
+													{% endif %}
+												</td>
+												<td>{{ row.league_name|default('-')|e }}</td>
+												<td class="dc-value">
+													{% if dc_filter.category == 'market_value' %}
+														{{ row.stat_value|number_format(0, ',', '.') }} €
+													{% elseif dc_filter.category == 'average_grade' %}
+														{{ row.stat_value|number_format(2, ',', '.') }}
+													{% else %}
+														{{ row.stat_value|number_format(0, ',', '.') }}
+													{% endif %}
+												</td>
+												<td>{{ row.matches|default(0)|number_format(0, ',', '.') }}</td>
+												<td>
+													{% if row.matches|default(0) > 0 and (dc_filter.category == 'goals' or dc_filter.category == 'assists' or dc_filter.category == 'scorers') %}
+														{{ (row.stat_value / row.matches)|number_format(2, ',', '.') }}
+													{% else %}
+														-
+													{% endif %}
+												</td>
+											{% elseif dc_leaderboard.type == 'clubs' %}
+												<td>
+													<a class="dc-club-cell" href="{{ env.getInternalUrl('team', 'id=' ~ row.team_id) }}">
+														<span class="dc-logo">{% if row.team_picture|default('')|length %}<img src="{{ ctx }}/uploads/club/{{ row.team_picture|e('html_attr') }}" alt="" />{% endif %}</span>
+														<span class="dc-name">{{ row.team_name|e }}</span>
+													</a>
+												</td>
+												<td>{{ row.league_name|default('-')|e }}</td>
+												<td class="dc-value">
+													{% if dc_filter.category == 'club_value' %}
+														{{ row.stat_value|number_format(0, ',', '.') }} €
+													{% else %}
+														{{ row.stat_value|number_format(0, ',', '.') }}
+													{% endif %}
+												</td>
+												<td>{{ row.matches|default(0)|number_format(0, ',', '.') }}</td>
+												<td>{{ row.goals|default(0)|number_format(0, ',', '.') }}</td>
+												<td>{{ row.wins|default(0)|number_format(0, ',', '.') }}</td>
+											{% else %}
+												<td><span class="dc-name">{{ row.name|e }}</span></td>
+												<td class="dc-value">{{ row.stat_value|number_format(0, ',', '.') }}</td>
+											{% endif %}
+										</tr>
+									{% endfor %}
+								</tbody>
+							</table>
+						</div>
+					{% else %}
+						<div class="dc-empty">Für diese Auswahl sind noch keine Datensätze vorhanden.</div>
+					{% endif %}
+				</section>
+
+				<aside class="dc-card">
+					<header class="dc-card-header"><h3>Schnellzugriff</h3></header>
+					<div class="dc-quick-grid">
+						{% for link in dc_quick_links %}
+							<a class="dc-quick{% if link.category == dc_filter.category %} is-active{% endif %}" href="{{ env.getInternalUrl('datacenter', 'tab=' ~ dc_filter.tab ~ '&category=' ~ link.category ~ '&period=' ~ dc_filter.period ~ '&top=' ~ dc_filter.top) }}">
+								<i class="fa {{ link.icon }}"></i>
+								<span>{{ link.label|e }}</span>
+							</a>
+						{% endfor %}
+					</div>
+				</aside>
+			</div>
+
+			<div class="dc-section-grid">
+				{% for card in dc_section_cards %}
+					<div class="dc-section-card">
+						<strong>{{ card.title|e }}</strong>
+						<span>{{ card.items|e }}</span>
+					</div>
+				{% endfor %}
+			</div>
+		</div>
+
+		<aside class="dc-side">
+			<section class="dc-card">
+				<header class="dc-card-header"><h3>Aktueller Stand</h3></header>
+				<div class="dc-list">
+					<div class="dc-stat-row"><span><i class="fa fa-clock-o"></i> Datenstand</span><strong>{{ dc_status.updated|e }}</strong></div>
+					<div class="dc-stat-row"><span><i class="fa fa-refresh"></i> Saisonaggregation</span><strong>{{ dc_status.projection_updated|e }}</strong></div>
+					<div class="dc-stat-row"><span><i class="fa fa-user"></i> Gesamtspieler</span><strong>{{ dc_status.players|number_format(0, ',', '.') }}</strong></div>
+					<div class="dc-stat-row"><span><i class="fa fa-shield"></i> Gesamtvereine</span><strong>{{ dc_status.clubs|number_format(0, ',', '.') }}</strong></div>
+					<div class="dc-stat-row"><span><i class="fa fa-users"></i> Gesamtmanager</span><strong>{{ dc_status.managers|number_format(0, ',', '.') }}</strong></div>
+				</div>
+			</section>
+
+			<section class="dc-card">
+				<header class="dc-card-header"><h3>Hall of Records</h3></header>
+				<div class="dc-list">
+					{% for record in dc_records %}
+						<div class="dc-record-row">
+							<div class="dc-record-left">
+								{% if record.picture|default('')|length > 0 %}
+									<a class="dc-record-media" href="{{ env.getInternalUrl('player', 'id=' ~ record.id) }}">
+										<img src="{{ ctx }}/uploads/player/{{ record.picture|e('html_attr') }}" alt="" />
+									</a>
+								{% elseif record.team_picture|default('')|length > 0 %}
+									<a class="dc-record-media is-club" href="{{ env.getInternalUrl('team', 'id=' ~ record.team_id) }}">
+										<img src="{{ ctx }}/uploads/club/{{ record.team_picture|e('html_attr') }}" alt="" />
+									</a>
+								{% else %}
+									<span class="dc-record-media"><i class="fa {{ record.icon }}"></i></span>
+								{% endif %}
+								<span>
+									<span class="dc-record-meta">{{ record.label|e }}</span>
+									<span class="dc-record-name">{{ record.name|e }}</span>
+								</span>
+							</div>
+							<span class="dc-record-value">
+								{% if record.value == '-' %}
+									-
+								{% else %}
+									{{ record.value|number_format(0, ',', '.') }} {{ record.suffix|e }}
+								{% endif %}
+							</span>
+						</div>
+					{% endfor %}
+				</div>
+			</section>
+
+			<section class="dc-card">
+				<header class="dc-card-header"><h3>Beliebte Statistiken</h3></header>
+				<div class="dc-list">
+					{% for item in dc_popular %}
+						<div class="dc-stat-row"><span>{{ loop.index }}. {{ item.label|e }}</span><strong>{{ item.value|e }}</strong></div>
+					{% endfor %}
+				</div>
+			</section>
+		</aside>
+	</div>
+</div>
+
+{% endblock %}

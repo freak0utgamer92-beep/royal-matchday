@@ -1,0 +1,19 @@
+{% extends "base.twig" %}
+
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% block page_title %}
+{{ i18n.getMessage("reserve_title") }}
+{% endblock %}
+
+{% block page_content %}
+
+{% if reserve_available|default(0) == 0 %}
+	<p>{{ i18n.getMessage("reserve_not_available") }}</p>
+{% elseif players_total|default(0) > 0 %}
+{% include "blocks/squad-overview-body.twig" %}
+{% else %}
+	<p>{{ i18n.getMessage("no_players_found") }}</p>
+{% endif %}
+
+{% endblock %}

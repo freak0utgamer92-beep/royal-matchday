@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="transfer-negotiation_navlabel">Transfer negotiation</message>
+    <message id="transferoffer_button">Offer to buy</message>
+    <message id="transferoffer_button_loan">Make loan offer</message>
+    
+    <message id="transferoffer_modal_title">Transfer Offer</message>
+    <message id="transferoffer_modal_title_buy">Purchase offer</message>
+    <message id="transferoffer_modal_title_buy_name">Purchase offer: %s</message>
+    <message id="transferoffer_modal_title_loan">Loan offer</message>
+    <message id="transferoffer_modal_title_loan_name">Loan offer: %s</message>
+    
+    <message id="transferoffer_label_amount">Amount</message>
+    <message id="transferoffer_label_comment">Comment</message>
+    <message id="transferoffer_label_fieldset_playerexchange">Player Exchange (optional)</message>
+    <message id="transferoffer_label_exchangeplayer1">Player</message>
+    <message id="transferoffer_label_exchangeplayer2">2nd Player</message>
+    <message id="transferoffer_exchange_my_club">My club</message>
+    <message id="transferoffer_exchange_other_club">Other club</message>
+    <message id="transferoffer_exchange_add_row">Add another player</message>
+    <message id="transferoffer_exchange_list_buyer_label">Players from buyer</message>
+    <message id="transferoffer_exchange_list_seller_label">Players from seller</message>
+    <message id="transferoffer_label_exchange_slot">Player %d</message>
+    
+    <message id="transferoffer_label_fieldset_contract">Contractual Terms</message>
+    <message id="transferoffer_contract_info_current">Player's current contract conditions</message>
+    <message id="transferoffer_contract_info_offer">Your contract offer (negotiable)</message>
+    <message id="transferoffer_contract_min_demands">Player's minimum demands</message>
+    <message id="transfer_advanced_clauses_fieldset">Clauses &amp; bonuses</message>
+    <message id="transfer_advanced_loan_fieldset">Loan options</message>
+    <message id="transfer_advanced_resale_bonus_pct">Resale bonus (%)</message>
+    <message id="transfer_advanced_performance_metric">Performance bonus type (goals/assists/matches)</message>
+    <message id="transfer_advanced_performance_target">Performance target value</message>
+    <message id="transfer_advanced_performance_bonus_amount">Performance bonus amount</message>
+    <message id="transfer_advanced_loan_enabled">Loan instead of permanent transfer</message>
+    <message id="transfer_advanced_loan_seasons">Loan duration (seasons, 1-2)</message>
+    <message id="transfer_advanced_loan_fee">Loan fee (immediate)</message>
+    <message id="transfer_advanced_loan_salary_share_pct">Lender salary share (%)</message>
+    <message id="transfer_advanced_loan_min_play_pct">Minimum play quota (%)</message>
+    <message id="transfer_advanced_installment_seasons">Installments (seasons, 1-5)</message>
+    <message id="transfer_advanced_loan_buy_option_price">Buy option price</message>
+    <message id="transfer_advanced_loan_buy_option_installments">Buy option installments (seasons, 1-5)</message>
+    <message id="transfer_advanced_loan_buy_obligation">Enable buy obligation</message>
+    <message id="transfer_advanced_loan_buy_obligation_price">Buy obligation price</message>
+    <message id="transfer_advanced_loan_buy_obligation_installments">Buy obligation installments (seasons, 1-5)</message>
+	<message id="transfer_offer_type_loan">Loan</message>
+	<message id="transfer_offer_type_permanent">Permanent transfer</message>
+	<message id="transfer_offer_amount_loan_hint">For loans: fee may be 0; check loan fee and options below.</message>
+	<message id="transfer_offer_buy_option_none">No purchase option</message>
+	<message id="transfer_offer_buy_obligation_no">No purchase obligation</message>
+	<message id="transfer_offer_buy_obligation_heading">Purchase obligation</message>
+	<message id="transfer_list_badge_loan">Loan</message>
+	<message id="transfer_list_loan_detail">Loan fee: %s | Buy option: %s | Obligation: %s</message>
+	<message id="transfer_list_buy_option_none_short">—</message>
+	<message id="transfer_list_buy_obligation_yes_short">yes</message>
+	<message id="transfer_list_buy_obligation_no_short">no</message>
+    
+    <message id="transferoffer_err_ownplayer">The player is already in your team.</message>
+    <message id="transferoffer_err_nomanager">The player's team has currently no manager. Hence, offers to buy cannot be processed.</message>
+    <message id="transferoffer_err_unsellable">The player has been either marked as unsellable or is on the transfermarket.</message>
+    
+    <message id="transferoffer_err_open_offers_exist">You already have an open offer for this player. Wait until the manager has processed it or cancel your existing offer.</message>
+    
+    <message id="transferoffer_err_noalternative_allowed">The player's manager does not want any new offer from you for this player.</message>
+    
+    <message id="transferoffer_err_transferstop">The player must not change the team due to a transfer stop of %d days.</message>
+    
+    <message id="transferoffer_err_exchangeplayer_on_transfermarket">The selected player, %s, is currently on the transfer market. Hence, he cannot be selected for a player exchange.</message>
+    <message id="transferoffer_err_exchangeplayer_involved_in_other_offers">The selected player, %s, has been already offered in another open tranfer offer. Cancel your other offer or choose a different player.</message>
+	<message id="transferoffer_err_exchangeplayer_transferstop">The selected player, %s, must not change the team due to an active tranfer stop.</message>
+    <message id="transferoffer_err_exchange_row_incomplete">No valid player was selected in a swap row.</message>
+	<message id="transferoffer_err_exchange_duplicate_player">The same player cannot appear more than once in the swap.</message>
+	<message id="transferoffer_err_exchange_main_player">The transfer target cannot be included in the swap.</message>
+	<message id="transferoffer_err_exchange_incoming_not_seller_player">The player %s is not in the offered club's squad or is on the transfer market.</message>
+    
+	<message id="transferoffer_err_totaloffers_too_high">Your budget is not enough for this offer. Reduce your offer or cancen other open requests.</message>
+	<message id="transferoffer_err_loan_needs_amount_or_fee">With loan enabled, specify either a transfer fee or a loan fee (at least one must be greater than 0).</message>
+
+	<message id="transferoffer_err_salary_too_high">You currently cannot afford this player's salary.</message>
+	<message id="transferoffer_err_request_not_found">The transfer offer was not found or is no longer valid.</message>
+	
+	<message id="transferoffer_submitted_title">Your offer has been successfully submitted!</message>
+	<message id="transferoffer_submitted_message">The player's manager got a notification and will need to accept or reject your offer.</message>
+
+
+	<message id="transferoffers_navlabel">Transfer Offers</message>
+	<message id="squad-offer_navlabel">Offer Squad</message>
+	<message id="transferforum_navlabel">Transfer Market Forum</message>
+	<message id="transferforum_headline">Transfer Market Forum</message>
+	<message id="transferforum_intro">The transfer threads live in the forum and are displayed directly in the manager.</message>
+	<message id="transferforum_not_configured">The WoltLab bridge is not fully configured yet.</message>
+	<message id="transferforum_back_to_board">Back to category</message>
+	<message id="transferforum_external_link">Open in forum</message>
+	<message id="transferforum_threads_empty">There are no threads in this category yet.</message>
+	<message id="transferforum_posts_empty">This thread has no posts yet.</message>
+	<message id="transferforum_reply_label">Write reply</message>
+	<message id="transferforum_reply_submit">Send reply</message>
+	<message id="transferforum_preview">Preview</message>
+	<message id="transferforum_quote">Quote</message>
+	<message id="transferforum_edit">Edit</message>
+	<message id="transferforum_delete">Delete</message>
+	<message id="transferforum_save_edit">Save changes</message>
+	<message id="transferforum_cancel_edit">Cancel</message>
+	<message id="transferforum_delete_confirm">Really delete this post?</message>
+	<message id="transferforum_reply_success">Reply was published in the forum.</message>
+	<message id="transferforum_reply_error">Reply could not be published.</message>
+	<message id="transferforum_reply_empty">Please write a message.</message>
+	<message id="transferforum_reply_forbidden">Replies are disabled for this category in Websoccer.</message>
+	<message id="transferforum_create_forbidden">Thread creation is disabled for this category in Websoccer.</message>
+	<message id="transferforum_board_hidden">This category is hidden in Websoccer.</message>
+	<message id="transferforum_post_edit_success">Post was updated.</message>
+	<message id="transferforum_post_edit_error">Post could not be updated.</message>
+	<message id="transferforum_post_edit_empty">Please write a message.</message>
+	<message id="transferforum_post_delete_success">Post was deleted.</message>
+	<message id="transferforum_post_delete_error">Post could not be deleted.</message>
+	<message id="transferforum_new_thread">Create new thread</message>
+	<message id="transferforum_new_thread_title">Title</message>
+	<message id="transferforum_new_thread_message">Content</message>
+	<message id="transferforum_new_thread_submit">Create thread</message>
+	<message id="transferforum_thread_create_success">Thread was published in the forum.</message>
+	<message id="transferforum_thread_create_error">Thread could not be published.</message>
+	<message id="transferforum_thread_create_empty">Please enter title and content.</message>
+	<message id="transferforum_boards">Categories</message>
+	<message id="transferforum_threads">Threads</message>
+	<message id="transferforum_posts">Posts</message>
+	<message id="transferforum_lastpost">Last post</message>
+	<message id="transferoffers_tab_received">Received Offers</message>
+	<message id="transferoffers_tab_sent">Sent Offers</message>
+	
+	<message id="transferoffers_no_received_offers">You have not received any offers from other managers, yet.</message>
+	<message id="transferoffers_no_sent_offers">There are currently no offers from you.</message>
+	
+	<message id="transferoffers_offer_reaction">Reaction</message>
+	<message id="transferoffers_offer_reaction_accept">Accept</message>
+	<message id="transferoffer_accept_err_release_clause_ack_required">Please tick the release clause confirmation before accepting.</message>
+	<message id="transferoffer_accept_release_clause_modal_title">Release clause</message>
+	<message id="transferoffer_accept_release_clause_intro">This offer includes a release clause (in the player's current contract and/or in the proposed contract terms). As the selling manager, you confirm with the tick box that you acknowledge this and still wish to complete the transfer.</message>
+	<message id="transferoffer_accept_release_clause_checkbox">I confirm the release clause and accept the offer.</message>
+	<message id="transferoffers_offer_reaction_reject">Reject</message>
+	<message id="transferoffers_offer_status_adminapprovalpending">Approval pending</message>
+	<message id="transferoffers_offer_status_rejected">rejected</message>
+	
+	<message id="transferoffers_offer_showcomment">Show comment</message>
+	<message id="transferoffers_offer_comment_title">%s wrote:</message>
+	
+	<message id="transferoffer_accepted_title">The offer is accepted!</message>
+	<message id="transferoffer_accepted_message">The player changed the team successfully.</message>
+	<message id="transferoffer_accepted_message_approvalpending">Note that the manual approval by an administrator is pending now.</message>
+
+	<message id="transferoffer_accept_err_exchangeplayer_on_transfermarket">The offered exchange player %s has been put on the tranfer market. Hence, the transfer cannot be executed at the moment.</message>
+	<message id="transferoffer_accept_err_exchangeplayer_notinteam">The offered exchange player %s is not in the sender's team anymore. This transfer is not possible.</message>
+	<message id="transferoffer_accept_err_exchangeplayer_salarytoohigh">You cannot afford %s's salary at the moment.</message>
+	<message id="transferoffer_accept_err_incoming_exchangeplayer_notinteam">The player %s is no longer in your squad and cannot be swapped.</message>
+	<message id="transferoffer_accept_err_incoming_exchangeplayer_buyer_salary">The buyer cannot afford %s's salary at the moment.</message>
+	<message id="transferoffer_accept_err_seller_team_too_small_after">After this transfer your squad would be below the minimum number of players.</message>
+	<message id="transferoffer_accept_err_buyer_team_too_small_after">After this transfer the buyer's squad would be below the minimum number of players.</message>
+	<message id="transferoffer_player_rejected_contract">The player rejects the offer due to insufficient contract conditions and stays at the current club.</message>
+	<message id="transferoffer_player_rejected_salary">The player rejects the offer: salary per season is too low.</message>
+	<message id="transferoffer_player_rejected_goalbonus">The player rejects the offer: goal bonus is too low.</message>
+	<message id="transferoffer_player_rejected_matches">The player rejects the offer: contract duration is too short.</message>
+	<message id="transferoffer_player_rejected_appearance_bonus">The player rejects the offer: appearance bonus is too low.</message>
+	<message id="transferoffer_player_rejected_assist_bonus">The player rejects the offer: assist bonus is too low.</message>
+	<message id="transferoffer_player_rejected_title_bonus">The player rejects the offer: title bonus is too low.</message>
+	<message id="transferoffer_player_rejected_clean_sheet_bonus">The player rejects the offer: clean-sheet bonus is too low.</message>
+	<message id="transferoffer_player_rejected_release_clause">The player rejects the offer: release clause is too low.</message>
+
+	<message id="transferoffers_sent_cancellation">Cancellation</message>
+	<message id="transferoffers_offer_cancellation_button">Cancel</message>
+	<message id="transferoffers_offer_cancellation_notfound">The offer has been deleted or already executed.</message>
+	<message id="transferoffers_offer_cancellation_success">The offer has been successfully canceled.</message>
+	
+	<message id="transferoffer_reject_modal_title">Reject offer</message>
+	<message id="transferoffer_reject_label_comment">Reason (optional)</message>
+	<message id="transferoffer_reject_label_allow_alternative">The user may send another alternative offer.</message>
+	<message id="transferoffers_offer_reject_success">The offer has been succesfully rejected.</message>
+	
+	<message id="directtransfer_subject">Player Transer</message>
+	<message id="transfer_hype_sponsor_bonus_subject">Sponsor bonus from transfer hype</message>
+	<message id="settings_label_woltlab_forum_base_url">Forum base URL</message>
+	<message id="settings_label_woltlab_forum_board_id">Forum board ID: squad offers</message>
+	<message id="settings_label_woltlab_forum_board_id_transfer">Forum board ID: Confirmed transfers</message>
+	<message id="settings_label_woltlab_forum_board_id_transfer_loan">Forum board ID: Confirmed loans</message>
+	<message id="settings_label_woltlab_forum_board_id_transfer_free">Forum board ID: Free agents</message>
+	<message id="settings_label_woltlab_forum_api_endpoint">Forum bridge API endpoint</message>
+	<message id="settings_label_woltlab_forum_api_key">Forum bridge API key</message>
+	<message id="settings_label_woltlab_forum_transfer_root_board_id">Forum root board ID: transfer market</message>
+	<message id="settings_label_woltlab_forum_transfer_root_title">Forum root title: transfer market</message>
+	<message id="settings_label_woltlab_forum_transfer_visible_board_ids">Websoccer visible forum categories (board IDs, empty = all)</message>
+	<message id="settings_label_woltlab_forum_transfer_hidden_board_ids">Websoccer hidden forum categories (board IDs)</message>
+	<message id="settings_label_woltlab_forum_transfer_create_board_ids">Websoccer thread creation enabled in categories (board IDs, empty = all visible)</message>
+	<message id="settings_label_woltlab_forum_transfer_reply_board_ids">Websoccer replies enabled in categories (board IDs, empty = all visible)</message>
+	
+	<message id="transferoffer_notification_room_message">New message in the transfer negotiation.</message>
+	<message id="transferoffer_notification_countered">A counteroffer has been made on the transfer offer.</message>
+	<message id="transferoffer_notification_offerreceived"><strong>{senderclub}</strong> submitted a transfer offer to you.</message>
+	<message id="transferoffer_notification_executed">The agreed transfer of <strong>{playername}</strong> has been executed.</message>
+	<message id="transferoffer_notification_rejected"><strong>{receiverclub}</strong> rejected your transfer offer for <strong>{playername}</strong>.</message>
+</messages>

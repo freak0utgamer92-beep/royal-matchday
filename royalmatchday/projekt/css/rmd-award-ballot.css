@@ -1,0 +1,142 @@
+.rmd-ballot {
+    --navy: #0b1730;
+    --midnight: #172b4d;
+    --red: #c8102e;
+    --ice: #eaf3fc;
+    --ink: #1c2b45;
+    --muted: #526684;
+    --border: #c8d7e8;
+    --radius: 12px;
+    color: var(--ink);
+    max-width: 1540px;
+    margin: 18px auto;
+    font-size: 15px;
+    line-height: 1.45;
+}
+.rmd-ballot *, .rmd-ballot *::before, .rmd-ballot *::after { box-sizing: border-box; }
+.rmd-ballot [hidden] { display: none !important; }
+.rmd-ballot :is(h1,h2,h3,p,dl,dd) { margin: 0; color: inherit; }
+.rmd-ballot :is(a,button,summary,select):focus-visible { outline: 3px solid #006bb1; outline-offset: 3px; }
+.rmd-ballot-layout { display: grid; grid-template-columns: minmax(166px, 185px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.rmd-ballot-sidebar, .rmd-ballot-body { min-width: 0; border-radius: var(--radius); }
+.rmd-ballot-sidebar { background: var(--navy); color: #fff; padding: 10px; }
+.rmd-ballot-sidebar strong, .rmd-ballot-sidebar summary { display: block; padding: 10px 8px; }
+.rmd-ballot-sidebar a { display: block; border-radius: 7px; color: #eaf3fc !important; padding: 8px; text-decoration: none; overflow-wrap: anywhere; }
+.rmd-ballot-sidebar a:hover { background: var(--midnight); }
+.rmd-ballot-sidebar a[aria-current] { background: var(--red); color: white !important; font-weight: 700; }
+.rmd-ballot-sidebar a span { float: right; }
+.rmd-ballot-sidebar a small { display: block; color: #c5d5ec; }
+.rmd-ballot-sidebar details { border-top: 1px solid #465b7b; margin-top: 9px; }
+.rmd-ballot summary { cursor: pointer; }
+.rmd-ballot-body { background: var(--ice); padding: 10px; display: grid; gap: 9px; }
+.rmd-ballot-banner {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 2.5vw, 32px);
+    min-height: 126px;
+    padding: 13px clamp(14px, 3vw, 36px);
+    color: #fff;
+    border-radius: var(--radius);
+    background: linear-gradient(90deg, #450817e8, #0b1730f0 54%, #0b173089), url('../img/stadium-bg.webp') center 53% / cover;
+}
+.rmd-ballot-banner > div { flex: 1; min-width: 0; }
+.rmd-ballot-banner h1 { font-size: clamp(25px, 3vw, 44px); font-weight: 850; line-height: 1.13; margin: 3px 0; overflow-wrap: anywhere; }
+.rmd-ballot-banner p { color: #e9f1fb; }
+.rmd-ballot-kicker { font-size: .79em; font-weight: 750; text-transform: uppercase; letter-spacing: .07em; }
+.rmd-ballot-league { width: clamp(42px, 6vw, 77px); max-height: 78px; object-fit: contain; background: #fff; padding: 5px; border-radius: 7px; }
+.rmd-ballot-trophy { width: clamp(64px, 9vw, 115px); height: 100px; object-fit: contain; }
+.rmd-ballot .rmd-ballot-timeline { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; align-items: stretch; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 6px; }
+.rmd-ballot-timeline > div { padding: 8px 11px; min-width: 0; }
+.rmd-ballot-timeline > div + div { border-left: 1px solid var(--border); }
+.rmd-ballot-timeline dt { font-weight: 750; }
+.rmd-ballot-timeline dd { color: var(--muted); font-size: .9em; line-height: 1.4; }
+.rmd-ballot-timeline .rmd-ballot-timer { background: var(--midnight); color: white; border-radius: 8px; }
+.rmd-ballot-timer dd { display: flex; gap: 6px; color: white; }
+.rmd-ballot-timer dd span { flex: 1; padding: 2px 6px; border: 1px solid #91a7c7; border-radius: 5px; text-align: center; white-space: nowrap; }
+.rmd-ballot-filter { padding: 4px 10px; font-size: .9em; }
+.rmd-ballot-filter form { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+.rmd-ballot-filter select { display: block; max-width: 100%; margin: 0; }
+.rmd-ballot-content { display: grid; gap: 10px; align-items: start; min-width: 0; }
+.rmd-ballot-content.with-ballot { grid-template-columns: minmax(0, 1fr) minmax(238px, 27%); }
+.rmd-ballot-panel { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; min-width: 0; }
+.rmd-ballot-section-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 7px; margin-bottom: 10px; }
+.rmd-ballot-panel h2, .rmd-ballot-review h2 { font-size: clamp(18px, 1.7vw, 24px); line-height: 1.25; }
+.rmd-ballot-panel h2 span { color: var(--muted); font-size: .75em; }
+.rmd-ballot-status, .rmd-ballot-saved { color: #126448; background: #e6f5ee; border-radius: 6px; padding: 4px 8px; font-weight: 700; font-size: .84em; }
+.rmd-ballot-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 151px), 1fr)); gap: 9px; margin-top: 6px; }
+.rmd-ballot-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: #fff; }
+.rmd-ballot-card:has([aria-pressed="true"]) { border-color: #1452a0; box-shadow: inset 0 0 0 1px #1452a0; }
+.rmd-ballot-photo { position: relative; display: grid; place-items: center; height: clamp(97px, 9vw, 137px); background: linear-gradient(147deg,#fff,#eaf3fc 67%,#cfdef0); overflow: hidden; }
+.rmd-ballot-demo-portrait {
+    position: absolute;
+    bottom: 0;
+    height: 100%;
+    aspect-ratio: 1;
+    max-width: 100%;
+    background: url('../media/fmtv/awards/preview-bundesliga-portraits.webp') 0 0 / 300% 200% no-repeat;
+}
+.rmd-ballot-demo-portrait[data-preview-portrait="2"] { background-position: 50% 0; }
+.rmd-ballot-demo-portrait[data-preview-portrait="3"] { background-position: 100% 0; }
+.rmd-ballot-demo-portrait[data-preview-portrait="4"] { background-position: 0 100%; }
+.rmd-ballot-demo-portrait[data-preview-portrait="5"] { background-position: 50% 100%; }
+.rmd-ballot-demo-portrait[data-preview-portrait="6"] { background-position: 100% 100%; }
+.rmd-ballot-initials { display: grid; place-items: center; border-radius: 50%; width: 63px; height: 63px; background: #d3e2f5; color: #344c70; font-weight: 750; font-size: 23px; }
+.rmd-ballot-photo:has(.rmd-ballot-portrait) .rmd-ballot-initials { visibility: hidden; }
+.rmd-ballot-portrait { position: absolute; inset: 4px 0 0; margin: auto; height: calc(100% - 4px); width: min(100%,150px); object-fit: contain; object-position: center bottom; }
+.rmd-ballot-crest { position: absolute; right: 8px; top: 8px; width: clamp(28px, 3vw, 43px); height: clamp(28px, 3vw, 43px); object-fit: contain; }
+.rmd-ballot-placement { position: absolute; top: 8px; left: 8px; padding: 3px 6px; color: white; background: var(--midnight); border-radius: 5px; font-size: .8em; }
+.rmd-ballot-card-body { padding: 8px; flex: 1; }
+.rmd-ballot-card-body h3 { font-size: 1.08em; line-height: 1.2; overflow-wrap: anywhere; }
+.rmd-ballot-card-body h3 a { color: var(--ink); text-decoration: underline; text-underline-offset: .15em; }
+.rmd-ballot-card-body .rmd-ballot-club { font-size: .84em; color: var(--muted); margin: 4px 0; overflow-wrap: anywhere; }
+.rmd-ballot-tags { display: flex; flex-wrap: wrap; gap: 4px; font-size: .75em; }
+.rmd-ballot-tags span { padding: 2px 5px; border-radius: 4px; background: var(--ice); }
+.rmd-ballot-stats { padding-top: 4px; }
+.rmd-ballot-stats div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px solid #dee8f4; font-size: .83em; padding: 3px 0; }
+.rmd-ballot-stats dd { font-weight: 800; white-space: nowrap; }
+.rmd-ballot-reason { font-size: .8em; color: var(--muted); margin-top: 6px; }
+.rmd-ballot-button { border: 1px solid var(--midnight); background: var(--midnight); color: #fff; padding: 7px 10px; border-radius: 7px; font: inherit; font-weight: 750; }
+.rmd-ballot-button[aria-pressed="true"] { background: #1452a0; border-color: #1452a0; }
+.rmd-ballot-button:not(:disabled):hover { filter: brightness(1.2); }
+.rmd-ballot button:disabled { opacity: .56; cursor: default; }
+.rmd-ballot-card > button, .rmd-ballot-card .rmd-ballot-lock, .rmd-ballot-result { margin: 0 8px 8px; }
+.rmd-ballot-card .rmd-ballot-lock { background: #f7e9ed; color: #87213a; border-radius: 6px; padding: 5px; text-align: center; font-weight: 750; font-size: .79em; }
+.rmd-ballot-paper { position: sticky; top: max(86px, var(--stadium-header-height, 86px)); scroll-margin-top: 100px; }
+.rmd-ballot-paper form { margin: 0; }
+.rmd-ballot-paper .rmd-ballot-saved { margin: 8px 0; }
+.rmd-ballot-slots { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.rmd-ballot-slots li { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 5px; padding: 6px; background: var(--ice); border-radius: 7px; font-size: .86em; }
+.rmd-ballot-slots strong { overflow-wrap: anywhere; }
+.rmd-ballot-number { align-self: start; background: var(--midnight); color: #fff; text-align: center; border-radius: 4px; min-width: 22px; padding: 2px 3px; font-weight: 700; }
+.rmd-ballot-slot-actions { grid-column: 2 / span 2; display: flex; gap: 4px; }
+.rmd-ballot-slot-actions button { min-width: 33px; min-height: 32px; border: 1px solid var(--border); background: #fff; color: var(--ink); border-radius: 5px; }
+.rmd-ballot .rmd-ballot-help, .rmd-ballot .rmd-ballot-note { font-size: .85em; color: var(--muted); margin: 8px 0; }
+.rmd-ballot-submit { width: 100%; margin-top: 5px; background: var(--red); border-color: var(--red); }
+.rmd-ballot-reset { background: transparent; padding: 8px 0 0; border: 0; color: var(--ink); font: inherit; font-size: .85em; text-decoration: underline; }
+.rmd-ballot-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.rmd-ballot-skip { display: none; }
+.rmd-ballot-review { position: fixed; inset: 0; margin: auto; width: min(88vw, 440px); max-height: 85vh; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; color: var(--ink); padding: 20px; box-shadow: 0 15px 70px #080f27aa; }
+.rmd-ballot-review::backdrop { background: #0b1730bf; }
+.rmd-ballot-review ol { margin: 12px 0; padding-left: 22px; }
+.rmd-ballot-review li { padding: 5px 0; }
+@media (max-width: 1050px) {
+    .rmd-ballot-layout { grid-template-columns: minmax(0,1fr); }
+    .rmd-ballot-sidebar nav { display: flex; flex-wrap: wrap; gap: 3px; }
+    .rmd-ballot-sidebar a span { margin-left: 5px; }
+}
+@media (max-width: 690px) {
+    .rmd-ballot { font-size: 14px; margin-top: 8px; }
+    .rmd-ballot-body { padding: 6px; }
+    .rmd-ballot-content.with-ballot, .rmd-ballot .rmd-ballot-timeline { grid-template-columns: minmax(0,1fr); }
+    .rmd-ballot-timeline > div + div { border-left: 0; border-top: 1px solid var(--border); }
+    .rmd-ballot-banner { min-height: 0; flex-wrap: wrap; gap: 10px; }
+    .rmd-ballot-trophy { display: none; }
+    .rmd-ballot-paper { position: static; }
+    .rmd-ballot-skip { display: block; position: sticky; top: max(72px, var(--stadium-header-height, 72px)); z-index: 2; justify-self: start; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: #fff; font-weight: 750; color: var(--midnight); }
+    .rmd-ballot-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%,128px),1fr)); }
+    .rmd-ballot-slot-actions button { min-width: 44px; min-height: 44px; }
+}
+
+.rmd-ballot-cards.is-six { grid-template-columns:repeat(3,minmax(0,1fr)); }
+@media (max-width:620px) { .rmd-ballot-cards.is-six { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:360px) { .rmd-ballot-cards.is-six { grid-template-columns:minmax(0,1fr); } }

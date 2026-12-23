@@ -1,0 +1,86 @@
+{% set tactics = mc_tactics|default({}) %}
+{% set homeTactic = tactics.home|default({}) %}
+{% set guestTactic = tactics.guest|default({}) %}
+{% set attackZones = mc_attack_zones|default({}) %}
+{% set homeAttack = attackZones.home|default({'left':33,'centre':34,'right':33}) %}
+{% set guestAttack = attackZones.guest|default({'left':33,'centre':34,'right':33}) %}
+{% set info = mc_match_info|default({}) %}
+
+<section class="mc-hub-panel mc-tactic-compare">
+	<h3>Live-Taktik im Vergleich</h3>
+	<div class="mc-tactic-head">
+		<div>
+			<strong>{{ match.match_home_name|e }}</strong>
+			<span>Formation: {{ homeTactic.formation|default('–') }}</span>
+			<small>Abwehr: {{ homeTactic.instructions.def|default('–') }} · Mittelfeld: {{ homeTactic.instructions.mid|default('–') }} · Angriff: {{ homeTactic.instructions.att|default('–') }}</small>
+		</div>
+		<div>
+			<strong>{{ match.match_guest_name|e }}</strong>
+			<span>Formation: {{ guestTactic.formation|default('–') }}</span>
+			<small>Abwehr: {{ guestTactic.instructions.def|default('–') }} · Mittelfeld: {{ guestTactic.instructions.mid|default('–') }} · Angriff: {{ guestTactic.instructions.att|default('–') }}</small>
+		</div>
+	</div>
+	<div class="mc-tactic-pitches">
+		<div class="mc-tactic-pitch-card">
+			<div class="mc-mini-pitch">
+				{% for point in homeTactic.layout|default([]) %}
+					{% set pointName = point.name|default('') %}
+					{% set pointTitle = '#' ~ point.number|default(loop.index) ~ (pointName|length ? ' ' ~ pointName : '') ~ ' · ' ~ point.position|default(point.line|default('Position')) ~ (point.freshness|default(0) > 0 ? ' · ' ~ point.freshness ~ '% Frische' : '') ~ (point.grade|default(0) > 0 ? ' · Note ' ~ point.grade|number_format(1, ',', '') : '') ~ (point.goals|default(0) > 0 ? ' · ' ~ point.goals ~ ' Tor(e)' : '') ~ (point.assists|default(0) > 0 ? ' · ' ~ point.assists ~ ' Vorlage(n)' : '') ~ (point.yellow|default(false) ? ' · Gelbe Karte' : '') %}
+					<i class="{% if point.line|default('') == 'goalkeeper' %}is-goalkeeper{% endif %}{% if point.yellow|default(false) %} has-yellow{% endif %}" style="--mc-player-x:{{ point.x|default(50) }}%;--mc-player-y:{{ point.y|default(50) }}%" title="{{ pointTitle|e('html_attr') }}"><span>{{ point.number|default(loop.index) }}</span>{% if point.goals|default(0) > 0 %}<b class="mc-player-event-badge mc-player-event-badge--goal">⚽</b>{% endif %}{% if point.assists|default(0) > 0 %}<b class="mc-player-event-badge mc-player-event-badge--assist">A</b>{% endif %}</i>
+				{% endfor %}
+			</div>
+			<div class="mc-lineup-meta">
+				{% set homeManagerMissing = match.match_home_user_id|default(0) > 0 and match.match_home_noformation|default(false) %}
+				<span class="mc-lineup-status{% if homeManagerMissing %} is-missing{% else %} is-ready{% endif %}">{% if match.match_home_user_id|default(0) <= 0 %}KI-Aufstellung{% elseif homeManagerMissing %}Nicht aufgestellt{% else %}Manager-Aufstellung{% endif %}</span>
+				<small>Formation: {{ homeTactic.formation|default('–') }} · {{ homeTactic.instructions.mid|default('–') }} · {{ homeTactic.instructions.att|default('–') }}</small>
+			</div>
+		</div>
+		<div class="mc-tactic-pitch-card">
+			<div class="mc-mini-pitch mc-mini-pitch--guest">
+				{% for point in guestTactic.layout|default([]) %}
+					{% set pointName = point.name|default('') %}
+					{% set pointTitle = '#' ~ point.number|default(loop.index) ~ (pointName|length ? ' ' ~ pointName : '') ~ ' · ' ~ point.position|default(point.line|default('Position')) ~ (point.freshness|default(0) > 0 ? ' · ' ~ point.freshness ~ '% Frische' : '') ~ (point.grade|default(0) > 0 ? ' · Note ' ~ point.grade|number_format(1, ',', '') : '') ~ (point.goals|default(0) > 0 ? ' · ' ~ point.goals ~ ' Tor(e)' : '') ~ (point.assists|default(0) > 0 ? ' · ' ~ point.assists ~ ' Vorlage(n)' : '') ~ (point.yellow|default(false) ? ' · Gelbe Karte' : '') %}
+					<i class="{% if point.line|default('') == 'goalkeeper' %}is-goalkeeper{% endif %}{% if point.yellow|default(false) %} has-yellow{% endif %}" style="--mc-player-x:{{ point.x|default(50) }}%;--mc-player-y:{{ point.y|default(50) }}%" title="{{ pointTitle|e('html_attr') }}"><span>{{ point.number|default(loop.index) }}</span>{% if point.goals|default(0) > 0 %}<b class="mc-player-event-badge mc-player-event-badge--goal">⚽</b>{% endif %}{% if point.assists|default(0) > 0 %}<b class="mc-player-event-badge mc-player-event-badge--assist">A</b>{% endif %}</i>
+				{% endfor %}
+			</div>
+			<div class="mc-lineup-meta">
+				{% set guestManagerMissing = match.match_guest_user_id|default(0) > 0 and match.match_guest_noformation|default(false) %}
+				<span class="mc-lineup-status{% if guestManagerMissing %} is-missing{% else %} is-ready{% endif %}">{% if match.match_guest_user_id|default(0) <= 0 %}KI-Aufstellung{% elseif guestManagerMissing %}Nicht aufgestellt{% else %}Manager-Aufstellung{% endif %}</span>
+				<small>Formation: {{ guestTactic.formation|default('–') }} · {{ guestTactic.instructions.mid|default('–') }} · {{ guestTactic.instructions.att|default('–') }}</small>
+			</div>
+		</div>
+	</div>
+	{% for row in tactics.comparison|default([]) %}
+	<div class="mc-tactic-row">
+		<span>{{ row.label|e }}</span>
+		<div class="mc-tactic-row__bars">
+			<i style="width:{{ row.home|default(50) }}%"></i>
+			<i style="width:{{ row.guest|default(50) }}%"></i>
+		</div>
+		<b class="mc-tactic-trend mc-tactic-trend--{{ row.trend|default('equal') }}">{% if row.trend == 'home' %}←{% elseif row.trend == 'guest' %}→{% else %}={% endif %}</b>
+	</div>
+	{% endfor %}
+</section>
+
+<section class="mc-hub-panel mc-attack-zones-panel">
+	<h3>Angriffszonen</h3>
+	<div class="mc-attack-zone">
+		<div class="mc-attack-zone__pitch">
+			<span style="--mc-zone-power:{{ homeAttack.left|default(33) }}%"><b>{{ homeAttack.left|default(33) }}%</b><small>{{ guestAttack.right|default(33) }}%</small></span>
+			<span style="--mc-zone-power:{{ homeAttack.centre|default(34) }}%"><b>{{ homeAttack.centre|default(34) }}%</b><small>{{ guestAttack.centre|default(34) }}%</small></span>
+			<span style="--mc-zone-power:{{ homeAttack.right|default(33) }}%"><b>{{ homeAttack.right|default(33) }}%</b><small>{{ guestAttack.left|default(33) }}%</small></span>
+		</div>
+	</div>
+</section>
+
+<section class="mc-hub-panel mc-match-info">
+	<h3>Spielinfo</h3>
+	<dl>
+		<dt>Wettbewerb</dt><dd>{{ info.competition|default('–')|e }}</dd>
+		{% if info.matchday|default(0) > 0 %}<dt>Spieltag</dt><dd>{{ info.matchday }}</dd>{% endif %}
+		<dt>Stadion</dt><dd>{{ info.stadium|default('–')|e }}</dd>
+		<dt>Zuschauer</dt><dd>{{ info.audience|default('–')|e }}</dd>{% if info.occupancy %}<dt>Auslastung</dt><dd>{{ info.occupancy }}{% if info.sold_out %} · Ausverkauft{% endif %}</dd>{% endif %}
+		<dt>Schiedsrichter</dt><dd>{{ info.referee|default('–')|e }}</dd>
+		<dt>Wetter</dt><dd>{{ info.weather|default('–')|e }}</dd>
+	</dl>
+</section>

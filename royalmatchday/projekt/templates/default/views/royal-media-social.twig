@@ -1,0 +1,28 @@
+<h1 class="rm-heading">Social Feed{% if sf_search_q %} <span>· {{ sf_search_q }}</span>{% endif %}</h1>
+{% include 'views/royal-media-filter.twig' %}
+{% if sf_can_post %}
+  <form class="rm-compose rm-panel" method="post" action="{{ env.getInternalActionUrl('social-feed-post','','media-center') }}">
+    <input type="hidden" name="page" value="media-center"><input type="hidden" name="action" value="social-feed-post"><input type="hidden" name="return_page" value="media-center">
+    {% if sf_actor_options|length > 1 %}
+      <label for="rm-actor">Veröffentlichen als</label>
+      <select id="rm-actor" name="actor_verein_id">{% for actor in sf_actor_options %}<option value="{{ actor.id }}">{{ actor.name }}</option>{% endfor %}</select>
+    {% endif %}
+    <div class="mc-user-head"><i class="icon-user" aria-hidden="true"></i><div><b>{{ (sf_actor_options|first).name|default('Vereinsaccount') }}</b><span>Als Vereinsaccount veröffentlichen</span></div></div>
+    <label for="rm-post" class="hide">Was gibt es Neues?</label>
+    <textarea id="rm-post" name="text" required maxlength="500" rows="3" placeholder="Was gibt es Neues?"></textarea>
+    {% if sf_club_news_articles %}
+      <label for="rm-club-article">Vereinsnews verlinken</label>
+      <select id="rm-club-article" name="club_article_id"><option value="">Artikel auswählen (optional)</option>{% for article in sf_club_news_articles %}<option value="{{ article.id }}">{{ article.title }}</option>{% endfor %}</select>
+    {% endif %}
+    <div><label><input type="checkbox" name="feed_category" value="club_news"> Als Vereinsnews anzeigen</label><button type="submit">Beitrag veröffentlichen</button></div>
+    {% if sf_club_id %}<a href="{{ env.getInternalUrl('club-news-edit') }}">Vereinsartikel schreiben →</a>{% endif %}
+  </form>
+{% endif %}
+<div class="rm-feed">{% include 'views/media-center-stream.twig' %}</div>
+{% set feed_query = sf_tab_saved ? 'tab=saved' ~ (sf_search_q ? '&q=' ~ sf_search_q|url_encode : '') : (sf_tab_following ? sf_feed_qs_follow : sf_feed_qs_all) %}
+{% if sf_page > 1 or sf_has_more_posts %}
+  <nav class="rm-tabs" aria-label="Beiträge blättern">
+    {% if sf_page > 1 %}<a href="{{ env.getInternalUrl('media-center','section=social&' ~ feed_query ~ '&p=' ~ (sf_page - 1)) }}">← Neuere Beiträge</a>{% endif %}
+    {% if sf_has_more_posts %}<a href="{{ env.getInternalUrl('media-center','section=social&' ~ feed_query ~ '&p=' ~ (sf_page + 1)) }}">Ältere Beiträge →</a>{% endif %}
+  </nav>
+{% endif %}

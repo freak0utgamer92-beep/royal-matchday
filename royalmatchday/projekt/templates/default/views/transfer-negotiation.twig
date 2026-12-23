@@ -1,0 +1,245 @@
+{% extends negotiation_pad|default(false) ? "negotiation-pad-layout.twig" : "base.twig" %}
+{% set suppress_global_sidebar = true %}
+{% set ctx = env.getConfig('context_root') %}
+{% set is_transfer_presentation = transfer_presentation|default(false) and transfer_hype|default(false) %}
+{% set padQuery = negotiation_pad|default(false) ? "&fmpad_room=1" : "" %}
+{% set o = negotiation_offer|default(null) %}
+{% set pname = player.player_pseudonym|default('')|trim ? player.player_pseudonym : (player.player_firstname ~ ' ' ~ player.player_lastname) %}
+{% block page_title %}{% if is_transfer_presentation %}Transfer abgeschlossen · {{ transfer_hype.player_name }}{% else %}Transferverhandlung · {{ pname }}{% endif %}{% endblock %}
+{% if not is_transfer_presentation %}{% set breadcrumbItems = {} %}{% endif %}
+{% block default_page_heading %}{% if is_transfer_presentation %}{{ parent() }}{% endif %}{% endblock %}
+{% block page_content %}
+<link rel="stylesheet" href="{{ctx}}/css/negotiation-center.css?v=303">
+<link rel="stylesheet" href="{{ctx}}/css/negotiation-workspace.css?v=303">
+<link rel="stylesheet" href="{{ctx}}/css/contract-experience.css?v=400">
+{% if is_transfer_presentation %}
+<div class="tn-wrap tn-workspace ce-room">
+  <section class="tn-card">
+    <h1 class="tn-head">Transfer abgeschlossen</h1>
+    <div class="tn-body"><strong>{{transfer_hype.player_name}}</strong>
+    <p>{{transfer_hype.old_club.name}} → {{transfer_hype.new_club.name}}</p>
+    <a target="_top" href="{{transfer_overview_url}}">Zur Transferzentrale</a></div>
+  </section>
+</div>
+{% else %}
+{% if negotiation_signing|default(null) %}
+  {% include 'blocks/transfer-signing.twig' %}
+{% else %}
+{% set finished = negotiation_archive and negotiation_archive.status == 'completed' %}
+{% set step = negotiation_archive ? (finished ? 5 : 0) : (negotiation_phase == 'completion' or o.admin_status|default('') == 'pending' ? 4 : (negotiation_phase == 'player_contract' ? 3 : (o ? 2 : 1))) %}
+{% set phase = negotiation_archive ? (finished ? 'Abgeschlossen' : 'Archiviert') : (negotiation_expired ? 'Abgelaufen' : (o.admin_status|default('') == 'pending' ? 'Adminfreigabe ausstehend' : (o.club_status|default('') == 'rejected' ? 'Abgelehnt' : (o.club_status|default('') == 'countered' ? 'Gegenangebot' : (step == 4 ? 'Abschlussprüfung' : (step == 3 ? 'Spielerverhandlung' : (o ? 'Vereinsverhandlung' : 'Erstes Angebot'))))))) %}
+{% set contractRoom = negotiation_phase in ['player_contract','completion'] and (offer_mode == 'buy' or negotiation_terms.buy_obligation_enabled|default(false)) %}
+{% set reply = negotiation_player_reply|default(null) %}
+{% set positions = [] %}
+{% for position in [player.player_position_main|default(''),player.player_position_second|default(''),player.player_position_third|default('')] %}
+  {% if position and position not in positions %}{% set positions = positions|merge([position]) %}{% endif %}
+{% endfor %}
+{% set isClosed = negotiation_archive or negotiation_expired or o.club_status|default('') == 'rejected' %}
+{% set progress %}
+<ol class="tn-progress" aria-label="Verhandlungsfortschritt">
+      {% for label in ['Kontakt','Verein','Spieler','Prüfung','Abschluss'] %}
+        <li class="{{ loop.index < step or (finished and loop.last) ? 'done' : (loop.index == step ? 'active' : '') }}" {% if loop.index == step and not finished %}aria-current="step"{% endif %}><b aria-hidden="true">{{ loop.index < step or (finished and loop.last) ? '✓' : loop.index }}</b><span>{{label}}</span></li>
+      {% endfor %}
+      </ol>
+{% endset %}
+{% set money = env.getConfig('game_currency','€') %}
+<div class="tn-wrap tn-workspace ce-room" data-tn-room data-currency="{{money}}"
+  data-user="{{negotiation_user|default(0)}}" data-club="{{negotiation_club|default(0)}}" data-player="{{player.player_id}}" data-mode="{{offer_mode}}" data-phase="{{negotiation_phase}}" data-offer="{{o.id|default(0)}}"
+  data-club-revision="{{negotiation_club_revision|default(0)}}" data-player-revision="{{negotiation_player_revision|default(0)}}"
+  {% if negotiation_budget is defined and negotiation_budget is not null %}data-budget="{{negotiation_budget}}"{% endif %}
+  {% if negotiation_salary_sum is defined and negotiation_salary_sum is not null %}data-salary-sum="{{negotiation_salary_sum}}"{% endif %}
+  {% if padQuery %}data-tn-pad data-pad-endpoint="{{ctx}}/fmpad.php"{% endif %}>
+  <nav class="tn-crumb" aria-label="Transfernavigation">
+    {% if padQuery %}<a target="_top" href="{{ env.getInternalUrl('transfer-negotiation', o ? 'offer_id=' ~ o.id : 'id=' ~ player.player_id ~ '&offer_mode=' ~ offer_mode) }}">Auf der Webseite öffnen ↗</a>{% else %}<a href="{{ env.getInternalUrl('transferoffers') }}">← &nbsp; Transferzentrale</a>{% endif %}
+    <span aria-hidden="true">›</span><strong>Verhandlungsraum</strong>
+  </nav>
+
+  <header class="tn-identity">
+    <div class="tn-identity-player">
+      {% if player.player_picture|default('') %}<img src="{{ctx}}/uploads/player/{{player.player_picture}}" alt="">{% endif %}
+      <div>
+        <h1><a href="{{ env.getInternalUrl('player','id='~player.player_id) }}"{% if padQuery %} target="_top"{% endif %}>{{ pname }}</a></h1>
+        <p>{% if skin is defined and player.player_nationality_filename|default('') %}<img class="tn-country" src="{{skin.getImage('flags/players/' ~ player.player_nationality_filename ~ '.png')}}" alt="{{player.player_nationality|default('')}}">{% endif %} {{ positions|join(' / ') }}{% if player.player_age|default(0) %} · {{player.player_age}} Jahre{% endif %}
+        {% if player.player_position_main|default('') or player.player_age|default(0) %} · {% endif %}Stärke {{ player.player_strength|default(player.player_w_staerke)|strength }}
+        · {{format_market_value(player.player_marketvalue|default(0), money)}}</p>
+      </div>
+    </div>
+    <div class="tn-club-pair">
+      <div class="tn-club">{% if seller.bild|default('') %}<img src="{{ctx}}/uploads/club/{{seller.bild}}" alt="">{% endif %}<div><small>Abgebender Verein</small><strong>{% if seller.id|default(0) %}<a target="_top" href="{{env.getInternalUrl('team','id='~seller.id)}}">{{seller.name}}</a>{% else %}{{seller.name}}{% endif %}</strong></div></div>
+      <span aria-hidden="true">→</span>
+      <div class="tn-club">{% if buyer.bild|default('') %}<img src="{{ctx}}/uploads/club/{{buyer.bild}}" alt="">{% endif %}<div><small>Aufnehmender Verein</small><strong>{% if buyer.id|default(0) %}<a target="_top" href="{{env.getInternalUrl('team','id='~buyer.id)}}">{{buyer.name}}</a>{% else %}{{buyer.name}}{% endif %}</strong></div></div>
+    </div>
+    <div class="tn-identity-status"><strong>{{ phase }}</strong><small>{{ offer_mode == 'loan' ? 'Leihe' : 'Festtransfer' }}</small></div>
+  </header>
+
+  {{ progress }}
+  <div class="ce-columns">
+    {% include 'blocks/contract-dossier.twig' %}
+    <div class="ce-main">
+  <nav class="tn-room-tabs" aria-label="Verhandlungsbereiche" data-tn-tabs>
+    <a href="#tn-panel-editor" data-tn-tab="editor">{{ step == 4 ? 'Abschlussprüfung' : (step == 3 ? 'Vertragsangebot' : 'Transferangebot') }}</a>
+    <a href="#tn-panel-comparison" data-tn-tab="comparison">{{ step == 3 ? 'Vertragsvergleich' : 'Angebotsvergleich' }}</a>
+    <a href="#tn-panel-finance" data-tn-tab="finance">Finanzanalyse</a>
+    <a href="#tn-panel-documents" data-tn-tab="documents">Dokumente</a>
+    <a href="#tn-room-chat" class="tn-mobile-chat-tab">Gespräch</a>
+  </nav>
+
+  <div class="tn-room-panel tn-editor-layout" id="tn-panel-editor" data-tn-panel="editor">
+    <div>
+    <section class="tn-card">
+      <div class="tn-head">{% if o and o.club_status == 'accepted' and o.player_status == 'accepted' %}Abschluss{% elseif negotiation_phase == 'player_contract' %}Vertragsangebot{% elseif negotiation_phase == 'completion' %}Abschluss{% else %}Vereinsangebot konfigurieren{% endif %}</div>
+      <div class="tn-body">
+      {% if not o and is_buyer %}
+        <div class="tn-mode"><a class="{{ offer_mode == 'buy' ? 'active' : '' }}" href="{{ env.getInternalUrl('transfer-negotiation','id='~player.player_id~'&offer_mode=buy'~padQuery) }}">Kauf</a><a class="{{ offer_mode == 'loan' ? 'active' : '' }}" href="{{ env.getInternalUrl('transfer-negotiation','id='~player.player_id~'&offer_mode=loan'~padQuery) }}">Leihe</a></div>
+        <form method="post" data-nc-editor>
+          {% if offer_mode == 'buy' %}<div class="tn-field"><label>Ablösesumme</label><div class="tn-money"><input name="amount" class="cm-money-input" value="{{ env.getRequestParameter('amount') }}"><span>€</span></div></div><div class="tn-field"><label>Ratenzahlung</label><select name="installment_seasons">{% for n in 1..5 %}<option value="{{n}}">{{n}} Rate{{n>1?'n':''}}</option>{% endfor %}</select></div>{% else %}<input type="hidden" name="amount" value="0"><input type="hidden" name="loan_enabled" value="1"><div class="tn-row"><div class="tn-field"><label>Leihdauer</label><select name="loan_seasons"><option value="1">1 Saison</option><option value="2">2 Saisons</option></select></div><div class="tn-field"><label>Leihgebühr</label><div class="tn-money"><input name="loan_fee" class="cm-money-input"><span>€</span></div></div></div><div class="tn-row"><div class="tn-field"><label>Gehaltsübernahme %</label><input type="number" min="0" max="100" name="loan_salary_share_pct" value="50"></div><div class="tn-field"><label>Mindesteinsatzquote %</label><input type="number" min="0" max="100" name="loan_min_play_pct" value="0"></div></div><div class="tn-field"><label>Kaufoption</label><div class="tn-money"><input name="loan_buy_option_price" class="cm-money-input"><span>€</span></div></div><label class="tn-field">Kaufoption · Ratenlaufzeit<select name="loan_buy_option_installment_seasons">{% for n in 1..5 %}<option value="{{n}}" {% if attribute(o, 'loan_buy_option_installment_seasons')|default(1) == n %}selected{% endif %}>{{n}} {{ n == 1 ? 'Saison' : 'Saisons' }}</option>{% endfor %}</select></label><div class="tn-field"><label><input type="checkbox" name="loan_buy_obligation" value="1" style="width:auto;min-height:0;margin-right:6px"> Kaufpflicht</label><div class="tn-money"><input name="loan_buy_obligation_price" class="cm-money-input"><span>€</span></div></div><label class="tn-field">Kaufpflicht · Ratenlaufzeit<select name="loan_buy_obligation_installment_seasons">{% for n in 1..5 %}<option value="{{n}}" {% if attribute(o, 'loan_buy_obligation_installment_seasons')|default(1) == n %}selected{% endif %}>{{n}} {{ n == 1 ? 'Saison' : 'Saisons' }}</option>{% endfor %}</select></label>{% endif %}
+          <div class="tn-row"><div class="tn-field"><label>Weiterverkauf %</label><input type="number" min="0" max="100" name="resale_bonus_pct" value="0"></div><div class="tn-field"><label>Bonusart</label><select name="performance_metric"><option value="">Kein Bonus</option><option value="goals">Tore</option><option value="assists">Vorlagen</option><option value="matches">Einsätze</option></select></div></div>
+          <div class="tn-row"><div class="tn-field"><label>Zielwert</label><input type="number" name="performance_target" value="0"></div><div class="tn-field"><label>Bonus</label><div class="tn-money"><input name="performance_bonus_amount" class="cm-money-input" value="0"><span>€</span></div></div></div>
+          {% if offer_mode == 'buy' %}<details class="tn-field"><summary>Spielertausch (bis zu 5)</summary>{% for i in 1..5 %}<div class="tn-row" style="margin-bottom:6px"><select name="exchange_out_{{i}}"><option value="0">Von meinem Verein</option>{% for p in buyer_players %}<option value="{{p.id}}">{{p.display_name}} · {{ format_market_value(p.marktwert, env.getConfig('game_currency','€')) }}</option>{% endfor %}</select><select name="exchange_in_{{i}}"><option value="0">Zusätzlicher Spieler des Verkäufers</option>{% for p in seller_players %}<option value="{{p.id}}">{{p.display_name}} · {{ format_market_value(p.marktwert, env.getConfig('game_currency','€')) }}</option>{% endfor %}</select></div>{% endfor %}</details>{% endif %}
+          <div class="tn-field"><label>Kommentar</label><textarea name="comment" maxlength="255" rows="3">Wir würden uns freuen, wenn wir eine Einigung erzielen können.</textarea></div>
+          {% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="id" value="{{player.player_id}}"><input type="hidden" name="action" value="directtransfer-offer">{% if o %}<input type="hidden" name="club_revision" value="{{negotiation_club_revision}}">{% endif %}<input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><button class="tn-submit" type="submit">✈ Angebot übermitteln</button>
+        </form>
+      {% elseif o and negotiation_phase == 'club_offer' and (is_buyer or can_resubmit) and o.club_status in ['countered','rejected','reviewing'] and (o.rejected_allow_alternative|default(0) > 0 or o.rejection_code|default('') == 'reject_low_offer' or o.club_status in ['countered','reviewing']) %}
+        <form method="post" data-nc-editor>
+          <h4 class="tn-gold">Verbessertes Angebot</h4>
+          <p >Der Verein hat Nachbesserung signalisiert. Du kannst die Konditionen hier anpassen und erneut einreichen.</p>
+          {% if o.loan_enabled|default('0') == '1' %}
+            <input type="hidden" name="amount" value="{{o.offer_amount|default(0)}}">
+            <input type="hidden" name="loan_enabled" value="1">
+            <div class="tn-row"><div class="tn-field"><label>Leihdauer</label><select name="loan_seasons">{% for n in 1..2 %}<option value="{{n}}" {{o.loan_seasons==n?'selected':''}}>{{n}} {{n == 1 ? 'Saison' : 'Saisons'}}</option>{% endfor %}</select></div><div class="tn-field"><label>Leihgebühr</label><div class="tn-money"><input name="loan_fee" class="cm-money-input" value="{{o.loan_fee|default(0)}}"><span>€</span></div></div></div>
+            <div class="tn-row"><div class="tn-field"><label>Gehaltsübernahme %</label><input type="number" min="0" max="100" name="loan_salary_share_pct" value="{{o.loan_salary_share_pct|default(0)}}"></div><div class="tn-field"><label>Mindesteinsatzquote %</label><input type="number" min="0" max="100" name="loan_min_play_pct" value="{{o.loan_min_play_pct|default(0)}}"></div></div>
+            <div class="tn-field"><label>Kaufoption</label><div class="tn-money"><input name="loan_buy_option_price" class="cm-money-input" value="{{o.loan_buy_option_price|default(0)}}"><span>€</span></div></div><label class="tn-field">Kaufoption · Ratenlaufzeit<select name="loan_buy_option_installment_seasons">{% for n in 1..5 %}<option value="{{n}}" {% if attribute(o, 'loan_buy_option_installment_seasons')|default(1) == n %}selected{% endif %}>{{n}} {{ n == 1 ? 'Saison' : 'Saisons' }}</option>{% endfor %}</select></label>
+            <div class="tn-field"><label><input type="checkbox" name="loan_buy_obligation" value="1" style="width:auto;min-height:0;margin-right:6px" {{o.loan_buy_obligation|default('0') == '1' ? 'checked' : ''}}> Kaufpflicht</label><div class="tn-money"><input name="loan_buy_obligation_price" class="cm-money-input" value="{{o.loan_buy_obligation_price|default(0)}}"><span>€</span></div></div><label class="tn-field">Kaufpflicht · Ratenlaufzeit<select name="loan_buy_obligation_installment_seasons">{% for n in 1..5 %}<option value="{{n}}" {% if attribute(o, 'loan_buy_obligation_installment_seasons')|default(1) == n %}selected{% endif %}>{{n}} {{ n == 1 ? 'Saison' : 'Saisons' }}</option>{% endfor %}</select></label>
+          {% else %}
+            <div class="tn-field"><label>Ablösesumme</label><div class="tn-money"><input name="amount" class="cm-money-input" value="{{o.offer_amount|default(0)}}"><span>€</span></div></div>
+            <div class="tn-field"><label>Ratenzahlung</label><select name="installment_seasons">{% for n in 1..5 %}<option value="{{n}}" {{o.installment_seasons==n?'selected':''}}>{{n}} Rate{{n>1?'n':''}}</option>{% endfor %}</select></div>
+            <div class="tn-row"><div class="tn-field"><label>Weiterverkauf %</label><input type="number" min="0" max="100" name="resale_bonus_pct" value="{{o.weiterverkauf_bonus_pct|default(0)}}"></div><div class="tn-field"><label>Bonusart</label><select name="performance_metric"><option value="">Kein Bonus</option><option value="goals" {{o.leistungsbonus_typ|default('')=='goals'?'selected':''}}>Tore</option><option value="assists" {{o.leistungsbonus_typ|default('')=='assists'?'selected':''}}>Vorlagen</option><option value="matches" {{o.leistungsbonus_typ|default('')=='matches'?'selected':''}}>Einsätze</option></select></div></div>
+            <div class="tn-row"><div class="tn-field"><label>Zielwert</label><input type="number" name="performance_target" value="{{o.leistungsbonus_schwelle|default(0)}}"></div><div class="tn-field"><label>Bonus</label><div class="tn-money"><input name="performance_bonus_amount" class="cm-money-input" value="{{o.leistungsbonus_betrag|default(0)}}"><span>€</span></div></div></div>
+          {% endif %}
+          {% if o.exchange_payload|default('') not in ['', '{"out":[],"in":[]}'] or o.offer_player1|default(0) > 0 or o.offer_player2|default(0) > 0 %}<div class="tn-exchange"><h4>Tauschspieler im aktuellen Gesamtpaket</h4><p>Der bisherige Tauschspieler bleibt Bestandteil, solange du ihn nicht ausdrücklich entfernst.</p><label><input type="checkbox" name="clear_exchange" value="1" style="width:auto;min-height:0;margin-right:6px"> Alle Tauschspieler aus meinem neuen Angebot entfernen</label></div>{% endif %}
+          <div class="tn-field"><label>Kommentar</label><textarea name="comment" maxlength="255" rows="3">Wir haben unser Angebot entsprechend Ihrer Vorstellungen verbessert.</textarea></div>
+          {% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="id" value="{{player.player_id}}"><input type="hidden" name="offer_id" value="{{o.id}}"><input type="hidden" name="action" value="directtransfer-offer">{% if o %}<input type="hidden" name="club_revision" value="{{negotiation_club_revision}}">{% endif %}<input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><button class="tn-submit" type="submit">Verbessertes Angebot einreichen</button>
+        </form>
+      {% elseif negotiation_archive %}
+        {% if o.rejected_message|default('') %}<p>{{o.rejected_message}}</p>{% endif %}
+        <p>Archiviert am {{ env.getFormattedDate(negotiation_archive.archived_at) }} · {{ negotiation_archive.status == 'completed' ? 'Abgewickelt' : (negotiation_archive.status == 'rejected' ? 'Abgelehnt' : 'Durch anderen Transfer beendet') }}</p>
+      {% elseif negotiation_reoffer_after > 0 and is_buyer and negotiation_phase == 'player_contract' %}
+        <p>Der Spieler hat den Wechsel abgelehnt. Frühestens am {{ env.getFormattedDate(negotiation_reoffer_after) }} kannst du erneut einen Vertrag anbieten.</p>
+      {% elseif o and negotiation_phase == 'player_contract' and is_buyer and o.player_status != 'accepted' %}
+        <form method="post" data-nc-editor>
+		  {% if o.player_status in ['rejected_terms','rejected_move'] %}<div class="tn-status"><strong>Neues Vertragsangebot möglich:</strong> Verbessere Laufzeit, Gehalt oder Prämien und lege dem Spieler ein neues Gesamtpaket vor.</div>{% endif %}
+		  <div class="tn-field"><label for="ce-duration">Vertragsdauer in Saisons</label><input id="ce-duration" required type="number" min="1" max="6" name="contract_matches" value="{{ o.contract_matches|default(0) > 0 ? o.contract_matches : 3 }}"></div>
+		  {% set fields={'salary':['Gehalt pro Saison','player_contract_salary'],'goal_bonus':['Torprämie','player_contract_goalbonus'],'appearance_bonus':['Einsatzprämie','player_contract_appearance_bonus'],'assist_bonus':['Vorlagenprämie','player_contract_assist_bonus'],'title_bonus':['Titelprämie','player_contract_title_bonus'],'clean_sheet_bonus':['Zu-null-Prämie','player_contract_clean_sheet_bonus'],'release_clause':['Ausstiegsklausel','player_contract_release_clause']} %}
+		  {% for key,meta in fields %}{% set offered=attribute(o,'contract_'~key)|default(0) %}{% set isRelevant=key == 'salary' or key == 'release_clause' %}<div class="tn-field"><label for="ce-{{key}}">{{meta[0]}}{% if not isRelevant %} (optional){% endif %}</label><input id="ce-{{key}}" inputmode="numeric" name="contract_{{key}}" class="cm-money-input"{% if key == 'salary' %} required{% endif %} value="{{ o.player_contract_terms_json|default('') ? offered : (key == 'salary' ? '' : 0) }}"></div>{% endfor %}
+          {% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="id" value="{{o.id}}"><input type="hidden" name="offer_id" value="{{o.id}}"><input type="hidden" name="action" value="directtransfer-contract-offer"><input type="hidden" name="player_revision" value="{{negotiation_player_revision|default(0)}}"><input type="hidden" name="club_revision" value="{{negotiation_club_revision|default(0)}}"><input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><button class="tn-submit" type="submit">{{ o.player_status in ['rejected_terms','rejected_move'] ? 'Verbessertes Vertragsangebot vorlegen' : 'Vertragsangebot vorlegen' }}</button>
+        </form>
+      {% elseif o and (negotiation_phase == 'completion' or (o.club_status == 'accepted' and o.player_status == 'accepted')) and is_buyer %}
+        <div class="tn-complete"><div class="check">✓</div><h3>Transfer abschließen</h3><ul class="tn-review-list"><li>✓ Vereinseinigung liegt vor</li>{% if contractRoom %}<li>✓ Spielervertrag wurde angenommen</li>{% endif %}<li>Die Verfügbarkeit des Spielers und die Deckung werden beim Bestätigen geprüft.</li></ul><dl class="tn-review-summary">
+            <dt>{{negotiation_terms.loan ? 'Leihgebühr' : 'Ablöse'}}</dt><dd>{{(negotiation_terms.loan ? negotiation_terms.loan_fee : negotiation_terms.amount)|number_format(0,',','.')}} {{money}}</dd>
+            {% if not negotiation_terms.loan %}<dt>Raten</dt><dd>{{negotiation_terms.installments}}</dd>{% endif %}
+            {% if o.contract_matches|default(0) %}<dt>Vertragslaufzeit</dt><dd>{{o.contract_matches}} Saisons</dd><dt>Saisongehalt</dt><dd>{{o.contract_salary|number_format(0,',','.')}} {{money}}</dd>{% endif %}
+          </dl><p><a href="#tn-documents-title" data-tn-open="documents">Vereinbarte Dokumente prüfen</a><br>Admin: {{ env.getConfig('transferoffers_adminapproval_required') ? 'Freigabe erforderlich' : 'nicht erforderlich' }}</p><form method="post" onsubmit="var b=this.querySelector('button');b.disabled=true;b.textContent='Transfer wird abgeschlossen …';">{% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="id" value="{{o.id}}"><input type="hidden" name="offer_id" value="{{o.id}}"><input type="hidden" name="action" value="directtransfer-complete"><input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><input type="hidden" name="club_revision" value="{{negotiation_club_revision}}"><input type="hidden" name="player_revision" value="{{negotiation_player_revision}}"><label class="tn-review-confirm"><input type="checkbox" required name="fmpad_reviewed" value="1"> Ich habe die Transfer- und Vertragskonditionen geprüft.</label><button class="tn-submit" type="submit">Transfer endgültig bestätigen</button></form></div>
+      {% elseif o and is_seller and negotiation_phase == 'club_offer' and o.club_status not in ['accepted','rejected'] %}
+        <form method="post" data-nc-editor><h4 class="tn-gold">Gegenangebot</h4><div class="tn-field"><label>Geforderte Ablöse</label><div class="tn-money"><input name="amount" class="cm-money-input" value="{{o.offer_amount}}"><span>€</span></div></div><div class="tn-field"><label>Raten</label><select name="installment_seasons">{% for n in 1..5 %}<option value="{{n}}" {{o.installment_seasons==n?'selected':''}}>{{n}}</option>{% endfor %}</select></div><div class="tn-field"><label>Weiterverkauf %</label><input type="number" min="0" max="100" name="resale_bonus_pct" value="{{o.weiterverkauf_bonus_pct|default(0)}}"></div><div class="tn-field"><label>Leistungsbonus</label><div class="tn-money"><input name="performance_bonus_amount" class="cm-money-input" value="{{o.leistungsbonus_betrag|default(0)}}"><span>€</span></div></div>{% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="offer_id" value="{{o.id}}"><input type="hidden" name="id" value="{{o.id}}"><input type="hidden" name="action" value="directtransfer-counter"><input type="hidden" name="club_revision" value="{{negotiation_club_revision}}"><input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><button class="tn-submit">Gegenangebot senden</button></form>
+      {% else %}<div class="tn-empty">Die Eingaben sind in dieser Phase gesperrt.</div>{% endif %}
+      </div>
+    </section>
+      {% if negotiation_csrf and o %}
+        <details class="nc-workspace">
+          <summary>Private Notizen und Angebotsentwurf</summary>
+          <label for="nc-note">Deine private Notiz</label>
+          <textarea id="nc-note" rows="4" maxlength="2000"></textarea>
+          <div class="nc-live-actions">
+            <button type="button" class="tn-submit" data-nc-save>Privat speichern</button>
+            <button type="button" class="tn-no" data-nc-restore disabled>Gespeicherten Entwurf übernehmen</button>
+          </div>
+        </details>
+      {% endif %}
+    </div>
+    {% include 'blocks/negotiation-draft-preview.twig' %}
+  </div>
+  <div class="tn-room-panel" id="tn-panel-comparison" data-tn-panel="comparison">
+    {% include 'blocks/negotiation-version-comparison.twig' %}
+      {% if o and contractRoom %}
+      <section class="tn-card tn-contract-comparison">
+        <h2 class="tn-head">Vertragsvergleich</h2>
+        <div class="tn-body">
+          {% set fields = {
+            matches:['Laufzeit','player_contract_matches'], salary:['Saisongehalt','player_contract_salary'],
+            goal_bonus:['Torprämie','player_contract_goalbonus'], appearance_bonus:['Einsatzprämie','player_contract_appearance_bonus'],
+            assist_bonus:['Vorlagenprämie','player_contract_assist_bonus'], title_bonus:['Titelprämie','player_contract_title_bonus'],
+            clean_sheet_bonus:['Zu-null-Prämie','player_contract_clean_sheet_bonus'], release_clause:['Ausstiegsklausel','player_contract_release_clause']
+          } %}
+          <table><thead><tr><th scope="col">Kondition</th><th scope="col">Aktueller Vertrag</th><th scope="col">Letztes Vertragsangebot</th><th scope="col">Aktueller Entwurf</th></tr></thead>
+          <tbody>{% for field, info in fields %}
+            <tr><th scope="row">{{ info[0] }}</th>
+            {% if own_existing_contract %}
+              {% set current = attribute(player,info[1]) %}
+              <td>{% if current is null %}–{% elseif field == 'matches' %}{{ current }}{% else %}{{ current|number_format(0,',','.') }}&nbsp;{{env.getConfig('game_currency','€')}}{% endif %}</td>
+            {% else %}<td>Vertraulich</td>{% endif %}
+            {% set proposed = attribute(o,'contract_'~field)|default(0) %}
+            <td>{% if not o.player_contract_terms_json|default('') %}–{% elseif field == 'matches' %}{{ proposed }}{% else %}{{ proposed|number_format(0,',','.') }}&nbsp;{{env.getConfig('game_currency','€')}}{% endif %}</td>
+              <td data-ce-compare="{{field}}"{% if o.player_contract_terms_json|default('') %} data-previous="{{proposed}}"{% endif %}>–</td>
+            </tr>
+          {% endfor %}</tbody></table>
+        </div>
+      </section>
+      {% endif %}
+  </div>
+  <div class="tn-room-panel" id="tn-panel-finance" data-tn-panel="finance">
+    <section class="tn-card" data-tn-finance-panel hidden><h2 class="tn-head">Auswirkungen des aktuellen Entwurfs</h2><div data-tn-finance-copy></div></section>
+    {% if negotiation_forecast %}{% include 'blocks/negotiation-forecast.twig' %}{% else %}
+      <section class="tn-card" data-tn-finance-empty><h2 class="tn-head">Finanzielle Auswirkungen</h2><p class="tn-body">Für diesen Verhandlungsstand steht keine Vereinsprognose zur Verfügung.</p></section>
+    {% endif %}
+  </div>
+  <div class="tn-room-panel" id="tn-panel-documents" data-tn-panel="documents">
+    {% if o %}<button type="button" class="tn-enlarge" data-tn-expand="tn-panel-documents">Dokumente vergrößern</button>{% include 'blocks/negotiation-documents.twig' %}{% else %}
+      <section class="tn-card"><h2 class="tn-head">Dokumente und Angebotsversionen</h2><p class="tn-body">Die erste Angebotsversion wird beim Übermitteln gespeichert. Die Vorschau findest du neben dem Angebotseditor.</p></section>
+    {% endif %}
+  </div>
+    </div>
+    <section class="tn-card tn-room-chat{{ negotiation_csrf and o ? ' nc-room-live' : '' }}" id="tn-room-chat" aria-labelledby="tn-chat-title"
+      {% if negotiation_csrf and o %}
+        data-endpoint="{{ctx}}/negotiation-room.php" data-offer="{{o.id}}" data-csrf="{{negotiation_csrf}}"
+        data-revision="{{negotiation_club_revision}}" data-player-revision="{{negotiation_player_revision|default(0)}}" data-phase="{{negotiation_phase}}"
+        data-status="{{o.club_status}}" data-player-status="{{o.player_status}}" data-admin-status="{{o.admin_status}}"
+      {% endif %}>
+      <h2 class="tn-head" id="tn-chat-title"><i class="icon-comments" aria-hidden="true"></i> Gesprächsverlauf</h2>
+      <button type="button" class="tn-enlarge" data-tn-expand="tn-room-chat">Gespräch vergrößern</button>
+      {% if negotiation_has_history|default(false) %}<button type="button" class="tn-enlarge" data-tn-history data-before="{{(negotiation_messages|first).id}}" data-url="{{ctx}}/negotiation-room.php" data-offer="{{o.id}}" data-csrf="{{negotiation_history_csrf}}">Ältere Nachrichten laden</button>{% endif %}
+      <div class="tn-chat" id="tn-chat" role="log" tabindex="0" aria-label="Nachrichten">
+        {% if not o %}<p class="tn-empty">Der Gesprächsverlauf beginnt mit deinem offiziellen Angebot.</p>{% endif %}
+        {% for m in negotiation_messages %}{% include 'blocks/contract-message.twig' %}{% endfor %}
+      </div>
+      <button type="button" class="tn-enlarge" data-ce-unread hidden>Neue Nachrichten anzeigen</button>
+      {% if negotiation_csrf and o %}
+        <div class="tn-composer">
+        {% if negotiation_manager_chat|default(false) %}<p data-nc-presence>Raumpräsenz wird abgefragt …</p>{% endif %}
+        <p data-nc-feedback role="status" hidden></p>
+        <a data-nc-refresh hidden href="{{ env.getInternalUrl('transfer-negotiation','offer_id='~o.id~padQuery) }}">Aktuellen Angebotsstand öffnen</a>
+        {% if negotiation_manager_chat|default(false) %}<form data-nc-message>
+          <label for="nc-message">Nachricht an die Gegenseite</label>
+          <textarea id="nc-message" name="message" rows="2" placeholder="Nachricht schreiben …" maxlength="1000" required></textarea>
+          <div class="nc-live-actions">
+            <button type="submit" class="tn-submit">Nachricht senden</button>
+          </div>
+          
+        </form>{% endif %}
+        </div>
+      {% endif %}
+    </section>
+  </div>
+  <footer class="tn-room-actions">
+      {% if o %}<div class="tn-status"><strong>Status:</strong> {% if negotiation_archive %}Archiviert{% elseif o.admin_status == 'pending' %}Adminfreigabe ausstehend{% elseif negotiation_expired %}Angebot abgelaufen{% elseif o.club_status == 'accepted' and o.player_status == 'accepted' %}Einigung erzielt{% elseif o.club_status == 'accepted' %}Verein akzeptiert · Vertragsgespräch läuft{% elseif o.club_status == 'countered' %}Verein fordert Nachbesserung{% elseif o.club_status == 'rejected' %}Vom Verein abgelehnt{% else %}In Prüfung durch {{seller.name}}{% endif %}{% if o.expires_at|default(0)>0 %}<br><small>Gültig bis {{env.getFormattedDatetime(o.expires_at)}}</small>{% endif %}</div>{% endif %}
+      {% if o and is_seller and o.club_status not in ['accepted','rejected','countered'] %}<div class="tn-actions" ><form method="post">{% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="offer_id" value="{{o.id}}"><input type="hidden" name="id" value="{{o.id}}"><input type="hidden" name="action" value="directtransfer-accept"><input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><input type="hidden" name="club_revision" value="{{negotiation_club_revision}}"><button class="tn-ok">Vereinsangebot annehmen</button></form><form method="post">{% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="offer_id" value="{{o.id}}"><input type="hidden" name="id" value="{{o.id}}"><input type="hidden" name="comment" value="Die angebotenen Konditionen entsprechen nicht unseren Vorstellungen."><input type="hidden" name="action" value="directtransfer-reject"><input type="hidden" name="club_revision" value="{{negotiation_club_revision|default(0)}}"><input type="hidden" name="player_revision" value="{{negotiation_player_revision|default(0)}}"><input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><button class="tn-no">Ablehnen</button></form></div>{% elseif o and is_buyer and o.club_status == 'countered' %}<div class="tn-actions" ><form method="post">{% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="offer_id" value="{{o.id}}"><input type="hidden" name="id" value="{{o.id}}"><input type="hidden" name="action" value="directtransfer-accept-counter"><input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><input type="hidden" name="club_revision" value="{{negotiation_club_revision}}"><button class="tn-ok">Gesamtpaket verbindlich annehmen</button></form><form method="post">{% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="offer_id" value="{{o.id}}"><input type="hidden" name="id" value="{{o.id}}"><input type="hidden" name="comment" value="Ich lehne das Gegenangebot ab."><input type="hidden" name="action" value="directtransfer-reject"><input type="hidden" name="club_revision" value="{{negotiation_club_revision|default(0)}}"><input type="hidden" name="player_revision" value="{{negotiation_player_revision|default(0)}}"><input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><button class="tn-no">Gegenangebot ablehnen</button></form></div>{% elseif o and is_buyer and o.club_status != 'rejected' and o.player_status != 'accepted' and negotiation_phase != 'completion' %}<div class="tn-actions" ><form method="post" onsubmit="return confirm('Transferverhandlung wirklich beenden? Das Angebot wird vollständig zurückgezogen.');">{% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}<input type="hidden" name="page" value="transfer-negotiation"><input type="hidden" name="offer_id" value="{{o.id}}"><input type="hidden" name="id" value="{{o.id}}"><input type="hidden" name="comment" value="Der Käufer hat die Transferverhandlung beendet."><input type="hidden" name="action" value="directtransfer-reject"><input type="hidden" name="club_revision" value="{{negotiation_club_revision|default(0)}}"><input type="hidden" name="player_revision" value="{{negotiation_player_revision|default(0)}}"><input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}"><button class="tn-no">Angebot zurückziehen / ablehnen</button></form></div>{% endif %}
+    <div class="ce-footer-tools">
+      {% if o and is_buyer and o.club_status == 'countered' and negotiation_phase == 'club_offer' %}<button type="button" class="tn-no" data-ce-counter>Gegenangebot als Entwurf übernehmen</button>{% endif %}
+      {% if o and negotiation_csrf %}<button type="button" class="tn-no" data-ce-save hidden>Entwurf speichern</button>{% endif %}
+      <button type="button" class="tn-ok" data-tn-submit-editor hidden>Zum Angebot</button>
+    </div>
+  </footer>
+</div>
+<script defer src="{{ctx}}/js/negotiation-room.js?v=400"></script>
+{% endif %}
+{% endif %}
+{% endblock %}

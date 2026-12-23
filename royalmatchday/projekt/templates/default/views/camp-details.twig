@@ -1,0 +1,62 @@
+{% extends "layoutwithoutsidebar.twig" %}
+
+{% block page_head_assets %}
+<link href="{{ env.getConfig('context_root') }}/css/trainingcamp-booking2.css?v=5" media="all" rel="stylesheet" type="text/css" />
+<script defer src="{{ env.getConfig('context_root') }}/js/trainingcamp-booking2.js?v=5"></script>
+{% endblock %}
+
+{% block page_title %}{{ camp.display_name|default(camp.name) }} – Trainingslager buchen{% endblock %}
+
+{% block page_content %}
+<div class="tcb" data-tcb-root data-cost="{{ camp.costs|default(0) }}" data-base="{{ camp.base_cost|default(0) }}" data-staff="{{ camp.staff_cost|default(0) }}" data-player-cost="{{ camp.cost_per_player|default(0) }}" data-players="{{ billingPlayerCount|default(teamPlayerCount|default(0)) }}" data-currency="{{ env.getConfig('game_currency', '€')|e('html_attr') }}">
+  <div class="tcb-layout">
+    <main class="tcb-main">
+      <section class="tcb-hero">
+        <div class="tcb-crumbs">VEREIN <b>›</b> TRAININGSLAGER <b>›</b> TRAININGSLAGER BUCHEN</div>
+        <div class="tcb-hero-grid">
+          <div class="tcb-intro">
+            <h1><span>{{ camp.flag|default('🌍') }}</span> {{ camp.country|upper }} – {{ camp.display_name|default(camp.name) }}</h1>
+            <p class="tcb-location">⌾ &nbsp; {{ camp.region|default(camp.name) }}, {{ camp.country }}</p>
+            <p class="tcb-description">{{ camp.description }}</p>
+            <div class="tcb-facts">
+              <div><small>KOSTEN PRO SPIELER/TAG</small><b>▣ &nbsp; {{ camp.cost_per_player|default(camp.costs)|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</b></div>
+              <div><small>DAUER</small><b>▣ &nbsp; {{ camp.min_days|default(3) }}–{{ camp.max_days|default(7) }} Tage</b></div>
+              <div><small>SCHWERPUNKT</small><b>⚽ &nbsp; {{ camp.focus_label|default('Saisonvorbereitung') }}</b></div>
+              <div><small>INFRASTRUKTUR</small><b class="gold">★★★★☆</b><em>({{ camp.rating }})</em></div>
+            </div>
+          </div>
+          <div class="tcb-picture"><img src="{{ env.getConfig('context_root') }}/{{ camp.visual_path }}" alt="{{ camp.display_name|e('html_attr') }}"><span>EMPFOHLEN<br>★</span></div>
+        </div>
+      </section>
+
+      <section class="tcb-box tcb-areas"><h2>TRAINIERTE BEREICHE</h2><div>{% for attr in camp.focus_attribute_labels|default([]) %}<span><i>{{ loop.index % 2 == 0 ? '⚡' : '●' }}</i>{{ attr }}</span>{% endfor %}</div></section>
+
+      <section class="tcb-realism"><b>ⓘ</b><div><strong>REALISTISCHE ENTWICKLUNG</strong><p>Das Trainingslager sammelt Fortschritt und verbessert die Vorbereitung auf die ersten sechs Pflichtspiele.<br>Stärke, Marktwert und Attribute steigen nicht direkt.</p></div></section>
+
+      <form method="post" class="tcb-booking" data-tcb-form>
+        <h2>TRAININGSLAGER BUCHEN</h2>
+        {% if validationMsg|default('')|length > 0 %}<div class="tcb-error">{{ validationMsg }}</div>{% endif %}
+        <div class="tcb-form-grid">
+          <label><span>ANREISEDATUM</span><div class="tcb-input"><input name="start_date" type="text" required value="{{ env.getRequestParameter('start_date') ? env.getRequestParameter('start_date') : env.getFormattedDate(defaultDate) }}"><b>▣</b></div></label>
+          <label><span>DAUER</span><select name="days" data-tcb-days>{% for day in camp.min_days|default(3)..camp.max_days|default(7) %}<option value="{{ day }}" {% if env.getRequestParameter('days')|default(camp.recommended_days|default(3)) == day %}selected{% endif %}>{{ day }} Tage</option>{% endfor %}</select><small>Muss zwischen {{ camp.min_days|default(3) }} und {{ camp.max_days|default(7) }} sein.</small></label>
+          <div class="tcb-total"><span>GESAMTKOSTEN</span><b>▤ &nbsp; <strong data-tcb-total>–</strong></b><small>{{ billingPlayerCount|default(teamPlayerCount|default(0)) }} Spieler · <em data-tcb-daily>{{ camp.cost_per_player|default(camp.costs)|number_format(0, ',', '.') }}</em> {{ env.getConfig('game_currency', '€') }} pro Spieler/Tag</small></div>
+        </div>
+        <button class="tcb-submit" type="submit">TRAININGSLAGER BUCHEN <b>→</b></button>
+        <input type="hidden" name="id" value="{{ camp.id }}"><input type="hidden" name="page" value="camp-details"><input type="hidden" name="action" value="book-camp">
+      </form>
+    </main>
+
+    <aside class="tcb-side">
+      <section class="tcb-box"><h2>ÜBERSICHT</h2><ul class="tcb-overview"><li><span>♧ &nbsp; Kontinent</span><b>{{ camp.continent }}</b></li><li><span>◎ &nbsp; Land</span><b>{{ camp.flag }} {{ camp.country }}</b></li><li><span>⌾ &nbsp; Region</span><b>{{ camp.region }}</b></li><li><span>♧ &nbsp; Bewertung</span><b class="gold">★★★★☆ &nbsp; ({{ camp.rating }})</b></li></ul></section>
+      <section class="tcb-box"><h2>INFRASTRUKTUR BEWERTUNG</h2><ul class="tcb-infra"><li>Trainingsplätze <b>★★★★★ <em>({{ camp.infra_training }})</em></b></li><li>Unterkunft <b>★★★★☆ <em>({{ camp.infra_hotel }})</em></b></li><li>Verpflegung <b>★★★★☆ <em>({{ camp.infra_food }})</em></b></li><li>Medizinische Versorgung <b>★★★★☆ <em>({{ camp.infra_medical }})</em></b></li><li>Gesamtbewertung <b>★★★★☆ <em>({{ camp.rating }})</em></b></li></ul></section>
+      <div class="tcb-side-pair">
+        <section class="tcb-box"><h2>MÖGLICHE AUSWIRKUNGEN</h2><ul class="tcb-effects"><li>Teamchemie <b>+2 bis +4</b></li><li>Selbstvertrauen <b>+1 bis +3</b></li><li>Frische <b>+1 bis +2</b></li><li>Eingespieltheit <b>+1 bis +3</b></li></ul></section>
+        <section class="tcb-box"><h2>TRAININGSFORTSCHRITT (BEISPIELE)</h2>{% for attr in camp.focus_attribute_labels|default([])|slice(0,4) %}<div class="tcb-meter"><span>{{ attr }}</span><i><b style="width:{{ 42 + loop.index * 7 }}%"></b></i><em>+{{ 5 + loop.index }}% bis +{{ 10 + loop.index }}%</em></div>{% endfor %}</section>
+      </div>
+      <section class="tcb-box tcb-important"><h2>ⓘ &nbsp; WICHTIGE INFORMATIONEN</h2><p>Die Effekte werden während und nach dem Trainingslager ermittelt und wirken sich auf die ersten sechs Pflichtspiele der neuen Saison aus.</p></section>
+      <section class="tcb-budget"><span>VERFÜGBARES BUDGET</span><b>{{ teamBudget|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</b></section>
+    </aside>
+  </div>
+  <footer class="tcb-footer"><span>▣ <b>Dauer</b><em>3–7 Tage</em></span><span>♧ <b>Auswirkungen</b><em>Auf Mannschaft & Spieler</em></span><span>▤ <b>Kosten</b><em>Je nach Standort</em></span><span>♙ <b>Effekte</b><em>In ersten Spielen spürbar</em></span></footer>
+</div>
+{% endblock %}

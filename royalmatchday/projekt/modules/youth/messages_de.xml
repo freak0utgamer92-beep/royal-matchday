@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="youth-team_navlabel">Jugendteam</message>
+    <message id="youth-scouting_navlabel">Scouting</message>
+    <message id="youth-matchrequests_navlabel">Spielgesuche</message>
+    <message id="youth-international_navlabel">UEFA Youth League</message>
+    <message id="youth-matches_navlabel">Spiele</message>
+    <message id="youth-leagues_navlabel">Jugendligen</message>
+    <message id="youth-league-table_navlabel">Jugend-Tabelle</message>
+    <message id="youth-marketplace_navlabel">Marktplatz</message>
+    <message id="youth-camp_navlabel">Jugendcamp</message>
+    <message id="youth-academy_navlabel">Jugendakademie</message>
+    
+    <message id="youthteam_title">Mein Jugendkader</message>
+    <message id="youthteam_no_players">Sie haben derzeit keine Spieler in Ihrem Jugendkader.</message>
+    <message id="youthteam_scout_button">Nach neuen Talenten suchen</message>
+    
+    <message id="youthteam_showstatistics_tooltip">Statistiken anzeigen oder ausblenden</message>
+    
+    <message id="youthteam_min_age_info">Ein Spieler muss mindestens %d Jahre alt sein, um in den Profikader aufgenommen werden zu können.</message>
+    
+    <message id="youthteam_action_make_professional">Profivertrag anbieten</message>
+	<message id="youthteam_action_make_professional_locked">Erst wieder nach %s hochziehen</message>
+	<message id="youthteam_action_move_to_youth">In Jugend verschieben</message>
+    <message id="youthteam_action_profile">Spielerprofil ansehen</message>
+    <message id="youthteam_action_sell">Verkaufen</message>
+    <message id="youthteam_action_lend">Zur Leihe anbieten</message>
+    <message id="youthteam_action_fire">Entlassen</message>
+    <message id="youthteam_action_removefrommarket">Steht zum Verkauf. Vom Marktplatz nehmen.</message>
+    <message id="youthteam_action_removefrommarket_short">Vom Marktplatz nehmen</message>
+    <message id="youthteam_action_buy">Kaufen</message>
+    
+    <message id="youthplayer-sell_navlabel">Jugendspieler zum Verkauf anbieten</message>
+    <message id="youthplayer-sell_formlabel">Gewünschte Ablösesumme festlegen</message>
+    <message id="youthplayer-lend_navlabel">Jugendspieler zur Leihe anbieten</message>
+    <message id="youthplayer-lend_formlabel">Leihgebühr und Laufzeit festlegen</message>
+    <message id="youthteam_lend_success">Der Spieler steht nun zur Ausleihe bereit.</message>
+    
+    <message id="youthteam_err_notownplayer">Der Spieler gehört nicht (mehr) zu Ihrem Team.</message>
+    <message id="youthteam_sell_err_alreadyonmarket">Der Spieler steht bereits zum Verkauf.</message>
+    
+    <message id="youthteam_sell_success">Der Spieler kann nun von anderen Managern gekauft werden.</message>
+    <message id="youthteam_removefrommarket_success">Der Spieler steht nicht mehr auf dem Marktplatz zur Verfügung.</message>
+    <message id="youthteam_fire_success">Der Spieler wurde gekündigt.</message>
+    <message id="youthteam_buy_success">Der Spieler gehört nun zu Ihrem Team!</message>
+    
+    <message id="youthplayer-fire_navlabel">Jugendspieler kündigen</message>
+    <message id="youthplayer-fire_formlabel">Aus dem Kader entfernen</message>
+    <message id="youthplayer-fire_confirmationmsg">Wollen Sie den Spieler wirklich kündigen? Diese Aktion kann nicht mehr rückgängig gemacht werden.</message>
+
+    <message id="youthplayer-buy_navlabel">Jugendspieler kaufen</message>
+    <message id="youthplayer-buy_formlabel">Diesen Spieler verpflichten</message>
+    <message id="youthplayer-buy_confirmationmsg">Wollen Sie den Spieler wirklich den Spieler kaufen? Er wechselt dann sofort für die angegebene Ablösesumme das Team.</message>
+    
+    <message id="youthteam_buy_err_ownplayer">Der Spieler ist bereits in Ihrem Team.</message>
+    <message id="youthteam_buy_err_ownplayer_otherteam">Sie dürfen keine Spieler aus einem Ihrer anderen Vereinen kaufen.</message>
+    <message id="youthteam_buy_err_notenoughbudget">Die Abslösesumme können Sie sich im Moment nicht leisten.</message>
+    <message id="youthteam_buy_err_use_offer">Ab dem konfigurierten Mindestalter ist kein Sofortkauf mehr möglich. Bitte reichen Sie ein Kaufangebot mit Vertragskonditionen ein (wie beim Profi-Direkttransfer).</message>
+    
+    <message id="youth_directtransfer_offer_navlabel">Jugendspieler: Kaufangebot</message>
+    <message id="youth_transferoffer_profile_hint">Kaufangebot (Ablöse &amp; Vertrag) im Spielerprofil</message>
+    <message id="youth_transferoffer_contract_reference">Referenzwerte aus Stärke/Marktwert (bei Vertragsabschluss als Profi relevant).</message>
+    <message id="youth_transferoffer_err_age">Direktangebote sind erst ab dem eingestellten Mindestalter möglich.</message>
+    <message id="youth_transferoffer_err_no_loan">Leihen sind für Jugend-Direktangebote nicht vorgesehen.</message>
+    
+    <message id="youth_transferoffers_navlabel">Jugend: erhaltene Kaufangebote</message>
+    <message id="youth_transferoffers_col_from">Verein (Bieter)</message>
+    <message id="youth_transferoffers_empty">Keine offenen Jugend-Kaufangebote.</message>
+    
+    <message id="player_details_tab_youth_transferhistory">Transferhistorie</message>
+    <message id="youth_transfer_history_amount">Ablöse</message>
+    <message id="youth_transfer_history_contract_note">Vertragsdetails (Angebot)</message>
+    <message id="youth_transfer_history_source_offer">Angebot</message>
+    
+    <message id="youthteam_transferfee_subject">Ablöse für Jugendspieler</message>
+    <message id="youthteam_transfer_notification">Der Jugendspieler <strong>{player}</strong> wechselt nach <strong>{newteam}</strong>.</message>
+    
+    <message id="youthplayer-makeprofessional_navlabel">Als Profi verpflichten</message>
+    <message id="youthplayer_navlabel">Jugendspielerprofil</message>
+    <message id="youth_profile_contract_head">Kontraktinformation</message>
+    <message id="youth_profile_contract_open_term">–</message>
+    <message id="youth_profile_badge_youth">Jugendspieler</message>
+	<message id="youth_dev_label">Entwicklung</message>
+	<message id="youth_dev_total">Gesamt</message>
+	<message id="youth_dev_no_points">Noch keine Entwicklungspunkte</message>
+	<message id="youth_dev_season">Saison</message>
+	<message id="youth_dev_last_match">Letztes Spiel</message>
+	<message id="youth_dev_recent_title">Entwicklung letzte Spiele</message>
+	<message id="youth_dev_col_date">Datum</message>
+	<message id="youth_dev_col_minutes">Min</message>
+	<message id="youth_dev_col_grade">Note</message>
+	<message id="youth_dev_col_delta">Delta</message>
+	<message id="youth_dev_col_event">Event</message>
+	<message id="youth_dev_event_talent_surge">Talent-Sprung</message>
+	<message id="youth_dev_event_form_drop">Formeinbruch</message>
+	<message id="youth_dev_event_decay">Belastungsabschlag</message>
+	<message id="youth_dev_event_wonderkid">Wunderkind</message>
+    <message id="youthplayer_back_to_team">Zurück zum Jugendkader</message>
+    <message id="youthplayer_sell_button">Verkaufen</message>
+    <message id="youthplayer_makeprofessional_button">Als Profi verpflichten</message>
+    <message id="youthplayer_fire_button">Entlassen</message>
+    <message id="youthplayer_buy_button">Kaufen</message>
+    <message id="youthplayer-makeprofessional_formlabel">In die Profimannschaft aufnehmen</message>
+    <message id="youthplayer-makeprofessional_form_intro">Auf welcher Hauptposition soll der Spieler eingesetzt werden? <strong>Achtung:</strong> Die Angabe kann später nicht mehr bearbeitet werden.</message>
+    
+    <message id="youthteam_makeprofessional_err_tooyoung">Der Spieler muss mindestens %d Jahre alt sein.</message>
+	<message id="youthteam_makeprofessional_err_locked">Der Spieler kann erst nach %d Tagen wieder hochgezogen werden.</message>
+    <message id="youthteam_makeprofessional_err_invalidmainposition">Es wurde eine ungültige Hauptposition angegeben.</message>
+    <message id="youthteam_makeprofessional_err_budgettooless">Im Moment könnten Sie das Gehalt des Spielers nicht bezahlen.</message>
+    
+    <message id="youthteam_makeprofessional_success">Der Spieler ist nun in der Profimannschaft!</message>
+
+	<message id="youthteam_movefromprofessional_err_illegalplayer">Ungültiger Spieler.</message>
+	<message id="youthteam_movefromprofessional_err_notavailable">Der Spieler ist aktuell nicht verfügbar (z.B. Transfermarkt oder Leihe).</message>
+	<message id="youthteam_movefromprofessional_err_age">Der Spieler muss zwischen %d und %d Jahre alt sein.</message>
+	<message id="youthteam_movefromprofessional_success">Der Spieler wurde in den Jugendkader verschoben.</message>
+    
+	<message id="team_details_tab_youthplayers">Jugendkader</message>
+	<message id="youthteam_no_players_in_team">Dieses Team besitzt derzeit keine Jugendspieler.</message>
+	
+	<message id="youthteam_scouting_lastexecution">Letztes Scouting</message>
+	<message id="youthteam_scouting_lastexecution_never">Noch nie ausgeführt</message>
+	<message id="youthteam_scouting_nextpossibleexecution">Das nächste Scouting ist erst wieder möglich am %s</message>
+	
+	<message id="youthteam_scouting_schoosescout">Wählen Sie Ihren Scout</message>
+	<message id="youthteam_scouting_noscoutavailable">Im Moment steht Ihnen kein Scout zur Verfügung.</message>
+	<message id="youthteam_scouting_schoosecountry">In welchem Land soll nach Talenten gesucht werden?</message>
+	<message id="youthteam_scouting_duration">Scouting-Dauer</message>
+	<message id="youthteam_scouting_duration_short">Kurz</message>
+	<message id="youthteam_scouting_duration_medium">Mittel</message>
+	<message id="youthteam_scouting_duration_long">Lang</message>
+	<message id="youthteam_scouting_duration_days_suffix">Tage</message>
+	<message id="youthteam_scouting_err_active_mission">Es läuft bereits ein Scouting-Auftrag. Warten Sie auf den Bericht.</message>
+	<message id="youthteam_scouting_mission_started">Scout wurde losgeschickt.</message>
+	<message id="youthteam_scouting_mission_started_details">Der Bericht wird voraussichtlich am %s verfügbar sein.</message>
+	<message id="youthteam_scouting_mission_active">Aktiver Auftrag</message>
+	<message id="youthteam_scouting_mission_eta">Bericht erwartet</message>
+	<message id="youthteam_scouting_report_ready">Ein neuer Scoutbericht ist eingetroffen.</message>
+	<message id="youthteam_scouting_report_ready_notification">Scout {scout} ist aus {country} zurück. Dein Bericht ist jetzt verfügbar.</message>
+	<message id="youthteam_scouting_report_empty_notification">Scout {scout} ist aus {country} zurück. Leider wurden keine Talente gefunden.</message>
+	<message id="youthteam_scouting_report_title">Scoutbericht</message>
+	<message id="youthteam_scouting_report_sign">Verpflichten</message>
+	<message id="youthteam_scouting_report_reject">Ablehnen</message>
+	<message id="youthteam_scouting_report_continue">Weitersuchen lassen</message>
+	<message id="youthteam_scouting_report_sign_success">Talent wurde verpflichtet und dem Jugendteam hinzugefügt.</message>
+	<message id="youthteam_scouting_report_reject_success">Bericht abgeschlossen. Kein Spieler wurde verpflichtet.</message>
+	<message id="youthteam_scouting_report_err_notfound">Der Scoutbericht ist nicht verfügbar.</message>
+	<message id="youthteam_scouting_report_err_candidate">Dieses Talent ist nicht mehr verfügbar.</message>
+	<message id="youthteam_scouting_report_cap_hint">Pro Bericht kann maximal 1 Talent verpflichtet werden.</message>
+	<message id="youthteam_scouting_mega_fund">Mega-Fund! Ein Ausnahmetalent wurde entdeckt.</message>
+	
+	<message id="youthteam_scouting_err_breakviolation">Sie können erst wieder scouten am: %s</message>
+	<message id="youthteam_scouting_err_invalidcountry">Für das ausgewählte Land können keine Spieler gescoutet werden. Bitte kontaktieren Sie den Administrator.</message>
+	<message id="youthteam_scouting_err_invalidscout">Der ausgewählte Scout existiert nicht (mehr).</message>
+	<message id="youthteam_scouting_err_notenoughbudget">Im Moment können Sie das Honorar des Scouts nicht bezahlen.</message>
+
+	<message id="youthteam_scouting_fee_subject">Honorar für Jugendspielerscouting</message>
+	<message id="youthteam_scouting_mail_subject_ready">Scoutbericht aus %s liegt vor</message>
+	<message id="youthteam_scouting_mail_body_ready">Chef, ich bin von der Scouting-Reise aus %s zurück und habe den Bericht fertiggestellt. Du kannst jetzt im Jugendscouting die Talente prüfen und eine Entscheidung treffen.</message>
+	<message id="youthteam_scouting_mail_subject_empty">Scoutreise aus %s abgeschlossen</message>
+	<message id="youthteam_scouting_mail_body_empty">Chef,\n\nich bin von der Scouting-Reise aus %s zurück. Diesmal habe ich dort leider kein passendes Talent gefunden.\nAuf Wunsch starte ich sofort den nächsten Auftrag.\n\n- %s</message>
+	<message id="youthteam_scouting_failure">Leider hat der Scout auf seiner Reise keine Talente gefunden.</message>
+	
+	<message id="youthteam_scouting_success">Glückwunsch! Der Scout konnte ein Talent finden.</message>
+	<message id="youthteam_scouting_success_details">Begrüssen Sie %s in Ihrem Jugendteam!</message>
+	
+	<message id="youthteam_matchrequest_createnew">Gesuch aufgeben</message>
+	<message id="youthteam_matchrequest_none_available">Im Moment gibt es keine offenen Spielgesuche.</message>
+	<message id="youthteam_matchrequest_accept">Akzeptieren</message>
+	<message id="youthteam_matchrequest_cancel">Zurückziehen</message>
+	
+	<message id="youth-matchrequests-create_navlabel">Jugendspielgesuch veröffentlichen</message>
+	<message id="youthteam_matchrequest_create_date">Datum und Zeit</message>
+	<message id="youthteam_matchrequest_reward">Belohnung</message>
+	
+	<message id="youthteam_matchrequest_create_err_invaliddate">Das angegebene Datum ist ungültig. Wenn Sie das Formular ordnungsgemäss ausgefüllt haben, wenden Sie sich bitte an einen Administrator.</message>
+	<message id="youthteam_matchrequest_create_err_too_many_open_requests">Sie dürfen nur %d Spielgesuche offen haben. Ziehen Sie Ihre anderen Gesuche zurück oder warten Sie bis sie abgelaufen sind.</message>
+	<message id="youthteam_matchrequest_create_err_budgetnotenough">Ihr Budget reicht für die Belohnung nicht aus.</message>
+	<message id="youthteam_matchrequest_create_err_notenoughplayers">Sie haben nicht genügend Jugendspieler, um ein Spiel bestreiten zu können.</message>
+	
+	<message id="youthteam_matchrequest_create_success">Ihr Gesuch wurde erfolgreich veröffentlicht.</message>
+	
+	<message id="youthteam_matchrequest_cancel_err_notfound">Das Gesuch existiert nicht (mehr). Vermutlich wurde es bereits akzeptiert oder es wurde bereits zurückgezogen.</message>
+	<message id="youthteam_matchrequest_cancel_success">Das Gebot wurde erfolgreich zurückgezogen.</message>
+	
+	<message id="youthteam_matchrequest_accept_err_ownrequest">Sie können nicht gegen sich selbst spielen.</message>
+	
+	<message id="youthteam_matchrequest_err_maxperday_violated">Man darf nur %d Jugendspiel(e) am Tag austragen.</message>
+	
+	<message id="youthteam_matchrequest_accept_success">Das Spiel wurde erfolgreich angesetzt!</message>
+	<message id="youthteam_matchrequest_accept_success_details">Setzen Sie nun die Aufstellung für das Spiel.</message>
+	
+	<message id="youthteam_matchrequest_reward_subject">Belohnung für Antritt bei Jugendspiel</message>
+	<message id="youthteam_matchrequest_accept_notification">Das Team <strong>{team}</strong> hat Ihr Gesuch um ein Jugendfreundschaftsspiel am {date} angenommen.</message>
+
+	<message id="youthmatches_title">Spiele meines Jugendteams</message>
+	<message id="youthmatches_no_matches">Es wurden noch keine Spiele für Ihr Team angesetzt.</message>
+	<message id="youthmatches_filter_league_only">Nur Jugendliga-Spiele anzeigen</message>
+	<message id="youthmatches_filter_current_season">Nur aktuelle Jugendliga-Saison</message>
+	<message id="youthmatches_filter_all_leagues">— alle Jugendligen —</message>
+	<message id="youthmatches_col_type">Typ</message>
+	<message id="youthmatches_type_league">Liga</message>
+	<message id="youthmatches_type_friendly">Freundschaft</message>
+	<message id="youth_mc_subtitle">Jugend-Matchcenter</message>
+	<message id="youth_mc_filter_all">Alle</message>
+	<message id="youth_mc_filter_league">Liga</message>
+	<message id="youth_mc_filter_friendly">Freundschaft</message>
+	<message id="youth_mc_filter_home">Heim</message>
+	<message id="youth_mc_filter_away">Auswärts</message>
+	<message id="youth_mc_header_form">Form</message>
+	<message id="youth_mc_header_rank">Rang</message>
+	<message id="youth_mc_header_points">Pkt.</message>
+	<message id="youth_mc_header_next">Nächstes Spiel</message>
+	<message id="youth_mc_header_no_next">Kein anstehendes Spiel</message>
+	<message id="youth_mc_sidebar_table">Jugendliga (Auszug)</message>
+	<message id="youth_mc_sidebar_talents">Top-Talente</message>
+	<message id="youth_mc_sidebar_dev">Entwicklung</message>
+	<message id="youth_mc_age_years">%d Jahre</message>
+	<message id="youth_mc_strength_abbr">GES</message>
+	<message id="youth_mc_action_lineup">Aufstellung</message>
+	<message id="youth_mc_action_preview">Vorschau</message>
+	<message id="youth_mc_action_talents">Talente</message>
+	<message id="youth_mc_vs">vs.</message>
+	<message id="youth_mc_matchday_abbr">ST</message>
+	<message id="youth_mc_venue_home">Heimstadion</message>
+	<message id="youth_mc_scouts_hint">Scouts: Jugend-Scouting im Verein nutzen</message>
+	<message id="youth_mc_status_today">Heute</message>
+	<message id="youth_mc_status_tomorrow">Morgen</message>
+	<message id="youth_mc_status_finished">Beendet</message>
+	<message id="youth_mc_status_upcoming">Anstehend</message>
+	<message id="youth_mc_status_lineup">Aufstellung fehlt</message>
+	<message id="youth_mc_top_match">Topspiel</message>
+	<message id="youth_mc_footer_focus">Im Fokus: %d Talente mit hohem Potenzial</message>
+	<message id="youth_mc_footer_top">Stärkster Kader: %s (%d)</message>
+	<message id="youth_mc_lineup_count">%d/11 aufgestellt</message>
+	<message id="youth_mc_season_label">Saison %d</message>
+	<message id="youth_mc_land_unknown">(ohne Land)</message>
+	<message id="youth_mc_label_country">Land</message>
+	<message id="youth_mc_label_league">Jugendliga</message>
+	<message id="youth_mc_label_club">Verein</message>
+	<message id="youth_mc_suffix_u19">u19</message>
+	<message id="youth_mc_hero_kicker">Jugendteam</message>
+	<message id="youth_mc_hero_title">Spiele meines Jugendteams</message>
+	<message id="youth_mc_hero_subtitle">Spielplan, Ergebnisse und Entwicklung deiner U19 auf einen Blick.</message>
+	<message id="youth_mc_hero_claim">Talente von morgen!</message>
+	<message id="youth_mc_no_season_games">Noch keine Saisonspiele</message>
+	<message id="youth_mc_place">Platz</message>
+	<message id="youth_mc_of_teams">von %d Teams</message>
+	<message id="youth_mc_stat_matches">Spiele</message>
+	<message id="youth_mc_stat_wins">Siege</message>
+	<message id="youth_mc_stat_draws">Unentschieden</message>
+	<message id="youth_mc_stat_losses">Niederlagen</message>
+	<message id="youth_mc_stat_goals">Tore</message>
+	<message id="youth_mc_stat_against">Gegentore</message>
+	<message id="youth_mc_stat_average">Punkteschnitt</message>
+	<message id="youth_mc_filter_all_games">Alle Spiele</message>
+	<message id="youth_mc_filter_youth_league">Jugendliga</message>
+	<message id="youth_mc_filter_youth_cup">Jugendpokal</message>
+	<message id="youth_mc_filter_youth_europe">Youth League</message>
+	<message id="youth_mc_competition_unavailable">Dieser Wettbewerb ist im Spielsystem noch nicht verfügbar.</message>
+	<message id="youth_mc_filter_venue">Spielort</message>
+	<message id="youth_mc_filter_all_venues">Alle Spielorte</message>
+	<message id="youth_mc_filter_competitive">Nur Pflichtspiele</message>
+	<message id="youth_mc_result_win">Sieg</message>
+	<message id="youth_mc_result_draw">Unentschieden</message>
+	<message id="youth_mc_result_loss">Niederlage</message>
+	<message id="youth_mc_lineup_ready">Aufstellung abgegeben</message>
+	<message id="youth_mc_lineup_open">Aufstellung noch nicht abgegeben</message>
+	<message id="youth_mc_empty_title">Noch keine Spiele angesetzt</message>
+	<message id="youth_mc_empty_text">Für dieses Jugendteam wurden aktuell noch keine Spiele erstellt. Sobald ein Spielplan vorliegt, erscheinen die Partien hier.</message>
+	<message id="youth_mc_complete_table">Komplette Tabelle</message>
+	<message id="youth_mc_show_all">Alle anzeigen</message>
+	
+	<message id="youthmarketplace_no_players">Derzeit werden keine Jugendspieler zum Kauf angeboten.</message>
+	
+	<message id="youth-formation_navlabel">Aufstellung</message>
+	<message id="youthformation_err_matchexpired">Für das ausgewählte Spiel kann keine Aufstellung mehr abgegeben werden, da es bereits simuliert ist oder kurz vor der Simulation steht.</message>
+
+	<message id="youthteam_salarypayment_subject">Gehaltszahlung Jugendkader</message>
+	<message id="youthcamp_build_cost_subject">Baukosten Jugendcamp</message>
+	<message id="youthcamp_daily_cost_subject">Unterhalt Jugendcamp</message>
+	<message id="youthcamp_overview_title">Camp-Übersicht</message>
+	<message id="youthcamp_overview_info">Sie können maximal %d aktive/baubare Camps besitzen.</message>
+	<message id="youthcamp_active_title">Aktive Camps &amp; Spielerwartung</message>
+	<message id="youthcamp_offers_title">Neu generierte Jugendspieler</message>
+	<message id="youthcamp_origin_camp">Herkunftscamp</message>
+	<message id="youthcamp_remaining">Verbleibend</message>
+	<message id="youthcamp_next_player_eta">Nächster Spieler (ETA)</message>
+	<message id="youthcamp_action_build">Bauen</message>
+	<message id="youthcamp_action_close">Schließen</message>
+	<message id="youthcamp_action_reopen">Reaktivieren</message>
+	<message id="youthcamp_action_accept">In Jugendteam aufnehmen</message>
+	<message id="youthcamp_action_reject">Ablehnen</message>
+	<message id="youthcamp_status_not_built">Nicht gebaut</message>
+	<message id="youthcamp_status_building">Im Bau</message>
+	<message id="youthcamp_status_active">Aktiv</message>
+	<message id="youthcamp_status_closed">Geschlossen</message>
+	<message id="youthcamp_build_finishes">Fertig am: %s</message>
+	<message id="youthcamp_no_definitions">Es sind aktuell keine Jugendcamps verfügbar.</message>
+	<message id="youthcamp_no_teamcamps">Sie haben noch keine Jugendcamps gebaut.</message>
+	<message id="youthcamp_no_offers">Aktuell sind keine neuen Camp-Talente verfügbar.</message>
+	<message id="youthcamp_err_invalidcamp">Das ausgewählte Camp existiert nicht (mehr).</message>
+	<message id="youthcamp_err_max_active">Sie haben bereits die maximale Anzahl von %d Camps.</message>
+	<message id="youthcamp_err_already_built">Dieses Camp wurde bereits gebaut.</message>
+	<message id="youthcamp_err_not_owner">Sie haben keinen Zugriff auf diesen Camp-Eintrag.</message>
+	<message id="youthcamp_err_reopen_building">Ein Camp im Bau kann nicht reaktiviert werden.</message>
+	<message id="youthcamp_err_offer_invalid">Das Angebot ist nicht mehr verfügbar.</message>
+	<message id="youthcamp_err_offer_expired">Das Spielerangebot ist abgelaufen.</message>
+	<message id="youthcamp_build_success">Das Jugendcamp wurde erfolgreich in Auftrag gegeben.</message>
+	<message id="youthcamp_close_success">Das Jugendcamp wurde geschlossen.</message>
+	<message id="youthcamp_reopen_success">Das Jugendcamp wurde reaktiviert.</message>
+	<message id="youthcamp_accept_success">Der Spieler wurde in Ihr Jugendteam aufgenommen.</message>
+	<message id="youthcamp_reject_success">Der Spieler wurde abgelehnt.</message>
+	
+	<message id="youth-match_navlabel">Jugendspiel</message>
+	
+	<message id="youthmatch_statistic_avg_strength">Durchschnittsstärke</message>
+	
+	<message id="ymreport_goal"><strong>Tor durch {scorer}!</strong></message>
+	<message id="ymreport_attempt">Torschuss durch {scorer}.</message>
+	<message id="ymreport_tackle">Zweikampf zwischen {winner} und {loser}. {winner} gewinnt!</message>
+	<message id="ymreport_injury">{player} hat sich verletzt und muss das Spielfeld verlassen.</message>
+	<message id="ymreport_card_yellowred">{player} bekommt die Gelb-Rote Karte.</message>
+	<message id="ymreport_card_yellow">{player} bekommt eine gelbe Karte.</message>
+	<message id="ymreport_card_red">{player} bekommt eine rote Karte und muss vom Platz.</message>
+	<message id="ymreport_penalty_success"><strong>{player} trifft durch Elfmeter!</strong></message>
+	<message id="ymreport_penalty_failure"><em>{player} vergibt einen Elfmeter!</em></message>
+	<message id="ymreport_substitution">Spielerwechsel! <strong>{in}</strong> kommt für <strong>{out}</strong>.</message>
+
+	<message id="youth_leagues_title">Jugendligen</message>
+	<message id="youth_leagues_intro">Übersicht der Jugend-Ligen nach Land. Die Tabelle gilt pro Saison; nur als Ligaspiel markierte Jugendspiele mit gültiger Ligazuordnung werden gewertet.</message>
+	<message id="youth_leagues_col_country">Land</message>
+	<message id="youth_leagues_col_name">Liga</message>
+	<message id="youth_leagues_col_level">Stufe</message>
+	<message id="youth_leagues_col_teams">Teams (Saison)</message>
+	<message id="youth_leagues_open_table">Tabelle</message>
+	<message id="youth_leagues_season_hint">Teamzahl und Tabellen nutzen bevorzugt die offene Saison je Land; falls dort keine Zuordnungen/Spiele vorhanden sind, wird automatisch auf die zuletzt befüllte Saison der Jugendliga gewechselt.</message>
+	<message id="youth_leagues_season_label">Saison</message>
+	<message id="youth_leagues_empty">Es sind noch keine Jugendligen angelegt.</message>
+	<message id="youth_leagues_breadcrumb_parent">Jugendteam</message>
+	<message id="youth_leagues_stat_countries">Länder</message>
+	<message id="youth_leagues_stat_leagues">Jugendligen</message>
+	<message id="youth_leagues_stat_top_nations">Top-Nationen</message>
+	<message id="youth_leagues_stat_my_teams">Eigene Teams aktiv</message>
+	<message id="youth_leagues_stat_my_teams_none">—</message>
+	<message id="youth_leagues_stat_my_teams_hint_none">Kein Verein ist in dieser Saison in einer Jugendliga gemeldet.</message>
+	<message id="youth_leagues_filter_all">Alle Länder</message>
+	<message id="youth_leagues_filter_more">Weitere …</message>
+	<message id="youth_leagues_search_placeholder">Liga suchen …</message>
+	<message id="youth_leagues_col_land_liga">Land / Liga</message>
+	<message id="youth_leagues_col_strength">Stärke</message>
+	<message id="youth_leagues_col_my_teams">Eigene Teams</message>
+	<message id="youth_leagues_col_status">Status</message>
+	<message id="youth_leagues_top_box_title">Top-Jugendligen</message>
+	<message id="youth_leagues_top_box_cta">Alle anzeigen</message>
+	<message id="youth_leagues_did_you_know">Wusstest du schon?</message>
+	<message id="youth_leagues_did_you_know_text">Jugendspieler entwickeln sich in stärkeren Ligen oft schneller — achte auf Einsatzminuten, Form und gezieltes Scouting.</message>
+	<message id="youth_leagues_open_youth_center">Jugendzentrum öffnen</message>
+	<message id="youth_league_hub_tab_overview">Übersicht</message>
+	<message id="youth_league_hub_tab_table">Tabelle</message>
+	<message id="youth_league_hub_tab_schedule">Spielplan</message>
+	<message id="youth_league_hub_tab_stats">Statistiken</message>
+	<message id="youth_league_hub_tab_talents">Talente</message>
+	<message id="youth_league_hub_tab_history">Historie</message>
+	<message id="youth_league_hub_tab_records">Rekorde</message>
+	<message id="youth_league_hub_tab_soon">In Kürze</message>
+	<message id="youth_league_hub_header_teams">Teams</message>
+	<message id="youth_league_hub_header_season">Saison</message>
+	<message id="youth_league_hub_header_matchday">Letzter Spieltag</message>
+	<message id="youth_league_hub_header_matches_played">Spiele gewertet</message>
+	<message id="youth_league_level_badge">Stufe</message>
+	<message id="youth_league_table_title">Jugend-Tabelle</message>
+	<message id="youth_league_table_notfound">Diese Liga wurde nicht gefunden.</message>
+	<message id="youth_league_table_no_members">Für diese Liga sind in dieser Saison noch keine Vereine eingetragen.</message>
+	<message id="youth_leagues_back">Zurück zur Ligenauswahl</message>
+	<message id="youth_league_table_col_team">Verein</message>
+	<message id="youth_league_table_team_suffix"> U19</message>
+	<message id="youth_league_table_col_played">Sp.</message>
+	<message id="youth_league_table_col_wins">S</message>
+	<message id="youth_league_table_col_draws">U</message>
+	<message id="youth_league_table_col_losses">N</message>
+	<message id="youth_league_table_col_goals">Tore</message>
+	<message id="youth_league_table_col_diff">Diff.</message>
+	<message id="youth_league_table_col_points">Pkt.</message>
+	<message id="youth_league_table_matchday">Spieltag</message>
+	<message id="youth_league_table_avg_strength">Ø Stärke</message>
+	<message id="youth_league_table_total_mv">Gesamt-MW</message>
+	<message id="youth_league_table_leader">Tabellenführer</message>
+	<message id="youth_league_table_top_talent_short">Top-Talent</message>
+	<message id="youth_league_table_top_scorer_short">Top-Torjäger</message>
+	<message id="youth_league_table_goals_abbr">Tore</message>
+	<message id="youth_league_table_col_form">Form</message>
+	<message id="youth_league_table_col_talents">Talente</message>
+	<message id="youth_league_table_col_mv">MW</message>
+	<message id="youth_league_table_goals_label">Tore</message>
+	<message id="youth_league_goals_tooltip">Tore für : gegen (Liga)</message>
+	<message id="youth_league_spotlight_top_talent">Top-Talent der Liga</message>
+	<message id="youth_league_spotlight_form_team">Formstärkstes Team</message>
+	<message id="youth_league_spotlight_best_offense">Beste Offensive</message>
+	<message id="youth_league_spotlight_best_defense">Beste Defensive</message>
+	<message id="youth_league_spotlight_conceded">Nur %d Gegentore</message>
+	<message id="youth_league_spotlight_empty">Noch keine ausreichenden Daten.</message>
+	<message id="youth_league_badge_strength">Stärke</message>
+	<message id="youth_league_badge_potential">Potenzial</message>
+	<message id="youth_league_form_vs">%1$s — %2$s</message>
+	<message id="youth_league_hover_top_player">Stärkstes Talent</message>
+	<message id="youth_league_talents_summary_title">Talente im Kader</message>
+	<message id="youth_league_talents_wonder">Wunderkinder (Pot. ≥88): %d</message>
+	<message id="youth_league_talents_prospect">Entwicklungstalente: %d</message>
+	<message id="youth_league_talents_pop_breakdown">Wunderkinder: %1$d · Entwicklungstalente: %2$d</message>
+	<message id="youth_league_talents_pop_empty">Keine Wunderkinder oder Entwicklungstalente nach denselben Regeln wie die Stern-Zahl — der Kader hat aktuell niemanden in diesen Kategorien.</message>
+	<message id="youth_league_table_legend_title">Farblegende</message>
+	<message id="youth_league_legend_champ">Tabellenspitze</message>
+	<message id="youth_league_legend_intl">Internationale Plätze</message>
+	<message id="youth_league_legend_promo">Aufstiegsregion</message>
+	<message id="youth_league_legend_releg">Abstiegsregion</message>
+	<message id="youth_league_tablemarkers_note_own_table">Markierungen werden in der Tabelle youth_tabelle_markierung gespeichert. Einträge aus der Profi-Tabelle (tabelle_markierung) werden für Jugendligen nicht mehr verwendet — bitte hier pro Jugendliga neu anlegen.</message>
+	<message id="youth_league_tablemarkers_import_title">Import von der Profi-Liga</message>
+	<message id="youth_league_tablemarkers_import_desc">Sucht die Profi-Liga mit gleichem Land und ähnlichem Namen und kopiert deren Tabellenmarkierungen in diese Jugendliga. Ersetzt alle bisherigen Jugend-Markierungen für die ausgewählte Liga.</message>
+	<message id="youth_league_tablemarkers_import_btn">Von Profi-Liga übernehmen</message>
+	<message id="youth_league_tablemarkers_import_confirm_js">Alle Jugend-Markierungen dieser Liga löschen und die Markierungen der zugeordneten Profi-Liga importieren?</message>
+	<message id="youth_league_tablemarkers_import_ok">%d Markierungen von der Profi-Liga übernommen (bisherige Jugend-Markierungen dieser Liga wurden ersetzt).</message>
+	<message id="youth_league_tablemarkers_import_err_map">Keine passende Profi-Liga gefunden (Land/Name der Jugendliga).</message>
+	<message id="youth_league_tablemarkers_import_empty_src">Für die zugeordnete Profi-Liga sind keine Tabellenmarkierungen hinterlegt.</message>
+	<message id="youth_league_tablemarkers_import_err_generic">Import nicht möglich.</message>
+	<message id="youth_league_reward_subject">Preisgeld Jugendliga-Platzierung</message>
+	
+	<message id="player_potential_trend_strong_up">klar steigend 🔼</message>
+	<message id="player_potential_trend_soft_up">leicht steigend ⬆️</message>
+	<message id="player_potential_trend_stable">stabil ➖</message>
+	<message id="player_potential_trend_soft_down">leicht fallend ⬇️</message>
+	<message id="player_potential_trend_strong_down">kritisch fallend 🔻</message>
+	<message id="player_potential_trend_rising">leicht steigend ⬆️</message>
+	<message id="player_potential_trend_falling">leicht fallend ⬇️</message>
+	<message id="player_potential_trait_label_late_bloomer">Typ: Spätentwickler</message>
+	<message id="player_potential_trait_label_wunderkind">Typ: Wunderkind</message>
+	<message id="player_potential_trait_label_trainingsfaul">Typ: Trainingsfaul</message>
+	<message id="youthacademy_upgrade_cost_subject">Ausbau der Jugendakademie</message>
+	<message id="youthacademy_player_cost_subject">Unterhalt der Akademiespieler</message>
+</messages>

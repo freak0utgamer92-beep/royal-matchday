@@ -1,0 +1,78 @@
+{% import 'views/stockmarket.twig' as sm %}
+<dl class="sm-kpis">
+    {{ sm.line('Verfügbare Liquidität',sm.number(budget,0,cur)) }}
+    {{ sm.line('Aktueller Aktienkurs',sm.number(price,0,cur)) }}
+    {{ sm.line('Externe Beteiligung',sm.number(ownership.external,2,'%')) }}
+    {{ sm.line('Aktionärsdruck',analytics.pressure_label) }}
+</dl>
+<div class="sm-columns sm-three">
+    {% for kind,label in {placement:'Aktien platzieren',buyback:'Aktienrückkauf'} %}
+        {% set field=kind=='placement' ? 'sell_percent' : 'buyback_percent' %}
+        {% set action=kind=='placement' ? 'stock-start-ipo' : 'stock-buyback' %}
+        {% set displayed=pending[kind]|default(null) %}
+        {% set quote=displayed.quote|default(null) %}
+        <section class="sm-card">
+            <header class="sm-card-head"><h2>{{ label }}</h2></header>
+            <div class="sm-card-body">
+                {% if kind=='placement' or allowBuyback %}
+                    <p>{{ kind=='placement' ? 'Verkaufe Vereinsanteile, um Liquidität aufzunehmen. Die Nachfrage bestimmt die tatsächlich platzierte Menge.' : 'Kaufe extern gehaltene Anteile zum berechneten Kurs zurück.' }}</p>
+                    <form method="post" action="{{ env.getInternalUrl('stockmarket','stock_tab=capital') }}" class="sm-form">
+                        <input type="hidden" name="action" value="{{ action }}">
+                        <input type="hidden" name="finance_token" value="{{ financeToken }}">
+                        <input type="hidden" name="stock_mode" value="preview">
+                        {% if kind=='placement' %}
+                            <label for="sm-placement">Angebotener Anteil <output data-stock-slider-value for="sm-placement">{{ sm.number(quote.percent|default(5),2,'%') }}</output></label>
+                            <input id="sm-placement" data-stock-slider type="range" min="0.01" max="49" step="0.01" name="{{ field }}" value="{{ quote.percent|default(5) }}">
+                        {% else %}
+                            <label for="sm-buyback">Rückkaufanteil (%)</label>
+                            <input id="sm-buyback" type="number" min="0.01" max="{{ ownership.external|number_format(2,'.','') }}" step="0.01" name="{{ field }}" value="{{ quote.percent|default(min(1,ownership.external)) }}" required>
+                        {% endif %}
+                        <button class="sm-button" type="submit">Vorschau berechnen</button>
+                    </form>
+                    {% if quote %}
+                        <h3>Verbindliche Vorschau</h3>
+                        <dl class="sm-lines">
+                            {{ sm.line('Angefragte Aktien',sm.number(quote.requested,0,'')) }}
+                            {% if quote.demand is not null %}
+                                {{ sm.line('Nachfrageabdeckung',sm.number(quote.quantity*100/quote.requested,2,'%')) }}
+                            {% endif %}
+                            {{ sm.line('Berechnete Aktien',sm.number(quote.quantity,0,'')) }}
+                            {{ sm.line('Preis je Aktie',sm.number(quote.price,0,cur)) }}
+                            {{ sm.line(kind=='placement'?'Bruttoerlös':'Rückkaufkosten',sm.number(quote.gross,0,cur)) }}
+                            {{ sm.line('Gebühr (' ~ sm.number(quote.fee_rate,2,'%') ~ ')',sm.number(quote.fee,0,cur)) }}
+                            {{ sm.line('Liquiditätsänderung',sm.number(quote.cash,0,cur)) }}
+                            {{ sm.line('Liquidität danach',sm.number(quote.budget_after,0,cur)) }}
+                            {{ sm.line('Externe Anteile',sm.number(quote.external_before,2,'%') ~ ' → ' ~ sm.number(quote.external_after,2,'%')) }}
+                            {{ sm.line('Aktionärsdruck',quote.pressure_before ~ ' → ' ~ quote.pressure_after) }}
+                            {% if quote.remaining is not null %}{{ sm.line('Weitere Aktien im Limit',sm.number(quote.remaining,0,'')) }}{% endif %}
+                        </dl>
+                        <form method="post" action="{{ env.getInternalUrl('stockmarket','stock_tab=capital') }}">
+                            <input type="hidden" name="action" value="{{ action }}">
+                            <input type="hidden" name="finance_token" value="{{ financeToken }}">
+                            <input type="hidden" name="stock_mode" value="confirm">
+                            <input type="hidden" name="stock_quote" value="{{ displayed.key }}">
+                            <button class="sm-button sm-primary" type="submit">{{ label }} bestätigen</button>
+                        </form>
+                    {% endif %}
+                {% else %}<p>Für diesen Verein ist derzeit kein Rückkauf verfügbar.</p>{% endif %}
+            </div>
+        </section>
+    {% endfor %}
+    <section class="sm-card">
+        <header class="sm-card-head"><h2>Dividenden & Ausschüttungen</h2></header>
+        <div class="sm-card-body">
+            <p>Dividenden werden bei der Saisonabrechnung anhand des geltenden Satzes, der extern gehaltenen Aktien und der verfügbaren Liquidität berechnet.</p>
+            <dl class="sm-lines">
+                {{ sm.line('Saisonbezogener Satz',sm.number(dividendRate,2,'%')) }}
+                {{ sm.line('Ausschüttungsberechtigte Aktien',sm.number(stock.shares_sold|default(0),0,'')) }}
+                {{ sm.line('Bei aktuellem Kurs und Budget',sm.number(dividendEstimate,0,cur)) }}
+                {{ sm.line('Liquidität bei dieser Ausschüttung',sm.number(budget-dividendEstimate,0,cur)) }}
+            </dl>
+            {% set dividends=operations|filter(record=>record.kind=='dividend') %}
+            {% if dividends %}<h3>Letzte Ausschüttungen</h3><dl class="sm-lines">{% for record in dividends|slice(0,5) %}
+                {{ sm.line(record.created_ts|date('d.m.Y'),sm.number(-record.values.cash,0,cur)) }}
+            {% endfor %}</dl>{% endif %}
+        </div>
+    </section>
+</div>
+<p class="sm-notice">Erst bestätigte und gebuchte Kapitalmaßnahmen verändern die Finanzdaten. <a href="{{ env.getInternalUrl('finances','tab=prognose') }}">Zur Finanzprognose →</a></p>

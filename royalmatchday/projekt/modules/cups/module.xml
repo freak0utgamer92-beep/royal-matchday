@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+    <settings>
+        <setting id="national_cup_country_names" category="game" type="text" default="" />
+        <setting id="national_cup_competitions" category="game" type="text" default="Copa Libertadores|BR,AR" />
+        <setting id="national_cup_show_debug" category="game" type="boolean" default="0" />
+        <setting id="national_cup_winner_prize_display" category="game" type="text" default="" />
+        <setting id="national_cup_prize_winner" category="game" type="text" default="2.500.000 €" />
+        <setting id="national_cup_prize_runnerup" category="game" type="text" default="1.000.000 €" />
+        <setting id="national_cup_prize_per_round" category="game" type="text" default="150.000 €" />
+        <setting id="national_cup_round_gap_days" category="game" type="number" default="14" />
+		<setting id="national_cup_round_kickoff_times" category="game" type="text" default="" />
+        <setting id="competition_minimum_rest_days" category="game" type="number" default="2" />
+    </settings>
+    
+    <admin>
+        <adminpage id="competition-management" permissionrole="r_spiele" navcategory="season" filename="competition-management"/>
+        <adminpage id="national-cup-config" permissionrole="r_spiele" navcategory="season" filename="national-cup-config"/>
+        <adminpage id="fix-cup-matches" permissionrole="r_spiele" navcategory="season" filename="fix-cup-matches"/>
+        <adminpage id="cup-match-diagnostics" permissionrole="r_spiele" navcategory="season" filename="cup-match-diagnostics"/>
+        <adminpage id="spiel-cup-schema-diagnostics" permissionrole="r_spiele" navcategory="season" filename="spiel-cup-schema-diagnostics"/>
+        <adminpage
+            id="cup"
+            entity="cup"
+            navcategory="season"
+            permissionrole="r_spiele" >
+
+            <entity dbtable="cup AS CupTab" >
+
+                <overview delete="true" edit="true" >
+
+                    <column
+                        id="entity_cup_name"
+                        field="CupTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_cup_winner_id"
+                        field="ClubTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_cup_matches"
+                        field="(SELECT COUNT(*) FROM {tablePrefix}spiel AS MatchesTab WHERE MatchesTab.pokalname = CupTab.name)"
+                        type="number"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_cup_rounds"
+                        field="(SELECT COUNT(*) FROM {tablePrefix}cup_round AS RoundsTab WHERE RoundsTab.cup_id = CupTab.id)"
+                        type="number"
+                        converter="CupRoundsLinkConverter" 
+                        sort="true" />
+                    
+                    <column
+                        id="entity_cup_archived"
+                        field="CupTab.archived"
+                        type="boolean"
+                        sort="true"
+                        filter="true" />
+
+                	<join type="LEFT" jointable="verein AS ClubTab" joincondition="CupTab.winner_id = ClubTab.id" />
+                </overview>
+
+                <editform>
+                    <field id="name" type="text" required="true" validator="UniqueCupNameValidator"  />
+					<field id="winner_id" type="foreign_key" entity="club" 
+					    jointable="verein" labelcolumns="name" required="false" />
+					<field id="logo" type="file" required="false"  />
+					<field id="winner_award" type="number" required="false"  />
+					<field id="second_award" type="number" required="false"  />
+					<field id="perround_award" type="number" required="false"  />
+					<field id="archived" type="boolean" />
+                </editform>
+            </entity>
+        </adminpage>
+        
+    </admin>
+  
+    <blocks>
+
+        <block
+            id="cupgroupdetails"
+            template="cupgroup_table"
+            model="CupGroupDetailsModel"
+            includepages="none"
+            area="custom"
+            weight="0"
+            role="user,guest" />
+        
+    </blocks>
+</module>

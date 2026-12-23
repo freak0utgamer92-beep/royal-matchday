@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="halloffame_admin_navlabel">Hall of Fame</message>
+	<message id="halloffame_admin_title">Hall of Fame – Awards</message>
+	<message id="halloffame_admin_intro">League awards are prepared when a season ends. Run global awards once per season. Manual assignments override auto suggestions.</message>
+	<message id="halloffame_admin_run_global">Compute global awards for season</message>
+	<message id="halloffame_admin_run_global_done">Global awards saved.</message>
+	<message id="halloffame_admin_run_global_skip">Already computed (use force to rebuild).</message>
+	<message id="halloffame_admin_force">Replace existing global entries for this season</message>
+	<message id="halloffame_admin_manual_title">Manual assignment</message>
+	<message id="halloffame_admin_award">Award</message>
+	<message id="halloffame_admin_season">Season</message>
+	<message id="halloffame_admin_league">League (0 = global)</message>
+	<message id="halloffame_admin_player_id">Player ID</message>
+	<message id="halloffame_admin_user_id">User ID (manager)</message>
+	<message id="halloffame_admin_team_id">Team ID</message>
+	<message id="halloffame_admin_stat">Performance / text</message>
+	<message id="halloffame_admin_save">Save</message>
+	<message id="halloffame_admin_edit_desc">Edit award description (frontend)</message>
+	<message id="halloffame_admin_desc_saved">Description saved.</message>
+	<message id="halloffame_admin_list">Awards in database</message>
+	<message id="halloffame_admin_config_hint">Enable/disable via game settings (halloffame_enabled) or module default.</message>
+	<message id="halloffame_admin_icons_link_hint">Upload trophy/award images for global awards, each league, and CL/EL/World Cup/Euro (player profile display).</message>
+	<message id="halloffame_award_icons_navlabel">HoF: Award images</message>
+	<message id="halloffame_icons_title">Hall of Fame – award images (trophies)</message>
+	<message id="halloffame_icons_intro">Uploaded images override default files in img/hof_awards/ for the selected context. Allowed: JPG, PNG, GIF (same rules as league logo upload).</message>
+	<message id="halloffame_icons_section_global">Global awards</message>
+	<message id="halloffame_icons_section_league">League awards (e.g. champion trophy per league)</message>
+	<message id="halloffame_icons_section_intl">International competitions &amp; World Cup / Euros</message>
+	<message id="halloffame_icons_field_award">Award</message>
+	<message id="halloffame_icons_field_league">League</message>
+	<message id="halloffame_icons_field_competition">Competition</message>
+	<message id="halloffame_icons_field_image">Image file</message>
+	<message id="halloffame_icons_comp_cl">Champions League</message>
+	<message id="halloffame_icons_comp_el">Europa League</message>
+	<message id="halloffame_icons_comp_wm">World Cup</message>
+	<message id="halloffame_icons_comp_em">European Championship</message>
+	<message id="halloffame_icons_saved">Image saved.</message>
+	<message id="halloffame_icons_deleted">Entry removed.</message>
+	<message id="halloffame_icons_list_title">Active uploads</message>
+	<message id="halloffame_icons_list_empty">No database overrides yet (only files under img/hof_awards/ apply).</message>
+	<message id="halloffame_icons_col_preview">Preview</message>
+	<message id="halloffame_icons_col_context">Context</message>
+	<message id="halloffame_icons_col_award">Award</message>
+	<message id="halloffame_icons_col_file">File</message>
+	<message id="halloffame_icons_ctx_global">Global</message>
+	<message id="halloffame_icons_ctx_league">League</message>
+	<message id="halloffame_icons_delete_confirm">Delete this image?</message>
+	<message id="halloffame_icons_error_invalid_award">Award does not match the selected context.</message>
+	<message id="halloffame_icons_error_invalid_context">Invalid context (league or competition).</message>
+	<message id="halloffame_icons_league_box_title">League awards: custom trophies</message>
+	<message id="halloffame_icons_league_box_text">For this league you can upload images for league awards (e.g. champion trophy):</message>
+	<message id="halloffame_icons_no_leagues">No league exists yet – create one under “League” first.</message>
+	<message id="settings_label_halloffame_side_effects_enabled">Hall of Fame: side effects (market value bonus, notifications, news)</message>
+	<message id="settings_label_halloffame_ballon_mv_percent">Hall of Fame: Ballon d&apos;Or market value bonus (percent)</message>
+	<message id="settings_label_halloffame_notify_enabled">Hall of Fame: notify managers</message>
+	<message id="settings_label_halloffame_website_news_enabled">Hall of Fame: website news (global)</message>
+	<message id="settings_label_halloffame_league_news_enabled">Hall of Fame: league magazine articles</message>
+	<message id="settings_label_halloffame_min_minutes_grade">Hall of Fame: minimum minutes for player awards (competitive matches, default 450)</message>
+</messages>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+	<message id="support_ticket_cat_allgemein">General</message>
+	<message id="support_ticket_cat_frage">Question</message>
+	<message id="support_ticket_cat_fehler">Bug</message>
+	<message id="support_ticket_cat_verbesserung">Improvement</message>
+	<message id="support_ticket_status_offen">Open</message>
+	<message id="support_ticket_status_in_bearbeitung">In progress</message>
+	<message id="support_ticket_status_beantwortet">Answered</message>
+	<message id="support_ticket_status_geschlossen">Closed</message>
+	<message id="support_ticket_status_abgelehnt">Rejected</message>
+	<message id="support_ticket_priority_niedrig">Low</message>
+	<message id="support_ticket_priority_normal">Normal</message>
+	<message id="support_ticket_priority_hoch">High</message>
+	<message id="support_ticket_author_staff">Support</message>
+	<message id="support_ticket_screenshot">Screenshot</message>
+	<message id="support_ticket_download_attachment">Open attachment</message>
+
+	<message id="support-tickets-admin_navlabel">Support tickets</message>
+	<message id="support_ticket_admin_intro">Review and manage user support tickets.</message>
+	<message id="support_ticket_admin_list">Back to list</message>
+	<message id="support_ticket_admin_filters">Filters</message>
+	<message id="support_ticket_admin_col_id">ID</message>
+	<message id="support_ticket_admin_col_user">User</message>
+	<message id="support_ticket_admin_col_club">Club</message>
+	<message id="support_ticket_admin_col_league">League</message>
+	<message id="support_ticket_admin_col_category">Category</message>
+	<message id="support_ticket_admin_col_status">Status</message>
+	<message id="support_ticket_admin_col_priority">Priority</message>
+	<message id="support_ticket_admin_col_title">Title</message>
+	<message id="support_ticket_admin_col_updated">Updated</message>
+	<message id="support_ticket_admin_open">Open</message>
+	<message id="support_ticket_admin_empty">No tickets found.</message>
+	<message id="support_ticket_admin_reply_public">Public reply (visible to user)</message>
+	<message id="support_ticket_admin_reply_internal">Internal note (admin only)</message>
+	<message id="support_ticket_admin_change_status">Set status</message>
+	<message id="support_ticket_admin_attachment">Attachment (image)</message>
+	<message id="support_ticket_admin_btn_reply">Save reply</message>
+	<message id="support_ticket_admin_btn_status">Save status</message>
+	<message id="support_ticket_admin_thread">Thread</message>
+	<message id="support_ticket_admin_internal_badge">internal</message>
+	<message id="support_ticket_admin_ok">Saved.</message>
+	<message id="support_ticket_admin_err">Could not save.</message>
+	<message id="support_ticket_admin_filter_all">all</message>
+	<message id="support_ticket_admin_date_from">Created from (YYYY-MM-DD)</message>
+	<message id="support_ticket_admin_date_to">Created until (YYYY-MM-DD)</message>
+	<message id="support_ticket_admin_apply_filter">Apply</message>
+	<message id="support_ticket_admin_categories">Manage categories</message>
+	<message id="support_ticket_admin_category_new_placeholder">New category (e.g. Account, Payments)</message>
+	<message id="support_ticket_admin_category_add_btn">Add category</message>
+	<message id="support_ticket_admin_category_delete_btn">Remove category</message>
+	<message id="support_ticket_admin_category_saved">Category saved.</message>
+	<message id="support_ticket_admin_category_deleted">Category removed.</message>
+	<message id="support_ticket_admin_category_sorted">Order updated.</message>
+	<message id="support_ticket_admin_category_move_up_btn">Move up</message>
+	<message id="support_ticket_admin_category_move_down_btn">Move down</message>
+	<message id="support_ticket_admin_category_err_short">Please provide at least 2 characters.</message>
+	<message id="support_ticket_admin_category_err_invalid">Category could not be created (invalid characters).</message>
+	<message id="support_ticket_admin_category_err_default">Default category “General” cannot be removed.</message>
+	<message id="support_ticket_err_reply_empty">Please enter a message.</message>
+
+	<!-- System settings -->
+	<message id="settings_label_support_ticket_auto_reply_frage">Auto reply for category “Question”</message>
+	<message id="settings_label_support_ticket_notify_admins">Notify admins on new tickets</message>
+	<message id="settings_label_support_attachment_max_mb">Support attachment limit (MB)</message>
+	<message id="settings_label_support_external_retention_days">Retention for closed external requests (days, 0 disables deletion)</message>
+	<message id="settings_label_support_legal_admin_ids">Admin IDs for privacy and legal requests</message>
+</messages>

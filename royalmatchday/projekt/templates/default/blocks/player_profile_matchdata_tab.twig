@@ -1,0 +1,183 @@
+{% set profileMatchTab=profile_match_tab|default('matchdata') %}
+{% set mdScope = matchDataScope|default('gesamt') %}
+{% set mdSeason = matchDataSeasonId|default(0) %}
+{% set mdComp = matchDataComp|default('') %}
+{% set md = matchDataByScope[mdScope]|default({}) %}
+{% set _ctxRoot = env.getConfig("context_root") %}
+{% set profilePage = profile_page|default('player') %}
+{% set profilePlayerId = player.player_id|default(env.getRequestParameter('id')) %}
+
+<div class="pp-matchdata-tab">
+	<div class="pp-card pp-matchdata-toolbar">
+		<div class="pp-card__body pp-matchdata-toolbar__body">
+			<form method="get" class="pp-matchdata-filters" action="{{ env.getInternalUrl(profilePage) }}">
+				<input type="hidden" name="page" value="{{ profilePage }}" />
+				<input type="hidden" name="id" value="{{ profilePlayerId }}" />
+				<input type="hidden" name="tab" value="{{ profileMatchTab }}" />
+				<input type="hidden" name="md_scope" value="{{ mdScope }}" />
+				<label class="pp-matchdata-filters__item" for="md_season">
+					<span class="pp-matchdata-filters__label">Saison</span>
+					<select id="md_season" name="md_season" class="pp-matchdata-select" onchange="this.form.submit()">
+						{% for sid in matchDataSeasonIds|default([]) %}
+							<option value="{{ sid }}" {% if sid == mdSeason %}selected{% endif %}>{{ sid }}</option>
+						{% endfor %}
+					</select>
+				</label>
+				<label class="pp-matchdata-filters__item" for="md_comp">
+					<span class="pp-matchdata-filters__label">Wettbewerb</span>
+					<select id="md_comp" name="md_comp" class="pp-matchdata-select" onchange="this.form.submit()">
+						<option value="">Alle Wettbewerbe</option>
+						{% for opt in matchDataCompetitions|default([]) %}
+							<option value="{{ opt.key|e('html_attr') }}" {% if opt.key == mdComp %}selected{% endif %}>{{ opt.label|e }}</option>
+						{% endfor %}
+					</select>
+				</label>
+			</form>
+
+			<ul class="pp-tabs pp-matchdata-scope-tabs">
+				<li class="{% if mdScope == 'gesamt' %}active{% endif %}"><a href="{{ env.getInternalUrl(profilePage, 'id=' ~ profilePlayerId ~ '&tab=' ~ profileMatchTab ~ '&md_season=' ~ mdSeason ~ '&md_scope=gesamt') }}">Gesamt</a></li>
+				{% if not profile_is_youth|default(false) %}
+				<li class="{% if mdScope == 'national' %}active{% endif %}"><a href="{{ env.getInternalUrl(profilePage, 'id=' ~ profilePlayerId ~ '&tab=' ~ profileMatchTab ~ '&md_season=' ~ mdSeason ~ '&md_scope=national') }}">National</a></li>
+				<li class="{% if mdScope == 'international' %}active{% endif %}"><a href="{{ env.getInternalUrl(profilePage, 'id=' ~ profilePlayerId ~ '&tab=' ~ profileMatchTab ~ '&md_season=' ~ mdSeason ~ '&md_scope=international') }}">International</a></li>
+				<li class="{% if mdScope == 'nationalteam' %}active{% endif %}"><a href="{{ env.getInternalUrl(profilePage, 'id=' ~ profilePlayerId ~ '&tab=' ~ profileMatchTab ~ '&md_season=' ~ mdSeason ~ '&md_scope=nationalteam') }}">Nationalmannschaft</a></li>
+				{% endif %}
+			</ul>
+
+			{% if md.matches|default(0) > 0 %}
+			<div class="pp-matchdata-summary">
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ md.matches|default(0) }}</span>
+					<span class="pp-mini-stat__l">Spiele</span>
+				</div>
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ md.goals|default(0) }}</span>
+					<span class="pp-mini-stat__l">Tore</span>
+				</div>
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ md.assists|default(0) }}</span>
+					<span class="pp-mini-stat__l">Vorlagen</span>
+				</div>
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{% if (md.grade_avg|default(0)) > 0 %}{{ md.grade_avg|number_format(2, ',', '.') }}{% else %}—{% endif %}</span>
+					<span class="pp-mini-stat__l">Ø Note</span>
+				</div>
+			</div>
+			{% endif %}
+		</div>
+	</div>
+
+	{% if md.matches|default(0) < 1 %}
+		<div class="pp-card"><div class="pp-card__body"><p class="pp-stats-empty">Keine Matchdaten für diese Auswahl vorhanden.</p></div></div>
+	{% else %}
+		{% set mdCategoryLabels = {'angriff':'Angriff','paesse':'Pässe','verteidigung':'Verteidigung','torhueter':'Torhüter'} %}
+		<div class="pp-matchdata-modules">
+			{% for cKey, cLabel in mdCategoryLabels %}
+				{% if cKey != 'torhueter' or profileStatsIsGk|default(false) %}
+					{% set items = md.categories[cKey]|default([]) %}
+					{% if items|length > 0 %}
+					<div class="pp-card pp-matchdata-module">
+						<div class="pp-card__head"><h3 class="pp-card__title">{{ cLabel }}</h3></div>
+						<div class="pp-card__body pp-matchdata-module__body">
+							<table class="pp-matchdata-stat-table">
+								<thead>
+									<tr>
+										<th>Kennzahl</th>
+										<th>Gesamt</th>
+										<th>pro 90</th>
+									</tr>
+								</thead>
+								<tbody>
+								{% for item in items %}
+									<tr>
+										<td class="pp-matchdata-stat-table__label">{{ item.label }}</td>
+										<td class="pp-matchdata-stat-table__val">
+											{% if item.value_text is defined %}{{ item.value_text }}{% else %}{{ item.value|default(0) }}{% endif %}
+										</td>
+										<td class="pp-matchdata-stat-table__per90">
+											{% if item.per90 is defined %}{{ item.per90|number_format(2, ',', '.') }}{% else %}—{% endif %}
+										</td>
+									</tr>
+								{% endfor %}
+								</tbody>
+							</table>
+						</div>
+					</div>
+					{% endif %}
+				{% endif %}
+			{% endfor %}
+		</div>
+
+		{% if md.run_distance_m|default(0) > 0 %}
+		<div class="pp-card pp-matchdata-extra">
+			<div class="pp-card__body pp-matchdata-extra__body">
+				<span><strong>Laufdistanz gesamt:</strong> {{ ((md.run_distance_m|default(0))/1000)|number_format(2, ',', '.') }} km</span>
+				<span><strong>Laufdistanz / 90:</strong> {{ (md.run_distance_per90_m|default(0))|number_format(0, ',', '.') }} m</span>
+			</div>
+		</div>
+		{% endif %}
+
+		{% if matchDataMatches|default([])|length > 0 %}
+		<div class="pp-card pp-matchdata-matches">
+			<div class="pp-card__head"><h3 class="pp-card__title">Spielübersicht</h3></div>
+			<div class="pp-card__body pp-matchdata-matches__body">
+				<table class="pp-matchdata-matches-table">
+					<thead>
+						<tr>
+							<th>Datum</th>
+							<th>Wettbewerb</th>
+							<th>Gegner</th>
+							<th>Ergebnis</th>
+							<th>Pos.</th>
+							<th>Min.</th>
+							<th>T</th>
+							<th>V</th>
+							<th>Note</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+					{% for m in matchDataMatches %}
+						<tr>
+							<td class="pp-matchdata-matches-table__date">{% if m.match_ts > 0 %}{{ env.getFormattedDate(m.match_ts) }}{% else %}—{% endif %}</td>
+							<td class="pp-matchdata-matches-table__comp">
+								{% if m.comp_logo_file|default('')|length > 0 %}
+									<img src="{{ _ctxRoot }}/uploads/{{ m.comp_logo_folder|default('league') }}/{{ m.comp_logo_file|e('html_attr') }}" alt="" class="pp-matchdata-matches-table__logo" />
+								{% endif %}
+								<span class="pp-matchdata-matches-table__compname">{{ m.comp_label|e }}</span>
+							</td>
+							<td class="pp-matchdata-matches-table__opp">
+								{% if m.opponent_logo|default('')|length > 0 %}
+									<img src="{{ _ctxRoot }}/uploads/club/{{ m.opponent_logo|e('html_attr') }}" alt="" class="pp-matchdata-matches-table__logo" />
+								{% endif %}
+								{% if m.opponent_id|default(0) > 0 %}
+									<a href="{{ env.getInternalUrl('team', 'id=' ~ m.opponent_id) }}">{{ m.opponent_name|e }}</a>
+								{% else %}
+									{{ m.opponent_name|e }}
+								{% endif %}
+							</td>
+							<td class="pp-matchdata-matches-table__result">
+								<span class="pp-matchdata-result {{ m.result_class|default('') }}">{{ m.result_text|e }}</span>
+							</td>
+							<td>{{ m.position|default('—')|e }}</td>
+							<td>{{ m.minutes|default(0) }}</td>
+							<td>{{ m.goals|default(0) }}</td>
+							<td>{{ m.assists|default(0) }}</td>
+							<td>
+								{% if m.grade|default(0) > 0 %}
+									<span class="pp-matchdata-grade {{ m.grade_class|default('') }}">{{ m.grade|number_format(1, ',', '.') }}</span>
+								{% else %}—{% endif %}
+							</td>
+							<td class="pp-matchdata-matches-table__action">
+								{% if m.match_id|default(0) > 0 %}
+									<a href="{{ env.getInternalUrl('match', 'id=' ~ m.match_id) }}" class="pp-matchdata-match-btn" title="Spieldetails"><i class="icon-bar-chart"></i></a>
+								{% endif %}
+							</td>
+						</tr>
+					{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+		{% endif %}
+	{% endif %}
+</div>

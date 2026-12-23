@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="cancellation_navlabel">Manageramt und Konto</message>
+    <message id="cancellation_title">Manageramt und Konto</message>
+    
+    <message id="cancellation_intro">Sie möchten nicht mehr mitspielen? Schade. Hier können Sie sich vom Spiel abmelden. Sie verlieren dann Ihren Verein und Ihr Benutzerkonto wird deaktiviert.</message>
+    <message id="cancellation_button">Kündigen</message>
+    <message id="cancellation_modal_title">Kündigung bestätigen</message>
+    <message id="cancellation_modal_content">Wollen Sie wirklich Ihr Benutzerkonto schliessen?</message>
+    <message id="cancellation_modal_confirm">Ja, kündigen</message>
+    
+    <message id="cancellation_success">Ihr Benutzerkonto wurde erfolgreich deaktiviert. Auf Wiedersehen!</message>
+    <message id="cancellation_resign_title">Nur als Manager zurücktreten</message>
+    <message id="cancellation_resign_intro">Sie möchten nur Ihr Team bzw. Ihre Nationalmannschaft abgeben, aber den Account behalten? Dann nutzen Sie den Rücktritt. Danach bleibt Ihr Benutzerkonto aktiv.</message>
+    <message id="cancellation_resign_rules">Regeln: Neue Teamübernahme erst nach 24 Stunden und nur einmal pro Saison möglich.</message>
+    <message id="cancellation_resign_button">Als Manager zurücktreten</message>
+    <message id="cancellation_resign_modal_title">Rücktritt bestätigen</message>
+    <message id="cancellation_resign_modal_content">Wollen Sie wirklich als Manager zurücktreten, ohne Ihr Konto zu schließen?</message>
+    <message id="cancellation_resign_modal_confirm">Ja, zurücktreten</message>
+    <message id="cancellation_resign_success">Rücktritt erfolgreich. Ihr Konto bleibt aktiv. Eine neue Teamübernahme ist in %d Stunden möglich.</message>
+    <message id="cancellation_resign_no_team_error">Sie verwalten aktuell kein Team, von dem Sie zurücktreten können.</message>
+    <message id="cancellation_resign_pick_intro">Sie verwalten mehrere Teams. Bitte wählen Sie das Team, von dem Sie zurücktreten möchten (die anderen bleiben bei Ihnen).</message>
+    <message id="cancellation_resign_pick_team_error">Bitte wählen Sie ein gültiges Team für den Rücktritt aus.</message>
+    <message id="cancellation_resign_label_national">Nationalteam</message>
+    <message id="cancellation_confirmation_required">Bitte bestätige die gewählte Aktion im Bestätigungsfenster.</message>
+    <message id="cancellation_club_not_managed">Dieser Verein wird nicht von dir geführt.</message>
+    <message id="cancellation_national_not_managed">Diese Nationalmannschaft wird nicht von dir geführt.</message>
+    <message id="cancellation_resign_once_per_season_error">Ein freiwilliger Vereinsrücktritt ist nur einmal pro Saison möglich.</message>
+    <message id="cancellation_national_resign_once_per_season_error">Ein freiwilliger Rücktritt als Nationaltrainer ist nur einmal pro Saison möglich.</message>
+    <message id="cancellation_club_resign_success">Dein Vereinsrücktritt wurde gespeichert. Dein Konto bleibt aktiv. Eine neue Vereinsübernahme ist in %d Stunden möglich.</message>
+    <message id="cancellation_national_resign_success">Dein Rücktritt als Nationaltrainer wurde gespeichert. Dein Verein und dein Konto bleiben aktiv. Eine neue Nationalmannschaftsübernahme ist in %d Stunden möglich.</message>
+    <message id="cancellation_national_takeover_cooldown">Eine neue Nationalmannschaftsübernahme ist ab %s möglich.</message>
+    <message id="cancellation_national_takeover_season_lock">Nach einem freiwilligen Rücktritt kannst du in dieser Saison keine neue Nationalmannschaft übernehmen.</message>
+    
+</messages>

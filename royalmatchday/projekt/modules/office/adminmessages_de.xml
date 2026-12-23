@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	
+	<message id="settings_label_contract_max_number_of_remaining_matches">Ab wie vielen Rest-Saisons ist eine Vertragsverlängerung möglich</message>
+	<message id="settings_label_seasontickets_enabled">Dauerkarten – Dauerkarten aktiv</message>
+	<message id="settings_label_seasontickets_quota">Dauerkarten – Maximales Kontingent je Heimplatzbereich in %</message>
+	<message id="settings_label_seasontickets_min_price">Dauerkarten – Minimaler Saisonpreis</message>
+	<message id="settings_label_seasontickets_max_price">Dauerkarten – Maximaler Saisonpreis</message>
+	<message id="settings_label_seasontickets_discount">Dauerkarten – Empfohlener Rabatt in %</message>
+	<message id="settings_label_seasontickets_sale_days">Dauerkarten – Freier Verkauf beginnt Tage vor Ligastart</message>
+	<message id="settings_label_seasontickets_renewal_days">Dauerkarten – Verlängerung beginnt Tage vor Ligastart</message>
+	<message id="settings_label_seasontickets_close_hours">Dauerkarten – Verkaufsabschluss Stunden vor Ligastart</message>
+	<message id="settings_label_seasontickets_weight_popularity">Dauerkarten – Gewichtung Fanbeliebtheit</message>
+	<message id="settings_label_seasontickets_weight_sport">Dauerkarten – Gewichtung sportlicher Erfolg</message>
+	<message id="settings_label_seasontickets_weight_comfort">Dauerkarten – Gewichtung Stadionkomfort</message>
+	<message id="settings_label_seasontickets_weight_league">Dauerkarten – Gewichtung Ligazugehörigkeit</message>
+	<message id="settings_label_seasontickets_weight_price">Dauerkarten – Gewichtung Preisattraktivität</message>
+	<message id="settings_label_seasontickets_weight_fans">Dauerkarten – Kaufbereitschaft der Fanbasis in %</message>
+	<message id="settings_label_seasontickets_renew">Dauerkarten – Grundquote Verlängerung in %</message>
+	<message id="settings_label_seasontickets_attendance">Dauerkarten – Grundquote Anwesenheit in %</message>
+	<message id="settings_label_seasontickets_exchange">Dauerkarten – Dauerkartenbörse verfügbar</message>
+	<message id="settings_label_seasontickets_release">Dauerkarten – Freigabequote bei Abwesenheit in %</message>
+	<message id="settings_label_seasontickets_rebate">Dauerkarten – Rückvergütung der Börse in %</message>
+	<message id="settings_label_seasontickets_priority">Dauerkarten – Kaufbereitschaft beim Vorkaufsrecht in %</message>
+	<message id="settings_label_seasontickets_facility_cap">Dauerkarten – Obergrenze Gebäudeeinfluss in %</message>
+	<message id="settings_label_seasontickets_hospitality_cost">Dauerkarten – Hospitality je VIP-Platz und enthaltenem Spiel</message>
+	<message id="settings_label_seasontickets_models">Dauerkarten – Verfügbare Modelle, kommasepariert</message>
+	<message id="settings_label_seasontickets_ai">Dauerkarten – Automatische Verwaltung für KI-Vereine</message>
+	<message id="settings_label_tickets_price_min">Eintrittspreise: Mindestpreis</message>
+	<message id="settings_label_tickets_price_max">Eintrittspreise: Maximalpreis</message>
+	<message id="settings_label_tickets_demand_mult_league">Nachfrage-Multiplikator Liga</message>
+	<message id="settings_label_tickets_demand_mult_cup">Nachfrage-Multiplikator Pokal</message>
+	<message id="settings_label_tickets_demand_mult_international">Nachfrage-Multiplikator International</message>
+	<message id="settings_label_tickets_demand_mult_friendly">Nachfrage-Multiplikator Freundschaft</message>
+	<message id="settings_label_tickets_audience_variance_pct">Zuschauer-Streuung (±%)</message>
+	<message id="settings_label_tickets_audience_variance_pct_help">Nach der deterministischen Berechnung: Abweichung der Zuschauerzahl pro Spiel (gleiche Randbedingungen sonst oft identisch). 0 = aus. Empfohlen 6–12.</message>
+	<message id="settings_label_tickets_home_bonus_full">Heimbonus bei Auslastung 100%%</message>
+	<message id="settings_label_tickets_home_bonus_high">Heimbonus bei Auslastung 80–99%%</message>
+	<message id="settings_label_tickets_home_bonus_mid">Heimbonus bei Auslastung 60–79%%</message>
+	<message id="settings_label_tickets_home_bonus_low">Heimbonus bei Auslastung 40–59%%</message>
+	<message id="settings_label_tickets_home_bonus_very_low">Heimbonus bei Auslastung &lt;40%%</message>
+
+	<!-- Stock market (game settings) -->
+	<message id="settings_label_finances_fixedcosts_avg_days">Fixkosten: Durchschnitt (Tage)</message>
+	<message id="settings_label_finance_salaries_at_season_end">Gehälter &amp; Spieler-Prämien: Abrechnung am Saisonende</message>
+	<message id="settings_label_finance_salaries_at_season_end_help">Wenn aktiv: Profi-, Reserve- und Jugendkader-Gehälter sowie leistungsbezogene Prämien (Tore, Vorlagen, Einsätze laut Saisonstatistik) werden einmal beim Admin-Saisonabschluss abgebucht; keine Abbuchung pro Spiel. Mitarbeiter: wöchentlicher Satz × konfigurierte Wochen pro Saison, ebenfalls beim Saisonabschluss. Aus = klassisches Modell (pro Spiel bzw. wöchentlich).</message>
+	<message id="settings_label_finance_staff_weekly_salary_weeks_per_season">Mitarbeiter: Wochen pro Saison (Umrechnung Jahresgehalt)</message>
+	<message id="settings_label_finance_staff_weekly_salary_weeks_per_season_help">Nur bei Saison-End-Abrechnung: Jahres-Mitarbeiterkosten ≈ wöchentlicher Basislohn × dieser Wert (z. B. 34 Ligaspieltage).</message>
+
+	<message id="settings_label_stockmarket_enabled">Börse aktivieren</message>
+	<message id="settings_label_stockmarket_max_league_tier">Börse: Max. Liga-Tier</message>
+	<message id="settings_label_stockmarket_min_club_value">Börse: Min. Vereinswert</message>
+	<message id="settings_label_stockmarket_max_sell_percent">Börse: Max. gesamt Verkauf (%)</message>
+	<message id="settings_label_stockmarket_shares_total">Börse: Aktien gesamt</message>
+	<message id="settings_label_stockmarket_ipo_initial_max_percent">Börse: IPO Start (%) max</message>
+	<message id="settings_label_stockmarket_ipo_min_league_seasons">Börse: Min. Liga-Saisonen vor erstem Verkauf</message>
+	<message id="settings_label_stockmarket_secondary_sell_max_percent">Börse: Nachverkauf pro Saison (%) max</message>
+	<message id="settings_label_stockmarket_allow_buyback">Börse: Rückkauf erlauben</message>
+	<message id="settings_label_stockmarket_buyback_seasons_delay">Börse: Rückkauf-Delay (Saisons)</message>
+	<message id="settings_label_stockmarket_bank_fee_pct">Börse: Bankgebühr (%)</message>
+	<message id="settings_label_stockmarket_dividend_rate_pct">Börse: Dividende (%)</message>
+	<message id="settings_label_stockmarket_volatility_pct">Börse: Volatilität (%)</message>
+	<message id="settings_label_stockmarket_auto_enabled">Börse: Auto-Kursupdates</message>
+	<message id="settings_label_stockmarket_social_feed_enabled">Börse: Social Feed aktiv</message>
+	<message id="settings_label_stockmarket_social_feed_actor_name">Börse: Botname</message>
+	<message id="settings_label_stockmarket_social_feed_min_change_pct">Börse: News-Schwelle (%)</message>
+	<message id="settings_label_stockmarket_newsmagazine_enabled">Börse: Newsmagazin aktiv</message>
+	<message id="settings_label_team_hierarchy_lead_threshold">Teamhierarchie: Schwellwert Leader</message>
+	<message id="settings_label_team_hierarchy_very_threshold">Teamhierarchie: Schwellwert sehr einflussreich</message>
+	<message id="settings_label_team_hierarchy_inf_threshold">Teamhierarchie: Schwellwert einflussreich</message>
+	<message id="settings_label_team_hierarchy_max_leaders">Teamhierarchie: maximale Anzahl Leader</message>
+
+	<!-- Stock market admin pages -->
+	<message id="stockmarket_monitor_navlabel">Börsen-Monitor</message>
+	<message id="stockmarket_investors_navlabel">Aktionärsbilder</message>
+	<message id="reserve-squad-applications_navlabel">Reservekader-Anmeldungen</message>
+	<message id="stockmarket_monitor_no_rows">Keine Börsen-Daten vorhanden.</message>
+	<message id="stockmarket_monitor_recompute_all_button">Alle Kurse neu berechnen</message>
+	<message id="stockmarket_monitor_recompute_team_button">Kurs neu berechnen</message>
+	<message id="stockmarket_monitor_recompute_all_done">%d gelistete Vereine wurden neu berechnet.</message>
+	<message id="stockmarket_monitor_recompute_team_done">Verein #%d neu berechnet. Neuer Kurs: %s %s.</message>
+	<message id="stockmarket_monitor_reset_button">Kurs auf IPO resetten</message>
+	<message id="stockmarket_monitor_reset_done">Kurs für Verein #%d auf IPO gesetzt: %s %s.</message>
+	<message id="stockmarket_monitor_event_button">Event anwenden</message>
+	<message id="stockmarket_monitor_event_done">Event für Verein #%d angewendet (%s%%). Neuer Kurs: %s %s.</message>
+	<message id="stockmarket_monitor_inject_button">Kapital zuführen</message>
+	<message id="stockmarket_monitor_injection_done">Kapitalzufuhr für Verein #%d gebucht: %s %s.</message>
+	<message id="stockmarket_monitor_sim_button">Rückkauf simulieren</message>
+	<message id="stockmarket_monitor_sim_done">Simulation: %s Aktien zu %s %s = %s %s.</message>
+	<message id="stockmarket_monitor_sim_failed">Simulation nicht möglich (Verein nicht gelistet oder ungültige Werte).</message>
+	<message id="stockmarket_monitor_filter_listed">Status</message>
+	<message id="stockmarket_monitor_filter_listed_opt_listed">gelistet</message>
+	<message id="stockmarket_monitor_filter_listed_opt_unlisted">nicht gelistet</message>
+	<message id="stockmarket_monitor_filter_league">Liga</message>
+	<message id="stockmarket_monitor_filter_country">Land</message>
+	<message id="stockmarket_monitor_filter_all">Alle</message>
+	<message id="stockmarket_monitor_apply">Filter anwenden</message>
+	
+<message id="office-ticket-designs_navlabel">Büro – Stadiontickets</message>
+<message id="settings_label_office_contract_critical_days">Büro: Vertrag kritisch (Tage; nur bei gespeichertem Enddatum)</message>
+<message id="settings_label_office_contract_urgent_days">Büro: Vertrag dringend (Tage)</message>
+<message id="settings_label_office_contract_observe_days">Büro: Vertrag beobachten (Tage)</message>
+<message id="settings_label_office_contract_warning_seasons">Büro: Vertragshinweis ab verbleibenden Saisons</message>
+  <message id="ticketing-diagnostics_navlabel">Ticketing-Diagnose</message>
+  <message id="settings_label_tickets_defaults_league">Ticketing · Standardpreise Liga (Steh, Sitz, Gäste, Haupt Steh, Haupt Sitz, VIP)</message>
+  <message id="settings_label_tickets_defaults_cup">Ticketing · Standardpreise Pokal (Steh, Sitz, Gäste, Haupt Steh, Haupt Sitz, VIP)</message>
+  <message id="settings_label_tickets_defaults_international">Ticketing · Standardpreise international (Steh, Sitz, Gäste, Haupt Steh, Haupt Sitz, VIP)</message>
+  <message id="settings_label_tickets_defaults_friendly">Ticketing · Standardpreise Freundschaft (Steh, Sitz, Gäste, Haupt Steh, Haupt Sitz, VIP)</message>
+  <message id="settings_label_tickets_auto_enabled">Ticketing · Automatische Preisverwaltung erlauben</message>
+  <message id="settings_label_tickets_individual_enabled">Ticketing · Individuelle Spielpreise erlauben</message>
+  <message id="settings_label_tickets_guest_share">Ticketing · Gästeanteil an Steh- und Sitzplätzen (0–0,5)</message>
+  <message id="settings_label_tickets_form_weight">Ticketing · Einfluss der Form (0–0,25)</message>
+  <message id="settings_label_tickets_derby_bonus">Ticketing · Derbynachfrage (0–0,5)</message>
+  <message id="settings_label_tickets_popularity_weight">Ticketing · Einfluss der Fanbeliebtheit (0–0,5)</message>
+  <message id="settings_label_tickets_sensitivity_stands">Ticketing · Preisempfindlichkeit Stehplätze</message>
+  <message id="settings_label_tickets_sensitivity_seats">Ticketing · Preisempfindlichkeit Sitzplätze</message>
+  <message id="settings_label_tickets_sensitivity_guest">Ticketing · Preisempfindlichkeit Gästesektor</message>
+  <message id="settings_label_tickets_sensitivity_stands_grand">Ticketing · Preisempfindlichkeit Stehplätze Haupttribüne</message>
+  <message id="settings_label_tickets_sensitivity_seats_grand">Ticketing · Preisempfindlichkeit Sitzplätze Haupttribüne</message>
+  <message id="settings_label_tickets_sensitivity_vip">Ticketing · Preisempfindlichkeit VIP-Logen</message>
+  <message id="settings_label_tickets_fanbase_weight">Ticketing · Einfluss der Fananzahl relativ zur Stadionkapazität (0–0,20)</message>
+  <message id="settings_label_tickets_final_bonus">Ticketing · Einfluss eines Pokalfinales (0–0,30)</message>
+  <message id="settings_label_tickets_table_weight">Ticketing · Zusatznachfrage bei Spitzenspiel oder Abstiegskampf (0–0,25)</message>
+  <message id="settings_label_tickets_history_weight">Ticketing · Einfluss vergleichbarer Heimspiele (0–0,20)</message>
+</messages>

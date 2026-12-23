@@ -1,0 +1,190 @@
+{% set ov = mc_overview|default({}) %}
+{% set conference = ov.conference|default({}) %}
+{% set conferenceEvents = conference.events|default([]) %}
+{% set conferenceMatches = ov.matches|default([]) %}
+{% set conferenceTable = ov.table|default([]) %}
+{% set conferenceCompetition = ov.competition|default({}) %}
+{% set ctx = env.getConfig("context_root") %}
+
+{% set hasLive = false %}
+{% for conferenceMatch in conferenceMatches %}
+	{% if conferenceMatch.is_live|default(false) and not conferenceMatch.is_simulated|default(false) %}{% set hasLive = true %}{% endif %}
+{% endfor %}
+<section class="mc-conference" data-conference-root data-conference-live="{{ hasLive ? '1' : '0' }}" data-conference-key="{{ conferenceCompetition.key|default('all')|e('html_attr') }}">
+	<header class="mc-conference__header">
+		<div class="mc-conference__title-row">
+			<h2>Konferenz</h2>
+			{% if conferenceCompetition.label|default('')|length %}
+			<label class="mc-conference__competition">
+				<span class="sr-only">Wettbewerb und Spieltag</span>
+				<select data-conference-competition aria-label="Wettbewerb und Spieltag">
+					{% for option in conferenceCompetition.filter_options|default([]) %}
+					<option value="{{ option.key|e('html_attr') }}"{% if option.key == conferenceCompetition.key %} selected="selected"{% endif %}>{{ option.label|e }}</option>
+					{% endfor %}
+				</select>
+			</label>
+			{% endif %}
+			{% if conference.is_finished|default(false) %}
+				<span class="mc-conference__finished">Spieltag beendet</span>
+			{% endif %}
+		</div>
+
+		<div class="mc-conference__controls">
+			<div class="mc-conference__modes" role="group" aria-label="Konferenzmodus">
+				<button type="button" class="is-active" data-conference-mode="all">Konferenz</button>
+				<button type="button" data-conference-mode="mine">Meine Konferenz</button>
+			</div>
+			<div class="mc-conference__actions">
+				<button type="button" class="mc-conference__control" data-conference-panel-toggle="matches">
+					<i class="icon-group" aria-hidden="true"></i>
+					<span>Spiele auswählen</span>
+					<b data-conference-selection-count>({{ conferenceMatches|length }})</b>
+				</button>
+				<label class="mc-conference__filter">
+					<i class="icon-filter" aria-hidden="true"></i>
+					<span class="sr-only">Ereignisfilter</span>
+					<select data-conference-filter>
+						<option value="important">Filter: Wichtig</option>
+						<option value="all">Alle Ereignisse</option>
+						<option value="goals">Nur Tore</option>
+						<option value="custom">Eigener Filter</option>
+					</select>
+				</label>
+				<button type="button" class="mc-conference__settings" data-conference-panel-toggle="filters" title="Eigenen Filter bearbeiten" aria-label="Eigenen Filter bearbeiten">
+					<i class="icon-cog" aria-hidden="true"></i>
+				</button>
+			</div>
+		</div>
+
+		<div class="mc-conference__panel" data-conference-panel="matches" hidden>
+			<div class="mc-conference__panel-head">
+				<strong>Spiele für meine Konferenz</strong>
+				<div>
+					<button type="button" data-conference-select-all>Alle auswählen</button>
+					<button type="button" data-conference-select-none>Alle abwählen</button>
+				</div>
+			</div>
+			<div class="mc-conference__match-picker">
+				{% for m in conferenceMatches %}
+				<label>
+					<input type="checkbox" value="{{ m.id }}" data-conference-match checked="checked" />
+					{% if m.home_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ m.home_team_picture|e('html_attr') }}" alt="" />{% endif %}
+					<span>{{ m.home_team|e }} - {{ m.guest_team|e }}</span>
+					{% if m.guest_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ m.guest_team_picture|e('html_attr') }}" alt="" />{% endif %}
+					<small>{{ m.competition_label|e }}</small>
+					{% if m.is_own %}<b>Dein Spiel</b>{% endif %}
+				</label>
+				{% endfor %}
+			</div>
+		</div>
+
+		<div class="mc-conference__panel" data-conference-panel="filters" hidden>
+			<div class="mc-conference__panel-head">
+				<strong>Eigener Ereignisfilter</strong>
+				<span>Die vollständigen Meldungen bleiben im jeweiligen Einzelspiel erhalten.</span>
+			</div>
+			<div class="mc-conference__kind-picker">
+				{% set customKinds = {
+					'goal': 'Tore', 'chance': 'Chancen', 'penalty': 'Elfmeter', 'var': 'VAR',
+					'glt': 'Torlinie', 'red': 'Platzverweise', 'yellow': 'Gelbe Karten',
+					'sub': 'Wechsel', 'medical': 'Medizin', 'tactic': 'Taktik',
+					'phase': 'Spielphasen', 'status': 'Spielstatus', 'offside': 'Abseits', 'routine': 'Routineaktionen'
+				} %}
+				{% for kind, label in customKinds %}
+				<label><input type="checkbox" value="{{ kind }}" data-conference-kind{% if kind in ['goal', 'chance', 'penalty', 'var', 'glt', 'red', 'status'] %} checked="checked"{% endif %} /> {{ label }}</label>
+				{% endfor %}
+			</div>
+		</div>
+	</header>
+
+	<div class="mc-conference__layout{% if conferenceTable|length == 0 %} mc-conference__layout--no-table{% endif %}">
+		<main class="mc-conference__feed" aria-live="polite">
+			{% for event in conferenceEvents %}
+			<article class="mc-conference-event mc-conference-event--{{ event.kind }}{% if event.is_own %} mc-conference-event--own{% endif %}"
+				data-conference-event
+				data-match-id="{{ event.match_id }}"
+				data-competition-key="{{ event.competition_key|default('all')|e('html_attr') }}"
+				data-kind="{{ event.kind|e('html_attr') }}"
+				data-important="{{ event.is_important ? '1' : '0' }}">
+				<div class="mc-conference-event__minute">{{ event.minute_label|default(event.minute) }}'</div>
+				<div class="mc-conference-event__badge">
+					<i class="{{ event.icon|default('icon-info-sign') }}" aria-hidden="true"></i>
+					<span>{{ event.label|e }}</span>
+				</div>
+				<div class="mc-conference-event__match">
+					{% if event.is_own %}<span class="mc-conference-event__own"><i class="icon-star" aria-hidden="true"></i> Dein Spiel</span>{% endif %}
+					<div class="mc-conference-event__scoreline">
+						<span class="mc-conference-event__team mc-conference-event__team--home">
+							<strong>{{ event.home_team|e }}</strong>
+							{% if event.home_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ event.home_team_picture|e('html_attr') }}" alt="" />{% endif %}
+						</span>
+						<b>{{ event.score|e }}</b>
+						<span class="mc-conference-event__team">
+							{% if event.guest_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ event.guest_team_picture|e('html_attr') }}" alt="" />{% endif %}
+							<strong>{{ event.guest_team|e }}</strong>
+						</span>
+					</div>
+				</div>
+				<p class="mc-conference-event__text">{{ event.message|e }}</p>
+				<a class="mc-conference-event__open" href="{{ env.getInternalUrl('match', 'id=' ~ event.match_id ~ '&tab=live') }}" title="Einzelspiel öffnen" aria-label="{{ event.home_team|e }} gegen {{ event.guest_team|e }} öffnen">
+					{% if event.is_own %}<span>Live-Match öffnen</span>{% endif %}<i class="icon-chevron-right" aria-hidden="true"></i>
+				</a>
+			</article>
+			{% endfor %}
+
+			<div class="mc-conference__empty" data-conference-empty hidden>
+				<strong>Keine passenden Ereignisse</strong>
+				<span>Wähle weitere Spiele oder passe den Ereignisfilter an.</span>
+			</div>
+			{% if conferenceEvents|length > 0 %}
+			<button type="button" class="mc-conference__older" data-conference-more>
+				Ältere Ereignisse laden <i class="icon-chevron-down" aria-hidden="true"></i>
+			</button>
+			{% else %}
+			<div class="mc-conference__empty mc-conference__empty--initial">
+				<strong>Noch keine Konferenzereignisse</strong>
+				<span>Sobald die Spiele beginnen, erscheinen veröffentlichte Ereignisse hier chronologisch.</span>
+			</div>
+			{% endif %}
+		</main>
+
+		<aside class="mc-conference__aside">
+			{% if conferenceTable|length > 0 %}
+			<section class="mc-conference-card mc-conference-table">
+				<header><h3>Live-Tabelle</h3></header>
+				<div class="mc-conference-table__head"><span>#</span><span>Team</span><span>Sp</span><span>TD</span><span>Pkt</span></div>
+				<div class="mc-conference-table__body">
+					{% for row in conferenceTable %}
+					<div class="mc-conference-table__row mc-conference-table__row--{{ row.zone|default('') }}{% if row.is_match_home or row.is_match_guest %} is-highlighted{% endif %}">
+						<span>{{ row.rank }}</span>
+						<span class="mc-conference-table__team">{% if row.picture|length %}<img src="{{ ctx }}/uploads/club/{{ row.picture|e('html_attr') }}" alt="" />{% endif %}<b>{{ row.name|e }}</b></span>
+						<span>{{ row.played }}</span>
+						<span>{% if row.goals_diff > 0 %}+{% endif %}{{ row.goals_diff }}</span>
+						<span><strong>{{ row.score }}</strong>{% if row.movement == 'up' %}<i class="icon-arrow-up mc-conference-table__up" title="Platz gewonnen"></i>{% elseif row.movement == 'down' %}<i class="icon-arrow-down mc-conference-table__down" title="Platz verloren"></i>{% endif %}</span>
+					</div>
+					{% endfor %}
+				</div>
+				{% if match.match_league_id|default(0) > 0 %}
+				<footer><a href="{{ env.getInternalUrl('leagues', 'id=' ~ match.match_league_id ~ '&tab=overview') }}#lc-table-block">Zur kompletten Tabelle</a></footer>
+				{% endif %}
+			</section>
+			{% endif %}
+
+			<section class="mc-conference-card mc-conference-games">
+				<header><h3>Live-Spiele</h3></header>
+				<div class="mc-conference-games__list">
+					{% for m in conferenceMatches %}
+					<a href="{{ env.getInternalUrl('match', 'id=' ~ m.id ~ '&tab=live') }}" class="mc-conference-game{% if m.is_own %} mc-conference-game--own{% endif %}" data-conference-game data-match-id="{{ m.id }}" data-competition-key="{{ m.competition_key|default('all')|e('html_attr') }}">
+						<span class="mc-conference-game__minute">{% if m.is_simulated %}Ende{% elseif m.is_live %}{{ m.minute_label }}'{% else %}-{% endif %}</span>
+						<span class="mc-conference-game__club mc-conference-game__club--home">{% if m.home_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ m.home_team_picture|e('html_attr') }}" alt="" />{% endif %}<b>{{ m.home_team|e }}</b></span>
+						<strong class="mc-conference-game__score">{{ m.home_goals }}:{{ m.guest_goals }}</strong>
+						<span class="mc-conference-game__club">{% if m.guest_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ m.guest_team_picture|e('html_attr') }}" alt="" />{% endif %}<b>{{ m.guest_team|e }}</b></span>
+						{% if m.is_own %}<i class="icon-star mc-conference-game__star" title="Dein Spiel"></i>{% else %}<i class="icon-chevron-right"></i>{% endif %}
+					</a>
+					{% endfor %}
+				</div>
+				<footer><a href="{{ env.getInternalUrl('todaysmatches') }}">Alle Spiele anzeigen</a></footer>
+			</section>
+		</aside>
+	</div>
+</section>

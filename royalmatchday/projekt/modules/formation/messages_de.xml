@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="formation_navlabel">Aufstellung</message>
+    <message id="reserve-formation_navlabel">Aufstellung</message>
+    <message id="formation_title">Aufstellung und Taktik</message>
+    
+    <message id="next_match_block_title">Nächstes Spiel</message>
+    <message id="next_match_block_previous_matches">Vorherige Begegnungen</message>
+    <message id="next_match_block_no_previous_matches">Sie spielen zum ersten mal gegen diese Mannschaft.</message>
+    
+    <message id="next_match_block_no_nextmatch">Im Moment ist noch kein Spiel für Sie angesetzt.</message>
+    <message id="next_match_cup_pending_opponent">Gegner noch nicht ermittelt (Pokal-Warteschlange)</message>
+    <message id="next_match_cup_pending_nav">Zum Pokal</message>
+    
+    <message id="formation_playground_title">Aufstellung setzen</message>
+    <message id="formation_team_title">Ihr Kader</message>
+    <message id="formation_team_noplayers">Es stehen keine Spieler zur Verfügung.</message>
+    <message id="formation_bench">Bank</message>
+    
+    <message id="formation_team_collapsehead_tooltip">Liste auf- oder zuklappen</message>
+    
+    <message id="formation_team_blocked_cards">Gelb- oder Rotsperre</message>
+    <message id="formation_team_blocked_injured">Spieler ist verletzt</message>
+    
+    <message id="formation_dragging_note_title">Hinweis zur Nutzung:</message>
+    <message id="formation_dragging_note">Ziehen Sie Spieler auf das Feld, um sie aufzustellen oder doppelklicken Sie auf den Spieler.</message>
+    <message id="formation_save_persist_hint">Zum Übernehmen der Aufstellung für dieses Spiel auf „Speichern“ klicken. Für neue Spiele ohne eigene Aufstellung wird automatisch deine zuletzt gespeicherte Variante geladen.</message>
+    
+    <message id="formation_substitutions_title">Auswechslungen</message>
+    <message id="formation_substitutions_out">Raus</message>
+    <message id="formation_substitutions_in">Rein</message>
+    <message id="formation_substitutions_minute">Minute</message>
+    
+    <message id="formation_substitutions_condition">Bedingung</message>
+    <message id="formation_substitutions_condition_none">Keine</message>
+    <message id="formation_substitutions_condition_tie">bei Gleichstand</message>
+    <message id="formation_substitutions_condition_leading">bei Führung</message>
+    <message id="formation_substitutions_condition_deficit">bei Rückstand</message>
+    
+    <message id="formation_substitutions_position">Position</message>
+    <message id="formation_substitutions_position_default">(Hauptposition des Spielers)</message>
+    
+    <message id="formation_err_player_already_set">Der Spieler ist bereits aufgestellt.</message>
+    <message id="formation_err_already_enough_players">Es stehen bereits 11 Spieler auf dem Platz.</message>
+    <message id="formation_err_only_one_goaly_allowed">Es darf maximal nur ein Torwart aufgestellt werden.</message>
+    <message id="formation_err_only_x_players_per_area_allowed">Es dürfen maximal nur jeweils bis zu {0} Feldspieler pro Bereich aufgestellt werden.</message>
+    <message id="formation_err_only_x_players_on_bench_allowed">Es dürfen nur maximal {0} Ersatzspieler auf der Bank sitzen.</message>
+    <message id="formation_err_no_goaly_set">Es wurde kein Torwart aufgestellt.</message>
+    <message id="formation_err_not_enough_players">Es stehen nicht genau 11 Spieler auf dem Platz.</message>
+    <message id="formation_tooltip_remove_player">Doppelklick um {0} zu entfernen</message>
+    
+    <message id="formation_err_nonextmatch">Das nächste Spiel steht noch nicht fest.</message>
+    <message id="formation_err_invalidplayer">Es wurden ungültige Spieler aufgestellt.</message>
+    <message id="formation_err_duplicateplayer">Es wurden Spieler doppelt aufgestellt.</message>
+    <message id="formation_err_blockedplayer">Es wurden gesperrte oder verletzte Spieler aufgestellt.</message>
+    
+    <message id="formation_err_invalidsubstitutionminute">Es darf nur zwischen der zweiten und 90. Minute ausgewechselt werden.</message>
+    <message id="formation_err_substitution_out_not_on_pitch">Wechsel ungültig: {0} steht in Minute {1} nicht auf dem Platz (nur Startelf oder bereits eingewechselte Spieler).</message>
+    <message id="formation_err_substitution_in_already_on_pitch">Wechsel ungültig: {0} würde in Minute {1} erneut eingewechselt.</message>
+    
+    <message id="formation_offensive_title">Offensiv spielen</message>
+    
+    <message id="formation_setup_title">Formation</message>
+    <message id="formation_presets_intro">Formation im Dropdown wählen (1 Torwart + 10 Feldspieler). Die Seite lädt danach neu – das Spielfeld passt sich an.</message>
+    <message id="formation_preset_drop_label">Gewählte Formation</message>
+    <message id="formation_preset_none">Keine Vorlage gewählt</message>
+    <message id="formation_line_tactics_title">Grundtaktik je Linie</message>
+    <message id="formation_line_tactics_hint">Lange Pässe und Konter werden automatisch aus Mittelfeld- und Angriffstaktik abgeleitet.</message>
+    <message id="formation_tactic_line_def">Abwehr</message>
+    <message id="formation_tactic_line_mid">Mittelfeld</message>
+    <message id="formation_tactic_line_att">Angriff</message>
+    <message id="formation_pressing_title">Pressing je Linie</message>
+    <message id="formation_press_line_def">Pressing Abwehr</message>
+    <message id="formation_press_line_mid">Pressing Mittelfeld</message>
+    <message id="formation_press_line_att">Pressing Angriff</message>
+    <message id="formation_press_0">Kein Pressing</message>
+    <message id="formation_press_1">Normales Pressing</message>
+    <message id="formation_press_2">Starkes Pressing</message>
+    <message id="formation_legacy_derived_hint">„Lange Pässe“ entspricht der Option „lange Bälle“ im Mittelfeld; „Konter“ der Angriffsoption „Konter“.</message>
+    <message id="formation_tactic_def_deep_line">Tief stehen</message>
+    <message id="formation_tactic_def_high_line">Hohe Linie</message>
+    <message id="formation_tactic_def_offside_trap">Abseitsfalle</message>
+    <message id="formation_tactic_def_man_marking">Manndeckung</message>
+    <message id="formation_tactic_mid_short_passing">Kurzpassspiel</message>
+    <message id="formation_tactic_mid_long_balls">Lange Bälle</message>
+    <message id="formation_tactic_mid_overload">Überladung</message>
+    <message id="formation_tactic_mid_wing_play">Flügelspiel</message>
+    <message id="formation_tactic_mid_wide_play">Spiel breit machen</message>
+    <message id="formation_tactic_mid_center_play">Durch die Mitte</message>
+    <message id="formation_tactic_att_wings">Flügelspiel</message>
+    <message id="formation_tactic_att_center">Durch die Mitte</message>
+    <message id="formation_tactic_att_counter">Konter</message>
+    <message id="formation_tactic_att_long_shots">Distanzschüsse</message>
+    <message id="formation_preset_f442_label">4-4-2</message>
+    <message id="formation_preset_f442_struct">4 IV – LM – 2×ZM – RM – 2 MS</message>
+    <message id="formation_preset_f442_expl">Klassische Balance, Flügelspiel stark, Zentrale solide</message>
+    <message id="formation_preset_f433_label">4-3-3</message>
+    <message id="formation_preset_f433_struct">4 DEF – 3 ZM – Sturm (LS/MS/RS, kompakt)</message>
+    <message id="formation_preset_f433_expl">Ballbesitzorientiert mit starker Zentrumskontrolle</message>
+    <message id="formation_preset_f433_2_label">4-3-3 (2)</message>
+    <message id="formation_preset_f433_2_struct">4 DEF – 1 DM – 2 ZM – Sturm (LS/MS/RS)</message>
+    <message id="formation_preset_f433_2_expl">Defensive Variante mit absicherndem Sechser</message>
+    <message id="formation_preset_f433_3_label">4-3-3 (3)</message>
+    <message id="formation_preset_f433_3_struct">4 DEF – 1 OM – 2 ZM – Sturm (LS/MS/RS)</message>
+    <message id="formation_preset_f433_3_expl">Sehr kreativ offensiv, aber konteranfällig</message>
+    <message id="formation_preset_f352_label">3-5-2</message>
+    <message id="formation_preset_f352_struct">3 IV – LM – 3×ZM – RM – 2 MS</message>
+    <message id="formation_preset_f352_expl">Zentrumsdominanz, Wingbacks wichtig</message>
+    <message id="formation_preset_f4231_label">4-2-3-1</message>
+    <message id="formation_preset_f4231_struct">4 IV – 2×ZDM – 3×OM – 1 MS</message>
+    <message id="formation_preset_f4231_expl">Moderne Ballbesitzformation, starker Zehnerraum</message>
+    <message id="formation_preset_f532_label">5-3-2</message>
+    <message id="formation_preset_f532_struct">5 IV – LM – ZM – RM – 2 MS</message>
+    <message id="formation_preset_f532_expl">Defensiv stabil, Konterstärke</message>
+    <message id="formation_preset_f343_label">3-4-3</message>
+    <message id="formation_preset_f343_struct">3 IV – LM – 2×ZM – RM – 1 OM – Sturm (LS/MS/RS)</message>
+    <message id="formation_preset_f343_expl">Hoher Pressingfokus, Flügelangriff</message>
+    <message id="formation_preset_f41311_label">4-1-3-1-1</message>
+    <message id="formation_preset_f41311_struct">4 IV – 1×ZDM – LM – ZM – RM – 1 OM – 1 MS</message>
+    <message id="formation_preset_f41311_expl">Sechser absichert; Dreierreihe; Zehner hinter einer Spitze</message>
+    <message id="formation_preset_f4141_label">4-1-3-1-1 (alte ID)</message>
+    <message id="formation_preset_f4141_struct">Entspricht 4-1-3-1-1 — früherer Preset-Code f4141</message>
+    <message id="formation_preset_f4141_expl">Wird intern wie 4-1-3-1-1 behandelt</message>
+    <message id="formation_preset_f4321_label">4-3-2-1</message>
+    <message id="formation_preset_f4321_struct">4 IV – 3×ZM – 2×OM – 1 MS</message>
+    <message id="formation_preset_f4321_expl">Weihnachtsbaum-System, Spiel durch die Mitte</message>
+    <message id="formation_preset_f3412_label">3-4-1-2</message>
+    <message id="formation_preset_f3412_struct">3 IV – LM – 2×ZM – RM – 1 OM – 2 MS</message>
+    <message id="formation_preset_f3412_expl">Flexible Offensive durch Zehner</message>
+    <message id="formation_preset_f361_label">3-6-1</message>
+    <message id="formation_preset_f361_struct">3 IV – 6×ZM – 1 MS</message>
+    <message id="formation_preset_f361_expl">Extrem mittelfeldlastig, Ballkontrolle</message>
+    <message id="formation_preset_f451_label">4-5-1</message>
+    <message id="formation_preset_f451_struct">4 IV – LM – 3×ZM – RM – 1 MS</message>
+    <message id="formation_preset_f451_expl">Defensiv + Konter, Mittelfelddominanz</message>
+    <message id="formation_preset_f334_label">3-3-4</message>
+    <message id="formation_preset_f334_struct">3 IV – 3×ZM – 2 MS – LS/RS</message>
+    <message id="formation_preset_f334_expl">Extrem offensiv, hohes Risiko</message>
+    <message id="formation_preset_f541_label">5-4-1</message>
+    <message id="formation_preset_f541_struct">5 IV – LM – 2×ZM – RM – 1 MS</message>
+    <message id="formation_preset_f541_expl">Beton-Defensive, schwer zu knacken</message>
+    <message id="formation_preset_f424_label">4-2-4</message>
+    <message id="formation_preset_f424_struct">4 IV – 2×ZM – 2 MS – LS/RS</message>
+    <message id="formation_preset_f424_expl">Sehr offensiv, Flügel-Pressing</message>
+    <message id="formation_preset_f523_label">5-2-3</message>
+    <message id="formation_preset_f523_struct">5 IV – 2×ZM – 1 OM – Sturm (LS/MS/RS)</message>
+    <message id="formation_preset_f523_expl">Konterfokus, Flügelverteidigung</message>
+
+    <message id="formation_preset_f4213_label">4-2-1-3</message>
+    <message id="formation_preset_f4213_struct">4 DEF – 2 DM – 1 OM – 3 ST</message>
+    <message id="formation_preset_f4213_expl">Zentrum kompakt, vorne Dreiersturm (LA/MS/RA)</message>
+    <message id="formation_preset_f4222_label">4-2-2-2</message>
+    <message id="formation_preset_f4222_struct">4 DEF – 2 DM – 2 OM – 2 ST</message>
+    <message id="formation_preset_f4222_expl">Breite + Doppelspitze, Balance</message>
+    <message id="formation_preset_f442_2_label">4-4-2 (2)</message>
+    <message id="formation_preset_f442_2_struct">4 DEF – 2 ZDM – LM – RM – 2 ST</message>
+    <message id="formation_preset_f442_2_expl">Sehr stabil im Zentrum, zweikampfstark</message>
+    <message id="formation_preset_f3142_label">3-1-4-2</message>
+    <message id="formation_preset_f3142_struct">3 IV – 1×ZDM – LM – 2×ZM – RM – 2 MS</message>
+    <message id="formation_preset_f3142_expl">Zentrale Kontrolle + hohe Attacken</message>
+    <message id="formation_preset_f4411_label">4-4-1-1</message>
+    <message id="formation_preset_f4411_struct">4 IV – LM – 2×ZM – RM – 1 OM – 1 MS</message>
+    <message id="formation_preset_f4411_expl">Defensiv + hängende Spitze</message>
+    <message id="formation_preset_f4312_label">4-3-1-2</message>
+    <message id="formation_preset_f4312_struct">4 IV – 3×ZM – 1 OM – 2 MS</message>
+    <message id="formation_preset_f4312_expl">Spiel durch das Zentrum mit Zehner</message>
+    <message id="formation_preset_f41212_wide_label">4-1-2-1-2 (Breit)</message>
+    <message id="formation_preset_f41212_wide_struct">4 DEF – 1 ZDM – LM – RM – 1 ZOM – 2 ST</message>
+    <message id="formation_preset_f41212_wide_expl">Ausgewogen mit Flügel- und Zentrumsspiel</message>
+    <message id="formation_preset_f41212_narrow_label">4-1-2-1-2 (Eng)</message>
+    <message id="formation_preset_f41212_narrow_struct">4 DEF – 1 ZDM – 2 ZM – 1 ZOM – 2 ST</message>
+    <message id="formation_preset_f41212_narrow_expl">Extrem zentrumsorientiert, außen verwundbar</message>
+
+    <message id="formation_preset_f31312_label">3-1-3-1-2</message>
+    <message id="formation_preset_f31312_struct">3 IV – 1 DM – LM ZM RM – 1 OM – 2 ST</message>
+    <message id="formation_preset_f31312_expl">Dreierkette mit Sechser; breites Zentrum plus offensives Mittelfeld vor der Doppelspitze</message>
+
+    <message id="formation_preset_f31321_label">3-1-3-2-1</message>
+    <message id="formation_preset_f31321_struct">3 IV – 1 ZDM – 3 ZM – 2 OM – 1 MS</message>
+    <message id="formation_preset_f31321_expl">Viele zentrale Anspielstationen und Überzahl im Mittelfeld; Außenbahnen und Flügel-Absicherung oft offen – laufstarke Spieler nötig. Passt gut gegen tiefe und mannorientierte Gegner, schwerer gegen breite 4-3-3/4-2-3-1 mit schnellen Außen.</message>
+
+    <message id="formation_preset_f31321w_label">3-1-3-2-1 (LM–ZM–RM)</message>
+    <message id="formation_preset_f31321w_struct">3 IV – 1 ZDM – LM – ZM – RM – 2 OM – 1 MS</message>
+    <message id="formation_preset_f31321w_expl">Zentrum und Halbräume stark mit Doppel-OM; ohne Außenverteidiger bleiben die Seiten anfällig – LM/RM müssen extrem viel laufen. In der Sim: gut gegen enge Systeme (z. B. 4-4-2, 4-1-4-1), schwer gegen breite/konterstarke Aufstellungen (4-3-3, 4-2-3-1, 3-4-3, 5-4-1).</message>
+
+    <message id="formation_preset_f31510_label">3-1-5-1</message>
+    <message id="formation_preset_f31510_struct">3 IV – 1 ZDM – 3 ZM – LM – RM – 1 MS</message>
+    <message id="formation_preset_f31510_expl">Extreme Zentrumskontrolle und stabiles Aufbaudreieck; Breite über LM/RM, hohe Laufbelastung an den Außen. Stark gegen 4-4-2 und tief stehende Teams; anfällig für schnelle Flügel und Halbraum-Konter gegen 4-3-3.</message>
+
+    <message id="formation_preset_f303222_label">3-3-2-2</message>
+    <message id="formation_preset_f303222_struct">3 IV – LM ZM RM – 2 OM – 2 ST</message>
+    <message id="formation_preset_f303222_expl">Ohne klassischen Sechser; sehr offensiv durch Doppel-Zehn und zwei Stürmer</message>
+
+    <message id="formation_preset_f304122_label">3-4-1-2</message>
+    <message id="formation_preset_f304122_struct">3 IV – LM 2×ZM RM – 1 OM – 2 ST</message>
+    <message id="formation_preset_f304122_expl">Breites Vierer-Mittelfeld ohne Sechser; zentrale Abräumer + Zehn + Doppelspitze</message>
+
+    <message id="formation_preset_f303112_label">3-3-1-1-2</message>
+    <message id="formation_preset_f303112_struct">3 IV – LM – ZM – RM – OM – MS – LA – RA</message>
+    <message id="formation_preset_f303112_expl">Dreierkette mit breiter Mittelfeldreihe und Zehner; vorne Mittelstürmer mit klassischen Außenstürmern (LA/RA)</message>
+
+    <message id="formation_preset_f313012_label">3-1-3-1-2 (LA/RA)</message>
+    <message id="formation_preset_f313012_struct">3 IV – DM – LM – ZM – RM – MS – LA – RA</message>
+    <message id="formation_preset_f313012_expl">Dreierkette mit absicherndem Sechser; darüber LM–ZM–RM; vor der Spitze nur der Mittelstürmer, außen LA und RA</message>
+
+    <message id="formation_preset_f312112_label">3-1-2-1-1-2</message>
+    <message id="formation_preset_f312112_struct">3 IV – DM – LM – RM – OM – MS – LA – RA</message>
+    <message id="formation_preset_f312112_expl">Dreierkette mit Sechser; Halbräume durch LM/RM, darüber der Zehner; vorne MS mit LA und RA</message>
+
+    <message id="formation_preset_f4231_2_label">4-2-3-1 (2)</message>
+    <message id="formation_preset_f4231_2_struct">4 IV – 2×ZDM – LM – OM – RM – 1 MS</message>
+    <message id="formation_preset_f4231_2_expl">Wie 4-2-3-1, aber die offensive Linie ist breit (LM–OM–RM) statt drei enger Zehner</message>
+    <message id="formation_preset_f4231_3_label">4-2-3-1 (3)</message>
+    <message id="formation_preset_f4231_3_struct">4 IV – 2×ZM – LM – OM – RM – 1 MS</message>
+    <message id="formation_preset_f4231_3_expl">Doppel-Sechs als zentrale Achter (ZM) mit breitem Zehnerband (LM–OM–RM) darüber</message>
+    <message id="formation_preset_f4213_2_label">4-2-1-3 (2)</message>
+    <message id="formation_preset_f4213_2_struct">4 IV – 2×ZM – 1 OM – LA MS RA</message>
+    <message id="formation_preset_f4213_2_expl">Wie 4-2-1-3, aber die Doppel-Sechs ist ZM–ZM statt ZDM–ZDM; vorne bleibt breit (LA/MS/RA)</message>
+    <message id="formation_preset_f4123om_label">4-1-2-3</message>
+    <message id="formation_preset_f4123om_struct">4 IV – 1×DM – 2×OM – LS – MS – RS</message>
+    <message id="formation_preset_f4123om_expl">Offensive Variante mit einem absichernden Sechser, zwei Zehnern und einer breiten Dreierreihe aus LS, MS und RS</message>
+    <message id="formation_preset_f4141w_label">4-1-4-1</message>
+    <message id="formation_preset_f4141w_struct">4 IV – 1×ZDM – LM – 2×ZM – RM – 1 MS</message>
+    <message id="formation_preset_f4141w_expl">Flache Viererkette vor einem Sechser; anders als der ältere „f4141“-Schlüssel (4-1-3-1-1)</message>
+    <message id="formation_preset_f5131_label">5-1-3-1</message>
+    <message id="formation_preset_f5131_struct">5 IV – 1×ZDM – LM – OM – RM – 1 MS</message>
+    <message id="formation_preset_f5131_expl">Fünferkette plus Sechser; enges Zehnerband (LM–OM–RM) vor einem Spitzen</message>
+
+    <message id="formation_live_slot_label">Eingriff-Speicherplatz</message>
+    <message id="formation_live_slot_name_placeholder">Kurzname</message>
+    <message id="formation_live_slot_hint">Beim Speichern der Aufstellung optional Platz 1–3 wählen: so wird der Plan für schnelle Nutzung beim Live-Eingriff abgelegt (getrennt von normalen Vorlagen).</message>
+    <message id="formation_live_slot_apply_heading">Eingriff-Vorlage laden</message>
+    <message id="formation_live_slot_apply_hint">Lädt gespeicherte Positionen für Spieler, die noch auf dem Platz stehen. Beim Spiel speichern, damit es greift.</message>
+    <message id="match_live_named_templates_hint">Normale Aufstellungsvorlagen (gespeichert über das Feld „Vorlage“ bei der Aufstellung). Lädt Aufstellung und Taktik für verfügbare Spieler.</message>
+    <message id="match_live_template_named_badge">Vorlage</message>
+    
+    <message id="formation_bench_placeholder">Spieler hier hinziehen...</message>
+    <message id="formation_bench_slot_picker">Spieler wählen (nach Stärke)</message>
+    <message id="formation_bench_sub_in">Einwechseln</message>
+    <message id="formation_bench_sub_title">Spielerwechsel</message>
+    
+    <message id="formation_setup_button">Aufstellen</message>
+    <message id="formation_setup_strongest">Stärkste Spieler</message>
+    <message id="formation_setup_freshest">Frischeste Spieler</message>
+    <message id="formation_setup_motivated">Motivierteste Spieler</message>
+    
+    <message id="formation_setup_altered_warn_title">Die angegebene Formation wurde vom System angepasst!</message>
+    <message id="formation_setup_altered_warn_details">Ihre gewählte Formation umfasst nicht genau 10 Feldspieler, weshalb das System Ihre Auswahl automatisch korrigiert hat.</message>
+
+	<message id="formation_clearall">Spielfeld leeren</message>
+	
+	<message id="formation_switch_on">Ein</message>
+	<message id="formation_switch_off">Aus</message>
+	
+	<message id="formation_option_longpasses">Lange Pässe</message>
+	<message id="formation_option_longpasses_help">Kann zu mehr Torschüssen führen, aber auch zu mehr Ballverlusten.</message>
+	
+	<message id="formation_option_counterattacks">Konterspiel</message>
+	<message id="formation_option_counterattacks_help">Kann Gegenangriffe verhindern, aber reduziert auch die Anzahl an eigenen Torchancen.</message>
+	
+	<message id="formation_freekickplayer">Freistoß- und Eckballschütze</message>
+	<message id="formation_setpiece_assignments">Standardschützen</message>
+	<message id="formation_corner_left_player">Linke Ecke</message>
+	<message id="formation_corner_right_player">Rechte Ecke</message>
+	<message id="formation_freekick_left_player">Freistoß links</message>
+	<message id="formation_freekick_right_player">Freistoß rechts</message>
+	<message id="formation_penalty_player">Elfmeter</message>
+	
+	<message id="formation_corner_ideen_title">Ideen Ecke (Standards)</message>
+	<message id="formation_corner_ideen_hint">Präferenzen für Eckbälle in der Simulation: Offensive Variante beim Ausführen, defensive Organisiert beim Verteidigen von Ecken. Kein separater Torschritt — der Liveticker gewichtet „gefährliche Ecke“ vs. „geklärt“.</message>
+	<message id="formation_corner_attack_label">Eckball im Angriff</message>
+	<message id="formation_corner_attack_standard_cross">Klassische Flanke (hoch oder flach)</message>
+	<message id="formation_corner_attack_near_post">Schwerpunkt kurzer Pfosten / Near Post</message>
+	<message id="formation_corner_attack_short_corner">Kurze Ecke / Überzahl am Eck</message>
+	<message id="formation_corner_defend_label">Eckball in der Abwehr</message>
+	<message id="formation_corner_defend_man_mark">Konsequent manndeckend</message>
+	<message id="formation_corner_defend_zonal">Zonal am Fünfmeter</message>
+	<message id="formation_corner_defend_mixed">Mix aus Raumübernahme und Zone</message>
+	
+	<message id="formation_templatename_field">Vorlagenname</message>
+	<message id="formation_templatename_field_help">Geben Sie einen Namen an, um diese Aufstellung zusätzlich als Vorlage abzuspeichern.</message>
+	<message id="formation_template_save_label">Als Vorlage sichern:</message>
+	<message id="formation_template_save_hint">Optional. Danach Aufstellung speichern.</message>
+	<message id="formation_template_autosave_name">Letzte gespeicherte Aufstellung</message>
+	<message id="formation_template_autosave_description">Automatisch beim letzten Speichern gesichert</message>
+	<message id="formation_template_autosave_date">Automatisch</message>
+	<message id="formation_template_saved_title">Vorlage gespeichert</message>
+	<message id="formation_template_saved_details">„%s“ steht jetzt unter „Vorlage laden“ bereit.</message>
+	<message id="formation_template_updated_details">„%s“ wurde mit der aktuellen Aufstellung aktualisiert.</message>
+	<message id="formation_load_from_template">Vorlage laden</message>
+	<message id="formation_load_from_template_none_available">Es stehen keine Vorlagen zur Verfügung. Eine neue Vorlage erstellen Sie indem Sie einen Vorlagennamen beim Speichern einer neuen Aufstellung angeben.</message>
+	
+	<message id="formation_template_saving_failed_because_boundary_title">Sie dürfen nur %d Vorlagen speichern!</message>
+	<message id="formation_template_saving_failed_because_boundary_details">Die Aufstellung wurde nicht als Vorlage abgelegt. Löschen Sie zuerst nicht mehr benötigte Vorlagen.</message>
+	
+	<message id="formation_submitted_tooltip">Aufstellung wurde abgegeben</message>
+	<message id="formation_notsubmitted_tooltip">Noch keine Aufstellung abgegeben</message>
+	<message id="formation_analysis_title">Taktik-Analyse</message>
+	<message id="formation_analysis_strengths">Stärken</message>
+	<message id="formation_analysis_weaknesses">Schwächen</message>
+	<message id="formation_analysis_s_strong_center">Starkes Zentrum</message>
+	<message id="formation_analysis_s_ball_possession">Hoher Ballbesitz</message>
+	<message id="formation_analysis_s_def_structure">Gute Defensivstruktur</message>
+	<message id="formation_analysis_s_back_three">Dreierkette mit Flügel- oder Sechserstütze</message>
+	<message id="formation_analysis_w_back_three_open">Dreierkette ohne ausreichende Breite (LM/RM/DM fehlen)</message>
+	<message id="formation_analysis_s_pressing">Effektives Pressing</message>
+	<message id="formation_analysis_s_wings">Gefährliche Flügelangriffe</message>
+	<message id="formation_analysis_s_goal_threat">Hohe Torgefahr</message>
+	<message id="formation_analysis_s_coverage">Gute Absicherung</message>
+	<message id="formation_analysis_s_offense_strong">Offensivstark</message>
+	<message id="formation_analysis_w_counter">Anfällig für Konter</message>
+	<message id="formation_analysis_w_wing_def">Schwache Flügelverteidigung</message>
+	<message id="formation_analysis_w_creativity">Wenig Kreativität</message>
+	<message id="formation_analysis_w_chances">Geringe Torchancen</message>
+	<message id="formation_analysis_w_center">Schwaches Zentrum</message>
+	<message id="formation_analysis_w_pressing">Schwaches Pressing</message>
+	<message id="formation_analysis_w_predictable">Spiel zu berechenbar</message>
+	<message id="formation_analysis_w_def_weak">Sehr anfällig defensiv</message>
+	<message id="formation_analysis_default_s">Solide Grundordnung</message>
+	<message id="formation_analysis_default_w">Kaum klare Schwächen erkennbar</message>
+	<message id="formation_trainer_control_label">Trainer kümmert sich um Team</message>
+	<message id="formation_trainer_control_no_staff">Kein Trainer vorhanden - Automatik nicht möglich.</message>
+	<message id="formation_trainer_control_lock_hint">Automatik aktiv: Aufstellung, Formation und Taktik werden vom Trainer gesetzt.</message>
+	<message id="formation_trainer_auto_info_title">Trainer-Automatik aktiv</message>
+	<message id="formation_trainer_auto_info_details">Der Trainer hat die Formation {0} gewählt und die Einstellungen automatisch gesetzt.</message>
+
+	<message id="formation_confidence_rec_title">Empfehlungen (Selbstvertrauen)</message>
+	<message id="formation_confidence_rec_intro_analyst">Einschätzung durch den Taktikanalysten — es wird das effektive Selbstvertrauen (inkl. temporärer Effekte) betrachtet.</message>
+	<message id="formation_confidence_rec_intro_co">Hinweise durch den Co-Trainer — effektives Selbstvertrauen (inkl. temporärer Effekte).</message>
+	<message id="formation_confidence_rec_intro_both">Einschätzung durch Taktikanalyst und Co-Trainer — effektives Selbstvertrauen (inkl. temporärer Effekte).</message>
+	<message id="formation_confidence_rec_disclaimer">Hinweis: Es handelt sich um unverbindliche Empfehlungen. Die Aufstellung wird nicht automatisch geändert.</message>
+	<message id="formation_confidence_line_low_detail">%s hat aktuell ein niedriges Selbstvertrauen (%d%%). → Empfehlung: Spieler vorerst auf die Bank setzen oder gezielt einsetzen, um Form aufzubauen.</message>
+	<message id="formation_confidence_line_low_basic">%s hat ein niedriges Selbstvertrauen (%d%%). → Eher Bank oder gezielte Einsätze.</message>
+	<message id="formation_confidence_line_high_detail">%s hat ein sehr hohes Selbstvertrauen (%d%%). → Empfehlung: Spieler möglichst in der Startelf einsetzen.</message>
+	<message id="formation_confidence_line_high_basic">%s hat hohes Selbstvertrauen (%d%%). → Startelf priorisieren.</message>
+
+	<message id="formation_contract_notice_subject">Kaderplaner: Vertragsende</message>
+	<message id="formation_contract_notice_intro">Hinweis nach Speichern deiner Aufstellung: Bei folgenden Spielern beginnt jetzt die letzte Vertragssaison.</message>
+	<message id="formation_contract_notice_section_pro">Profis:</message>
+	<message id="formation_contract_notice_section_reserve">Reserve:</message>
+	<message id="formation_contract_notice_section_u19">U19:</message>
+	<message id="formation_contract_notice_matches_left">letzte Saison</message>
+</messages>

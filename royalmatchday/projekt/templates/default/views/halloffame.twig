@@ -1,0 +1,187 @@
+{% extends 'award-portal-base.twig' %}
+{% block page_title %}Royal Matchday Awards{% endblock %}
+{% block award_content %}
+{% import _self as hall %}
+    {% if featureDisabled|default(false) %}
+        <p class="award-portal-panel">{{ i18n.getMessage('halloffame_disabled') }}</p>
+    {% elseif portalSection|default('hall') == 'nominees' %}
+        {% include 'blocks/award_portal_nominees.twig' %}
+    {% elseif portalSection|default('hall') == 'detail' %}
+        {% include 'blocks/award_portal_detail.twig' %}
+    {% elseif portalSection|default('hall') == 'golden' %}
+        {% include 'blocks/award_portal_golden.twig' %}
+    {% elseif portalSection|default('hall') == 'lineups' %}
+        {% include 'blocks/award_portal_lineups.twig' %}
+    {% elseif portalSection|default('hall') in ['galas','results','jury'] %}
+        {% include 'blocks/award_ceremonies.twig' with {awards:awardCeremony|default({})} %}
+    {% else %}
+        {% set archive = portalArchive|default({}) %}
+        <header class="award-portal-hero {{ tab == 'league' ? '' : 'museum' }}">
+            {% if tab == 'league' and leagueBrand.logos|default([]) %}<img src="{{ assets }}/{{ leagueBrand.logos|first }}" alt="">{% endif %}
+            <div><p>Royal Matchday · {{ tab == 'league' ? 'League Awards' : 'Geschichte der Spielwelt' }}</p>
+                <h1>{{ tab == 'league' ? selectedLeagueName ~ ' Awards' : ({records:'Rekorde & Historie', history:'Saisonarchiv', international:'Internationale Wettbewerbe'}[tab]|default('Hall of Fame')) }}</h1>
+            </div>
+        </header>
+        {% if tab not in ['league','records'] %}<nav class="award-portal-subnav" aria-label="Hall of Fame">
+            {% for key,label in {overview:'Übersicht',league:'Liga Awards',global:'Globale Awards',international:'Internationale Wettbewerbe',legends:'Legenden',clubs:'Vereine',records:'Rekorde',history:'Saisonarchiv'} %}
+                <a href="{{ env.getInternalUrl('halloffame','tab=' ~ key ~ '&season_id=' ~ season_id ~ '&league_id=' ~ league_id ~ previewQuery) }}"{% if tab == key %} aria-current="page"{% endif %}>{{ label }}</a>
+            {% endfor %}
+        </nav>{% endif %}
+        {% if tab in ['league','global','international'] %}
+            <form class="award-portal-filters award-portal-panel" method="get" action="{{ assets }}/">
+                <input type="hidden" name="page" value="halloffame"><input type="hidden" name="tab" value="{{ tab }}">
+                {% if previewQuery %}<input type="hidden" name="award_preview" value="1">{% endif %}
+                <label>Saison<select name="season_id">
+                    {% for s in seasons %}<option value="{{ s.id }}"{% if s.id == season_id %} selected{% endif %}>{{ s.name }}</option>{% endfor %}
+                </select></label>
+                {% if tab == 'league' %}
+                    <label>Liga<select name="league_id">
+                        {% for league in leagues %}<option value="{{ league.league_id }}"{% if league.league_id == league_id %} selected{% endif %}>{{ league.league_name }}</option>{% endfor %}
+                    </select></label>
+                {% elseif tab == 'international' %}
+                    <label>Wettbewerb<select name="competition">
+                        {% for item in internationalCompetitions %}<option value="{{ item.id }}"{% if item.id == competition %} selected{% endif %}>{{ item.label }}</option>{% endfor %}
+                    </select></label>
+                {% endif %}
+                <button type="submit" class="award-portal-button">Anzeigen</button>
+            </form>
+            {% if tab == 'league' %}
+                {% set programme = leagueProgramme|default([]) %}
+                {% set event = programme|first %}
+                {% set playerWinner = null %}
+                {% set playerBallot = null %}
+                {% for ballot in leagueVoting|default([]) if ballot.category|default('') == 'liga_spieler_der_saison' %}{% set playerBallot=ballot %}{% endfor %}
+                {% for entry in entriesLeague if entry.award_code == 'liga_spieler_der_saison' %}{% set playerWinner=entry %}{% endfor %}
+                <div class="award-portal-spread">
+                    <section class="award-portal-panel"><h2>{{ playerWinner ? 'Spieler der Saison' : 'Liga-Auszeichnungen' }}</h2>
+                        {% if playerWinner %}{{ hall.card(playerWinner, assets,env,previewQuery) }}{% if playerBallot %}<p><a href="{{ env.getInternalUrl('awards-center','id=' ~ playerBallot.id ~ previewQuery) }}">Rangliste zum Spieler der Saison →</a></p>{% endif %}{% else %}<p>Der Gewinner erscheint nach der Enthüllung.</p>{% endif %}
+                        {% if entryLeagueChampion %}<h3>{{ selectedLeagueName }}-Meister</h3>{{ hall.card(entryLeagueChampion,assets,env,previewQuery) }}{% endif %}
+                    </section>
+                    <section class="award-portal-panel award-event"><img src="{{ assets }}/media/fmtv/awards/league-cover.webp" alt="">
+                        <div><h2>Preisverleihung auf fmTV</h2>
+                        {% if event %}<p>{{ event.title }} · {{ event.scheduled_at ? event.scheduled_at|date('d.m.Y H:i') : 'Termin in Vorbereitung' }}</p>
+                            {% if event.scheduled_at > 'now'|date('U') %}<p data-award-deadline="{{ event.scheduled_at }}"></p>{% endif %}
+                            <a href="{{ env.getInternalUrl('halloffame','section=results&ceremony=' ~ event.ceremony ~ previewQuery) }}">Programm und Ergebnisse →</a>
+                        {% else %}<p>Für diese Liga und Saison ist noch kein Gala-Programm veröffentlicht.</p>{% endif %}
+                        </div>
+                    </section>
+                </div>
+                {% if leagueLineup|default(null) %}
+                    <section class="award-portal-panel"><h2>Elf der Saison</h2>
+                        {% include 'blocks/award_portal_pitch.twig' with {lineup:leagueLineup} %}
+                    </section>
+                {% endif %}
+                {% include 'blocks/award_league_categories.twig' %}
+                {% if leagueHistory|default([]) %}
+                    <section class="award-portal-panel"><h2>Historische Liga-Gewinner</h2>
+                    <ul class="award-record-list">{% for row in leagueHistory %}<li>
+                        {% if row.trophy|default('') %}<img class="award-record-trophy" src="{{ assets }}/{{ row.trophy }}" alt="" loading="lazy">{% endif %}
+                        {% include 'blocks/award_identity.twig' with {person:row.winner|default({name:row.name|default('')})} %}
+                        <a href="{{ env.getInternalUrl('halloffame','section=detail&ceremony=' ~ row.ceremony ~ '&award=' ~ row.code ~ previewQuery) }}">{{ row.label }} · {{ row.season }}</a>
+                    </li>{% endfor %}</ul></section>
+                {% endif %}
+            {% endif %}
+            {% set cards = tab == 'league' ? entriesLeagueCards : (tab == 'global' ? entriesGlobal : internationalAwardCards) %}
+            <section class="award-portal-panel">
+                <h2>{{ tab == 'league' ? 'Veröffentlichte Liga-Auszeichnungen' : (tab == 'global' ? 'Globale Auszeichnungen' : selectedCompetitionLabel) }}</h2>
+                {% if tab == 'international' and entryInternationalWinner %}{{ hall.card(entryInternationalWinner,assets,env,previewQuery) }}{% endif %}
+                <div class="award-portal-grid">
+                    {% for award in cards %}{{ hall.card(award,assets,env,previewQuery) }}
+                    {% else %}<p>Für diese Auswahl sind keine Ergebnisse veröffentlicht.</p>{% endfor %}
+                </div>
+            </section>
+        {% elseif tab == 'overview' %}
+            {% if archive.totals|default({}) %}<dl class="award-portal-metrics award-portal-panel">
+                {% for key,label in {awards:'Auszeichnungen',players:'Spieler',managers:'Manager',clubs:'Vereine',seasons:'Saisons'} %}
+                    <div><dt>{{ label }}</dt><dd>{{ archive.totals[key]|default(0)|number_format(0,',','.') }}</dd></div>
+                {% endfor %}
+            </dl>{% endif %}
+            <section class="award-portal-panel"><h2>Trophäengalerie</h2>
+                {% set groups = {global_only:'Globale Auszeichnungen',league_only:'Liga-Auszeichnungen',international:'Internationale Wettbewerbe'} %}
+                {% for group,label in groups %}
+                    <details class="award-trophy-section"{% if group == 'global_only' %} open{% endif %}>
+                        <summary>{{ label }}</summary>
+                        <div class="award-portal-grid">{% for row in portalCatalogue|default([]) if row.scope == group %}
+                            <article class="award-gallery-card">
+                                {% if row.trophy %}<img class="award-trophy-large" src="{{ assets }}/{{ row.trophy }}" alt="" loading="lazy">{% endif %}
+                                <h3>{{ row.name }}</h3>
+                                <p>{{ row.total }} {{ row.total == 1 ? 'Vergabe' : 'Vergaben' }} im Archiv</p>
+                                {% if row.latest %}
+                                    <p><b>{{ row.latest.name }}</b> · {{ row.latest.season }}</p>
+                                    <a class="award-action" href="{{ env.getInternalUrl('halloffame','section=detail&ceremony=' ~ row.latest.ceremony ~ '&award=' ~ row.code ~ previewQuery) }}">Letzte Vergabe und Historie →</a>
+                                {% else %}
+                                    <a class="award-action" href="{{ env.getInternalUrl('halloffame','section=results&category=' ~ row.code ~ previewQuery) }}">Ergebnisse und Historie →</a>
+                                {% endif %}
+                            </article>
+                        {% else %}<p>Für diesen Bereich liegen keine Trophäen vor.</p>{% endfor %}</div>
+                    </details>
+                {% endfor %}
+            </section>
+            <section class="award-portal-panel"><h2>Legendengalerie · Zuletzt geehrt</h2>
+                <div class="award-portal-grid">{% for item in archive.gallery|default([])|slice(0,8) %}
+                    <article class="award-gallery-card">
+                        {% include 'blocks/award_identity.twig' with {person:item.winner,large:true} %}
+                        <a href="{{ env.getInternalUrl('halloffame','section=detail&ceremony=' ~ item.ceremony ~ '&award=' ~ item.code ~ previewQuery) }}#award-ergebnis">{{ item.label }} · {{ item.season }}</a>
+                    </article>
+                {% else %}<p>Die Galerie füllt sich mit veröffentlichten RMD-Ergebnissen.</p>{% endfor %}</div>
+            </section>
+            {% if archive.leaders.clubs|default([]) %}
+                <section class="award-portal-panel"><h2>Erfolgreichste Vereine</h2>
+                    <ol class="award-portal-list">{% for team in archive.leaders.clubs|slice(0,5) %}
+                        <li>{{ team.name }} <strong>{{ team.wins }} Ehrungen</strong></li>
+                    {% endfor %}</ol>
+                    <a href="{{ env.getInternalUrl('halloffame','tab=clubs' ~ previewQuery) }}">Vereinsrangliste →</a>
+                </section>
+            {% endif %}
+        {% elseif tab in ['legends','clubs'] %}
+            <div class="award-portal-spread">
+                {% for key,label in tab == 'clubs' ? {clubs:'Vereinsrangliste'} : {players:'Rekordspieler',managers:'Erfolgreichste Manager'} %}
+                    <section class="award-portal-panel"><h2>{{ label }}</h2>
+                        <ol class="award-portal-list">{% for row in archive.leaders[key]|default([]) %}
+                            <li>{% if row.picture|default('') %}<img class="award-crest" src="{{ assets }}/uploads/{{ key == 'clubs' ? 'club' : (key == 'managers' ? 'users' : 'player') }}/{{ row.picture|url_encode }}" alt="">{% endif %}
+                                {% if not previewQuery and row.name %}<a href="{{ env.getInternalUrl(key == 'players' ? 'player' : (key == 'clubs' ? 'team' : 'user'),'id=' ~ row.id) }}">{{ row.name }}</a>{% else %}{{ row.name|default('Historisches Profil') }}{% endif %}
+                                <strong>{{ row.wins }} Ehrungen</strong></li>
+                        {% else %}<li>Keine Einträge vorhanden.</li>{% endfor %}</ol>
+                    </section>
+                {% endfor %}
+            </div>
+        {% elseif tab == 'records' %}
+            {% include 'blocks/award_portal_records.twig' %}
+        {% elseif tab == 'history' %}
+            <section class="award-portal-panel"><h2>Preisverleihungen der gewählten Saison</h2>
+                <form method="get" action="{{ assets }}/" class="award-portal-filters">
+                    <input type="hidden" name="page" value="halloffame"><input type="hidden" name="tab" value="history">
+                    {% if previewQuery %}<input type="hidden" name="award_preview" value="1">{% endif %}
+                    <label>Saison<select name="season_id">{% for row in seasons %}<option value="{{ row.id }}"{% if row.id == season_id %} selected{% endif %}>{{ row.name }}</option>{% endfor %}</select></label>
+                    <button class="award-portal-button" type="submit">Anzeigen</button>
+                </form>
+                <ul class="award-programme-list">{% for gala in seasonArchive|default([]) %}
+                    <li><a href="{{ env.getInternalUrl('halloffame','section=results&ceremony=' ~ gala.id ~ previewQuery) }}">{{ gala.title }}</a>
+                    <small>{{ gala.released }} von {{ gala.awards }} Awards enthüllt{% if gala.scheduled_at %} · {{ gala.scheduled_at|date('d.m.Y') }}{% endif %}</small>
+                    {% if gala.league_id %}<a href="{{ env.getInternalUrl('halloffame','tab=league&season_id=' ~ season_id ~ '&league_id=' ~ gala.league_id ~ previewQuery) }}">Liga-Saison</a>{% endif %}</li>
+                {% else %}<li>Für diese Saison sind noch keine Galas im Archiv.</li>{% endfor %}</ul>
+            </section>
+            <section class="award-portal-panel"><h2>Saisonarchiv</h2><ul class="award-portal-list">
+                {% for season in historySeasons %}<li><strong>{{ season.name }}</strong>
+                    {% for scope,label in {league:'Liga Awards',global:'Globale Awards',international:'International'} %}
+                    <a href="{{ env.getInternalUrl('halloffame','tab=' ~ scope ~ '&season_id=' ~ season.season_id ~ '&league_id=' ~ league_id ~ previewQuery) }}">{{ label }}</a>
+                    {% endfor %}</li>
+                {% else %}<li>Es gibt noch keine archivierte Saison.</li>{% endfor %}
+            </ul></section>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% macro card(item,assets,env,previewQuery) %}
+<article class="award-history-card">
+    {% if item.award_icon_url|default('') %}<img class="award-history-trophy" src="{{ item.award_icon_url }}" alt="">{% endif %}
+    <div><h3>{{ item.award_display_name|default(item.award_name)|default(item.award_code) }}</h3>
+        {% set human = item.player_name|default('') ?: item.user_nick|default('') %}
+        <strong>{% if not human and item.team_logo|default('') %}<img class="award-crest" src="{{ assets }}/uploads/club/{{ item.team_logo|url_encode }}" alt="">{% endif %}{{ human ?: item.team_name|default('Historischer Eintrag') }}</strong>
+        {% if human and item.team_name|default('') %}<p>{% if item.team_logo|default('') %}<img class="award-crest" src="{{ assets }}/uploads/club/{{ item.team_logo|url_encode }}" alt="">{% endif %}{{ item.team_name }}</p>{% endif %}
+        {% if item.stat_line|default('') %}<p>{{ item.stat_line }}</p>{% endif %}
+        {% if item.ceremony|default(0) %}<a href="{{ env.getInternalUrl('halloffame','section=detail&ceremony=' ~ item.ceremony ~ '&award=' ~ item.award_code ~ previewQuery) }}#award-ergebnis">Ergebnis öffnen →</a>{% endif %}
+    </div>
+    {% if item.player_picture|default('') %}<img class="award-history-person" src="{{ assets }}/uploads/player/{{ item.player_picture|url_encode }}" alt="" loading="lazy">{% endif %}
+</article>
+{% endmacro %}

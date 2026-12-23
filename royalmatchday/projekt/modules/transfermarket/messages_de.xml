@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="player-bank_navlabel">Bank</message>
+	<message id="player-bank_title">Transferbank</message>
+	<message id="player_bank_sale_subject">Spielerverkauf an die Transferbank</message>
+    <message id="scouting-center_navlabel">Scouting</message>
+    <message id="scouting-center_title">Scoutingzentrum</message>
+    <message id="transfermarket_navlabel">Transfers</message>
+    <message id="transfermarket_title">Transfermarkt</message>
+    <message id="scouting-watchlist_navlabel">Beobachtungsliste</message>
+    <message id="scouting-watchlist_title">Scouting</message>
+    <message id="scouting-search-orders_navlabel">Suchaufträge</message>
+    <message id="scouting-search-orders_title">Scouting - Suchaufträge</message>
+    <message id="scouting-reports_navlabel">Scoutberichte</message>
+	<message id="scouting-reports_title">Scouting - Scoutberichte</message>
+	<message id="scouting-regions_navlabel">Regionen</message>
+	<message id="scouting-regions_title">Scouting - Regionen</message>
+    <message id="scouting_watchlist_add_success">Der Spieler wurde Ihrer Beobachtungsliste hinzugefügt.</message>
+    <message id="scouting_search_order_create_success">Der Suchauftrag wurde gestartet.</message>
+    <message id="scouting_region_upgrade_success">Das regionale Scouting-Netzwerk wurde ausgebaut.</message>
+    <message id="scouting_scout_development_point_success">Entwicklungspunkt wurde in %s investiert.</message>
+    <message id="scouting_scout_development_point_error">Der Entwicklungspunkt konnte nicht verteilt werden.</message>
+    <message id="scouting_scout_course_success">Weiterbildung %s wurde gebucht.</message>
+    <message id="scouting_scout_course_error">Die Weiterbildung konnte nicht gebucht werden.</message>
+    
+    <message id="sell-player_navlabel">Spieler verkaufen</message>
+    <message id="sell_player_title">%s verkaufen</message>
+    <message id="sell_player_put_on_list_title">Auf Transferliste setzen</message>
+    
+    <message id="transfermarket_min_bid">Mindestgebot</message>
+    
+    <message id="sell_player_min_bid_too_low">Das Mindestgebot muss mindestens die Hälfte des Marktwertes betragen.</message>
+    <message id="sell_player_already_on_list">Der Spieler ist bereits auf der Transferliste.</message>
+    
+    <message id="sell_player_teamsize_too_small">Ihr Kader (%d Spieler) ist zu klein. Sie können im Moment keine weiteren Spieler verkaufen.</message>
+    
+    <message id="sell_player_success">Der Spieler ist nun auf dem Transfermarkt verfügbar.</message>
+    
+    <message id="transfermarket_tab_overview">Aktuelle Transferliste</message>
+    <message id="transfermarket_tab_mybids">Meine Gebote</message>
+    <message id="transfermarket_tab_mytransfers">Meine Transfers</message>
+    <message id="transfermarket_tab_lasttransfers">Neuste Transfers</message>
+    <message id="transfermarket_tab_loanoffers">Leihangebote</message>
+    <message id="transfermarket_tab_freeagents">Vertragslose (18+)</message>
+    
+    <message id="transfermarket_filter_by_position">Nach Position filtern</message>
+    <message id="transfermarket_filter_by_subposition">Unterposition</message>
+    <message id="transfermarket_no_players">Keine Spieler auf dem Transfermarkt gefunden.</message>
+	<message id="transfermarket_playerscount">%d Spieler gefunden.</message>
+    
+    
+    <message id="transfermarket_head_deadline">Auktionsende</message>
+    <message id="transfermarket_head_highestbid">Höchstgebot</message>
+    <message id="transfermarket_head_offer">Angebot</message>
+    <message id="transfermarket_bid">Bieten</message>
+    
+    <message id="transfermarket_without_team">vereinslos</message>
+    
+    <message id="transfer-bid_navlabel">Gebot abgeben</message>
+    
+    <message id="transfer_bid_title">Gebot für %s</message>
+    
+    <message id="transfer_bid_playerinfo">Spielerinfo</message>
+    <message id="transfer_bid_section_finance">Ablöse und Gehalt</message>
+    <message id="transfer_bid_section_bonuses">Prämien und Klauseln</message>
+    <message id="transfer_bid_section_advanced">Performance und Weiterverkauf</message>
+    <message id="transfer_bid_section_loan">Leihe, Kaufoption und Kaufpflicht</message>
+    <message id="transfer_bid_section_term">Vertragsdauer in Saisons</message>
+    <message id="transfer_bid_tab_offers">Angebote</message>
+    <message id="transfer_bid_tab_transfer">Festtransfer</message>
+    <message id="transfer_bid_tab_loan">Leihe</message>
+    <message id="transfer_bid_tab_contract">Vertragsangebot</message>
+    <message id="transfer_bid_form_intro">Trage dein Angebot ein. Pflichtfelder sind hervorgehoben.</message>
+    <message id="transfer_bid_loan_finance_note">Bei einer Leihe trägst du hier keine Ablöse und kein Gehalt ein; nutze Leihgebühr und die Felder im Abschnitt „Leihe …“. Ablöse 0 und das Mindestgehalt (10 % über dem aktuellen Vertrag) werden automatisch mitgeschickt, damit das Angebot gültig bleibt.</message>
+    
+    <message id="transfer_bid_existing_max_bid">Bisheriges Höchstgebot</message>
+    <message id="transfer_bid_no_existing_max_bid">Bisher wurde auf diesen Spieler noch nicht geboten!</message>
+    <message id="transfer_bid_yourbid">Ihr Gebot</message>
+    
+    <message id="transfer_bid_amount">Ablöse</message>
+    <message id="transfer_bid_handmoney">Handgeld</message>
+    <message id="transfer_bid_date">Datum</message>
+    <message id="transfer_bid_withoutfee">ablösefrei</message>
+    
+    <message id="transfer_bid_on_own_player">Sie können nicht auf Ihren eigenen Spieler bieten.</message>
+    <message id="transfer_bid_auction_ended">Die Auktion ist bereits beendet.</message>
+    <message id="transfer_bid_player_not_on_list">Der Spieler steht nicht (mehr) auf der Transferliste.</message>
+    <message id="transfer_bid_salary_too_less">Der Spieler will für dieses Gehalt nicht zu Ihnen wechseln.</message>
+    <message id="transfer_bid_goalbonus_too_less">Der Spieler möchte eine höhere Torprämie haben.</message>
+    <message id="transfer_bid_too_many_transactions_with_user">Sie haben mit dem Verkäufer in den letzten 30 Tagen bereits %d Transfers vereinbart. Ein weiterer Transfer ist derzeit nicht erlaubt.</message>
+    <message id="transfer_bid_amount_must_be_higher">Die Ablösesumme muss höher als %d sein.</message>
+    <message id="transfer_bid_contract_conditions_too_low">Die angebotenen Vertragsbedingungen sind schlechter als bei dem bisherigen Höchstgebot.</message>
+    <message id="transfer_bid_budget_too_less">Ihr Vereinsbudget ist zu gering für ein solch hohes Angebot.</message>
+    <message id="transfer_bid_budget_for_all_bids_too_less">Ihr Vereinsbudget reicht nicht für alle Ihrer momentanen Höchstgebote aus.</message>
+    <message id="transfermarket_err_finanzordnung_insolvency_active">Zwangsverwaltung ist für Ihren Verein aktiv (Finanzordnung). Diese Transfer-/Vertragsaktion ist gesperrt.</message>
+    <message id="transfermarket_err_ffp_transfer_blocked">Financial Fairplay: Für diesen Verein ist aktuell ein Transferlimit aktiv. Diese Transfer-/Vertragsaktion ist gesperrt.</message>
+    <message id="transfermarket_err_sportcourt_transfer_blocked">Sportgericht: Für diesen Verein ist aktuell eine Transfersperre aktiv. Diese Transfer-/Vertragsaktion ist gesperrt.</message>
+    
+    <message id="transfer_bid_notification_outbidden">Ihr Gebot für {player} auf dem Transfermarkt wurde überboten.</message>
+    <message id="transfer_bid_notification_received">Neues Angebot für {player} auf dem Transfermarkt eingegangen.</message>
+    <message id="transfer_bid_notification_rejected">Ihr Angebot für {player} wurde abgelehnt.</message>
+    <message id="transfer_bid_notification_transfered">Der Spieler {player} ist in Ihr Team gewechselt.</message>
+    
+    <message id="transfer_bid_success">Ihr Gebot wurde erfolgreich gespeichert.</message>
+    <message id="transfer_bid_accept_success">Angebot wurde angenommen. Transfer wurde ausgeführt.</message>
+    <message id="transfer_bid_reject_success">Angebot wurde abgelehnt.</message>
+    <message id="transfermarket_no_loan_players">Keine Leihangebote gefunden.</message>
+    <message id="transfermarket_no_free_players">Keine vertragslosen Spieler (18+) gefunden.</message>
+    <message id="transfermarket_manual_offer_info">Angebote laufen ohne Auktionsende. Der Verkäufer entscheidet manuell über Annahme oder Ablehnung.</message>
+    
+    <message id="transfermarket_countdown_days">Tage</message>
+    
+    <message id="transfer_bids_nobids">Keine Gebote vorhanden.</message>
+    <message id="transfer_bids_ishighest">Ist derzeitiges Höchstgebot</message>
+    <message id="transfer_bids_overbidden">Wurde überboten</message>
+    
+    <message id="transfers_no_transfers">Keine Transfers vorhanden.</message>
+    
+    <message id="transfer_date">Datum</message>
+    <message id="transfer_from">Von</message>
+    <message id="transfer_to">Nach</message>
+    
+    <message id="transfer_youth_badge_source">U19</message>
+    <message id="transfer_youth_badge_pro">(Profis)</message>
+    <message id="transfer_youth_badge_reserve">(Reserve)</message>
+    <message id="transfer_youth_promotion_amount">Aufstieg aus der Jugend (ohne Ablöse)</message>
+    <message id="transfer_youth_solidarity_amount">Ausbildungsentschädigung</message>
+    <message id="transfer_youth_solidarity_hint">Separate Jugend-Kompensation aus Ex-Jugendspieler-Transfer</message>
+    
+    <message id="transfers_tab">Transfers</message>
+    
+    <message id="transfer_transaction_subject_handmoney">Zahlung Handgeld</message>
+    <message id="transfer_transaction_subject_fee">Ablösesumme für Spielertransfer</message>
+    <message id="transfer_youth_solidarity_subject">Ausbildungsentschädigung Jugendförderung</message>
+    <message id="transfer_resale_bonus_subject">Weiterverkaufs-Bonus</message>
+    <message id="transfer_loan_fee_subject">Leihgebühr</message>
+    <message id="transfer_loan_salary_share_subject">Gehaltsbeteiligung bei Leihe</message>
+    <message id="transfer_loan_minplay_penalty_subject">Ausgleich wegen verfehlter Einsatzquote (Leihe)</message>
+    <message id="transfer_installment_subject">Transferrate</message>
+    <message id="transfer_advanced_resale_bonus_pct">Weiterverkaufs-Bonus (%)</message>
+    <message id="transfer_advanced_performance_metric">Performance-Bonus Typ (Tore/Vorlagen/Spiele)</message>
+    <message id="transfer_advanced_performance_target">Performance-Bonus Zielwert</message>
+    <message id="transfer_advanced_performance_bonus_amount">Performance-Bonus Betrag</message>
+    <message id="transfer_advanced_loan_enabled">Leihe statt Festtransfer</message>
+    <message id="transfer_advanced_loan_seasons">Leihdauer (Saisons, 1-2)</message>
+    <message id="transfer_advanced_loan_fee">Leihgebühr (sofort)</message>
+    <message id="transfer_advanced_loan_salary_share_pct">Gehaltsbeteiligung verleihender Verein (%)</message>
+    <message id="transfer_advanced_loan_min_play_pct">Mindesteinsatzquote des Spielers (%)</message>
+    <message id="transfer_advanced_installment_seasons">Ratenzahlung (Saisons, 1-5)</message>
+    <message id="transfer_advanced_loan_buy_option_price">Kaufoption Preis</message>
+    <message id="transfer_advanced_loan_buy_option_installments">Kaufoption Ratenzahlung (Saisons, 1-5)</message>
+    <message id="transfer_advanced_loan_buy_obligation">Kaufpflicht aktivieren</message>
+    <message id="transfer_advanced_loan_buy_obligation_price">Kaufpflicht Preis</message>
+    <message id="transfer_advanced_loan_buy_obligation_installments">Kaufpflicht Ratenzahlung (Saisons, 1-5)</message>
+    <message id="transfer_advanced_clauses_fieldset">Klauseln und Bonus</message>
+    <message id="transfer_release_clause_button">Ausstiegsklausel ziehen</message>
+    <message id="transfer_release_clause_modal_title">Ausstiegsklausel ziehen und Vertrag verhandeln</message>
+    <message id="transfer_release_clause_success">Ausstiegsklausel wurde erfolgreich gezogen. Der Spieler wechselt sofort in Ihr Team.</message>
+    <message id="transfer_release_clause_contract_rejected">Der Spieler lehnt die Vertragsbedingungen ab. Die Ausstiegsklausel wurde nicht ausgeführt.</message>
+    <message id="transfer_release_clause_rejected_salary">Ausstiegsklausel nicht ausgeführt: Gehalt pro Saison ist dem Spieler zu niedrig.</message>
+    <message id="transfer_release_clause_rejected_goalbonus">Ausstiegsklausel nicht ausgeführt: Torprämie ist dem Spieler zu niedrig.</message>
+    <message id="transfer_release_clause_rejected_matches">Ausstiegsklausel nicht ausgeführt: Die Vertragsdauer in Saisons ist dem Spieler zu kurz.</message>
+    <message id="transfer_release_clause_rejected_appearance_bonus">Ausstiegsklausel nicht ausgeführt: Einsatzprämie ist dem Spieler zu niedrig.</message>
+    <message id="transfer_release_clause_rejected_assist_bonus">Ausstiegsklausel nicht ausgeführt: Vorlagenprämie ist dem Spieler zu niedrig.</message>
+    <message id="transfer_release_clause_rejected_title_bonus">Ausstiegsklausel nicht ausgeführt: Titelprämie ist dem Spieler zu niedrig.</message>
+    <message id="transfer_release_clause_rejected_clean_sheet_bonus">Ausstiegsklausel nicht ausgeführt: Zu-Null-Bonus ist dem Spieler zu niedrig.</message>
+    <message id="transfer_release_clause_rejected_release_clause">Ausstiegsklausel nicht ausgeführt: Ausstiegsklausel im Vertrag ist dem Spieler zu niedrig.</message>
+    <message id="transfer_release_clause_err_not_defined">Für diesen Spieler ist keine Ausstiegsklausel hinterlegt.</message>
+    <message id="transfer_release_clause_err_borrowed">Für ausgeliehene Spieler kann die Ausstiegsklausel aktuell nicht gezogen werden.</message>
+    
+    <message id="transfermarket_remove_label">Vom Transfermarkt entfernen</message>
+    <message id="transfermarket_remove_err_bidexists">Auf den Spieler wurde bereits geboten. Er kann nicht vom Transfermarkt genommen werden.</message>
+    <message id="transfermarket_remove_success">Der Spieler steht nicht mehr zum Verkauf.</message>
+
+    <message id="transfermarket_filter_sidebar_title">Filter</message>
+    <message id="transfermarket_filter_apply">Filter anwenden</message>
+    <message id="transfermarket_filter_position_any">Alle</message>
+    <message id="transfermarket_filter_strength_range">Stärke (min–max)</message>
+    <message id="transfermarket_filter_age_range">Alter (min–max)</message>
+    <message id="transfermarket_filter_marketvalue_range">Marktwert (min–max)</message>
+    <message id="transfermarket_filter_salary_range">Gehalt / Saison (min–max)</message>
+    <message id="transfermarket_filter_listing">Transferart (Liste)</message>
+    <message id="transfermarket_listing_all">Alle Einträge</message>
+    <message id="transfermarket_listing_with_club">Mit Verein (Ablöse)</message>
+    <message id="transfermarket_listing_without_club">Vereinslos gelistet</message>
+    <message id="transfermarket_play_style_filter">Spielerstil</message>
+    <message id="transfermarket_sort_label">Sortieren</message>
+    <message id="transfermarket_sort_name_asc">Name (A–Z)</message>
+    <message id="transfermarket_sort_strength_desc">Stärke (hoch)</message>
+    <message id="transfermarket_sort_strength_asc">Stärke (niedrig)</message>
+    <message id="transfermarket_sort_mv_desc">Marktwert (hoch)</message>
+    <message id="transfermarket_sort_mv_asc">Marktwert (niedrig)</message>
+    <message id="transfermarket_sort_age_asc">Alter (jung zuerst)</message>
+    <message id="transfermarket_marketvalue">Marktwert</message>
+    <message id="transfermarket_contract_remaining">Restlaufzeit</message>
+    <message id="transfermarket_contract_matches_unit">Saisons</message>
+    <message id="transfermarket_age_suffix">Jahre</message>
+    <message id="transfermarket_attr_off">OFF</message>
+    <message id="transfermarket_attr_def">DEF</message>
+    <message id="transfermarket_attr_pas">PAS</message>
+    <message id="transfermarket_attr_tem">TEM</message>
+    <message id="transfermarket_attr_phy">PHY</message>
+    <message id="transfermarket_attr_for">FOR</message>
+    <message id="transfermarket_secondary_positions_hint">Weitere Positionen (Nebenpositionen)</message>
+    <message id="transfermarket_hotness_many_bids">%d Gebote — stark nachgefragt</message>
+    <message id="transfermarket_hotness_in_demand">Mehrere Interessenten</message>
+    <message id="transfermarket_hotness_top_talent">Top-Talent</message>
+    <message id="transfermarket_hotness_bargain">Marktwert &gt; Forderung</message>
+    <message id="transfermarket_hotness_low_interest">Stimmung kippt</message>
+
+    <message id="transfermarket_feed_kicker">Transfers</message>
+    <message id="transfermarket_feed_title">Neueste Transfers</message>
+    <message id="transfermarket_feed_subtitle">Alle aktuellen Wechsel auf einen Blick</message>
+    <message id="transfermarket_feed_count">%d Transfers</message>
+    <message id="transfermarket_feed_filter_country">Land</message>
+    <message id="transfermarket_feed_filter_league">Liga</message>
+    <message id="transfermarket_feed_filter_club">Verein</message>
+    <message id="transfermarket_feed_filter_all">Alle</message>
+    <message id="transfermarket_feed_filter_apply">Anwenden</message>
+    <message id="transfermarket_feed_filter_reset">Alle anzeigen</message>
+    <message id="transfermarket_feed_advanced_toggle">Erweiterte Suche</message>
+    <message id="transfermarket_feed_loan_only">Nur Leihen</message>
+    <message id="transfermarket_feed_purchase_only">Nur Käufe</message>
+    <message id="transfermarket_feed_badge_buy">Kauf</message>
+    <message id="transfermarket_feed_details">Transferdetails</message>
+    <message id="transfermarket_feed_tab_latest">Neueste</message>
+    <message id="transfermarket_feed_tab_rumors">Gerüchte</message>
+    <message id="transfermarket_feed_tab_records">Rekordtransfers</message>
+    <message id="transfermarket_feed_title_rumors">Transfer-Gerüchte</message>
+    <message id="transfermarket_feed_subtitle_rumors">Aktuelle Meldungen aus dem Social Feed</message>
+    <message id="transfermarket_feed_title_records">Rekordtransfers</message>
+    <message id="transfermarket_feed_subtitle_records">Die höchsten Ablösesummen</message>
+    <message id="transfermarket_feed_rumors_empty">Derzeit keine Transfer-Gerüchte im Social Feed.</message>
+    <message id="transfermarket_feed_modal_title">Transferdetails</message>
+    <message id="transfermarket_feed_modal_player">Spieler</message>
+    <message id="transfermarket_feed_modal_strength">Stärke</message>
+    <message id="transfermarket_feed_modal_marketvalue">Marktwert</message>
+    <message id="transfermarket_feed_modal_fee">Ablöse</message>
+    <message id="transfermarket_feed_modal_profile">Spielerprofil</message>
+    <message id="transfermarket_feed_rumor_link">Im Social Feed öffnen</message>
+
+    <message id="transfermarket_err_player_on_auction">Dieser Spieler wird derzeit in einer Spieler-Auktion verkauft. Bitte bieten Sie unter „Auktionen“.</message>
+    <message id="ai_transfer_err_no_auction">Computer-Vereine nehmen nicht an Spieler-Auktionen teil.</message>
+
+    <message id="scouting-scouts_navlabel">Scouts</message>
+    <message id="scouting-scouts_title">Scouting - Scouts</message>
+    <message id="scouting-pool_navlabel">Scoutingpool</message>
+    <message id="scouting-pool_title">Scouting - Scoutingpool</message>
+    <message id="scouting_search_order_update_success">Der Suchauftrag wurde aktualisiert.</message>
+    <message id="scouting_search_order_delete_success">Der Suchauftrag wurde gelöscht.</message>
+    <message id="scouting_scout_hire_success">Der Scout wurde verpflichtet.</message>
+    <message id="scouting_scout_release_success">Der Scout wurde entlassen.</message>
+</messages>

@@ -1,0 +1,15 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("reserve_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+<p>{{ i18n.getMessage("reserve_home_intro") }}</p>
+<p>
+	<a class="btn btn-primary" href="{{ env.getInternalUrl("reserve-squad") }}">{{ i18n.getMessage("reserve-squad_navlabel") }}</a>
+	<a class="btn btn-primary" href="{{ env.getInternalUrl("reserve-formation") }}">{{ i18n.getMessage("reserve-formation_navlabel") }}</a>
+	{% if reserveLeague %}<a class="btn btn-primary" href="{{ env.getInternalUrl('leagues', 'id=' ~ reserveLeague.id ~ '&tab=table') }}">Tabelle {{ reserveLeague.name }} →</a>{% endif %}
+</p>
+{% if reserveLeague %}<div class="well"><h3>{{ reserveLeague.name }}</h3><p>{{ reserveLeague.land }}{% if reserveLeague.season_name %} · {{ reserveLeague.season_name }}{% endif %}</p></div>{% else %}<p class="alert alert-info">Für deinen Verein ist derzeit keine Reserveliga zugeordnet.</p>{% endif %}
+{% endblock %}

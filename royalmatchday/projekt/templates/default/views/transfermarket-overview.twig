@@ -1,0 +1,444 @@
+{% extends "base.twig" %}
+
+{% import "macros/paginator.twig" as pagination %}
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% block page_title %}
+{{ i18n.getMessage("transfermarket_title") }}
+{% endblock %}
+
+{% block page_content %}
+
+<ul class="nav nav-tabs" id="transferTab">
+  <li class="active"><a href="#overview" data-toggle="tab">{{ i18n.getMessage("transfermarket_tab_overview") }}</a></li>
+  <li><a href="#loanoffers" data-toggle="tab">{{ i18n.getMessage("transfermarket_tab_loanoffers") }}</a></li>
+  <li><a href="#freeagents" data-toggle="tab">{{ i18n.getMessage("transfermarket_tab_freeagents") }}</a></li>
+  {% if env.getConfig("playerauction_enabled") == "1" %}
+  <li><a href="{{ env.getInternalUrl("transfer-auctions") }}">{{ i18n.getMessage("transfer-auctions_navlabel") }}</a></li>
+  {% endif %}
+  <li><a href="#mybids" data-toggle="tab"
+  	data-ajaxtarget="mybidslist" data-ajaxblock="transfermarket-mybids" class="ajaxLink">{{ i18n.getMessage("transfermarket_tab_mybids") }}</a></li>
+  <li><a href="#lasttransfers" data-toggle="tab"
+  	data-ajaxtarget="lasttransferslist" data-ajaxblock="transfermarket-lasttransfers" class="ajaxLink">{{ i18n.getMessage("transfermarket_tab_lasttransfers") }}</a></li>
+  <li><a href="#mytransfers" data-toggle="tab"
+  	data-ajaxtarget="mytransferslist" data-ajaxblock="transfermarket-mytransfers" class="ajaxLink">{{ i18n.getMessage("transfermarket_tab_mytransfers") }}</a></li>
+</ul>
+
+<div class="tm-layout">
+<aside class="tm-sidebar">
+	<form class="tm-filter-form" method="get" action="{{ env.getInternalUrl("transfermarket") }}">
+		<input type="hidden" name="page" value="transfermarket" />
+
+		<h4 class="tm-sidebar-title">{{ i18n.getMessage("transfermarket_filter_sidebar_title") }}</h4>
+
+		<div class="tm-filter-grid">
+		<div class="tm-fg-item">
+			<label class="tm-fg-label" for="tm_position">{{ i18n.getMessage("transfermarket_filter_by_position") }}</label>
+			<select name="position" id="tm_position" class="input-block-level tm-fg-input">
+				<option value="">{{ i18n.getMessage("transfermarket_filter_position_any") }}</option>
+				<option value="goaly"{% if env.getRequestParameter("position") == "goaly" %} selected{% endif %}>{{ i18n.getMessage("option_Torwart") }}</option>
+				<option value="defense"{% if env.getRequestParameter("position") == "defense" %} selected{% endif %}>{{ i18n.getMessage("option_Abwehr") }}</option>
+				<option value="midfield"{% if env.getRequestParameter("position") == "midfield" %} selected{% endif %}>{{ i18n.getMessage("option_Mittelfeld") }}</option>
+				<option value="striker"{% if env.getRequestParameter("position") == "striker" %} selected{% endif %}>{{ i18n.getMessage("option_Sturm") }}</option>
+			</select>
+		</div>
+		<div class="tm-fg-item">
+			<label class="tm-fg-label" for="tm_position_main">{{ i18n.getMessage("transfermarket_filter_by_subposition") }}</label>
+			<select name="position_main" id="tm_position_main" class="input-block-level tm-fg-input" data-tm-placeholder="{{ i18n.getMessage('transfermarket_filter_position_any')|e('html_attr') }}">
+				<option value="">{{ i18n.getMessage("transfermarket_filter_position_any") }}</option>
+				{% if env.getRequestParameter("position") == "goaly" %}
+					<option value="T"{% if env.getRequestParameter("position_main") == "T" %} selected{% endif %}>T</option>
+				{% elseif env.getRequestParameter("position") == "defense" %}
+					{% for sp in ["LV","IV","RV"] %}
+					<option value="{{ sp }}"{% if env.getRequestParameter("position_main") == sp %} selected{% endif %}>{{ sp }}</option>
+					{% endfor %}
+				{% elseif env.getRequestParameter("position") == "midfield" %}
+					{% for sp in ["LM","DM","ZM","OM","RM"] %}
+					<option value="{{ sp }}"{% if env.getRequestParameter("position_main") == sp %} selected{% endif %}>{{ sp }}</option>
+					{% endfor %}
+				{% elseif env.getRequestParameter("position") == "striker" %}
+					{% for sp in ["LS","MS","RS"] %}
+					<option value="{{ sp }}"{% if env.getRequestParameter("position_main") == sp %} selected{% endif %}>{{ sp }}</option>
+					{% endfor %}
+				{% endif %}
+			</select>
+		</div>
+
+		<div class="tm-fg-item">
+			<span class="tm-fg-label">{{ i18n.getMessage("transfermarket_filter_strength_range") }}</span>
+			<div class="tm-two-cols">
+				<input type="number" name="f_min_strength" step="0.1" min="1" max="100" placeholder="min" class="input-small tm-fg-num" value="{{ env.getRequestParameter("f_min_strength")|e }}" />
+				<input type="number" name="f_max_strength" step="0.1" min="1" max="100" placeholder="max" class="input-small tm-fg-num" value="{{ env.getRequestParameter("f_max_strength")|e }}" />
+			</div>
+		</div>
+		<div class="tm-fg-item">
+			<span class="tm-fg-label">{{ i18n.getMessage("transfermarket_filter_age_range") }}</span>
+			<div class="tm-two-cols">
+				<input type="number" name="f_min_age" min="16" max="50" placeholder="min" class="input-small tm-fg-num" value="{{ env.getRequestParameter("f_min_age")|e }}" />
+				<input type="number" name="f_max_age" min="16" max="50" placeholder="max" class="input-small tm-fg-num" value="{{ env.getRequestParameter("f_max_age")|e }}" />
+			</div>
+		</div>
+		<div class="tm-fg-item tm-money-row">
+			<span class="tm-fg-label">{{ i18n.getMessage("transfermarket_filter_marketvalue_range") }}</span>
+			<div class="tm-two-cols">
+				<input type="text" inputmode="numeric" autocomplete="off" name="f_min_marketvalue" placeholder="min" class="input-small tm-fg-num cm-money-input" value="{{ env.getRequestParameter("f_min_marketvalue")|e }}" />
+				<input type="text" inputmode="numeric" autocomplete="off" name="f_max_marketvalue" placeholder="max" class="input-small tm-fg-num cm-money-input" value="{{ env.getRequestParameter("f_max_marketvalue")|e }}" />
+			</div>
+		</div>
+		<div class="tm-fg-item tm-money-row">
+			<span class="tm-fg-label">{{ i18n.getMessage("transfermarket_filter_salary_range") }}</span>
+			<div class="tm-two-cols">
+				<input type="text" inputmode="numeric" autocomplete="off" name="f_min_salary" placeholder="min" class="input-small tm-fg-num cm-money-input" value="{{ env.getRequestParameter("f_min_salary")|e }}" />
+				<input type="text" inputmode="numeric" autocomplete="off" name="f_max_salary" placeholder="max" class="input-small tm-fg-num cm-money-input" value="{{ env.getRequestParameter("f_max_salary")|e }}" />
+			</div>
+		</div>
+
+		<div class="tm-fg-item tm-fg-item--full">
+			<label class="tm-fg-label" for="tm_listing">{{ i18n.getMessage("transfermarket_filter_listing") }}</label>
+			<select name="f_listing" id="tm_listing" class="input-block-level tm-fg-input">
+				<option value="all"{% if env.getRequestParameter("f_listing") == "" or env.getRequestParameter("f_listing") == "all" %} selected{% endif %}>{{ i18n.getMessage("transfermarket_listing_all") }}</option>
+				<option value="with_club"{% if env.getRequestParameter("f_listing") == "with_club" %} selected{% endif %}>{{ i18n.getMessage("transfermarket_listing_with_club") }}</option>
+				<option value="without_club"{% if env.getRequestParameter("f_listing") == "without_club" %} selected{% endif %}>{{ i18n.getMessage("transfermarket_listing_without_club") }}</option>
+			</select>
+		</div>
+
+		{% if transfermarket_playstyles is defined and transfermarket_playstyles|length > 0 %}
+		<div class="tm-fg-item tm-fg-item--full">
+			<label class="tm-fg-label" for="tm_ps">{{ i18n.getMessage("transfermarket_play_style_filter") }}</label>
+			<select name="f_play_style" id="tm_ps" class="input-block-level tm-fg-input">
+				<option value="">{{ i18n.getMessage("transfermarket_filter_position_any") }}</option>
+				{% for ps in transfermarket_playstyles %}
+				<option value="{{ ps.id|e('html_attr') }}"{% if env.getRequestParameter("f_play_style") == ps.id %} selected{% endif %}>{{ ps.label|e }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		{% endif %}
+
+		<div class="tm-filter-actions">
+			<button type="submit" class="btn btn-danger">{{ i18n.getMessage("transfermarket_filter_apply") }}</button>
+			<a href="{{ env.getInternalUrl("transfermarket") }}" class="btn">{{ i18n.getMessage("button_reset") }}</a>
+		</div>
+		</div>
+	</form>
+</aside>
+
+<div class="tm-main tab-content">
+
+  <div class="tab-pane active" id="overview">
+
+	<div class="tm-toolbar clearfix">
+		<div class="tm-toolbar-left">
+			{% if transferplayers is defined and transferplayers|length > 0 %}
+			<p class="tm-count">{{ i18n.getMessage("transfermarket_playerscount", playerscount) }}</p>
+			{% endif %}
+		</div>
+		<form class="form-inline tm-sort-form" method="get" action="{{ env.getInternalUrl("transfermarket") }}">
+			<input type="hidden" name="page" value="transfermarket" />
+			{% if env.getRequestParameter("position") %}<input type="hidden" name="position" value="{{ env.getRequestParameter("position")|e }}" />{% endif %}
+			{% if env.getRequestParameter("position_main") %}<input type="hidden" name="position_main" value="{{ env.getRequestParameter("position_main")|e }}" />{% endif %}
+			{% for k in ["f_min_strength","f_max_strength","f_min_age","f_max_age","f_min_marketvalue","f_max_marketvalue","f_min_salary","f_max_salary","f_listing","f_play_style"] %}
+				{% if env.getRequestParameter(k) %}<input type="hidden" name="{{ k }}" value="{{ env.getRequestParameter(k)|e }}" />{% endif %}
+			{% endfor %}
+			<label for="tm_sort">{{ i18n.getMessage("transfermarket_sort_label") }}</label>
+			<select name="sort" id="tm_sort" onchange="this.form.submit()">
+				<option value="name_asc"{% if env.getRequestParameter("sort") == "" or env.getRequestParameter("sort") == "name_asc" %} selected{% endif %}>{{ i18n.getMessage("transfermarket_sort_name_asc") }}</option>
+				<option value="strength_desc"{% if env.getRequestParameter("sort") == "strength_desc" %} selected{% endif %}>{{ i18n.getMessage("transfermarket_sort_strength_desc") }}</option>
+				<option value="strength_asc"{% if env.getRequestParameter("sort") == "strength_asc" %} selected{% endif %}>{{ i18n.getMessage("transfermarket_sort_strength_asc") }}</option>
+				<option value="marketvalue_desc"{% if env.getRequestParameter("sort") == "marketvalue_desc" %} selected{% endif %}>{{ i18n.getMessage("transfermarket_sort_mv_desc") }}</option>
+				<option value="marketvalue_asc"{% if env.getRequestParameter("sort") == "marketvalue_asc" %} selected{% endif %}>{{ i18n.getMessage("transfermarket_sort_mv_asc") }}</option>
+				<option value="age_asc"{% if env.getRequestParameter("sort") == "age_asc" %} selected{% endif %}>{{ i18n.getMessage("transfermarket_sort_age_asc") }}</option>
+			</select>
+		</form>
+	</div>
+
+  {% if transferplayers is defined and transferplayers|length > 0 %}
+	<div class="tm-card-list">
+		{% for player in transferplayers %}
+			{% include "blocks/transfermarket-player-card.twig" with { player: player, card_mode: 'transfer' } %}
+		{% endfor %}
+	</div>
+	{{ pagination.paginator(paginator) }}
+  {% else %}
+  	{{ messagebox.box(i18n.getMessage("transfermarket_no_players"), "", "info") }}
+  {% endif %}
+  </div>
+
+  <div class="tab-pane" id="loanoffers">
+	<p class="tm-count">{{ i18n.getMessage("transfermarket_playerscount", loanplayers|default([])|length) }}</p>
+    {% if loanplayers is defined and loanplayers|length > 0 %}
+	<div class="tm-card-list">
+      {% for player in loanplayers %}
+			{% include "blocks/transfermarket-player-card.twig" with { player: player, card_mode: 'loan' } %}
+      {% endfor %}
+	</div>
+    {% else %}
+      {{ messagebox.box(i18n.getMessage("transfermarket_no_loan_players"), "", "info") }}
+    {% endif %}
+  </div>
+
+  <div class="tab-pane" id="freeagents">
+	<p class="tm-count">{{ i18n.getMessage("transfermarket_playerscount", freeplayers|default([])|length) }}</p>
+    {% if freeplayers is defined and freeplayers|length > 0 %}
+	<div class="tm-card-list">
+      {% for player in freeplayers %}
+			{% include "blocks/transfermarket-player-card.twig" with { player: player, card_mode: 'free' } %}
+      {% endfor %}
+	</div>
+    {% else %}
+      {{ messagebox.box(i18n.getMessage("transfermarket_no_free_players"), "", "info") }}
+    {% endif %}
+  </div>
+
+  <div class="tab-pane" id="mybids">
+  	<div id="mybidslist"></div>
+  </div>
+
+  <div class="tab-pane" id="lasttransfers">
+  	<div id="lasttransferslist"></div>
+  </div>
+
+  <div id="tmTransferDetailModal" class="modal hide fade tm-feed-modal" tabindex="-1" role="dialog" aria-labelledby="tmTransferDetailModalLabel" aria-hidden="true"
+	data-feed-base-url="{{ env.getInternalUrl('transfermarket')|e('html_attr') }}"
+	data-currency="{{ env.getConfig('game_currency')|e('html_attr') }}"
+	data-label-player="{{ i18n.getMessage('transfermarket_feed_modal_player')|e('html_attr') }}"
+	data-label-strength="{{ i18n.getMessage('transfermarket_feed_modal_strength')|e('html_attr') }}"
+	data-label-marketvalue="{{ i18n.getMessage('transfermarket_feed_modal_marketvalue')|e('html_attr') }}"
+	data-label-fee="{{ i18n.getMessage('transfermarket_feed_modal_fee')|e('html_attr') }}"
+	data-label-from="{{ i18n.getMessage('transfer_from')|e('html_attr') }}"
+	data-label-to="{{ i18n.getMessage('transfer_to')|e('html_attr') }}"
+	data-label-loan="{{ i18n.getMessage('transfer_list_badge_loan')|e('html_attr') }}"
+	data-label-installments="{{ i18n.getMessage('transfer_advanced_installment_seasons')|e('html_attr') }}"
+	data-label-per-season="{{ i18n.getMessage('finances_installmentplans_per_season')|e('html_attr') }}"
+	data-player-url="{{ env.getInternalUrl('player', 'id=')|e('html_attr') }}">
+	<div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+		<h3 id="tmTransferDetailModalLabel">{{ i18n.getMessage("transfermarket_feed_modal_title") }}</h3>
+	</div>
+	<div class="modal-body tm-feed-modal__body"></div>
+	<div class="modal-footer">
+		<a href="#" class="btn btn-primary tm-feed-modal__profile hide">{{ i18n.getMessage("transfermarket_feed_modal_profile") }}</a>
+		<button class="btn" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage("button_close") }}</button>
+	</div>
+  </div>
+
+  <div class="tab-pane" id="mytransfers">
+  	<div id="mytransferslist"></div>
+  </div>
+</div>
+</div>
+
+<script>
+(function () {
+	var posSel = document.getElementById('tm_position');
+	var subSel = document.getElementById('tm_position_main');
+	if (!posSel || !subSel) return;
+	var SUB = { goaly: ['T'], defense: ['LV', 'IV', 'RV'], midfield: ['LM', 'DM', 'ZM', 'OM', 'RM'], striker: ['LS', 'MS', 'RS'] };
+	function rebuildSub() {
+		var group = posSel.value;
+		var prev = subSel.value;
+		var ph = subSel.getAttribute('data-tm-placeholder') || '';
+		while (subSel.firstChild) subSel.removeChild(subSel.firstChild);
+		var o0 = document.createElement('option');
+		o0.value = '';
+		o0.textContent = ph;
+		subSel.appendChild(o0);
+		var list = SUB[group] || [];
+		for (var i = 0; i < list.length; i++) {
+			var o = document.createElement('option');
+			o.value = list[i];
+			o.textContent = list[i];
+			subSel.appendChild(o);
+		}
+		if (list.indexOf(prev) !== -1) subSel.value = prev;
+	}
+	posSel.addEventListener('change', rebuildSub);
+})();
+
+(function () {
+	var layout = document.querySelector('.tm-layout');
+	function setFeedLayout(active) {
+		if (layout) {
+			layout.classList.toggle('tm-layout--feed-active', !!active);
+		}
+	}
+	window.tmSetFeedLayout = setFeedLayout;
+	var tabRoot = document.getElementById('transferTab');
+	if (tabRoot) {
+		tabRoot.addEventListener('click', function (ev) {
+			var link = ev.target.closest('a[data-toggle="tab"]');
+			if (!link) return;
+			var href = link.getAttribute('href') || '';
+			setFeedLayout(href === '#lasttransfers');
+		});
+	}
+	if (window.location.hash === '#lasttransfers') {
+		setFeedLayout(true);
+		var feedTab = document.querySelector('#transferTab a[href="#lasttransfers"]');
+		if (feedTab && typeof jQuery !== 'undefined') {
+			jQuery(feedTab).tab('show');
+			var qs = window.location.search.replace(/^\?/, '');
+			if (qs) {
+				feedTab.setAttribute('data-ajaxquerystr', qs);
+			}
+			jQuery(feedTab).data('ajaxloaded', '');
+			jQuery(feedTab).trigger('click');
+		}
+	}
+})();
+
+(function () {
+	function tmFeedFindDetailBtn(target) {
+		var el = target;
+		while (el && el !== document) {
+			if (el.nodeType === 1 && el.classList && el.classList.contains('tm-feed-detail-btn')) {
+				return el;
+			}
+			el = el.parentNode;
+		}
+		return null;
+	}
+
+	function tmFeedDecodeDetail(btn) {
+		var b64 = btn.getAttribute('data-tm-detail-b64');
+		if (!b64) return null;
+		try {
+			var json = decodeURIComponent(escape(window.atob(b64)));
+			return JSON.parse(json);
+		} catch (e1) {
+			try { return JSON.parse(window.atob(b64)); } catch (e2) { return null; }
+		}
+	}
+
+	function tmFeedModalLabels() {
+		var el = document.getElementById('tmTransferDetailModal');
+		if (!el) return null;
+		return {
+			currency: el.getAttribute('data-currency') || '',
+			player: el.getAttribute('data-label-player') || '',
+			strength: el.getAttribute('data-label-strength') || '',
+			marketvalue: el.getAttribute('data-label-marketvalue') || '',
+			fee: el.getAttribute('data-label-fee') || '',
+			from: el.getAttribute('data-label-from') || '',
+			to: el.getAttribute('data-label-to') || '',
+			loan: el.getAttribute('data-label-loan') || '',
+			installments: el.getAttribute('data-label-installments') || '',
+			perSeason: el.getAttribute('data-label-per-season') || '',
+			playerUrlBase: el.getAttribute('data-player-url') || ''
+		};
+	}
+
+	function fmtMoney(n, currency) {
+		n = parseInt(n, 10) || 0;
+		return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ' + currency;
+	}
+
+	function openTransferDetail(btn) {
+		var d = tmFeedDecodeDetail(btn);
+		if (!d) return;
+		var labels = tmFeedModalLabels();
+		if (!labels) return;
+		var modal = document.getElementById('tmTransferDetailModal');
+		if (!modal) return;
+		var body = modal.querySelector('.tm-feed-modal__body');
+		var profile = modal.querySelector('.tm-feed-modal__profile');
+		if (!body) return;
+
+		var html = '<dl class="tm-feed-modal__dl">';
+		html += '<dt>' + labels.player + '</dt><dd><strong>' + (d.player_name || '') + '</strong>';
+		if (d.player_position) html += ' <span class="text-muted">(' + d.player_position + ')</span>';
+		if (d.player_age > 0) html += ' · ' + d.player_age;
+		html += '</dd>';
+		if (d.player_strength > 0) {
+			html += '<dt>' + labels.strength + '</dt><dd>' + d.player_strength + '</dd>';
+		}
+		if (d.player_marketvalue > 0) {
+			html += '<dt>' + labels.marketvalue + '</dt><dd>' + fmtMoney(d.player_marketvalue, labels.currency) + '</dd>';
+		}
+		html += '<dt>' + labels.from + '</dt><dd>' + (d.from_name || '—') + '</dd>';
+		html += '<dt>' + labels.to + '</dt><dd>' + (d.to_name || '—') + '</dd>';
+		html += '<dt>' + labels.fee + '</dt><dd>';
+		if (d.is_youth) {
+			html += '—';
+		} else if (d.is_loan) {
+			html += labels.loan;
+			if (d.loan_fee > 0) html += ' · ' + fmtMoney(d.loan_fee, labels.currency);
+		} else {
+			html += fmtMoney(d.fee_display || d.directtransfer_amount || 0, labels.currency);
+			if (d.installment_seasons > 1) {
+				html += '<br><small>' + labels.installments + ': ' + d.installment_seasons;
+				if (d.installment_amount_per_season > 0) {
+					html += ' · ' + labels.perSeason + ': ' + fmtMoney(d.installment_amount_per_season, labels.currency);
+				}
+				html += '</small>';
+			}
+		}
+		html += '</dd>';
+		if (d.exchange1) html += '<dt>+</dt><dd>' + d.exchange1 + (d.exchange2 ? ', ' + d.exchange2 : '') + '</dd>';
+		html += '</dl>';
+		body.innerHTML = html;
+
+		if (profile && d.player_id > 0) {
+			profile.href = labels.playerUrlBase + d.player_id;
+			profile.classList.remove('hide');
+		} else if (profile) {
+			profile.classList.add('hide');
+		}
+	}
+
+	function tmFeedShowModal() {
+		var modal = document.getElementById('tmTransferDetailModal');
+		if (!modal) return;
+		if (typeof jQuery !== 'undefined' && jQuery.fn && jQuery.fn.modal) {
+			jQuery(modal).modal('show');
+			return;
+		}
+		modal.classList.remove('hide');
+		modal.style.display = 'block';
+		modal.classList.add('in');
+		document.body.classList.add('modal-open');
+	}
+
+	document.addEventListener('click', function (e) {
+		var btn = tmFeedFindDetailBtn(e.target);
+		if (!btn) return;
+		e.preventDefault();
+		e.stopPropagation();
+		openTransferDetail(btn);
+		tmFeedShowModal();
+	}, false);
+
+	function tmFeedBindJqExtras() {
+		if (typeof jQuery === 'undefined' || window._tmFeedJqExtrasBound) return;
+		window._tmFeedJqExtrasBound = true;
+		var $ = jQuery;
+		$(document).on('click', '.tm-feed-subnav__tab.ajaxLink', function () {
+			if (window.tmSetFeedLayout) window.tmSetFeedLayout(true);
+			var qs = $(this).data('ajaxquerystr') || '';
+			var modal = document.getElementById('tmTransferDetailModal');
+			var pageUrl = modal ? (modal.getAttribute('data-feed-base-url') || '') : '';
+			if (!pageUrl) pageUrl = '/?page=transfermarket';
+			var url = pageUrl + (qs ? '&' + qs : '') + '#lasttransfers';
+			if (window.history && window.history.replaceState) {
+				window.history.replaceState(null, '', url);
+			}
+		});
+		$(document).on('click', '[data-tm-feed-advanced-toggle]', function () {
+			var toggle = this;
+			var panel = toggle.parentNode ? toggle.parentNode.querySelector('[data-tm-feed-advanced-panel]') : null;
+			var flag = panel ? panel.querySelector('[data-tm-feed-adv-flag]') : null;
+			if (!panel) return;
+			var open = !panel.classList.contains('is-open');
+			panel.classList.toggle('is-open', open);
+			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+			if (flag) flag.value = open ? '1' : '0';
+		});
+	}
+	if (typeof jQuery !== 'undefined') {
+		tmFeedBindJqExtras();
+	} else {
+		window.addEventListener('load', tmFeedBindJqExtras);
+	}
+})();
+</script>
+
+{% endblock %}

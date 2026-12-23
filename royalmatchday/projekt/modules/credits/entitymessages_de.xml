@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="entity_creditbank">Bank</message>
+	<message id="entity_creditbank_name">Name</message>
+	<message id="entity_creditbank_logo">Logo</message>
+	<message id="entity_creditbank_max_amount">Betrag (max.)</message>
+	<message id="entity_creditbank_interest_pct">Zinssatz (%)</message>
+	<message id="entity_creditbank_min_duration_seasons">Laufzeit min. (Saisons)</message>
+	<message id="entity_creditbank_max_duration_seasons">Laufzeit max. (Saisons)</message>
+	<message id="entity_creditbank_active">Aktiv</message>
+</messages>
+

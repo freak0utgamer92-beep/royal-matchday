@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="clubs" version="1.0.0" />
+        <dependency module="users" version="1.0.0" />
+        <dependency module="leagues" version="1.0.0" />
+        <dependency module="matches" version="1.0.0" />
+        <dependency module="social_feed" version="1.0.0" />
+    </dependencies>
+
+    <admin>
+        <adminpage id="club-news-admin" permissionrole="r_admin" navcategory="website" filename="club-news-admin" />
+    </admin>
+
+    <pages>
+        <page
+            id="club-news-details"
+            model="ClubNewsDetailsModel"
+            template="club-news-details"
+            navitem="false"
+            role="guest,user" />
+
+        <page
+            id="club-news-list"
+            model="ClubNewsListModel"
+            template="club-news-list"
+            navitem="false"
+            role="guest,user" />
+
+        <page
+            id="club-news-edit"
+            model="ClubNewsEditModel"
+            template="club-news-edit"
+            navitem="false"
+            navweight="5"
+            role="user"
+            parentItem="leagues">
+            <script file="jquery-ui-1.10.2.custom.min.js" />
+            <script file="club_news_editor.js?v=3" />
+        </page>
+    </pages>
+
+    <blocks>
+        <block
+            id="club-news-team"
+            template="club_news_team_tab"
+            model="ClubNewsTeamTabModel"
+            includepages="team"
+            area="custom"
+            weight="0"
+            role="guest,user" />
+    </blocks>
+
+    <actions>
+        <action id="save-club-news" controller="SaveClubNewsController" role="user">
+            <param id="verein_id" type="number" required="true" min="1" max="2000000000" />
+            <param id="news_id" type="number" required="false" min="0" max="2000000000" />
+            <param id="title" type="text" required="true" min="2" max="255" />
+            <param id="category" type="text" required="true" min="2" max="40" />
+        </action>
+        <action id="delete-club-news" controller="DeleteClubNewsController" role="user">
+            <param id="news_id" type="number" required="true" min="1" max="2000000000" />
+        </action>
+    </actions>
+
+</module>

@@ -1,0 +1,56 @@
+{% import "macros/matchday_preview.twig" as ui %}
+<div class="rmd-md-tactics-grid">
+ {% for side, team in sides %}
+ <section class="rmd-md-card rmd-md-tactics-{{ side }}">
+  <h2>{{ ui.crest(team.logo,'rmd-md-xs') }}{{ team.name }}</h2>
+  <div class="rmd-md-body">
+   {% set o = team.observations %}
+   {% if o %}
+    <h3 class="rmd-md-formation-name">{{ o.label }}</h3>
+    <dl class="rmd-md-facts">
+     <div><dt>Zuletzt beobachtet</dt><dd>{{ o.match.date|date('d.m.Y') }}</dd></div>
+     <div><dt>Wettbewerb</dt><dd>{{ o.match.competition }}</dd></div>
+     <div><dt>Häufigste Grundordnung</dt><dd>{{ o.common }}</dd></div>
+     <div><dt>Beobachtungen</dt><dd>{{ o.count }}</dd></div>
+    </dl>
+    <h3>Beobachtete Spielweise</h3><ul>{% for style in o.styles %}<li>{{ style }}</li>{% endfor %}{% if o.match.press_mid == 2 %}<li>Hohes Pressing im Mittelfeld</li>{% endif %}</ul>
+   {% else %}<p class="rmd-md-muted">Noch keine dokumentierte Grundordnung.</p>{% endif %}
+  </div>
+ </section>
+ {% endfor %}
+ <section class="rmd-md-card rmd-md-tactics-board">
+  {{ ui.heading('Taktiktafel','icon-screenshot') }}
+  <div class="rmd-md-body">
+   {% if sides.home.observations or sides.guest.observations %}
+   <div class="rmd-md-pitch" role="img" aria-label="Schematische beobachtete Formationen">
+    <div class="rmd-md-pitch-lines"><i></i><i></i><i></i></div>
+    {% set observedZones = [sides.home.observations.zones|default(''), sides.guest.observations.zones|default('')] %}
+    {% if 'central' in observedZones %}<i class="rmd-md-pitch-zone rmd-md-zone-central" aria-hidden="true"></i>{% endif %}
+    {% if 'wide' in observedZones %}<i class="rmd-md-pitch-zone rmd-md-zone-wide-top" aria-hidden="true"></i><i class="rmd-md-pitch-zone rmd-md-zone-wide-bottom" aria-hidden="true"></i>{% endif %}
+    {% for side, team in sides %}
+      {% for p in team.observations.points|default([]) %}
+       <span class="rmd-md-marker rmd-md-marker-{{ side }}" style="--x:{{ side == 'home' ? p.x : 100-p.x }}%;--y:{{ p.y }}%">{{ p.label }}</span>
+      {% endfor %}
+    {% endfor %}
+   </div>
+   <div class="rmd-md-pitch-legend">{% for side, team in sides %}{% if team.observations %}<span class="rmd-md-inline">{{ ui.crest(team.logo,'rmd-md-xs') }}{{ team.name }} · {{ team.observations.label }}</span>{% endif %}{% endfor %}</div>
+   <p class="rmd-md-muted">Schematische Positionen aus abgeschlossenen Spielen. Die Markierungen bezeichnen Rollen im System.</p>
+   {% else %}<p class="rmd-md-muted">Das Spielfeld erscheint, sobald eine frühere Formation aufgezeichnet wurde.</p>{% endif %}
+  </div>
+ </section>
+</div>
+<section class="rmd-md-card">
+ {{ ui.heading('Mögliche Schlüsselzonen','icon-map-marker') }}
+ <div class="rmd-md-body">
+  {% set zoneCount = 0 %}
+  {% for team in sides %}
+   {% set zone = team.observations.zones|default('') %}
+   {% if zone %}{% set zoneCount = zoneCount + 1 %}
+    <p><strong>{{ team.name }} · {{ zone == 'wide' ? 'Außenbahnen' : 'Zentrales Mittelfeld' }}</strong><br>
+     {{ zone == 'wide' ? 'Die zuletzt beobachtete Ausrichtung über außen spricht dafür, die Flügelabsicherung zu prüfen.' : 'Die beobachtete Angriffsart spricht dafür, zentrale Passwege und die Absicherung nach Ballverlust zu prüfen.' }}</p>
+   {% endif %}
+  {% endfor %}
+  {% if not zoneCount %}<p class="rmd-md-muted">Aus den gespeicherten Angaben ergibt sich noch kein belastbarer Zonenhinweis.</p>{% endif %}
+ </div>
+</section>
+

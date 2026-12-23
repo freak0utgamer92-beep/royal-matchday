@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.2.0">
+    <adminpages>
+        <adminpage id="rmd-community-cups" navcategory="community" permissionrole="r_admin" filename="rmd-community-cups" />
+    </adminpages>
+    <pages>
+        <page id="today-in-ftg" template="today-in-ftg" model="TodayInFtgModel" role="user,guest" navitem="false">
+            <param id="section" type="text" required="false" max="20"/>
+        </page>
+        <page id="royal-football-index" template="royal-football-index" model="RoyalFootballIndexModel" role="user,guest" navitem="true" navweight="58" />
+        <page id="royal-football-database" template="today-in-ftg" model="TodayInFtgModel" role="user,guest" navitem="true" navweight="59" />
+    </pages>
+    <settings>
+        <setting id="rfi_minimum_minutes" category="general" type="number" default="450" />
+    </settings>
+    <actions>
+        <action id="rfi-personal" controller="RfiPersonalController" role="user" />
+        <action id="rmd-cup-entry" controller="FootballWorldCupEntryController" role="user">
+            <param id="cup_id" type="number" required="true" min="1" />
+            <param id="entry" type="text" required="true" max="5" />
+        </action>
+    </actions>
+</module>

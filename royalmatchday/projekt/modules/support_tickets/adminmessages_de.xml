@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+	<message id="support_ticket_cat_allgemein">Allgemeines</message>
+	<message id="support_ticket_cat_frage">Frage</message>
+	<message id="support_ticket_cat_fehler">Fehler</message>
+	<message id="support_ticket_cat_verbesserung">Verbesserung</message>
+	<message id="support_ticket_status_offen">Offen</message>
+	<message id="support_ticket_status_in_bearbeitung">In Bearbeitung</message>
+	<message id="support_ticket_status_beantwortet">Beantwortet</message>
+	<message id="support_ticket_status_geschlossen">Geschlossen</message>
+	<message id="support_ticket_status_abgelehnt">Abgelehnt</message>
+	<message id="support_ticket_priority_niedrig">Niedrig</message>
+	<message id="support_ticket_priority_normal">Normal</message>
+	<message id="support_ticket_priority_hoch">Hoch</message>
+	<message id="support_ticket_author_staff">Support</message>
+	<message id="support_ticket_screenshot">Screenshot</message>
+	<message id="support_ticket_download_attachment">Anhang öffnen</message>
+
+	<message id="support-tickets-admin_navlabel">RMD Support Desk</message>
+	<message id="support_ticket_admin_intro">Übersicht und Bearbeitung aller Spieler-Tickets.</message>
+	<message id="support_ticket_admin_list">Zur Liste</message>
+	<message id="support_ticket_admin_filters">Filter</message>
+	<message id="support_ticket_admin_col_id">ID</message>
+	<message id="support_ticket_admin_col_user">Benutzer</message>
+	<message id="support_ticket_admin_col_club">Verein</message>
+	<message id="support_ticket_admin_col_league">Liga</message>
+	<message id="support_ticket_admin_col_category">Kategorie</message>
+	<message id="support_ticket_admin_col_status">Status</message>
+	<message id="support_ticket_admin_col_priority">Priorität</message>
+	<message id="support_ticket_admin_col_title">Titel</message>
+	<message id="support_ticket_admin_col_updated">Aktualisiert</message>
+	<message id="support_ticket_admin_open">Öffnen</message>
+	<message id="support_ticket_admin_empty">Keine Tickets gefunden.</message>
+	<message id="support_ticket_admin_reply_public">Öffentliche Antwort (sichtbar für User)</message>
+	<message id="support_ticket_admin_reply_internal">Interne Notiz (nur Admin)</message>
+	<message id="support_ticket_admin_change_status">Status setzen</message>
+	<message id="support_ticket_admin_attachment">Anhang (Bild)</message>
+	<message id="support_ticket_admin_btn_reply">Antwort speichern</message>
+	<message id="support_ticket_admin_btn_status">Status speichern</message>
+	<message id="support_ticket_admin_thread">Verlauf</message>
+	<message id="support_ticket_admin_internal_badge">intern</message>
+	<message id="support_ticket_admin_ok">Gespeichert.</message>
+	<message id="support_ticket_admin_err">Fehler beim Speichern.</message>
+	<message id="support_ticket_admin_filter_all">alle</message>
+	<message id="support_ticket_admin_date_from">Erstellt ab (YYYY-MM-DD)</message>
+	<message id="support_ticket_admin_date_to">Erstellt bis (YYYY-MM-DD)</message>
+	<message id="support_ticket_admin_apply_filter">Filtern</message>
+	<message id="support_ticket_admin_categories">Kategorien verwalten</message>
+	<message id="support_ticket_admin_category_new_placeholder">Neue Kategorie (z. B. Account, Zahlungen)</message>
+	<message id="support_ticket_admin_category_add_btn">Kategorie hinzufügen</message>
+	<message id="support_ticket_admin_category_delete_btn">Kategorie entfernen</message>
+	<message id="support_ticket_admin_category_saved">Kategorie gespeichert.</message>
+	<message id="support_ticket_admin_category_deleted">Kategorie entfernt.</message>
+	<message id="support_ticket_admin_category_sorted">Reihenfolge aktualisiert.</message>
+	<message id="support_ticket_admin_category_move_up_btn">Nach oben</message>
+	<message id="support_ticket_admin_category_move_down_btn">Nach unten</message>
+	<message id="support_ticket_admin_category_err_short">Bitte eine Kategorie mit mindestens 2 Zeichen angeben.</message>
+	<message id="support_ticket_admin_category_err_invalid">Kategorie konnte nicht erstellt werden (ungültige Zeichen).</message>
+	<message id="support_ticket_admin_category_err_default">Die Standardkategorie „Allgemeines“ kann nicht entfernt werden.</message>
+	<message id="support_ticket_err_reply_empty">Bitte Text eingeben.</message>
+
+	<!-- System settings -->
+	<message id="settings_label_support_ticket_auto_reply_frage">Automatische Antwort bei Kategorie „Frage“</message>
+	<message id="settings_label_support_ticket_notify_admins">Admins bei neuen Tickets benachrichtigen</message>
+	<message id="settings_label_support_attachment_max_mb">Maximale Anhanggröße im Support (MB)</message>
+	<message id="settings_label_support_external_retention_days">Aufbewahrung externer geschlossener Anfragen (Tage, 0 deaktiviert Löschung)</message>
+	<message id="settings_label_support_legal_admin_ids">Admin-IDs für Datenschutz und Rechtliches</message>
+</messages>

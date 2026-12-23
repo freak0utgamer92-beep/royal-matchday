@@ -1,0 +1,36 @@
+{% set kind = m.sender_type|default('system') %}
+{% set key = m.message_key|default('') %}
+{% set messages = {club_offer_submitted:'Transferangebot',club_offer_resubmitted:'Transferangebot',club_countered:'Gegenangebot',player_contract_submitted:'Vertragsangebot',club_accepted:'Vereinszusage',club_accepted_loan:'Leihzusage',player_accepted:'Spielerzusage',player_accepted_user_transfer:'Spielerzusage',cancelled:'Rückzug',club_rejected:'Ablehnung',admin_declined:'Freigabe verweigert',admin_pending:'Abschlussprüfung',not_interested_in_move:'Wechsel abgelehnt'} %}
+{% set label = attribute(messages,key)|default(kind == 'player' ? 'Spielerantwort' : (kind == 'manager' ? 'Manager' : 'System')) %}
+{% set version = m.revision|default(0) %}
+{% set revisions = negotiation_revisions|filter(r => r.revision_number == version) %}
+{% set entry = revisions|first %}
+{% set terms = entry.terms|default({}) %}
+{% set side = m.sender_user_id|default(0) == buyer.user_id|default(-1) or m.sender_club_id|default(0) == buyer.id|default(-1) ? buyer : seller %}
+<article class="tn-message {{kind}}" data-message-id="{{m.id}}">
+  {% if kind == 'player' and player.player_picture|default('') %}
+    <img class="tn-avatar" src="{{ctx}}/uploads/player/{{player.player_picture}}" alt="">
+  {% elseif kind == 'manager' and side.manager_picture|default('') %}
+    <img class="tn-avatar" src="{{side.manager_picture}}" alt="">
+  {% elseif kind in ['manager','club_ai'] and side.bild|default('') %}
+    <img class="tn-avatar" src="{{ctx}}/uploads/club/{{side.bild}}" alt="">
+  {% endif %}
+  <div class="tn-bubble">
+    <div class="tn-meta"><strong>{{kind == 'player' ? pname : (kind == 'manager' ? side.manager_name : (kind == 'club_ai' ? side.name : (kind == 'admin' ? 'Transferkomitee' : 'System')))}}</strong><small>{{env.getFormattedDatetime(m.created_at)}}</small></div>
+    <span class="ce-message-type">{{label}}</span>
+    {% if version and entry and key in ['club_offer_submitted','club_offer_resubmitted','club_countered','player_contract_submitted'] %}
+      <dl class="ce-facts">
+        {% if entry.phase == 'player_contract' %}
+          <dt>Laufzeit</dt><dd>{{terms.matches}} Saisons</dd>
+          <dt>Saisongehalt</dt><dd>{{terms.salary|number_format(0,',','.')}} {{money}}</dd>
+        {% else %}
+          <dt>{{terms.loan ? 'Leihgebühr' : 'Ablöse'}}</dt>
+          <dd>{{(terms.loan ? terms.loan_fee : terms.amount)|number_format(0,',','.')}} {{money}}</dd>
+          {% if not terms.loan %}<dt>Raten</dt><dd>{{terms.installments}}</dd>{% endif %}
+        {% endif %}
+      </dl>
+      <details><summary>Nachricht und Konditionen</summary><p class="tn-text">{{m.rendered_text}}</p></details>
+    {% else %}<p class="tn-text">{{m.rendered_text}}</p>{% endif %}
+    {% if version %}<a href="#tn-version-{{version}}" data-tn-open="documents">Dokument · Version {{version}}</a>{% endif %}
+  </div>
+</article>

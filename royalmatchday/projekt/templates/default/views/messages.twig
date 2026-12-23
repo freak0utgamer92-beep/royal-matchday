@@ -1,0 +1,261 @@
+{% import "macros/paginator.twig" as pager %}
+{% extends "base.twig" %}
+
+{% block page_title %}Nachrichtenzentrale{% endblock %}
+{% block browser_title %}Nachrichtenzentrale · Royal Matchday{% endblock %}
+{% block page_columns %}
+<div class="row ws-sidebar-layout ws-sidebar-layout--full clubmail-page-shell">
+	<div class="span12" id="contentArea"><div class="box">
+		<div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+		<div id="pagecontent">{{ block("page_content") }}</div>
+	</div></div>
+</div>
+{% endblock %}
+
+{% block page_content %}
+{% set hub = inbox_hub_stats %}
+{% set filter = inbox_filter %}
+{% set outbox = messages_tab == 'outbox' %}
+{% set folder = outbox ? 'outbox' : filter %}
+{% set sort = inbox_sort|default('desc') %}
+{% set facets = inbox_facets|default({}) %}
+{% set query = 'filter=' ~ filter ~ '&sort=' ~ sort ~ (inbox_facets_query ? '&' ~ inbox_facets_query : '') ~ (inbox_search ? '&q=' ~ (inbox_search|url_encode) : '') %}
+{% set boxes = {
+	'all':['Posteingang','icon-inbox',hub.unread], 'unread':['Ungelesen','icon-envelope',hub.unread],
+	'important':['Wichtig','icon-exclamation-sign',hub.important], 'action':['Offene Entscheidungen','icon-time',hub.action],
+	'starred':['Markiert','icon-star-empty',hub.starred|default(0)], 'outbox':['Gesendet','icon-share-alt',messages_outbox_count],
+	'archive':['Archiv','icon-folder-open',hub.archive|default(0)], 'trash':['Papierkorb','icon-trash',hub.trash|default(0)]
+} %}
+{% set categories = {'managers':'Manager-Nachrichten','transfers':'Transfers','loans':'Leihgeschäfte',
+	'sponsors':'Sponsoren','players':'Spieler','contracts':'Verträge','staff':'Mitarbeiter','training':'Training','match':'Spielberichte','fans':'Fanbasis','stadium':'Stadion','campus':'Vereinsgelände','medical':'Medizin','scouts':'Scouting',
+	'finance':'Finanzen','board':'Vorstand','fanshop':'Fanshop','youth':'Jugend','competitions':'Wettbewerbe','rmdnews':'Offizielle RMD-News',
+	'cup':'Pokalauslosungen','league':'Liga','federation':'Verband','sportcourt':'Sportgericht',
+	'awards':'Auszeichnungen','events':'Ereignisse','interviews':'Interviews','system':'System'} %}
+<section class="clubmail" id="clubmail" data-mailbox{% if mailbox_operations %} data-mail-draft-url="{{ env.getInternalActionUrl('update-mailbox','','messages') }}" data-mail-draft-state="{{ mailbox_draft|json_encode|e('html_attr') }}"{% endif %} data-mail-read-token="{{ mailbox_token }}" data-user="{{ env.user.id }}" data-mobile-detail="{{ inbox_explicit_selection ? '1' : '0' }}">
+	<header class="clubmail-hero">
+		{% if inbox_club_crest %}<img class="clubmail-hero__crest" src="{{ env.getConfig('context_root') }}/uploads/club/{{ inbox_club_crest|url_encode }}" alt="{{ inbox_club_name|e }}">{% endif %}
+		<div class="clubmail-hero__copy">
+			<span>Royal Matchday · Büro</span>
+			<h1>Nachrichtenzentrale</h1>
+			<p>Nachrichten, Angebote und Entscheidungen für deinen Verein</p>
+		</div>
+		<div class="clubmail-hero__stats">
+			<a href="{{ env.getInternalUrl('messages','filter=unread') }}" data-mail-nav><b>{{ hub.unread }}</b> Ungelesen</a>
+			<a href="{{ env.getInternalUrl('messages','filter=action') }}" data-mail-nav><b>{{ hub.action }}</b> Offen</a>
+			<a href="{{ env.getInternalUrl('messages','filter=important') }}" data-mail-nav><b>{{ hub.important }}</b> Wichtig</a>
+			<a href="{{ env.getInternalUrl('messages','filter=all') }}" data-mail-nav><b>{{ hub.total }}</b> Gesamt</a>
+		</div>
+	</header>
+	{% if inbox_userteams|length > 1 and inbox_club_id > 0 %}
+	<div class="clubmail-clubs">
+		<strong>{{ inbox_club_name }}</strong>
+		{% for team in inbox_userteams %}{% if team.id != inbox_club_id %}
+			<a href="{{ env.getInternalActionUrl('select-team','id=' ~ team.id,'office') }}">{{ team.name }}</a>
+		{% endif %}{% endfor %}
+	</div>
+	{% endif %}
+	<div class="clubmail-mobile-tools"><button type="button" class="clubmail-btn" data-mail-folders aria-expanded="false"><i class="icon-list" aria-hidden="true"></i> Postfach</button></div>
+	<div class="clubmail-grid">
+		<nav class="clubmail-sidebar" aria-label="Postfach">
+			{% if env.getConfig('messages_enabled') %}<button type="button" class="clubmail-btn clubmail-btn--primary clubmail-compose-trigger"><i class="icon-envelope" aria-hidden="true"></i> Neue Nachricht</button><button type="button" class="clubmail-draft clubmail-compose-trigger" data-mail-draft hidden><i class="icon-edit" aria-hidden="true"></i> Entwürfe</button>{% endif %}
+			{% for key,box in boxes %}
+				{% if mailbox_ready or key not in ['starred','trash'] %}
+					<a href="{{ env.getInternalUrl('messages', key == 'outbox' ? 'tab=outbox' : 'filter=' ~ key) }}" data-mail-nav{% if folder == key %} class="active" aria-current="page"{% endif %}>
+						<i class="{{ box[1] }}" aria-hidden="true"></i><span>{{ box[0] }}</span>{% if box[2] %}<b>{{ box[2] }}</b>{% endif %}
+					</a>
+				{% endif %}
+			{% endfor %}
+			<div class="clubmail-category-scroll">
+				<h2>Kategorien</h2>
+				{% set groups = {
+					'squad':['Sport & Mannschaft','group',['players','training','medical','scouts','youth','contracts','staff','transfers','loans']],
+					'club':['Verein & Wirtschaft','building',['finance','sponsors','fanshop','fans','stadium','campus','board','events']],
+					'fixtures':['Spielbetrieb','trophy',['match','competitions','cup','league','federation','sportcourt','awards']],
+					'media':['Medien & Kommunikation','microphone',['managers','interviews']],
+					'rmd':['Royal Matchday','flag',['rmdnews','system']]
+				} %}
+				{% for id,group in groups %}
+				<details class="clubmail-categories" data-mail-category-group="{{ id }}"{% if filter in group[2] %} open data-mail-category-active{% endif %}>
+					<summary><i class="icon-{{ group[1] }}" aria-hidden="true"></i> {{ group[0] }}</summary>
+					{% for key in group[2] %}
+						<a href="{{ env.getInternalUrl('messages','filter=' ~ key) }}" data-mail-nav{% if folder == key %} class="active" aria-current="page"{% endif %}><span>{{ categories[key] }}</span>{% if hub[key]|default(0) %}<b>{{ hub[key] }}</b>{% endif %}</a>
+					{% endfor %}
+				</details>
+				{% endfor %}
+			{% if mailbox_blocks %}
+			<details class="clubmail-categories">
+				<summary>Blockierte Manager</summary>
+				{% for blocked in mailbox_blocks %}
+					<form method="post" action="{{ env.getInternalActionUrl('update-mailbox','','messages') }}" data-mail-moderation>
+						<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}"><input type="hidden" name="ids" value="{{ blocked.blocked_id }}">
+						<button class="clubmail-btn" type="submit" name="operation" value="unblock">{{ blocked.nick|e }} entsperren</button>
+					</form>
+				{% endfor %}
+			</details>
+			{% endif %}
+			{% if mail_preferences %}
+			<details class="clubmail-categories">
+				<summary>Einstellungen</summary>
+				<form class="clubmail-preferences" method="post" action="{{ env.getInternalActionUrl('update-mailbox',outbox ? 'tab=outbox' : query,'messages') }}" data-mail-preferences>
+					<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}">
+					{% for key,label in {'finance':'Finanzübersichten','fanshop':'Fanshop-Berichte','fmtv':'fmTV-Ankündigungen','match':'Spielberichte','training':'Trainingsberichte','fans':'Fanentwicklung','deadlines':'Erinnerungen an Angebotsfristen'} %}
+						<label><input type="checkbox" name="optional_mail[]" value="{{ key }}"{% if mail_preferences[key] %} checked{% endif %}> {{ label }}</label>
+					{% endfor %}
+					{% if mailbox_routine %}
+					<label>Routineberichte <select name="cadence">
+					{% for key,label in {'daily':'Pro Tag bündeln','weekly':'Pro Woche bündeln','individual':'Einzeln zustellen','none':'Keine Routineberichte'} %}
+						<option value="{{ key }}"{% if key == mailbox_routine %} selected{% endif %}>{{ label }}</option>
+					{% endfor %}
+					</select></label>
+					{% endif %}
+					<button class="clubmail-btn" type="submit" name="operation" value="preferences">Speichern</button>
+				</form>
+			</details>
+			{% endif %}
+			</div>
+		</nav>
+		<section class="clubmail-list" aria-label="Nachrichtenliste">
+			<header class="clubmail-list-tools">
+				{% if not outbox %}
+				<form action="{{ env.getInternalUrl('messages') }}" method="get" data-mail-search>
+					<input type="hidden" name="page" value="messages">
+					<input type="hidden" name="filter" value="{{ filter }}">
+					<input type="hidden" name="sort" value="{{ sort }}">
+					<label class="clubmail-search"><i class="icon-search" aria-hidden="true"></i><input name="q" type="search" placeholder="Nachrichten durchsuchen …" aria-label="Nachrichten durchsuchen" maxlength="100" value="{{ inbox_search|default('')|e('html_attr') }}"></label>
+					<button class="clubmail-btn" type="submit">Suchen</button>
+					<details class="clubmail-filters"{% if facets %} open{% endif %}><summary>Filter</summary>
+					<label>Von <input type="date" name="after" value="{{ facets.after|default('') }}"></label>
+					<label>Bis <input type="date" name="before" value="{{ facets.before|default('') }}"></label>
+					<label>Status <select name="state"><option value="">Alle</option>{% for key,label in {unread:'Ungelesen',read:'Gelesen',important:'Wichtig',action:'Offen'} %}<option value="{{ key }}"{% if facets.state|default('') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+					{% if inbox_seasons %}<label>Saison der Zustellung <select name="season"><option value="">Alle</option>{% for season in inbox_seasons %}<option value="{{ season.id }}"{% if season.id == facets.season|default(0) %} selected{% endif %}>{{ season.name|e }}</option>{% endfor %}</select></label>{% endif %}</details>
+				</form>
+				{% endif %}
+				<div class="clubmail-list-heading">
+					<button type="button" class="clubmail-btn clubmail-collapse-folders" aria-label="Ordnernavigation einklappen" aria-expanded="true" data-mail-collapse><i class="icon-list" aria-hidden="true"></i></button>
+					<h2>{{ boxes[folder][0]|default(categories[folder]|default('Nachrichten')) }}</h2>
+					{% if not outbox %}
+					<select aria-label="Sortieren" data-mail-sort>
+						<option value="desc"{% if sort == 'desc' %} selected{% endif %}>Neueste zuerst</option>
+						<option value="asc"{% if sort == 'asc' %} selected{% endif %}>Älteste zuerst</option>
+						<option value="important"{% if sort == 'important' %} selected{% endif %}>Wichtigkeit</option>
+						{% if mailbox_operations %}<option value="deadline"{% if sort == 'deadline' %} selected{% endif %}>Nächste Frist</option>{% endif %}
+					</select>
+					{% endif %}
+					<button type="button" class="clubmail-btn" title="Aktualisieren" aria-label="Aktualisieren" data-mail-refresh><i class="icon-refresh" aria-hidden="true"></i></button>
+				</div>
+				{% if mailbox_ready %}
+				<form method="post" class="clubmail-bulk" action="{{ env.getInternalActionUrl('update-mailbox',outbox ? 'tab=outbox' : query,'messages') }}" data-mail-bulk>
+					<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}">
+					<input type="hidden" name="ids">
+					<input type="hidden" name="operation">
+					<label title="Alle sichtbaren Nachrichten auswählen"><input type="checkbox" data-mail-select-all aria-label="Alle sichtbaren Nachrichten auswählen"></label>
+					<button type="submit" class="clubmail-btn" value="read-all"{% if not hub.unread %} disabled{% endif %}>Alle gelesen</button>
+					{% if not outbox %}<button type="submit" class="clubmail-btn" value="read" data-mail-needs-selection disabled>Auswahl gelesen</button>{% endif %}
+					{% if folder in ['archive','trash'] %}
+						<button type="submit" class="clubmail-btn" value="restore" data-mail-needs-selection disabled>Wiederherstellen</button>
+					{% else %}
+						<button type="submit" class="clubmail-btn" value="archive" data-mail-needs-selection disabled>Archivieren</button>
+					{% endif %}
+					{% if folder != 'trash' %}<button type="submit" class="clubmail-btn" value="trash" data-mail-needs-selection disabled title="In den Papierkorb"><i class="icon-trash" aria-hidden="true"></i> Papierkorb</button>{% endif %}
+				</form>
+				{% endif %}
+			</header>
+			<div class="clubmail-list__items" data-mail-scroll>
+			{% for message in messages %}
+				{% set mid = message.message_id %}
+				{% set bucket = message.inbox_bucket %}
+				{% set listQuery = outbox ? 'tab=outbox&omid=' ~ mid : query ~ '&mid=' ~ mid %}
+				{% if paginator.pageNo > 1 %}{% set listQuery = listQuery ~ '&pageno=' ~ paginator.pageNo %}{% endif %}
+				<div class="clubmail-card-row">
+					{% if mailbox_ready %}<input class="clubmail-message-check" type="checkbox" value="{{ mid }}" aria-label="Nachricht auswählen: {{ message.subject|e('html_attr') }}">{% endif %}
+					<a class="clubmail-card{% if not message.seen and message.brief_typ == 'eingang' %} unread{% endif %}{% if mid == messages_hub_selected_id %} selected{% endif %}" href="{{ env.getInternalUrl('messages',listQuery) }}" data-mail-nav data-mail-id="{{ mid }}">
+						{% include 'blocks/mail-message-avatar.twig' with {letter:message,className:'clubmail-card__icon'} %}
+						<span class="clubmail-card__body">
+							<b>{{ (message.brief_typ == 'ausgang' ? 'An: ' ~ message.recipient_name : message.sender_name|default('System'))|e }}</b>
+							<strong>{{ message.subject|e }}</strong>
+							<span>{{ message.inbox_preview|e }}</span>
+						</span>
+						<span class="clubmail-card__aside">
+							<time>{{ message.date|date(message.date|date('Y-m-d') == 'now'|date('Y-m-d') ? 'H:i' : 'd.m.Y') }}</time>
+							<span class="clubmail-tag">{{ categories[bucket]|default(i18n.getMessage(message.inbox_label_key)) }}</span>
+							{% if message.mail_pinned|default(0) %}<i class="icon-pushpin" aria-label="Angeheftet"></i>{% endif %}
+							{% if message.mail_starred|default(0) %}<i class="icon-star" aria-label="Markiert"></i>{% endif %}
+							{% if message.inbox_action_required %}<b class="clubmail-urgent" title="Entscheidung erforderlich">!</b>{% endif %}
+						</span>
+					</a>
+				</div>
+			{% else %}
+				<div class="clubmail-detail__empty"><i class="icon-inbox" aria-hidden="true"></i><strong>Keine Nachrichten gefunden</strong></div>
+			{% endfor %}
+			{{ pager.paginator(paginator) }}
+			</div>
+		</section>
+		<article class="clubmail-detail" id="messagehub-detail" aria-label="Nachrichteninhalt"{% if messages_hub_detail.message.brief_typ|default('') == 'eingang' and not messages_hub_detail.message.seen %} data-mail-unread{% endif %}>
+			{% set current = messages_hub_detail.message|default(null) %}
+			{% if current %}
+				<div class="clubmail-detail-tools">
+					<button type="button" class="clubmail-btn clubmail-back-list" data-mail-back>‹ Nachrichtenliste</button>
+					{% if mailbox_ready %}
+					<form method="post" action="{{ env.getInternalActionUrl('update-mailbox',outbox ? 'tab=outbox' : query,'messages') }}" data-mail-single>
+						<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}">
+						<input type="hidden" name="ids" value="{{ current.message_id }}">
+						{% if current.brief_typ == 'eingang' %}<button type="submit" name="operation" value="unread" class="clubmail-btn"><i class="icon-envelope" aria-hidden="true"></i> Ungelesen</button>{% endif %}
+						<button type="submit" name="operation" value="{{ current.mail_starred ? 'unstar' : 'star' }}" class="clubmail-btn"><i class="icon-star-empty" aria-hidden="true"></i> {{ current.mail_starred ? 'Markierung lösen' : 'Markieren' }}</button>
+						<button type="submit" name="operation" value="{{ current.mail_pinned ? 'unpin' : 'pin' }}" class="clubmail-btn"><i class="icon-pushpin" aria-hidden="true"></i> {{ current.mail_pinned ? 'Pin lösen' : 'Anheften' }}</button>
+						{% if current.mail_folder == 'active' %}
+							<button type="submit" name="operation" value="archive" class="clubmail-btn"><i class="icon-folder-open" aria-hidden="true"></i> Archivieren</button>
+						{% else %}
+							<button type="submit" name="operation" value="restore" class="clubmail-btn">Wiederherstellen</button>
+						{% endif %}
+						{% if current.mail_folder != 'trash' %}<button type="submit" name="operation" value="trash" class="clubmail-btn clubmail-btn--text-danger"><i class="icon-trash" aria-hidden="true"></i> Papierkorb</button>{% endif %}
+					</form>
+					{% endif %}
+					<nav class="clubmail-detail-nav" aria-label="Vorherige und nächste Nachricht">
+						<button class="clubmail-btn" type="button" data-mail-step="-1" aria-label="Vorherige Nachricht">‹</button>
+						<button class="clubmail-btn" type="button" data-mail-step="1" aria-label="Nächste Nachricht">›</button>
+					</nav>
+				</div>
+				{% include "blocks/message-details.twig" with messages_hub_detail|merge({'in_mailbox':true}) %}
+			{% else %}
+				<div class="clubmail-detail__empty"><i class="icon-envelope" aria-hidden="true"></i><strong>Nachricht auswählen</strong></div>
+			{% endif %}
+		</article>
+	</div>
+	<div class="clubmail-feedback" role="status" data-mail-feedback hidden></div>
+</section>
+{% if env.getConfig('messages_enabled') %}
+<section id="composeMessage" class="clubmail clubmail-compose" aria-labelledby="composeModalLabel" hidden>
+	<form class="form-horizontal" method="post" action="{{ env.getInternalActionUrl('send-message','','messages') }}" data-mail-compose>
+		<header class="clubmail-compose__header">
+			<h2 id="composeModalLabel">Neue Nachricht</h2>
+			<button class="clubmail-btn" type="button" data-clubmail-compose-close>Schließen</button>
+		</header>
+		<div id="modalmessages" role="status"></div><p data-draft-status role="status" hidden></p>
+		<div class="clubmail-format" aria-label="Textformatierung">
+			<button class="clubmail-btn" type="button" data-mail-format="**">Fett</button>
+			<button class="clubmail-btn" type="button" data-mail-format="__">Kursiv</button>
+			<button class="clubmail-btn" type="button" data-mail-format="++">Unterstrichen</button>
+			<button class="clubmail-btn" type="button" data-mail-format="- ">Aufzählung</button>
+			<button class="clubmail-btn" type="button" data-mail-format="🙂">🙂</button>
+		</div>
+		<div id="sendmsgbody">{{ viewHandler.renderBlock("compose-message-body")|raw }}</div>
+		<button class="clubmail-btn" type="button" data-mail-preview>Textvorschau</button>
+		<div class="clubmail-compose-preview" data-mail-preview-area hidden></div>
+		<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}">
+		<input type="hidden" name="reply_to">
+		{% if mailbox_operations %}
+		<div class="clubmail-compose-link">
+			<label>Spielinterne Verknüpfung <select data-mail-reference-kind>
+				<option value="">Keine</option><option value="player">Spieler</option><option value="team">Verein</option>
+				<option value="user">Manager</option><option value="league">Liga</option><option value="transfer">Transferangebot</option>
+			</select></label>
+			<label>Profil- oder Angebots-ID <input type="number" min="1" max="2147483647" data-mail-reference-id></label>
+			<input type="hidden" name="reference">
+		</div>
+		{% endif %}
+		<button type="submit" class="clubmail-btn clubmail-btn--primary"><i class="icon-envelope" aria-hidden="true"></i> {{ i18n.getMessage('messages_send_button') }}</button>
+	</form>
+</section>
+{% endif %}
+<script defer src="{{ env.getConfig('context_root') }}/js/messages-hub.js?v=212"></script>
+{% endblock %}

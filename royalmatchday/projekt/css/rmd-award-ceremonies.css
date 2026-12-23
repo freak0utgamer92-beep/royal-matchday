@@ -1,0 +1,18 @@
+.rmd-ceremonies{--award-ink:#111d34;--award-gold:#f4d791;display:grid;grid-template-columns:minmax(0,1fr);gap:1rem;margin:1.25rem 0;color:#f6f7fa}
+.rmd-ceremonies-hero{padding:clamp(1rem,5vw,4rem);border-radius:1rem;border:1px solid #73603a;min-height:clamp(15rem,26vw,23rem);display:grid;align-content:center;justify-items:start;background:linear-gradient(90deg,#0c101cf0 5%,#101723b8 45%,#1b140c28 100%),url(../media/fmtv/awards/hall-gallery.webp) center 55%/cover}
+.rmd-ceremonies-kicker{margin:0;color:var(--award-gold);font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.rmd-ceremonies-hero h2{color:#fff6e2;font:600 clamp(1.75rem,4.5vw,3.6rem)/1 Georgia,serif;margin:.5rem 0;text-shadow:0 2px 9px #08070a}
+.rmd-ceremonies-nav{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1rem}
+.rmd-ceremonies-nav a,.rmd-ceremonies-panel a:not(.btn){color:var(--award-gold)}
+.rmd-ceremonies-nav a{border:1px solid #bca568;background:#111b2c;padding:.45rem .75rem;border-radius:.5rem}
+.rmd-ceremonies-panel{padding:.9rem 1.2rem;background:#111d34;border:1px solid #435574;border-radius:.8rem}
+.rmd-ceremonies-panel :is(h2,h3,h4,summary){color:#fff}
+.rmd-ceremonies-panel select{display:block;width:min(100%,27rem);min-width:0}.rmd-ceremonies-panel summary{cursor:pointer;padding:.4rem 0}
+.rmd-ceremonies-awardlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem;padding:0;list-style:none}
+.rmd-ceremonies-awardlist li{border:1px solid #455470;border-radius:.4rem;padding:.45rem;overflow-wrap:anywhere}
+.rmd-ceremonies-awardlist small{display:block;color:#bbc8da}.rmd-award-trophy{width:5rem;max-height:6rem;object-fit:contain}
+.rmd-award-pitch{display:grid;gap:.65rem;background:repeating-linear-gradient(#155544 0 75px,#196551 75px 150px);border:2px solid #b0d7c7;padding:.7rem;border-radius:.8rem}
+.rmd-award-pitch-row{display:flex;justify-content:center;gap:.4rem;text-align:center}.rmd-award-pitch-row>div{flex:1;min-width:0;max-width:12rem;background:#0b2838e8;border-radius:.4rem;padding:.35rem;color:white;overflow-wrap:anywhere}
+.rmd-award-pitch-row img{width:1.6rem;height:1.6rem;object-fit:contain}.rmd-award-pitch-row small,.rmd-award-pitch-row strong{display:block}
+.rmd-jury-ranking li{border-bottom:1px solid #3e506c;margin:.35rem 0}.rmd-ceremonies details li small{display:block;color:#c4cce1}
+

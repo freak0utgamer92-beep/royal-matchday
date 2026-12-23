@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="stadiumenvironment_navlabel">Club Infrastructure</message>
+    
+    <message id="stadiumenvironment_existingbuildings">Existing buildings</message>
+    <message id="stadiumenvironment_existingbuildings_none">You do not have any buildings.</message>
+    <message id="stadiumenvironment_existingbuildings_underconstruction">Is under construction until %s</message>
+    
+    <message id="stadiumenvironment_availablebuildings">Available buildings</message>
+    <message id="stadiumenvironment_availablebuildings_none">There are no further buildings available for you.</message>
+    <message id="stadiumenvironment_currentprojects">Current construction projects</message>
+    <message id="stadiumenvironment_currentprojects_none">There is no active construction project on the club campus.</message>
+
+	<message id="stadiumenvironment_build">Build</message>
+	
+	<message id="stadiumenvironment_build_err_too_expensive">You cannot afford the construction costs.</message>
+	<message id="stadiumenvironment_build_err_already_exists">You are already owning this building.</message>
+	<message id="stadiumenvironment_build_err_requires_building">This building is currently not vailable for you.</message>
+	<message id="stadiumenvironment_build_err_requires_completed_building">The prerequisite “%s” must be fully completed.</message>
+	<message id="stadiumenvironment_build_err_premium_balance">Your premium balance is not enough for this building. Please recharge your premium account first.</message>
+	
+	<message id="stadiumenvironment_build_success">The building has been successfully ordered.</message>
+	<message id="stadiumenvironment_build_locked">Prerequisite missing</message>
+	<message id="stadiumenvironment_requirement">Prerequisite</message>
+	<message id="stadiumenvironment_requirement_ready">completed</message>
+	<message id="stadiumenvironment_requirement_locked">not completed yet</message>
+	<message id="stadiumenvironment_active_projects">Active projects</message>
+	<message id="stadiumenvironment_occupied_slots">Occupied areas</message>
+	<message id="stadiumenvironment_cancel">Cancel construction</message>
+	<message id="stadiumenvironment_cancel_confirm">Really cancel this project? Premium costs are not refunded.</message>
+	<message id="stadiumenvironment_cancel_refund">Refund: %d%% = %s %s</message>
+	<message id="stadiumenvironment_cancel_err_not_active">This construction project is no longer active and cannot be cancelled.</message>
+	<message id="stadiumenvironment_cancel_success">Construction cancelled. %d%% of the building cost (%s %s) was refunded; premium costs remain spent.</message>
+	<message id="stadiumenvironment_hub_navlabel">Club infrastructure</message>
+	<message id="stadiumenvironment_hub_campus">Campus</message>
+	<message id="stadiumenvironment_hub_stadium">Stadium</message>
+	<message id="stadiumenvironment_hub_tickets">Ticket prices</message>
+	<message id="stadiumenvironment_hub_sponsors">Sponsors</message>
+	<message id="stadiumenvironment_hub_fanshop">Fan shop</message>
+	
+	<message id="building_construction_fee_subject">Club campus construction</message>
+	<message id="campus_construction_refund_subject">Campus construction cancellation refund</message>
+	<message id="actionsubject_order-building">Construction of a premium building</message>
+	<message id="activitylog_order-building">%s has improved his club campus.</message>
+	<message id="activitylog_cancel-campus-construction">%s has cancelled a campus construction project.</message>
+	
+	<message id="stadiumenvironment_matchincome_subject">Club campus revenue</message>
+	<message id="stadiumenvironment_costs_per_match_subject">Club campus costs</message>
+	<message id="stadiumenvironment_build_notification_completed">Your club campus expansion is complete: <strong>{building}</strong>.</message>
+</messages>

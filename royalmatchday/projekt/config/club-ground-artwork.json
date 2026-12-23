@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "compositions": [
+    {
+      "asset": "img/club-grounds/bayern-panorama.webp",
+      "status": "illustration",
+      "notice": "Stilisierte Vereinswelt · Architekturillustration nach Vorlage · getrennte reale Standorte gestalterisch verbunden",
+      "areas": {
+        "stadium": {
+          "name": "Allianz Arena",
+          "slot": "STADIUM",
+          "target": "stadium",
+          "source": "https://www.openstreetmap.org/relation/18413487",
+          "icon": "icon-building",
+          "x": 31,
+          "y": 7,
+          "view": {
+            "x": 31,
+            "y": 31,
+            "zoom": 1.65
+          }
+        },
+        "club": {
+          "name": "Säbener Straße",
+          "slot": "TRAINING_CENTER",
+          "target": "club",
+          "source": "https://www.openstreetmap.org/way/24001008",
+          "icon": "icon-flag",
+          "x": 25,
+          "y": 52,
+          "view": {
+            "x": 27,
+            "y": 66,
+            "zoom": 1.85
+          }
+        },
+        "youth": {
+          "name": "FC Bayern Campus",
+          "slot": "YOUTH_CENTER",
+          "target": "club",
+          "source": "https://www.openstreetmap.org/way/318702399",
+          "icon": "icon-group",
+          "x": 79,
+          "y": 43,
+          "view": {
+            "x": 77,
+            "y": 59,
+            "zoom": 1.8
+          }
+        }
+      },
+      "sprites": [
+        {
+          "role": "stadium",
+          "asset": "img/club-grounds/bayern-arena-sprite.webp",
+          "x": 15.9,
+          "y": -1,
+          "width": 29.5
+        },
+        {
+          "role": "club",
+          "asset": "img/club-grounds/bayern-training-sprite.webp",
+          "x": 4.4,
+          "y": 54,
+          "width": 35.6
+        },
+        {
+          "role": "youth",
+          "asset": "img/club-grounds/bayern-campus-sprite.webp",
+          "x": 68.5,
+          "y": 46,
+          "width": 27.3
+        }
+      ],
+      "routes": [
+        {
+          "id": "illustrated_access_road",
+          "type": "vehicle",
+          "duration": 55,
+          "points": [
+            [
+              0,
+              91
+            ],
+            [
+              8,
+              90
+            ],
+            [
+              18,
+              90
+            ],
+            [
+              30,
+              89
+            ],
+            [
+              42,
+              88
+            ],
+            [
+              49,
+              86.5
+            ],
+            [
+              53,
+              84.5
+            ],
+            [
+              54.4,
+              81.4
+            ],
+            [
+              54.8,
+              77
+            ],
+            [
+              54.2,
+              71
+            ],
+            [
+              53.2,
+              64
+            ],
+            [
+              51.8,
+              58
+            ],
+            [
+              50.5,
+              53
+            ],
+            [
+              50.4,
+              49
+            ],
+            [
+              51.8,
+              45
+            ],
+            [
+              54.7,
+              40
+            ],
+            [
+              57.8,
+              34
+            ],
+            [
+              60.3,
+              27
+            ],
+            [
+              61.2,
+              21
+            ],
+            [
+              62.4,
+              15
+            ],
+            [
+              64,
+              8
+            ],
+            [
+              66,
+              0
+            ]
+          ],
+          "evidence": "illustration_reviewed_route"
+        },
+        {
+          "id": "illustrated_training",
+          "type": "training",
+          "duration": 18,
+          "points": [
+            [
+              43,
+              65
+            ],
+            [
+              46,
+              64
+            ],
+            [
+              48,
+              68
+            ],
+            [
+              44,
+              69
+            ],
+            [
+              43,
+              65
+            ]
+          ],
+          "evidence": "illustration_reviewed_route"
+        }
+      ]
+    }
+  ]
+}

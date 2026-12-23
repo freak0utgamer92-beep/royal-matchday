@@ -1,0 +1,52 @@
+{# Erwartet: offer (Zeile aus _queryOffers), loan_enabled ggf. per PHP normalisiert #}
+{% set loan_on = (offer.loan_enabled is same as('1')) or (offer.loan_enabled == 1) %}
+<p>
+	<strong>
+		{% if loan_on %}{{ i18n.getMessage("transfer_offer_type_loan") }}{% else %}{{ i18n.getMessage("transfer_offer_type_permanent") }}{% endif %}
+	</strong>
+</p>
+<p>
+	<span>{{ offer.offer_amount|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span>
+</p>
+{% if loan_on %}
+	<ul class="unstyled">
+		<li><small>{{ i18n.getMessage('transfer_advanced_loan_seasons') }}: {{ offer.loan_seasons|default(0) }}</small></li>
+		<li><small>{{ i18n.getMessage('transfer_advanced_loan_fee') }}: {{ offer.loan_fee|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</small></li>
+		<li><small>{{ i18n.getMessage('transfer_advanced_loan_salary_share_pct') }}: {{ offer.loan_salary_share_pct|default(0) }}%</small></li>
+		<li><small>{{ i18n.getMessage('transfer_advanced_loan_min_play_pct') }}: {{ offer.loan_min_play_pct|default(0) }}%</small></li>
+		<li>
+			<small>
+				{{ i18n.getMessage('transfer_advanced_loan_buy_option_price') }}:
+				{% if offer.loan_buy_option_price|default(0) > 0 %}
+					{{ offer.loan_buy_option_price|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+					— {{ i18n.getMessage('transfer_advanced_loan_buy_option_installments') }}: {{ offer.loan_buy_option_installment_seasons|default(1) }}
+				{% else %}
+					{{ i18n.getMessage('transfer_offer_buy_option_none') }}
+				{% endif %}
+			</small>
+		</li>
+		<li>
+			<small>
+				{{ i18n.getMessage('transfer_offer_buy_obligation_heading') }}:
+				{% if offer.loan_buy_obligation is same as('1') or offer.loan_buy_obligation == 1 %}
+					{{ offer.loan_buy_obligation_price|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+					— {{ i18n.getMessage('transfer_advanced_loan_buy_obligation_installments') }}: {{ offer.loan_buy_obligation_installment_seasons|default(1) }}
+				{% else %}
+					{{ i18n.getMessage('transfer_offer_buy_obligation_no') }}
+				{% endif %}
+			</small>
+		</li>
+	</ul>
+{% elseif offer.installment_seasons|default(1) > 1 %}
+	<p><small>{{ i18n.getMessage('transfer_advanced_installment_seasons') }}: {{ offer.installment_seasons }}</small></p>
+{% endif %}
+{% if offer.resale_bonus_pct|default(0) > 0 or offer.performance_bonus_amount|default(0) > 0 %}
+	<ul class="unstyled">
+		{% if offer.resale_bonus_pct|default(0) > 0 %}
+			<li><small>{{ i18n.getMessage('transfer_advanced_resale_bonus_pct') }}: {{ offer.resale_bonus_pct }}%</small></li>
+		{% endif %}
+		{% if offer.performance_bonus_amount|default(0) > 0 %}
+			<li><small>{{ i18n.getMessage('transfer_advanced_performance_metric') }}: {{ offer.performance_metric }} / {{ i18n.getMessage('transfer_advanced_performance_target') }}: {{ offer.performance_target }} / {{ i18n.getMessage('transfer_advanced_performance_bonus_amount') }}: {{ offer.performance_bonus_amount|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</small></li>
+		{% endif %}
+	</ul>
+{% endif %}

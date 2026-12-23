@@ -1,0 +1,61 @@
+{% import 'blocks/club-center-elements.twig' as ui %}
+<div class="rcc-dashboard">
+    <section class="rcc-card rcc-dash-facts">
+        <h2>Vereinsdaten</h2>
+        <div class="rcc-pad">
+            <dl class="rcc-facts">
+                {{ ui.fact('Land', ui.label(club.country|default('—'), club.country_flag, root)) }}
+                {{ ui.fact('Liga', ui.label(club.league|default('—'), club.league_logo, root)) }}
+                {{ ui.fact('Stadion', club.stadium.name|default('—')) }}
+                {{ ui.fact('Kapazität', ui.number(club.stadium.capacity|default(null))) }}
+                {{ ui.fact('Kaderwert', ui.money(club.totals.value)) }}
+                {% if club.budget is not null %}{{ ui.fact('Budget', ui.money(club.budget)) }}{% endif %}
+                {{ ui.fact('Fans', ui.number(club.fans.fans_total|default(null))) }}
+                {% if club.manager_id %}<div><dt>Manager</dt><dd><a href="{{ env.getInternalUrl('user','id=' ~ club.manager_id) }}">{{ club.manager_name }}</a></dd></div>{% endif %}
+            </dl>
+            <a class="rcc-button rcc-button--primary" href="{{ base }}&amp;clubtab=campus">Vereinsgelände ansehen →</a>
+        </div>
+    </section>
+    <section class="rcc-card"><h2>Aktuelle Form</h2><div class="rcc-pad">{{ ui.form(c.matches.form) }}
+        <dl class="rcc-facts">
+            {{ ui.fact('Tabellenplatz', c.standing.rank|default('—')) }}
+            {{ ui.fact('Spiele', c.standing.played|default(0)) }}
+            {{ ui.fact('Punkte', c.standing.score|default(0)) }}
+        </dl>
+    </div></section>
+    {{ ui.match(c.matches.next, 'Nächstes Spiel', root) }}
+    {{ ui.match(c.matches.last, 'Letztes Spiel', root) }}
+    <section class="rcc-card rcc-dash-table"><h2>Ligatabelle</h2>
+        {% if c.table %}<div class="rcc-table-wrap"><table class="rcc-table">
+            <thead><tr><th scope="col">#</th><th scope="col">Verein</th><th scope="col">Sp.</th><th scope="col">S</th><th scope="col">U</th><th scope="col">N</th><th scope="col">Tore</th><th scope="col">Pkt.</th></tr></thead>
+            <tbody>{% for t in c.table %}<tr class="{{ t.id == club.id ? 'rcc-selected' : '' }}"><td>{{ t.rank }}</td><th scope="row"><a class="rcc-person" href="{{ env.getInternalUrl('team', 'id=' ~ t.id) }}">{{ ui.logo(t.logo,t.name,root) }}{{ t.name }}</a></th><td>{{ t.played }}</td><td>{{ t.wins }}</td><td>{{ t.draws }}</td><td>{{ t.losses }}</td><td>{{ t.goals }} : {{ t.against }}</td><td><strong>{{ t.score }}</strong></td></tr>{% endfor %}</tbody>
+        </table></div>{% else %}<p class="rcc-empty">Für diese Liga liegt noch keine sportliche Tabelle vor.</p>{% endif %}
+    </section>
+    <section class="rcc-card rcc-dash-table"><h2>Saisonübersicht</h2>
+        <div class="rcc-pad">
+            <dl class="rcc-facts">
+                {{ ui.fact('Wettbewerb', ui.label(club.league|default('—'), club.league_logo, root)) }}
+                {{ ui.fact('S / U / N', c.standing ? c.standing.wins ~ ' / ' ~ c.standing.draws ~ ' / ' ~ c.standing.losses : '—') }}
+                {{ ui.fact('Tore', c.standing ? c.standing.goals ~ ' : ' ~ c.standing.against : '—') }}
+            </dl>
+            <a class="rcc-button" href="{{ base }}&amp;clubtab=statistic">Vereinsstatistik →</a>
+        </div>
+    </section>
+</div>
+<div class="rcc-grid rcc-grid--3">
+    <section class="rcc-card"><h2>Kaderübersicht</h2><div class="rcc-pad"><dl class="rcc-facts">
+        {{ ui.fact('Spieler', ui.number(club.totals.n)) }}
+        {{ ui.fact('Ø Stärke', ui.number(club.totals.strength, 1)) }}
+        {{ ui.fact('Ø Alter', ui.number(club.totals.age, 1)) }}
+    </dl><a class="rcc-button" href="{{ base }}&amp;clubtab=players">Zum Kader →</a></div></section>
+    <section class="rcc-card"><h2>Fans und Vereinsidentität</h2><div class="rcc-pad">
+        <dl class="rcc-facts">{{ ui.fact('Fans', ui.number(club.fans.fans_total|default(null))) }}{{ ui.fact('ClubDNA', c.identity.primary_name|default('—')) }}</dl>
+        <a class="rcc-button" href="{{ base }}&amp;clubtab=identity">Vereinsidentität →</a>
+    </div></section>
+    <section class="rcc-card"><h2>Titel &amp; Erfolge</h2>{{ ui.titles(c.titles, root) }}<div class="rcc-pad"><a class="rcc-button" href="{{ base }}&amp;clubtab=victories">Alle Erfolge →</a></div></section>
+    <section class="rcc-card rcc-snapshot"><h2>Kaderentwicklung</h2>
+        {{ ui.snapshots(c.snapshots) }}
+        <div class="rcc-pad"><a class="rcc-button" href="{{ base }}&amp;clubtab=development">Historische Kaderstände →</a></div>
+    </section>
+    <section class="rcc-card"><h2>Vereinsmeilensteine</h2>{{ ui.history(c.history.items, root, club) }}<div class="rcc-pad"><a class="rcc-button" href="{{ base }}&amp;clubtab=chronicle">Zur Chronik →</a></div></section>
+</div>

@@ -1,0 +1,397 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("scouting-watchlist_title") }}
+{% endblock %}
+
+{% block page_content %}
+<div class="scouting-page{{ scouting_current_tab == 'stats' ? ' scouting-statistics-page' : '' }}">
+	<div class="scouting-titlebar">
+		<h2>SCOUTING</h2>
+		<span class="scouting-title-caret"><i class="icon-chevron-down"></i></span>
+	</div>
+
+	{% include "views/scouting-navigation.twig" %}
+
+	{% if scouting_current_tab == 'stats' %}
+	{% set stats = scouting_statistics %}
+	<nav class="scout-stat-tabs" aria-label="Scouting Statistikbereiche">
+		<a href="{{ env.getInternalUrl("scouting-watchlist", "tab=stats&statstab=overview") }}" class="{{ scouting_stats_tab == 'overview' ? 'active' : '' }}">Übersicht</a>
+		<a href="{{ env.getInternalUrl("scouting-watchlist", "tab=stats&statstab=scouts") }}" class="{{ scouting_stats_tab == 'scouts' ? 'active' : '' }}">Scouts</a>
+		<a href="{{ env.getInternalUrl("scouting-watchlist", "tab=stats&statstab=regions") }}" class="{{ scouting_stats_tab == 'regions' ? 'active' : '' }}">Regionen</a>
+		<a href="{{ env.getInternalUrl("scouting-watchlist", "tab=stats&statstab=talents") }}" class="{{ scouting_stats_tab == 'talents' ? 'active' : '' }}">Talente</a>
+		<a href="{{ env.getInternalUrl("scouting-watchlist", "tab=stats&statstab=transfers") }}" class="{{ scouting_stats_tab == 'transfers' ? 'active' : '' }}">Transfererfolge</a>
+		<a href="{{ env.getInternalUrl("scouting-watchlist", "tab=stats&statstab=history") }}" class="{{ scouting_stats_tab == 'history' ? 'active' : '' }}">Historie</a>
+	</nav>
+
+	{% if scouting_stats_tab == 'overview' %}
+	<section class="scout-stat-section">
+		<header><h3>Übersicht</h3><span>Leistung der Scouting-Abteilung in dieser Saison</span></header>
+		<div class="scout-stat-kpis">
+			{% for kpi in stats.kpis %}
+			<article class="scout-stat-kpi scout-stat-kpi--{{ kpi.tone }}">
+				<i class="{{ kpi.icon }}"></i>
+				<div>
+					<span>{{ kpi.label }}</span>
+					<strong>{% if kpi.format == 'money' %}{{ kpi.value|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}{% elseif kpi.format == 'percent' %}{{ kpi.value }}%{% else %}{{ kpi.value }}{% endif %}</strong>
+					<small>{{ kpi.trend }} <i class="icon-arrow-up"></i></small>
+				</div>
+			</article>
+			{% endfor %}
+		</div>
+	</section>
+
+	<div class="scout-stat-dashboard">
+		<section class="scout-stat-card scout-stat-card--wide">
+			<header><h3>Scoutingaktivität (letzte 12 Monate)</h3></header>
+			<div class="scout-activity-chart">
+				{% for month in stats.activity %}
+				<div class="scout-activity-month">
+					<div class="scout-activity-bars">
+						<i class="reports" style="height: {{ month.reports * 2 }}px;"></i>
+						<i class="watched" style="height: {{ month.watched * 2 }}px;"></i>
+						<i class="completed" style="height: {{ month.completed * 5 }}px;"></i>
+						<i class="talents" style="height: {{ month.talents * 10 + 4 }}px;"></i>
+					</div>
+					<span>{{ month.label }}</span>
+				</div>
+				{% endfor %}
+			</div>
+			<div class="scout-stat-legend"><span><i class="reports"></i>Scoutberichte</span><span><i class="watched"></i>Beobachtete Spieler</span><span><i class="completed"></i>Vollständig gescoutet</span><span><i class="talents"></i>Entdeckte Talente</span></div>
+		</section>
+
+		<section class="scout-stat-card scout-efficiency-card">
+			<header><h3>Scouting-Effizienz</h3></header>
+			<div class="scout-efficiency-ring" style="--value: {{ stats.summary.efficiency_circle }}%;"><strong>{{ stats.summary.efficiency }}%</strong></div>
+			<div class="scout-efficiency-values">
+				<span>Transfergewinn <b>{{ stats.summary.transfer_profit|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b></span>
+				<span>Scoutingkosten <b>{{ stats.summary.budget|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b></span>
+				<span>Qualität <b>{{ stats.summary.quality }}%</b></span>
+			</div>
+		</section>
+
+		<section class="scout-stat-card">
+			<header><h3>Top Scout (diese Saison)</h3>{% if stats.scouts|length %}<b>{{ stats.scouts[0].score }}</b>{% endif %}</header>
+			{% if stats.scouts|length %}
+			<div class="scout-stat-top-scout">
+				<div class="scout-staff-avatar">{{ stats.scouts[0].initials }}</div>
+				<div><strong>{{ stats.scouts[0].name }}</strong><small>{{ stats.scouts[0].nationality }}</small></div>
+				<ul><li>Scoutberichte <b>{{ stats.scouts[0].reports }}</b></li><li>Entdeckte Talente <b>{{ stats.scouts[0].talents }}</b></li><li>Trefferquote <b>{{ stats.scouts[0].hit_rate }}%</b></li><li>Erfahrung <b>{{ stats.scouts[0].experience }}</b></li></ul>
+			</div>
+			{% endif %}
+		</section>
+
+		<section class="scout-stat-card">
+			<header><h3>Scouting nach Positionen</h3></header>
+			{% for row in stats.positions|slice(0, 6) %}
+			<div class="scout-stat-bar-row"><span>{{ row.label }} ({{ row.code }})</span><div class="scout-progress"><span style="width: {{ row.share }}%;"></span></div><b>{{ row.count }}</b></div>
+			{% endfor %}
+		</section>
+
+		<section class="scout-stat-card">
+			<header><h3>Top 5 Länder</h3></header>
+			{% for row in stats.countries|slice(0, 5) %}
+			<div class="scout-stat-rank-row"><b>{{ loop.index }}</b><span>{{ row.flag }} {{ row.country }}</span><div class="scout-progress"><span style="width: {{ row.success }}%;"></span></div><strong>{{ row.success }}%</strong></div>
+			{% endfor %}
+		</section>
+
+		<section class="scout-stat-card">
+			<header><h3>Gewinn durch Scouting</h3></header>
+			<div class="scout-money-list">
+				<span>Eingekauft <b>{{ stats.summary.transfer_spend|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b></span>
+				<span>Verkauft <b>{{ stats.summary.transfer_sold|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b></span>
+				<span class="positive">Gewinn <b>{{ stats.summary.transfer_profit|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b></span>
+			</div>
+		</section>
+
+		<section class="scout-stat-card scout-stat-card--wide">
+			<header><h3>Historie - Saisonvergleich</h3><select><option>Alle Saisons</option></select></header>
+			<div class="scout-stat-table scout-stat-table--history">
+				<div><span>Saison</span><span>Scoutberichte</span><span>Talente</span><span>Verpflichtungen</span><span>Transfergewinn</span><span>Trefferquote</span><span>Effizienz</span></div>
+				{% for row in stats.history %}
+				<div><span>{{ row.season }}</span><span>{{ row.reports }}</span><span>{{ row.talents }}</span><span>{{ row.signings }}</span><span>{{ row.profit|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</span><span>{{ row.hit_rate }}%</span><span>{{ row.efficiency }}%</span></div>
+				{% endfor %}
+			</div>
+		</section>
+
+		<section class="scout-stat-card">
+			<header><h3>Vereinsrekorde</h3></header>
+			{% for record in stats.records %}
+			<div class="scout-record-row"><i class="icon-screenshot"></i><span>{{ record.label }}</span><b>{{ record.value }}</b></div>
+			{% endfor %}
+		</section>
+	</div>
+	{% endif %}
+
+	{% if scouting_stats_tab == 'scouts' %}
+	<section class="scout-stat-section scout-stat-section--split">
+		<article class="scout-stat-card scout-stat-card--wide"><header><h3>Scoutvergleich</h3></header>
+			<div class="scout-stat-table scout-stat-table--scouts">
+				<div><span>Scout</span><span>Berichte</span><span>Talente</span><span>Trefferquote</span><span>Erfahrung</span></div>
+				{% for scout in stats.scouts %}
+				<div><span>{{ scout.name }}</span><span>{{ scout.reports }}</span><span>{{ scout.talents }}</span><span>{{ scout.hit_rate }}%</span><span>{{ scout.experience }}</span></div>
+				{% endfor %}
+			</div>
+		</article>
+		<article class="scout-stat-card"><header><h3>Scout-Ranking</h3></header>
+			{% for scout in stats.scouts|slice(0, 5) %}
+			<div class="scout-stat-rank-row"><b>{{ loop.index }}</b><span>{{ scout.name }}</span><div class="scout-progress"><span style="width: {{ scout.hit_rate }}%;"></span></div><strong>{{ scout.hit_rate }}%</strong></div>
+			{% endfor %}
+		</article>
+	</section>
+	{% endif %}
+
+	{% if scouting_stats_tab == 'regions' %}
+	<section class="scout-stat-section scout-stat-section--split">
+		<article class="scout-stat-card scout-stat-card--wide"><header><h3>Regionen</h3></header>
+			<div class="scout-stat-table scout-stat-table--regions">
+				<div><span>Region</span><span>Berichte</span><span>Talente</span><span>Abdeckung</span><span>Erfolgsquote</span></div>
+				{% for row in stats.regions %}
+				<div><span>{{ row.region }}</span><span>{{ row.reports }}</span><span>{{ row.talents }}</span><span>{{ row.coverage }}%</span><span>{{ row.success }}%</span></div>
+				{% endfor %}
+			</div>
+		</article>
+		<article class="scout-stat-card"><header><h3>Beste Talentquelle</h3></header>
+			{% for row in stats.countries %}
+			<div class="scout-stat-rank-row"><b>{{ loop.index }}</b><span>{{ row.flag }} {{ row.country }}</span><div class="scout-progress"><span style="width: {{ row.success }}%;"></span></div><strong>{{ row.talents }}</strong></div>
+			{% endfor %}
+		</article>
+	</section>
+	{% endif %}
+
+	{% if scouting_stats_tab == 'talents' %}
+	<section class="scout-stat-section">
+		<header><h3>Beste Talente</h3><span>Potential-Ranking der entdeckten Spieler</span></header>
+		<div class="scout-stat-table scout-stat-table--talents">
+			<div><span>Spieler</span><span>Alter</span><span>Position</span><span>Stärke</span><span>Potential</span><span>Marktwert</span></div>
+			{% for talent in stats.talents %}
+			<div><span>{% if talent.id > 0 %}<a href="{{ env.getInternalUrl("player", "id=" ~ talent.id) }}">{{ talent.name }}</a>{% else %}{{ talent.name }}{% endif %}<small>{{ talent.club }}</small></span><span>{{ talent.age }}</span><span>{{ talent.position }}</span><span>{{ talent.strength|strength }}</span><span>{{ talent.potential|strength }}</span><span>{{ format_market_value(talent.market_value_raw, env.getConfig("game_currency", "€")) }}</span></div>
+			{% endfor %}
+		</div>
+	</section>
+	{% endif %}
+
+	{% if scouting_stats_tab == 'transfers' %}
+	<section class="scout-stat-section scout-stat-section--split">
+		<article class="scout-stat-card scout-stat-card--wide"><header><h3>Spieler durch Scouting verpflichtet</h3></header>
+			<div class="scout-transfer-summary"><span>Eingekauft <b>{{ stats.summary.transfer_spend|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b></span><span>Verkauft <b>{{ stats.summary.transfer_sold|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b></span><span>Gewinn <b>{{ stats.summary.transfer_profit|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b></span></div>
+			{% for talent in stats.talents|slice(0, 6) %}
+			<div class="scout-transfer-row"><span>{{ talent.name }}</span><span>Kaufpreis {{ format_market_value((talent.market_value_raw * 0.35)|round, env.getConfig("game_currency", "€")) }}</span><b>Heute {{ format_market_value(talent.market_value_raw, env.getConfig("game_currency", "€")) }}</b></div>
+			{% endfor %}
+		</article>
+		<article class="scout-stat-card"><header><h3>Transfergewinn nach Scouts</h3></header>
+			{% for scout in stats.scouts %}
+			<div class="scout-stat-rank-row"><b>{{ loop.index }}</b><span>{{ scout.name }}</span><div class="scout-progress"><span style="width: {{ scout.profit > 0 ? (scout.profit / 54000000 * 100) : 5 }}%;"></span></div><strong>{{ scout.profit|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</strong></div>
+			{% endfor %}
+		</article>
+	</section>
+	{% endif %}
+
+	{% if scouting_stats_tab == 'history' %}
+	<section class="scout-stat-section">
+		<header><h3>Historie</h3><select><option>Gesamt</option><option>2026</option><option>2027</option><option>2028</option><option>2030</option></select></header>
+		<div class="scout-stat-table scout-stat-table--history">
+			<div><span>Saison</span><span>Berichte</span><span>Talente</span><span>Verpflichtungen</span><span>Transfergewinn</span><span>Trefferquote</span><span>Effizienz</span></div>
+			{% for row in stats.history %}
+			<div><span>{{ row.season }}</span><span>{{ row.reports }}</span><span>{{ row.talents }}</span><span>{{ row.signings }}</span><span>{{ row.profit|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</span><span>{{ row.hit_rate }}%</span><span>{{ row.efficiency }}%</span></div>
+			{% endfor %}
+		</div>
+		<div class="scout-record-grid">
+			{% for record in stats.records %}
+			<article class="scout-stat-card"><span>{{ record.label }}</span><strong>{{ record.value }}</strong></article>
+			{% endfor %}
+		</div>
+	</section>
+	{% endif %}
+	{% else %}
+
+	<section class="scout-kpis">
+		{% for kpi in scouting_kpis %}
+		<article class="scout-kpi scout-kpi--{{ kpi.tone }}">
+			<span class="scout-kpi-icon"><i class="{{ kpi.icon }}"></i></span>
+			<div>
+				<span class="scout-kpi-label">{{ kpi.label }}</span>
+				<strong>{{ kpi.value }}</strong>
+				<small>{{ kpi.hint }}</small>
+			</div>
+		</article>
+		{% endfor %}
+	</section>
+
+	<section class="scout-filterbar">
+		<div class="scout-quickfilters">
+			<button type="button" class="active">Alle</button>
+			<button type="button">Talent</button>
+			<button type="button">Vertragsende</button>
+			<button type="button">Transferziel</button>
+			<button type="button">Leihkandidat</button>
+			<button type="button">Jugendspieler</button>
+			<button type="button">Langfristig</button>
+		</div>
+		<div class="scout-filter-controls">
+			<select aria-label="Position filtern">
+				<option>Alle Positionen</option>
+				<option>Torwart</option>
+				<option>Abwehr</option>
+				<option>Mittelfeld</option>
+				<option>Sturm</option>
+			</select>
+			<label class="scout-search">
+				<i class="icon-search"></i>
+				<input type="search" placeholder="Spieler suchen..." />
+			</label>
+			<button type="button" class="scout-sort">Sortieren <i class="icon-chevron-down"></i></button>
+		</div>
+	</section>
+
+	<div class="scout-content-grid">
+		<main class="scout-main">
+			<section class="scout-player-list">
+				{% if scouting_players|length < 1 %}
+				<div class="scout-empty-state">
+					<h3>Noch keine Spieler auf der Beobachtungsliste</h3>
+					<p>Öffnen Sie ein Spielerprofil und nutzen Sie dort den Button "Beobachten", um Spieler hier aufzunehmen.</p>
+				</div>
+				{% endif %}
+				{% for player in scouting_players %}
+				<article class="scout-player">
+					<div class="scout-player-fav">
+						<span class="scout-live-dot"></span>
+						<i class="icon-star"></i>
+					</div>
+					<a class="scout-player-avatar" href="{{ env.getInternalUrl("player", "id=" ~ player.id) }}">
+						{% if player.picture|default('')|length > 0 %}
+						<img src="{{ env.getConfig("context_root") }}/uploads/player/{{ player.picture|e }}" alt="" />
+						{% else %}
+						<span>{{ player.initials }}</span>
+						{% endif %}
+					</a>
+					<div class="scout-player-identity">
+						<div class="scout-player-name-row">
+							<h3><a href="{{ env.getInternalUrl("player", "id=" ~ player.id) }}">{{ player.name }}</a></h3>
+							<span class="scout-tag scout-tag--{{ player.tag_tone }}">{{ player.tag }}</span>
+						</div>
+						<p>{{ player.position }} | {{ player.age }} Jahre</p>
+						<strong>{{ player.club }}</strong>
+						<span>{{ player.league }}</span>
+					</div>
+					<div class="scout-ratings">
+						<div class="scout-rating">
+							<span>Gesamtstärke</span>
+							<strong>{{ player.strength|strength }}</strong>
+							<div class="scout-ring"><span style="width: {{ player.strength }}%;"></span></div>
+						</div>
+						<div class="scout-rating">
+							<span>Potential</span>
+							<strong>{{ player.potential|strength }}</strong>
+							<div class="scout-ring scout-ring--potential"><span style="width: {{ player.potential }}%;"></span></div>
+						</div>
+					</div>
+					<div class="scout-stats">
+						<div><span>Spiele</span><strong>{{ player.matches }}</strong><small>Note {{ player.rating }}</small></div>
+						<div><span>Tore</span><strong>{{ player.goals }}</strong><small>Marktwert<br>{{ player.market_value }}</small></div>
+						<div><span>Vorlagen</span><strong>{{ player.assists }}</strong><small>Vertrag bis<br>{{ player.contract }}</small></div>
+					</div>
+					<div class="scout-status">
+						<span>Beobachtung</span>
+						<strong>{{ player.watch_status }}%</strong>
+						<div class="scout-progress"><span style="width: {{ player.watch_status }}%;"></span></div>
+						<small>{{ player.notice }}</small>
+					</div>
+					<a class="scout-player-open" href="{{ env.getInternalUrl("player", "id=" ~ player.id) }}" aria-label="{{ player.name }} öffnen"><i class="icon-chevron-right"></i></a>
+				</article>
+				{% endfor %}
+			</section>
+
+			<div class="scout-list-actions">
+				<a class="btn btn-primary" href="{{ env.getInternalUrl("transfermarket") }}"><i class="icon-plus"></i> Spieler zur Beobachtungsliste hinzufügen</a>
+				<div class="scout-pagination"><button type="button" disabled><i class="icon-chevron-left"></i></button><button type="button" class="active">1</button><button type="button">2</button><button type="button">3</button><button type="button"><i class="icon-chevron-right"></i></button></div>
+				<button type="button" class="scout-filter-button"><i class="icon-filter"></i> Filtern</button>
+			</div>
+
+			<section class="scout-bottom-grid">
+				<article class="scout-panel" id="stats">
+					<header><h3>Top Talente (U21)</h3><a href="#stats">Alle anzeigen</a></header>
+					{% if scouting_top_talents|length < 1 %}
+					<p class="scout-panel-empty">Noch keine Talente auf der Beobachtungsliste.</p>
+					{% endif %}
+					{% for talent in scouting_top_talents %}
+					<div class="scout-mini-row">
+						<strong>{{ talent.rank }}</strong>
+						<div><span><a href="{{ env.getInternalUrl("player", "id=" ~ talent.id) }}">{{ talent.name }}</a></span><small>{{ talent.meta }}</small></div>
+						<b>{{ talent.potential|strength }}</b>
+					</div>
+					{% endfor %}
+				</article>
+				<article class="scout-panel" id="search-orders">
+					<header><h3>Aktive Suchaufträge</h3><a href="{{ env.getInternalUrl("scouting-search-orders") }}">Alle anzeigen</a></header>
+					{% if scouting_search_orders|length < 1 %}
+					<p class="scout-panel-empty">Noch keine Suchaufträge aktiv.</p>
+					{% endif %}
+					{% for order in scouting_search_orders %}
+					<div class="scout-mini-row scout-mini-row--order">
+						<i class="icon-screenshot"></i>
+						<div><span>{{ order.title }}</span><small>{{ order.region }}</small></div>
+						<b>{{ order.hits }} Treffer</b>
+					</div>
+					{% endfor %}
+				</article>
+				<article class="scout-panel" id="pool">
+					<header><h3>Scoutingpool</h3><a href="{{ env.getInternalUrl("scouting-pool") }}">Pool durchsuchen</a></header>
+					{% if scouting_pools|length < 1 %}
+					<p class="scout-panel-empty">Noch keine Quellen im Scoutingpool angelegt.</p>
+					{% endif %}
+					{% for pool in scouting_pools %}
+					<div class="scout-mini-row">
+						<strong>{{ pool.flag }}</strong>
+						<div><span>{{ pool.name }}</span></div>
+						<b>{{ pool.players }} Spieler</b>
+					</div>
+					{% endfor %}
+				</article>
+				<article class="scout-panel" id="regions">
+					<header><h3>Scoutabdeckung</h3><a href="{{ env.getInternalUrl("scouting-regions") }}">Regionen verwalten</a></header>
+					{% for coverage in scouting_coverage %}
+					<div class="scout-coverage-row">
+						<span>{{ coverage.region }}</span>
+						<div class="scout-progress"><span style="width: {{ coverage.value }}%;"></span></div>
+						<b>{{ coverage.value }}%</b>
+					</div>
+					{% endfor %}
+				</article>
+			</section>
+		</main>
+
+		<aside class="scout-rail">
+			<section class="scout-rail-card scout-network-card">
+				<h3>Scouting Netzwerk</h3>
+				<div class="scout-network-mini-map" aria-hidden="true">
+					{% for coverage in scouting_coverage %}
+					<span class="scout-network-continent scout-network-continent--{{ coverage.region|lower|replace({'ü':'ue','ä':'ae','ö':'oe','ß':'ss',' ':'-'}) }} scout-network-continent--{% if coverage.value >= 81 %}green{% elseif coverage.value >= 51 %}blue{% elseif coverage.value >= 21 %}orange{% else %}red{% endif %}" title="{{ coverage.region }} {{ coverage.value }}%"></span>
+					{% endfor %}
+				</div>
+				<span>Scouting-Abdeckung</span>
+				<strong>{{ scouting_network_coverage }}%</strong>
+				<div class="scout-progress"><span style="width: {{ scouting_network_coverage }}%;"></span></div>
+				<a href="{{ env.getInternalUrl("scouting-regions") }}"><i class="icon-globe"></i> Regionen verwalten</a>
+			</section>
+
+			<section class="scout-rail-card">
+				<header><h3>Aktive Suchaufträge</h3><a href="{{ env.getInternalUrl("scouting-search-orders") }}">Alle anzeigen</a></header>
+				{% if scouting_search_orders|length < 1 %}
+				<p class="scout-panel-empty">Keine aktiven Suchaufträge. Erstellen Sie den ersten Auftrag im Tab Suchaufträge.</p>
+				{% endif %}
+				{% for order in scouting_search_orders|slice(0, 3) %}
+				<div class="scout-side-row">
+					<i class="icon-time"></i>
+					<div><strong>{{ order.title|split(',')|first }}</strong><small>{{ order.title|split(',')|slice(1)|join(',') }}</small></div>
+					<span>{{ order.hits }} Treffer</span>
+				</div>
+				{% endfor %}
+			</section>
+
+		</aside>
+	</div>
+	{% endif %}
+</div>
+{% endblock %}

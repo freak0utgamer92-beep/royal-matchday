@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="core" version="1.0.0" />
+	</dependencies>
+
+	<settings>
+		<!-- Master switch -->
+		<setting id="staff_enabled" category="staff" type="boolean" default="1" />
+
+		<!-- Strength -> effect -->
+		<setting id="staff_coach_training_bonus_pct" category="staff" type="number" default="20" />
+		<setting id="staff_coach_training_bonus_cap_pct" category="staff" type="number" default="15" />
+
+		<setting id="staff_doctor_injury_reduction_pct" category="staff" type="number" default="20" />
+		<setting id="staff_doctor_injury_reduction_cap_pct" category="staff" type="number" default="15" />
+
+		<!-- Fitness trainer -->
+		<setting id="staff_fitness_fatigue_reduction_pct" category="staff" type="number" default="18" />
+		<setting id="staff_fitness_fatigue_reduction_cap_pct" category="staff" type="number" default="12" />
+		<setting id="staff_fitness_recovery_bonus_pct" category="staff" type="number" default="15" />
+		<setting id="staff_fitness_recovery_bonus_cap_pct" category="staff" type="number" default="10" />
+		<setting id="staff_fitness_injury_prevention_pct" category="staff" type="number" default="8" />
+		<setting id="staff_fitness_injury_prevention_cap_pct" category="staff" type="number" default="6" />
+
+		<!-- Physiotherapist -->
+		<setting id="staff_physio_injury_duration_reduction_pct" category="staff" type="number" default="20" />
+		<setting id="staff_physio_injury_duration_reduction_cap_pct" category="staff" type="number" default="15" />
+		<setting id="staff_physio_injury_prevention_pct" category="staff" type="number" default="10" />
+		<setting id="staff_physio_injury_prevention_cap_pct" category="staff" type="number" default="8" />
+		<setting id="staff_physio_return_form_bonus_pct" category="staff" type="number" default="18" />
+		<setting id="staff_physio_return_form_bonus_cap_pct" category="staff" type="number" default="12" />
+
+		<!-- Strength -> match-performance -->
+		<setting id="staff_analyst_match_bonus_pct" category="staff" type="number" default="20" />
+		<setting id="staff_analyst_match_bonus_cap_pct" category="staff" type="number" default="10" />
+
+		<!-- Jugendabteilungsleiter: scouting, Camp, Jugendspiel-Entwicklung, positives MW-Wachstum (Max empfohlen 15) -->
+		<setting id="staff_youth_director_boost_base_pct" category="staff" type="number" default="20" />
+		<setting id="staff_youth_director_boost_cap_pct" category="staff" type="number" default="15" />
+
+		<!-- Fanbeauftragter: Zuschauer / Fanbeliebtheit (Popularitätspunkte für Ticketlogik, Max empfohlen 10) -->
+		<setting id="staff_fan_officer_audience_base_pct" category="staff" type="number" default="12" />
+		<setting id="staff_fan_officer_audience_cap_pct" category="staff" type="number" default="10" />
+		<setting id="staff_fan_officer_result_damp_base_pct" category="staff" type="number" default="25" />
+		<setting id="staff_fan_officer_result_damp_cap_pct" category="staff" type="number" default="25" />
+
+		<!-- Stadionsprecher: Heim-Match-Edge (Max empfohlen 5) -->
+		<setting id="staff_announcer_home_base_pct" category="staff" type="number" default="10" />
+		<setting id="staff_announcer_home_cap_pct" category="staff" type="number" default="5" />
+
+		<!-- Nationality multiplier -->
+		<setting id="staff_nationality_same_multiplier" category="staff" type="number" default="1.05" />
+		<setting id="staff_nationality_other_multiplier" category="staff" type="number" default="0.95" />
+
+		<!-- Salary -->
+		<setting id="staff_salary_factor_per_strength" category="staff" type="number" default="1000" />
+		<setting id="staff_salary_global_multiplier" category="staff" type="number" default="1.0" />
+
+		<!-- Contract -->
+		<setting id="staff_weeks_per_season" category="staff" type="number" default="7" />
+
+		<!-- Market refresh / weekly payout -->
+		<setting id="staff_market_refresh_days" category="staff" type="number" default="2" />
+		<setting id="staff_market_size" category="staff" type="number" default="100" />
+	</settings>
+
+	<plugins>
+		<eventlistener event="PlayerTrainedEvent" class="StaffCoTrainerPlugin" method="onPlayerTrained" />
+		<eventlistener event="MatchCompletedEvent" class="StaffDoctorPlugin" method="onMatchCompleted" />
+	</plugins>
+
+	<pages>
+		<page
+			id="mitarbeiter"
+			template="staff-mitarbeiter"
+			model="StaffOverviewModel"
+			parentItem="office"
+			navitem="true"
+			navweight="6"
+			role="user"/>
+	</pages>
+
+	<actions>
+		<action id="hire-staff" controller="HireStaffController" role="user" log="true">
+			<param id="id" type="number" required="true" />
+		</action>
+
+		<action id="fire-staff" controller="DismissStaffController" role="user" log="true">
+			<param id="position" type="text" required="true" />
+			<param id="confirm" type="boolean" required="false" />
+		</action>
+	</actions>
+
+</module>

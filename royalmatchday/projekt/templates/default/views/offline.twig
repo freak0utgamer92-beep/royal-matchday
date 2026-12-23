@@ -1,0 +1,13 @@
+{% extends 'status-page.twig' %}
+
+{% block page_title %}{{ i18n.getMessage('offline_title') }}{% endblock %}
+
+{% block status_content %}
+{% if offline_image|default('') %}
+	{% set offlineImageUrl = offline_image starts with 'uploads/' ? env.getConfig('context_root') ~ '/' ~ offline_image : offline_image %}
+	<img class="stadium-status__image" src="{{ offlineImageUrl }}" alt="{{ block('page_title') }}">
+{% endif %}
+<div class="stadium-status__message" role="status">{{ offline_message|raw }}</div>
+{% endblock %}
+
+{% block navigation %}{% endblock %}

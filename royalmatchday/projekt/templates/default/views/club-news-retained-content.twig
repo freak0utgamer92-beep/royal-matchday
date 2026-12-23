@@ -1,0 +1,28 @@
+{% if content.type in ['player','match','transfer','club','competition','manager'] and content.snapshot %}
+    {% set item = content.snapshot %}
+    <article class="rmd-cn-object">
+        <header>
+            {% if item.picture|default(item.logo|default('')) %}<img src="{{ item.picture|default(item.logo|default('')) }}" alt="" loading="lazy">{% endif %}
+            <div><small>{{ {'player':'Spieler','match':'Spiel','transfer':'Transfer','club':'Verein','competition':'Wettbewerb','manager':'Manager'}[content.type] }}</small>
+            <strong>{% if item.profile_url|default('') and (item.profile_url starts with '/' or item.profile_url starts with '?') %}<a href="{{ item.profile_url }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</strong></div>
+        </header>
+        <dl>{% if item.position|default('') %}<div><dt>Details</dt><dd>{{ item.position }}</dd></div>{% endif %}
+            {% if item.date_label|default('') %}<div><dt>Datum</dt><dd>{{ item.date_label }}</dd></div>{% endif %}
+            {% if content.type=='match' and item.score|default('–')!='–' %}<div><dt>Ergebnis</dt><dd>{{ item.score }}</dd></div>{% endif %}</dl>
+    </article>
+{% elseif content.type in ['text','question','callout','quote'] %}
+    {% if content.type == 'quote' %}<blockquote>{{ content.html|raw }}{% if content.attribution %}<cite>{{ content.attribution }}</cite>{% endif %}</blockquote>
+    {% else %}<div class="cn-block">{{ content.html|raw }}{% if content.attribution %}<small>{{ content.attribution }}</small>{% endif %}</div>{% endif %}
+{% elseif content.type in ['image','gallery','signature'] %}
+    <div class="rmd-cn-retained-media">
+        {% for url in content.urls %}{% if url starts with '/' or url starts with 'https://' %}<figure><img src="{{ url }}" alt="" loading="lazy">{% if content.caption %}<figcaption>{{ content.caption }}</figcaption>{% endif %}</figure>{% endif %}{% endfor %}
+        {% if content.type=='signature' %}
+            {% if content.strokes %}<svg viewBox="0 0 460 200" role="img" aria-label="Unterschrift">{% for stroke in content.strokes %}<path d="{% for point in stroke %}{{ loop.first?'M':'L' }} {{ (point[0]*460)|round(2) }} {{ (point[1]*200)|round(2) }} {% endfor %}"/>{% endfor %}</svg>{% endif %}
+            <strong>{{ content.signer }}</strong>{% if content.role %}<p>{{ content.role }}</p>{% endif %}
+        {% endif %}
+    </div>
+{% elseif content.type=='table' and content.text %}
+    <div class="rmd-cn-table"><table><tbody>{% for line in content.text|split("\n") %}<tr>{% for cell in line|split('|') %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{% elseif content.type in ['button','video'] and content.url starts with 'https://' %}
+    <p><a href="{{ content.url }}" rel="noopener noreferrer">{{ content.text|default('Video öffnen') }}</a></p>
+{% endif %}

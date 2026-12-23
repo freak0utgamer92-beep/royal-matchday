@@ -1,0 +1,48 @@
+{% set ctx = env.getConfig("context_root") %}
+<section class="box pa-side-box">
+	<h4>{{ i18n.getMessage("player_auction_sidebar_mybids_title") }}</h4>
+	{% if pa_my_bids|default([])|length < 1 %}
+	<p class="pa-side-empty">{{ i18n.getMessage("player_auction_mybids_empty") }}</p>
+	{% else %}
+	<ul class="pa-side-bids">
+		{% for a in pa_my_bids|slice(0, 4) %}
+		<li class="pa-side-bids__item">
+			<a href="{{ env.getInternalUrl("transfer-auction-detail", "id=" ~ a.id) }}">{{ a.player_display_name|e }}</a>
+			<span class="pa-side-bids__amt">{{ a.my_last_amount|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span>
+			{% if a.user_is_leading|default(false) %}
+			<span class="pa-badge pa-badge--ok">{{ i18n.getMessage("player_auction_badge_you_lead") }}</span>
+			{% else %}
+			<span class="pa-badge pa-badge--warn">{{ i18n.getMessage("player_auction_badge_outbid") }}</span>
+			{% endif %}
+		</li>
+		{% endfor %}
+	</ul>
+	{% endif %}
+</section>
+
+<section class="box pa-side-box pa-side-feed">
+	<h4>{{ i18n.getMessage("player_auction_feed_title") }}</h4>
+	{% if pa_live_feed|default([])|length < 1 %}
+	<p class="pa-side-empty">{{ i18n.getMessage("player_auction_feed_empty") }}</p>
+	{% else %}
+	<ul class="pa-feed-list" id="paLiveFeed">
+		{% for item in pa_live_feed %}
+		<li class="pa-feed-list__item">
+			{% if item.team_logo|default('')|length > 0 %}
+			<img class="pa-feed-list__logo" src="{{ ctx }}/uploads/club/{{ item.team_logo|e('html_attr') }}" alt="" />
+			{% endif %}
+			<span class="pa-feed-list__text">{{ item.text|e }}</span>
+		</li>
+		{% endfor %}
+	</ul>
+	{% endif %}
+</section>
+
+<section class="box pa-side-box pa-side-rules">
+	<h4>{{ i18n.getMessage("player_auction_rules_title") }}</h4>
+	<ul class="pa-rules-list">
+		<li>{{ i18n.getMessage("player_auction_rules_1") }}</li>
+		<li>{{ i18n.getMessage("player_auction_rules_2") }}</li>
+		<li>{{ i18n.getMessage("player_auction_rules_3") }}</li>
+	</ul>
+</section>

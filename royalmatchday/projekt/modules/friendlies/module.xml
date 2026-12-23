@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="2.0.0">
+
+  <settings>
+    <setting id="friendly_matches_enabled" category="game" type="boolean" default="1" />
+    <setting id="friendly_match_min_lead_minutes" category="game" type="number" default="10" />
+    <setting id="friendly_match_request_expire_hours" category="game" type="number" default="24" />
+    <setting id="friendly_match_max_futuredays" category="game" type="number" default="30" />
+    <setting id="friendly_match_max_open_requests_per_team" category="game" type="number" default="10" />
+    <setting id="friendly_match_competition_buffer_minutes" category="game" type="number" default="30" />
+	<setting id="friendly_ai_opponents_enabled" category="game" type="boolean" default="1" />
+	<setting id="friendly_ai_min_lead_minutes" category="game" type="number" default="20" />
+	<!-- Mehr Auswahl; Hintergrundligen enthalten unter anderem Regional- und Unterligen. -->
+	<setting id="friendly_ai_pool_size" category="game" type="number" default="18" />
+	<setting id="friendly_ai_include_hidden_leagues" category="game" type="boolean" default="1" />
+  </settings>
+
+  <admin>
+    <adminpage
+      id="friendly-tournaments-admin"
+      permissionrole="r_admin"
+      navcategory="website"
+      filename="friendly-tournaments-admin" />
+    <adminpage
+      id="friendlymatchblock"
+      entity="friendlymatchblock"
+      navcategory="settings"
+      permissionrole="r_admin">
+      <entity dbtable="friendly_match_block_window">
+        <overview delete="true" edit="true">
+          <column id="entity_friendlymatchblock_active" field="active" type="boolean" sort="true" filter="true" />
+          <column id="entity_friendlymatchblock_weekday" field="weekday" type="number" sort="true" />
+          <column id="entity_friendlymatchblock_date_from" field="date_from" type="date" sort="true" />
+          <column id="entity_friendlymatchblock_date_to" field="date_to" type="date" sort="true" />
+          <column id="entity_friendlymatchblock_time_from" field="time_from" type="text" sort="true" />
+          <column id="entity_friendlymatchblock_time_to" field="time_to" type="text" sort="true" />
+          <column id="entity_friendlymatchblock_note" field="note" type="text" filter="true" />
+        </overview>
+        <editform>
+          <field id="active" type="boolean" required="false" default="1" />
+          <field id="weekday" type="number" required="false" />
+          <field id="date_from" type="date" required="false" />
+          <field id="date_to" type="date" required="false" />
+          <field id="time_from" type="text" required="true" default="00:00" />
+          <field id="time_to" type="text" required="true" default="23:59" />
+          <field id="note" type="text" required="false" />
+        </editform>
+      </entity>
+    </adminpage>
+  </admin>
+
+  <pages>
+    <page
+      id="friendly-matches"
+      template="friendly_matches"
+      model="FriendlyMatchesModel"
+      navitem="true"
+      navweight="5"
+      role="user"
+      parentItem="office"
+      navitemOnlyForConfigEnabled="friendly_matches_enabled" />
+  </pages>
+
+  <actions>
+    <action id="create-friendly-match-request" controller="CreateFriendlyMatchRequestController" role="user">
+      <param id="mode" type="text" required="true" />
+	  <param id="matchdate" type="text" required="false" />
+	  <param id="matchtime" type="text" required="false" />
+	  <param id="ai_slot" type="number" required="false" />
+      <param id="team_type" type="text" required="true" />
+      <param id="opponent_club_id" type="number" required="false" />
+      <param id="strength_min" type="number" required="false" />
+      <param id="strength_max" type="number" required="false" />
+      <param id="region" type="text" required="false" />
+    </action>
+    <action id="respond-friendly-match-request" controller="RespondFriendlyMatchRequestController" role="user">
+      <param id="id" type="number" required="true" />
+      <param id="response" type="text" required="true" />
+    </action>
+    <action id="cancel-friendly-match-request" controller="CancelFriendlyMatchRequestController" role="user">
+      <param id="id" type="number" required="true" />
+    </action>
+    <action id="join-friendly-tournament" controller="JoinFriendlyTournamentController" role="user">
+      <param id="id" type="number" required="true" />
+    </action>
+    <action id="leave-friendly-tournament" controller="LeaveFriendlyTournamentController" role="user">
+      <param id="id" type="number" required="true" />
+    </action>
+  </actions>
+
+</module>

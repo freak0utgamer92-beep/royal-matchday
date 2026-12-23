@@ -1,0 +1,146 @@
+{% set langNames = {
+	'de': 'Deutsch', 'en': 'Englisch', 'ja': 'Japanisch', 'nl': 'Niederländisch',
+	'es': 'Spanisch', 'fr': 'Französisch', 'it': 'Italienisch', 'pt': 'Portugiesisch',
+	'tr': 'Türkisch', 'ar': 'Arabisch', 'ru': 'Russisch', 'pl': 'Polnisch',
+	'sv': 'Schwedisch', 'da': 'Dänisch', 'no': 'Norwegisch', 'fi': 'Finnisch',
+	'cs': 'Tschechisch', 'sk': 'Slowakisch', 'hu': 'Ungarisch', 'ro': 'Rumänisch',
+	'bg': 'Bulgarisch', 'sr': 'Serbisch', 'hr': 'Kroatisch', 'sl': 'Slowenisch',
+	'el': 'Griechisch', 'uk': 'Ukrainisch', 'zh': 'Chinesisch', 'ko': 'Koreanisch',
+	'sq': 'Albanisch', 'ca': 'Katalanisch', 'bs': 'Bosnisch', 'et': 'Estnisch',
+	'lv': 'Lettisch', 'lt': 'Litauisch', 'lb': 'Luxemburgisch', 'mt': 'Maltesisch',
+	'mk': 'Mazedonisch', 'is': 'Isländisch', 'cnr': 'Montenegrinisch', 'am': 'Amharisch',
+	'rn': 'Kirundi', 'ti': 'Tigrinya', 'ss': 'Swazi', 'sw': 'Swahili', 'swb': 'Komorisch',
+	'st': 'Sesotho', 'mg': 'Malagasy', 'rw': 'Kinyarwanda', 'crs': 'Seychellenkreol',
+	'so': 'Somali', 'zu': 'Zulu', 'prs': 'Dari', 'hy': 'Armenisch', 'az': 'Aserbaidschanisch',
+	'bn': 'Bengalisch', 'dz': 'Dzongkha', 'ms': 'Malaiisch', 'ka': 'Georgisch',
+	'hi': 'Hindi', 'id': 'Indonesisch', 'fa': 'Persisch', 'he': 'Hebräisch',
+	'km': 'Khmer', 'kk': 'Kasachisch', 'ky': 'Kirgisisch', 'lo': 'Laotisch',
+	'dv': 'Dhivehi', 'mn': 'Mongolisch', 'my': 'Birmanisch', 'ne': 'Nepali',
+	'ur': 'Urdu', 'fil': 'Filipino', 'si': 'Singhalesisch', 'tg': 'Tadschikisch',
+	'th': 'Thai', 'tet': 'Tetum', 'tk': 'Turkmenisch', 'uz': 'Usbekisch',
+	'vi': 'Vietnamesisch', 'ht': 'Haitianisch', 'na': 'Nauruisch', 'tpi': 'Tok Pisin',
+	'sm': 'Samoanisch', 'to': 'Tongaisch', 'bi': 'Bislama'
+} %}
+
+{% if player.profile_language_lines is defined and player.profile_language_lines|length > 0 %}
+	{% for line in player.profile_language_lines %}
+		{% if not loop.first %}<br/>{% endif %}
+		{% set code = line.code|default('') %}
+		{% set langLabel = langNames[code]|default(code) %}
+		{% if line.is_mother|default(false) %}
+			{{ langLabel }}: Muttersprache
+		{% else %}
+			{% set lvl = line.level|default(0) %}
+			{% if lvl == 1 %}{{ langLabel }}: Grundkenntnisse
+			{% elseif lvl == 2 %}{{ langLabel }}: Einfache Kommunikation
+			{% elseif lvl == 3 %}{{ langLabel }}: Fließend
+			{% else %}{{ langLabel }}: Unbekannt{% endif %}
+		{% endif %}
+	{% endfor %}
+{% else %}
+	{% set motherCode = player.player_language_mother|default('') %}
+	{% if motherCode|length > 0 %}
+		{% set motherName = langNames[motherCode]|default(motherCode) %}
+		{{ motherName }}: Muttersprache
+	{% endif %}
+
+	{% set f1Code = player.player_language_foreign1|default('') %}
+	{% set f1Lvl = player.player_language_foreign1_level|default(0) %}
+	{% if f1Code|length > 0 and f1Lvl > 0 %}
+		<br/>
+		{% set f1Name = langNames[f1Code]|default(f1Code) %}
+		{% if f1Lvl == 1 %}{{ f1Name }}: Grundkenntnisse
+		{% elseif f1Lvl == 2 %}{{ f1Name }}: Einfache Kommunikation
+		{% elseif f1Lvl == 3 %}{{ f1Name }}: Fließend
+		{% else %}{{ f1Name }}: Unbekannt{% endif %}
+	{% endif %}
+
+	{% set f2Code = player.player_language_foreign2|default('') %}
+	{% set f2Lvl = player.player_language_foreign2_level|default(0) %}
+	{% if f2Code|length > 0 and f2Lvl > 0 %}
+		<br/>
+		{% set f2Name = langNames[f2Code]|default(f2Code) %}
+		{% if f2Lvl == 1 %}{{ f2Name }}: Grundkenntnisse
+		{% elseif f2Lvl == 2 %}{{ f2Name }}: Einfache Kommunikation
+		{% elseif f2Lvl == 3 %}{{ f2Name }}: Fließend
+		{% else %}{{ f2Name }}: Unbekannt{% endif %}
+	{% endif %}
+
+	{% set f3Code = player.player_language_foreign3|default('') %}
+	{% set f3Lvl = player.player_language_foreign3_level|default(0) %}
+	{% if f3Code|length > 0 and f3Lvl > 0 %}
+		<br/>
+		{% set f3Name = langNames[f3Code]|default(f3Code) %}
+		{% if f3Lvl == 1 %}{{ f3Name }}: Grundkenntnisse
+		{% elseif f3Lvl == 2 %}{{ f3Name }}: Einfache Kommunikation
+		{% elseif f3Lvl == 3 %}{{ f3Name }}: Fließend
+		{% else %}{{ f3Name }}: Unbekannt{% endif %}
+	{% endif %}
+
+	{% set f4Code = player.player_language_foreign4|default('') %}
+	{% set f4Lvl = player.player_language_foreign4_level|default(0) %}
+	{% if f4Code|length > 0 and f4Lvl > 0 %}
+		<br/>
+		{% set f4Name = langNames[f4Code]|default(f4Code) %}
+		{% if f4Lvl == 1 %}{{ f4Name }}: Grundkenntnisse
+		{% elseif f4Lvl == 2 %}{{ f4Name }}: Einfache Kommunikation
+		{% elseif f4Lvl == 3 %}{{ f4Name }}: Fließend
+		{% else %}{{ f4Name }}: Unbekannt{% endif %}
+	{% endif %}
+
+	{% set f5Code = player.player_language_foreign5|default('') %}
+	{% set f5Lvl = player.player_language_foreign5_level|default(0) %}
+	{% if f5Code|length > 0 and f5Lvl > 0 %}
+		<br/>
+		{% set f5Name = langNames[f5Code]|default(f5Code) %}
+		{% if f5Lvl == 1 %}{{ f5Name }}: Grundkenntnisse
+		{% elseif f5Lvl == 2 %}{{ f5Name }}: Einfache Kommunikation
+		{% elseif f5Lvl == 3 %}{{ f5Name }}: Fließend
+		{% else %}{{ f5Name }}: Unbekannt{% endif %}
+	{% endif %}
+{% endif %}
+
+{% set f1Code = player.player_language_foreign1|default('') %}
+{% set f1Lvl = player.player_language_foreign1_level|default(0) %}
+{% set f2Code = player.player_language_foreign2|default('') %}
+{% set f2Lvl = player.player_language_foreign2_level|default(0) %}
+{% set f3Code = player.player_language_foreign3|default('') %}
+{% set f3Lvl = player.player_language_foreign3_level|default(0) %}
+{% set f4Code = player.player_language_foreign4|default('') %}
+{% set f4Lvl = player.player_language_foreign4_level|default(0) %}
+{% set f5Code = player.player_language_foreign5|default('') %}
+{% set f5Lvl = player.player_language_foreign5_level|default(0) %}
+
+{% if not profile_language_display_only|default(false) %}
+{% set courseSlot = player.player_language_course_slot|default(0) %}
+{% set courseWeeksRemaining = player.player_language_course_weeks_remaining|default(0) %}
+{% if courseSlot > 0 and courseWeeksRemaining > 0 %}
+	{% if courseSlot == 1 %}{% set courseLangCode = f1Code %}
+	{% elseif courseSlot == 2 %}{% set courseLangCode = f2Code %}
+	{% elseif courseSlot == 3 %}{% set courseLangCode = f3Code %}
+	{% elseif courseSlot == 4 %}{% set courseLangCode = f4Code %}
+	{% else %}{% set courseLangCode = f5Code %}{% endif %}
+	{% set courseLangName = langNames[courseLangCode]|default(courseLangCode) %}
+	<br/><small>Sprachkurs läuft: <strong>{{ courseLangName }}</strong> ({{ player.player_language_course_months_done|default(0) }}/{{ player.player_language_course_months_total|default(0) }} Monate)</small>
+{% else %}
+	<br/><small>Sprachkurs starten kostet {{ env.getConfig('language_course_cost_per_week')|number_format(0, ',', ' ') }} {{ env.getConfig('game_currency') }}/Woche</small>
+	<br/>
+	{% set _langCourseAction = profile_is_youth|default(false) ? 'start-youth-language-course' : 'start-language-course' %}
+	{% if f1Code|length > 0 and f1Lvl < 3 %}
+		<a href="{{ env.getInternalActionUrl(_langCourseAction, 'id=' ~ player.player_id ~ '&slot=1') }}" class="btn btn-mini btn-success">{{ i18n.getMessage('language_course_start') }}</a>
+	{% endif %}
+	{% if f2Code|length > 0 and f2Lvl < 3 %}
+		<a href="{{ env.getInternalActionUrl(_langCourseAction, 'id=' ~ player.player_id ~ '&slot=2') }}" class="btn btn-mini btn-success" style="margin-left: 6px;">{{ i18n.getMessage('language_course_start') }}</a>
+	{% endif %}
+	{% if f3Code|length > 0 and f3Lvl < 3 %}
+		<a href="{{ env.getInternalActionUrl(_langCourseAction, 'id=' ~ player.player_id ~ '&slot=3') }}" class="btn btn-mini btn-success" style="margin-left: 6px;">{{ i18n.getMessage('language_course_start') }}</a>
+	{% endif %}
+	{% if f4Code|length > 0 and f4Lvl < 3 %}
+		<a href="{{ env.getInternalActionUrl(_langCourseAction, 'id=' ~ player.player_id ~ '&slot=4') }}" class="btn btn-mini btn-success" style="margin-left: 6px;">{{ i18n.getMessage('language_course_start') }}</a>
+	{% endif %}
+	{% if f5Code|length > 0 and f5Lvl < 3 %}
+		<a href="{{ env.getInternalActionUrl(_langCourseAction, 'id=' ~ player.player_id ~ '&slot=5') }}" class="btn btn-mini btn-success" style="margin-left: 6px;">{{ i18n.getMessage('language_course_start') }}</a>
+	{% endif %}
+{% endif %}
+
+{% endif %}

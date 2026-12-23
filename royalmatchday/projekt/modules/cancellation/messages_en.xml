@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="cancellation_navlabel">Manager Office and Account</message>
+    <message id="cancellation_title">Manager Office and Account</message>
+    
+    <message id="cancellation_intro">You do not want to play with us anymore? What a pity! Here you can quit the game. You will lose your team and your user account will be closed.</message>
+    <message id="cancellation_button">Quit</message>
+    <message id="cancellation_modal_title">Confirm Cancellation</message>
+    <message id="cancellation_modal_content">Do you really want to close your user account?</message>
+    <message id="cancellation_modal_confirm">Yes, quit</message>
+    
+    <message id="cancellation_success">Your user account has been successfully closed. Goodbye!</message>
+    <message id="cancellation_resign_title">Resign as manager only</message>
+    <message id="cancellation_resign_intro">Do you want to leave your club or national team but keep your account? Use the resignation option. Your user account stays active.</message>
+    <message id="cancellation_resign_rules">Rules: You can take a new team only after 24 hours and only once per season.</message>
+    <message id="cancellation_resign_button">Resign as manager</message>
+    <message id="cancellation_resign_modal_title">Confirm resignation</message>
+    <message id="cancellation_resign_modal_content">Do you really want to resign as manager without closing your account?</message>
+    <message id="cancellation_resign_modal_confirm">Yes, resign</message>
+    <message id="cancellation_resign_success">Resignation successful. Your account stays active. You can take over a new team in %d hours.</message>
+    <message id="cancellation_resign_no_team_error">You currently manage no team that you can resign from.</message>
+    <message id="cancellation_resign_pick_intro">You manage several teams. Please choose which team you want to resign from (your other teams stay with you).</message>
+    <message id="cancellation_resign_pick_team_error">Please select a valid team to resign from.</message>
+    <message id="cancellation_resign_label_national">National team</message>
+    <message id="cancellation_confirmation_required">Please confirm the selected action in the confirmation dialog.</message>
+    <message id="cancellation_club_not_managed">You do not manage this club.</message>
+    <message id="cancellation_national_not_managed">You do not manage this national team.</message>
+    <message id="cancellation_resign_once_per_season_error">A voluntary club resignation is allowed only once per season.</message>
+    <message id="cancellation_national_resign_once_per_season_error">A voluntary national-team resignation is allowed only once per season.</message>
+    <message id="cancellation_club_resign_success">Your club resignation was saved. Your account remains active. You may take over another club in %d hours.</message>
+    <message id="cancellation_national_resign_success">Your national-team resignation was saved. Your club and account remain active. You may take over another national team in %d hours.</message>
+    <message id="cancellation_national_takeover_cooldown">You may take over another national team from %s.</message>
+    <message id="cancellation_national_takeover_season_lock">You cannot take over another national team during this season after a voluntary resignation.</message>
+</messages>

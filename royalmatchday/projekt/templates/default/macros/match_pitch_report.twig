@@ -1,0 +1,388 @@
+{# Spielbericht: ein Spielfeld, Team-Umschalter, gespeicherte Aufstellung (Portrait) #}
+
+{% macro matchPitchPlayerNode(match, node, sideKey, minGradeMinutesNum) %}
+	{% set p = node.player %}
+	{% set playerMinutes = p.minutesPlayed|default(0) %}
+	{% set pGrade = p.grade|default(0) %}
+	{% set hideGrade = (p.playstatus|default('') == 'Ersatzbank')
+		or (minGradeMinutesNum > 0 and playerMinutes > 0 and playerMinutes < minGradeMinutesNum) %}
+	{% set displayName = p.pseudonym|default('')|trim ? p.pseudonym : (p.firstName|default('') ~ ' ' ~ p.lastName|default('')) %}
+	<div class="match-pitch-node match-pitch-card match-pitch-node--{{ sideKey }}" style="left: {{ node.x }}%; top: {{ node.y }}%;">
+		<div class="match-pitch-card__inner">
+			{% if match.match_motm_player_id|default(0) == p.id %}
+			<span class="match-pitch-card__motm" title="{{ i18n.getMessage('player_profile_stats_col_motm') }}">
+				<img src="{{ env.getConfig("context_root") }}/img/player-stats/motm.png?v=20260415g" alt="" />
+			</span>
+			{% endif %}
+			<div class="match-pitch-card__photo-wrap">
+				{% if p.picture is defined and p.picture|length > 0 %}
+				<div class="match-pitch-card__photo" style="background-image:url('{{ env.getConfig("context_root") }}/uploads/player/{{ p.picture|e("html_attr") }}')"></div>
+				{% else %}
+				<div class="match-pitch-card__photo match-pitch-card__photo--empty"></div>
+				{% endif %}
+				<span class="match-pitch-card__grade {% if hideGrade %}match-pitch-card__grade--na{% elseif pGrade <= 2.4 %}match-pitch-card__grade--excellent{% elseif pGrade <= 3.4 %}match-pitch-card__grade--good{% elseif pGrade <= 4.4 %}match-pitch-card__grade--average{% elseif pGrade <= 5.4 %}match-pitch-card__grade--poor{% else %}match-pitch-card__grade--bad{% endif %}">
+					{% if hideGrade %}–{% else %}{{ pGrade|number_format(1, '.', '') }}{% endif %}
+				</span>
+			</div>
+			<span class="match-pitch-card__name">{{ displayName }}</span>
+			<div class="match-pitch-card__events">
+				{% if playerMinutes > 0 and p.playstatus|default('') != 'Ersatzbank' %}
+				<span class="match-pitch-card__min" title="{{ i18n.getMessage('match_details_players_minutes')|default('Min') }}">{{ playerMinutes }}'</span>
+				{% endif %}
+				{% if p.goals|default(0) > 0 %}
+				<span class="match-pitch-card__ev match-pitch-card__ev--goal" title="{{ i18n.getMessage('player_goalscorer') }}">⚽{% if p.goals > 1 %}×{{ p.goals }}{% endif %}</span>
+				{% endif %}
+				{% if p.assists|default(0) > 0 %}
+				<span class="match-pitch-card__ev match-pitch-card__ev--assist" title="{{ i18n.getMessage('player_assists') }}">🎯{% if p.assists > 1 %}×{{ p.assists }}{% endif %}</span>
+				{% endif %}
+				{% if p.yellowCards|default(0) > 0 %}
+				<span class="match-pitch-card__ev match-pitch-card__ev--yc" title="{{ i18n.getMessage('player_yellowcard') }}">🟨</span>
+				{% endif %}
+				{% if p.redCard|default(0) > 0 %}
+				<span class="match-pitch-card__ev match-pitch-card__ev--rc" title="{{ i18n.getMessage('player_redcard') }}">🟥</span>
+				{% endif %}
+				{% if p.injured|default(0) > 0 %}
+				<span class="match-pitch-card__ev match-pitch-card__ev--inj" title="{{ i18n.getMessage('player_injured') }}">🤕</span>
+				{% endif %}
+				{% if p.playstatus|default('') == 'Ausgewechselt' or p.substituteOutMinute is defined %}
+				{% set subInGrade = p.substituteOutForGrade|default(0) %}
+				<span class="match-pitch-card__ev match-pitch-card__sub match-pitch-card__sub--out" title="{{ i18n.getMessage('player_substitute_out') }}{% if p.substituteOutForName|default('')|length %} — {{ p.substituteOutForName }}{% endif %}{% if subInGrade > 0 %} ({{ subInGrade|number_format(1, '.', '') }}){% endif %}">↔ {{ p.substituteOutMinute|default(playerMinutes + 1) }}'</span>
+				{% endif %}
+				<button type="button" class="match-pitch-card__zoom match-pitch-node__stats" data-player-id="{{ p.id }}" title="{{ i18n.getMessage('match_details_players_name') }}"><i class="icon-zoom-in"></i></button>
+			</div>
+		</div>
+	</div>
+{% endmacro %}
+
+{% macro matchPitchBenchCard(match, player, minGradeMinutesNum) %}
+	{% set playerMinutes = player.minutesPlayed|default(0) %}
+	{% set pGrade = player.grade|default(0) %}
+	{% set hideGrade = (player.playstatus|default('') == 'Ersatzbank' and not (player.isSubstituteIn is defined and player.isSubstituteIn))
+		or (minGradeMinutesNum > 0 and playerMinutes > 0 and playerMinutes < minGradeMinutesNum) %}
+	{% set displayName = player.pseudonym|default('')|trim ? player.pseudonym : (player.firstName|default('') ~ ' ' ~ player.lastName|default('')) %}
+	{% set posLabel = player.position_main|default(player.position|default('')) %}
+	{% set wasSubstitutedIn = player.isSubstituteIn|default(false) or player.substituteInMinute is defined %}
+	<div class="match-pitch-bench-card{% if wasSubstitutedIn %} match-pitch-bench-card--sub-in{% endif %}">
+		{% if player.picture|default('')|length > 0 %}
+		<div class="match-pitch-bench-card__photo" style="background-image:url('{{ env.getConfig("context_root") }}/uploads/player/{{ player.picture|e("html_attr") }}')"></div>
+		{% else %}
+		<div class="match-pitch-bench-card__photo match-pitch-bench-card__photo--empty"></div>
+		{% endif %}
+		<div class="match-pitch-bench-card__body">
+			<span class="match-pitch-bench-card__name">{{ displayName }}</span>
+			{% if posLabel|length %}<span class="match-pitch-bench-card__pos">({{ posLabel }})</span>{% endif %}
+			{% if wasSubstitutedIn %}
+			<span class="match-pitch-bench-card__sub" title="{{ i18n.getMessage('player_substitute_in') }}{% if player.substituteInForName|default('')|length %} — {{ player.substituteInForName }}{% endif %}">↑ {{ player.substituteInMinute|default('') }}'{% if player.substituteInForName|default('')|length %}<small>für {{ player.substituteInForName }}</small>{% endif %}</span>
+			{% endif %}
+			<div class="match-pitch-bench-card__meta">
+				<span class="match-pitch-bench-card__grade {% if hideGrade %}match-pitch-bench-card__grade--na{% elseif pGrade <= 2.4 %}match-pitch-bench-card__grade--excellent{% elseif pGrade <= 3.4 %}match-pitch-bench-card__grade--good{% elseif pGrade <= 4.4 %}match-pitch-bench-card__grade--average{% elseif pGrade <= 5.4 %}match-pitch-bench-card__grade--poor{% else %}match-pitch-bench-card__grade--bad{% endif %}">
+					{% if hideGrade %}–{% else %}★ {{ pGrade|number_format(1, '.', '') }}{% endif %}
+				</span>
+			</div>
+		</div>
+		<button type="button" class="match-pitch-bench-card__zoom match-pitch-node__stats" data-player-id="{{ player.id }}" title="{{ i18n.getMessage('match_details_players_name') }}"><i class="icon-zoom-in"></i></button>
+	</div>
+{% endmacro %}
+
+{% macro matchPitchSharedStatsDumps(match, players) %}
+	{% import "macros/playerlists.twig" as playerlists %}
+	{% if players is defined and players|length > 0 %}
+	<div class="match-pitch-stats-dumps" aria-hidden="true">
+		{% for player in players %}
+		{% set displayName = player.pseudonym|default('')|trim ? player.pseudonym : (player.firstName|default('') ~ ' ' ~ player.lastName|default('')) %}
+		<div id="playerstatistics{{ player.id }}" class="collapse">
+			<div class="match-pitch-modal-player">
+				{% if player.picture|default('')|length > 0 %}<span class="match-pitch-modal-player__photo" style="background-image:url('{{ env.getConfig("context_root") }}/uploads/player/{{ player.picture|e("html_attr") }}')"></span>{% endif %}
+				<div><strong>{{ displayName }}</strong><span>{{ player.position_main|default(player.position|default('')) }}</span></div>
+				{% if player.grade|default(0) > 0 %}<b>{{ player.grade|number_format(1, ',', '') }}</b>{% endif %}
+			</div>
+			{{ playerlists.matchPlayerStatsDefinitionList(match, player) }}
+			<p class="match-pitch-modal-profile"><a href="{{ match.is_youth_match|default(false) ? env.getInternalUrl('youthplayer', 'id=' ~ player.id) : env.getInternalUrl('player', 'id=' ~ player.id) }}">Spielerprofil →</a></p>
+		</div>
+		{% endfor %}
+	</div>
+	{% endif %}
+{% endmacro %}
+
+{% macro matchPitchPlayerModal() %}
+<div id="matchPitchPlayerModal" class="modal hide fade" tabindex="-1" role="dialog" aria-labelledby="matchPitchPlayerModalLabel" aria-hidden="true">
+	<div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+		<h3 id="matchPitchPlayerModalLabel">{{ i18n.getMessage("match_details_players_name") }}</h3>
+	</div>
+	<div class="modal-body match-pitch-modal-body"></div>
+	<div class="modal-footer">
+		<button class="btn" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage("button_close") }}</button>
+	</div>
+</div>
+{% endmacro %}
+
+{% macro matchPitchField(match, nodes, sideKey, formation_label, noformation, team_name) %}
+	{% import _self as pitchmacros %}
+	{% set minGradeMinutesNum = env.getConfig("sim_played_min_minutes")|default(10) %}
+	{% set pitchBg = env.getConfig("context_root") ~ "/img/formation_pitch_bg.png" %}
+	<div class="match-pitch-field match-pitch-field--portrait match-pitch-field--image" style="background-image:url('{{ pitchBg|e("html_attr") }}');" role="img" aria-label="{{ i18n.getMessage('match_details_lineup_title') }}">
+		{% for node in nodes %}
+			{{ pitchmacros.matchPitchPlayerNode(match, node, sideKey, minGradeMinutesNum) }}
+		{% endfor %}
+		{% if nodes|length < 1 %}
+		<div class="match-pitch-empty-overlay">
+			<p class="match-pitch-empty-overlay__title">{{ i18n.getMessage("match_details_noplayersset") }}</p>
+			{% if noformation %}
+			<p class="match-pitch-empty-overlay__hint">{{ i18n.getMessage("match_details_noformation", team_name) }}</p>
+			{% endif %}
+		</div>
+		{% endif %}
+	</div>
+{% endmacro %}
+
+{% macro matchPitchSubPlayerCard(match, player, fallbackName, role, minGradeMinutesNum) %}
+	{% set displayName = fallbackName|default('') %}
+	{% set posLabel = '' %}
+	{% set playerId = 0 %}
+	{% set picture = '' %}
+	{% set pGrade = 0 %}
+	{% set playerMinutes = 0 %}
+	{% set hideGrade = true %}
+	{% if player is defined and player %}
+		{% set displayName = player.pseudonym|default('')|trim ? player.pseudonym : (player.firstName|default('') ~ ' ' ~ player.lastName|default('')) %}
+		{% set posLabel = player.position_main|default(player.position|default('')) %}
+		{% set playerId = player.id|default(0) %}
+		{% set picture = player.picture|default('') %}
+		{% set pGrade = player.grade|default(0) %}
+		{% set playerMinutes = player.minutesPlayed|default(0) %}
+		{% set hideGrade = (minGradeMinutesNum > 0 and playerMinutes > 0 and playerMinutes < minGradeMinutesNum) %}
+	{% endif %}
+	<div class="match-pitch-bench-card match-pitch-sub-card match-pitch-sub-card--{{ role }}">
+		<span class="match-pitch-sub-card__role" aria-hidden="true">{% if role == 'out' %}↓{% else %}↑{% endif %}</span>
+		{% if picture|length > 0 %}
+		<div class="match-pitch-bench-card__photo match-pitch-sub-card__photo-wrap" style="background-image:url('{{ env.getConfig("context_root") }}/uploads/player/{{ picture|e("html_attr") }}')">
+			<span class="match-pitch-sub-card__grade {% if hideGrade or pGrade <= 0 %}match-pitch-sub-card__grade--na{% elseif pGrade <= 2.5 %}match-pitch-sub-card__grade--high{% elseif pGrade <= 4.5 %}match-pitch-sub-card__grade--mid{% else %}match-pitch-sub-card__grade--low{% endif %}">
+				{% if hideGrade or pGrade <= 0 %}–{% else %}{{ pGrade|number_format(1, '.', '') }}{% endif %}
+			</span>
+		</div>
+		{% else %}
+		<div class="match-pitch-bench-card__photo match-pitch-bench-card__photo--empty match-pitch-sub-card__photo-wrap">
+			<span class="match-pitch-sub-card__grade {% if hideGrade or pGrade <= 0 %}match-pitch-sub-card__grade--na{% elseif pGrade <= 2.5 %}match-pitch-sub-card__grade--high{% elseif pGrade <= 4.5 %}match-pitch-sub-card__grade--mid{% else %}match-pitch-sub-card__grade--low{% endif %}">
+				{% if hideGrade or pGrade <= 0 %}–{% else %}{{ pGrade|number_format(1, '.', '') }}{% endif %}
+			</span>
+		</div>
+		{% endif %}
+		<div class="match-pitch-bench-card__body">
+			<span class="match-pitch-bench-card__name">{{ displayName }}</span>
+			{% if posLabel|length %}<span class="match-pitch-bench-card__pos">({{ posLabel }})</span>{% endif %}
+		</div>
+		{% if playerId > 0 %}
+		<button type="button" class="match-pitch-bench-card__zoom match-pitch-node__stats" data-player-id="{{ playerId }}" title="{{ i18n.getMessage('match_details_players_name') }}"><i class="icon-zoom-in"></i></button>
+		{% endif %}
+	</div>
+{% endmacro %}
+
+{% macro matchPitchSubstitutionsSection(match, substitution_timeline) %}
+	{% import _self as pitchmacros %}
+	{% set minGradeMinutesNum = env.getConfig("sim_played_min_minutes")|default(10) %}
+	{% if substitution_timeline is defined and substitution_timeline|length > 0 %}
+	<section class="match-pitch-subs-section">
+		<h4 class="match-pitch-subs-section__title">{{ i18n.getMessage("match_details_substitutions_chrono_title") }}</h4>
+		<div class="match-pitch-subs-scroll">
+			{% for ev in substitution_timeline %}
+			<article class="match-pitch-sub-event">
+				<div class="match-pitch-sub-event__head">
+					<span class="match-pitch-sub-event__min">{{ ev.minute }}'</span>
+					<span class="match-pitch-sub-event__label match-pitch-sub-event__label--out">{{ i18n.getMessage("match_details_sub_out") }}</span>
+					<span class="match-pitch-sub-event__label match-pitch-sub-event__label--in">{{ i18n.getMessage("match_details_sub_in") }}</span>
+				</div>
+				<div class="match-pitch-sub-event__cards">
+					{{ pitchmacros.matchPitchSubPlayerCard(match, ev.out_player|default(null), ev.out_name|default(''), 'out', minGradeMinutesNum) }}
+					<span class="match-pitch-sub-event__arrow" aria-hidden="true">↔</span>
+					{{ pitchmacros.matchPitchSubPlayerCard(match, ev.in_player|default(null), ev.in_name|default(''), 'in', minGradeMinutesNum) }}
+				</div>
+			</article>
+			{% endfor %}
+		</div>
+	</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro matchPitchBenchSection(match, bench_players) %}
+	{% import _self as pitchmacros %}
+	{% set minGradeMinutesNum = env.getConfig("sim_played_min_minutes")|default(10) %}
+	<section class="match-pitch-bench-section">
+		<h4 class="match-pitch-bench-section__title">{{ i18n.getMessage("match_details_bench_title") }}</h4>
+		{% if bench_players|length > 0 %}
+		<div class="match-pitch-bench-scroll">
+			{% for player in bench_players %}
+				{{ pitchmacros.matchPitchBenchCard(match, player, minGradeMinutesNum) }}
+			{% endfor %}
+		</div>
+		{% else %}
+		<p class="match-pitch-bench-empty">Keine Ersatzspieler</p>
+		{% endif %}
+	</section>
+{% endmacro %}
+
+{% macro matchPitchRatingCard(title, player, variant) %}
+	{% set displayName = '' %}
+	{% if player is defined and player %}
+		{% set displayName = player.pseudonym|default('')|trim ? player.pseudonym : (player.firstName|default('') ~ ' ' ~ player.lastName|default('')) %}
+	{% endif %}
+	<article class="match-pitch-summary-card match-pitch-summary-card--rating">
+		<h4>{{ title }}</h4>
+		{% if player is defined and player %}
+		<div class="match-pitch-summary-player">
+			{% if player.picture|default('')|length > 0 %}
+			<span class="match-pitch-summary-player__photo" style="background-image:url('{{ env.getConfig("context_root") }}/uploads/player/{{ player.picture|e("html_attr") }}')"></span>
+			{% else %}
+			<span class="match-pitch-summary-player__photo match-pitch-summary-player__photo--empty"></span>
+			{% endif %}
+			<span class="match-pitch-summary-player__text"><strong>{{ displayName }}</strong><b class="match-pitch-summary-player__grade match-pitch-summary-player__grade--{{ variant }}">{{ player.grade|number_format(1, ',', '') }}</b></span>
+		</div>
+		{% else %}
+		<p class="match-pitch-summary-empty">–</p>
+		{% endif %}
+	</article>
+{% endmacro %}
+
+{% macro matchPitchSummary(summary, substitutions) %}
+	{% import _self as pitchmacros %}
+	<div class="match-pitch-summary-grid">
+		<article class="match-pitch-summary-card">
+			<h4>Teamübersicht</h4>
+			<dl>
+				<dt>Ø Note</dt><dd>{% if summary.average_grade|default(0) > 0 %}{{ summary.average_grade|number_format(1, ',', '') }}{% else %}–{% endif %}</dd>
+				<dt>Ø Alter</dt><dd>{{ summary.average_age|default(0)|number_format(2, ',', '') }}</dd>
+				<dt>Ø Stärke</dt><dd>{{ summary.average_strength|default(0)|strength }} %</dd>
+			</dl>
+		</article>
+		{{ pitchmacros.matchPitchRatingCard('Beste Note', summary.best|default(null), 'best') }}
+		{{ pitchmacros.matchPitchRatingCard('Schlechteste Note', summary.worst|default(null), 'worst') }}
+		<article class="match-pitch-summary-card match-pitch-summary-card--subs">
+			<h4>Wechsel</h4>
+			{% if substitutions|default([])|length > 0 %}
+			<ul>
+			{% for ev in substitutions %}
+				<li><time>{{ ev.minute }}'</time><span>{{ ev.out_name|default('') }} <b>↓</b><br>{{ ev.in_name|default('') }} <b>↑</b></span></li>
+			{% endfor %}
+			</ul>
+			{% else %}
+			<p class="match-pitch-summary-empty"><strong>–</strong><br>Keine Wechsel</p>
+			{% endif %}
+		</article>
+	</div>
+{% endmacro %}
+
+{% macro matchPitchDetailEvents(match, player) %}
+	{% if match.match_motm_player_id|default(0) == player.id %}<span title="{{ i18n.getMessage('player_profile_stats_col_motm') }}">🏅</span>{% endif %}
+	{% if player.goals|default(0) > 0 %}<span title="{{ i18n.getMessage('player_goalscorer') }}">⚽{% if player.goals > 1 %}×{{ player.goals }}{% endif %}</span>{% endif %}
+	{% if player.assists|default(0) > 0 %}<span title="{{ i18n.getMessage('player_assists') }}">A{% if player.assists > 1 %}×{{ player.assists }}{% endif %}</span>{% endif %}
+	{% if player.yellowCards|default(0) > 0 %}<span title="{{ i18n.getMessage('player_yellowcard') }}">🟨{% if player.yellowCards > 1 %}×{{ player.yellowCards }}{% endif %}</span>{% endif %}
+	{% if player.redCard|default(0) > 0 %}<span title="{{ i18n.getMessage('player_redcard') }}">🟥</span>{% endif %}
+	{% if player.injured|default(0) > 0 %}<span title="{{ i18n.getMessage('player_injured') }}">✚</span>{% endif %}
+	{% if player.playstatus|default('') == 'Ausgewechselt' or player.substituteOutMinute is defined %}<span class="match-pitch-detail-event--out" title="{{ i18n.getMessage('player_substitute_out') }}{% if player.substituteOutForName|default('')|length %} — {{ player.substituteOutForName }}{% endif %}">↓ {{ player.substituteOutMinute|default(player.minutesPlayed + 1) }}'</span>{% endif %}
+	{% if player.isSubstituteIn|default(false) or player.substituteInMinute is defined %}<span class="match-pitch-detail-event--in" title="{{ i18n.getMessage('player_substitute_in') }}{% if player.substituteInForName|default('')|length %} — {{ player.substituteInForName }}{% endif %}">↑ {{ player.substituteInMinute|default('') }}'{% if player.substituteInForName|default('')|length %}<small> für {{ player.substituteInForName }}</small>{% endif %}</span>{% endif %}
+{% endmacro %}
+
+{% macro matchPitchDetailRow(match, player, index, isBench, summary) %}
+	{% import _self as pitchmacros %}
+	{% set playerMinutes = player.minutesPlayed|default(0) %}
+	{% set pGrade = player.grade|default(0) %}
+	{% set minGradeMinutesNum = env.getConfig('sim_played_min_minutes')|default(10) %}
+	{% set isSubIn = player.isSubstituteIn|default(false) or player.substituteInMinute is defined %}
+	{% set hideGrade = (player.playstatus|default('') == 'Ersatzbank' and not isSubIn) or (minGradeMinutesNum > 0 and playerMinutes > 0 and playerMinutes < minGradeMinutesNum) %}
+	{% set displayName = player.pseudonym|default('')|trim ? player.pseudonym : (player.firstName|default('') ~ ' ' ~ player.lastName|default('')) %}
+	{% set posLabel = player.position_main|default(player.position|default('')) %}
+	{% set isBest = summary.best|default(null) and summary.best.id|default(0) == player.id %}
+	{% set isWorst = summary.worst|default(null) and summary.worst.id|default(0) == player.id %}
+	<div class="match-pitch-detail-row{% if isBench %} match-pitch-detail-row--bench{% endif %}{% if isSubIn %} match-pitch-detail-row--sub-in{% endif %}">
+		<span class="match-pitch-detail-row__number">{{ player.number|default(index) }}</span>
+		<span class="match-pitch-detail-row__position">{{ posLabel|upper }}</span>
+		<span class="match-pitch-detail-row__player">
+			{% if player.picture|default('')|length > 0 %}<span class="match-pitch-detail-row__photo" style="background-image:url('{{ env.getConfig('context_root') }}/uploads/player/{{ player.picture|e('html_attr') }}')"></span>{% else %}<span class="match-pitch-detail-row__photo match-pitch-detail-row__photo--empty"></span>{% endif %}
+			<a href="{{ match.is_youth_match|default(false) ? env.getInternalUrl('youthplayer', 'id=' ~ player.id) : env.getInternalUrl('player', 'id=' ~ player.id) }}">{{ displayName }}</a>
+		</span>
+		<span class="match-pitch-detail-row__events">{{ pitchmacros.matchPitchDetailEvents(match, player) }}</span>
+		<span class="match-pitch-detail-row__minutes">{% if playerMinutes > 0 %}{{ playerMinutes }}'{% else %}<small>nicht eingesetzt</small>{% endif %}</span>
+		<span class="match-pitch-detail-row__grade {% if hideGrade %}match-pitch-detail-row__grade--na{% elseif pGrade <= 2.4 %}match-pitch-detail-row__grade--excellent{% elseif pGrade <= 3.4 %}match-pitch-detail-row__grade--good{% elseif pGrade <= 4.4 %}match-pitch-detail-row__grade--average{% elseif pGrade <= 5.4 %}match-pitch-detail-row__grade--poor{% else %}match-pitch-detail-row__grade--bad{% endif %}">{% if hideGrade %}–{% else %}{{ pGrade|number_format(1, ',', '') }}{% endif %}{% if isBest %}<i title="Beste Note">★</i>{% elseif isWorst %}<i title="Schlechteste Note">▼</i>{% endif %}</span>
+		<button type="button" class="match-pitch-detail-row__zoom match-pitch-node__stats" data-player-id="{{ player.id }}" title="{{ i18n.getMessage('match_details_players_name') }}"><i class="icon-zoom-in"></i></button>
+	</div>
+{% endmacro %}
+
+{% macro matchPitchDetailTeam(match, sideKey, players, bench, formationLabel, summary, substitutions) %}
+	{% import _self as pitchmacros %}
+	{% set isHome = sideKey == 'home' %}
+	{% set teamName = isHome ? match.match_home_name : match.match_guest_name %}
+	{% set teamPicture = isHome ? match.match_home_picture|default('') : match.match_guest_picture|default('') %}
+	{% set yellow = 0 %}{% set red = 0 %}{% set goals = 0 %}
+	{% for player in players|merge(bench) %}
+		{% set yellow = yellow + player.yellowCards|default(0) %}{% set red = red + player.redCard|default(0) %}{% set goals = goals + player.goals|default(0) %}
+	{% endfor %}
+	<article class="match-pitch-detail-team match-pitch-detail-team--{{ sideKey }}">
+		<header class="match-pitch-detail-team__header">
+			<div class="match-pitch-detail-team__identity">
+				{% if teamPicture|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ teamPicture|e('html_attr') }}" alt="" />{% endif %}
+				<div><h3>{{ teamName }}</h3><p>Formation: <strong>{{ formationLabel|default('–') }}</strong></p></div>
+			</div>
+			<div class="match-pitch-detail-team__metrics"><span>Ø Note<b>{% if summary.average_grade|default(0) > 0 %}{{ summary.average_grade|number_format(1, ',', '') }}{% else %}–{% endif %}</b></span><span>Ø Alter<b>{{ summary.average_age|default(0)|number_format(2, ',', '') }}</b></span><span>Ø Stärke<b>{{ summary.average_strength|default(0)|strength }} %</b></span></div>
+		</header>
+		<section class="match-pitch-detail-section"><h4>Startelf ({{ players|length }})</h4><div class="match-pitch-detail-columns"><span>#</span><span>Pos</span><span>Spieler</span><span>Ereignisse</span><span>Spielzeit</span><span>Note</span></div>{% for player in players %}{{ pitchmacros.matchPitchDetailRow(match, player, loop.index, false, summary) }}{% else %}<p class="match-pitch-detail-empty">{{ i18n.getMessage('match_details_noplayersset') }}</p>{% endfor %}</section>
+		<section class="match-pitch-detail-section match-pitch-detail-section--bench"><h4>Ersatzbank ({{ bench|length }})</h4><div class="match-pitch-detail-columns"><span>#</span><span>Pos</span><span>Spieler</span><span>Ereignisse</span><span>Spielzeit</span><span>Note</span></div>{% for player in bench %}{{ pitchmacros.matchPitchDetailRow(match, player, loop.index, true, summary) }}{% else %}<p class="match-pitch-detail-empty">Keine Ersatzspieler</p>{% endfor %}</section>
+		<footer class="match-pitch-detail-team__status"><span>♟ {{ players|length }} Startelf</span><span>↔ {{ substitutions|length }} Wechsel</span><span>🟨 {{ yellow }} {{ yellow == 1 ? 'Gelbe Karte' : 'Gelbe Karten' }}</span>{% if goals > 0 %}<span>⚽ {{ goals }} {{ goals == 1 ? 'Tor' : 'Tore' }}</span>{% endif %}<span>🟥 {{ red }} Platzverweise</span></footer>
+	</article>
+{% endmacro %}
+
+{% macro matchPitchDetailComparison(match, homePlayers, homeBench, homeFormation, homeSummary, homeSubs, homeSide, guestPlayers, guestBench, guestFormation, guestSummary, guestSubs, guestSide, hasData) %}
+	{% import _self as pitchmacros %}
+	<details class="match-pitch-detail-wrap">
+		<summary class="match-pitch-detail-summary">Startelf &amp; Bank – Detailansicht</summary>
+		{% if hasData %}<div class="match-pitch-detail-grid">{{ pitchmacros.matchPitchDetailTeam(match, homeSide, homePlayers, homeBench, homeFormation, homeSummary, homeSubs) }}{{ pitchmacros.matchPitchDetailTeam(match, guestSide, guestPlayers, guestBench, guestFormation, guestSummary, guestSubs) }}</div>{% else %}<p class="match-pitch-detail-empty">{{ i18n.getMessage('match_details_noplayersset') }}</p>{% endif %}
+	</details>
+{% endmacro %}
+
+{% macro matchPitchTeamPanel(match, sideKey, nodes, bench, formationLabel, substitutions, summary) %}
+	{% import _self as pitchmacros %}
+	{% set isHome = sideKey == 'home' %}
+	{% set teamName = isHome ? match.match_home_name : match.match_guest_name %}
+	{% set teamPicture = isHome ? match.match_home_picture|default('') : match.match_guest_picture|default('') %}
+	{% set noformation = isHome ? match.match_home_noformation|default(false) : match.match_guest_noformation|default(false) %}
+	<article class="match-pitch-panel match-pitch-panel--{{ sideKey }}{% if isHome %} is-active{% endif %}" data-team="{{ sideKey }}" role="tabpanel" aria-labelledby="matchPitchTab{{ isHome ? 'Home' : 'Guest' }}">
+		<header class="match-pitch-team-header">
+			<div class="match-pitch-team-header__club">
+				{% if teamPicture|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ teamPicture|e('html_attr') }}" alt="" />{% endif %}
+				<h3>{{ teamName }}</h3>
+			</div>
+			<p>Formation: <strong>{{ formationLabel|default('–') }}</strong></p>
+		</header>
+		<div class="match-pitch-stage">
+			<div class="match-pitch-stage__field">{{ pitchmacros.matchPitchField(match, nodes, sideKey, formationLabel, noformation, teamName) }}</div>
+			<div class="match-pitch-stage__bench">{{ pitchmacros.matchPitchBenchSection(match, bench) }}</div>
+		</div>
+		{{ pitchmacros.matchPitchSummary(summary|default({}), substitutions|default([])) }}
+	</article>
+{% endmacro %}
+
+{% macro matchPitchVisual(match, home_nodes, guest_nodes, home_bench, guest_bench, home_formation_label, guest_formation_label, home_substitution_timeline, guest_substitution_timeline, home_summary, guest_summary) %}
+	{% import _self as pitchmacros %}
+	<div class="match-pitch-center" id="matchPitchCenter">
+		<header class="match-pitch-mobile-switch">
+			<div class="match-pitch-team-switch" role="tablist" aria-label="{{ i18n.getMessage('match_pitch_team_switch_aria') }}">
+				<button type="button" class="match-pitch-team-tab is-active" role="tab" aria-selected="true" data-team="home" id="matchPitchTabHome">
+					{% if match.match_home_picture|default('')|length %}
+					<img class="match-pitch-team-tab__crest" src="{{ env.getConfig('context_root') }}/uploads/club/{{ match.match_home_picture|e('html_attr') }}" alt="" />
+					{% endif %}
+					<span class="match-pitch-team-tab__name">{{ match.match_home_name }}</span>
+				</button>
+				<button type="button" class="match-pitch-team-tab" role="tab" aria-selected="false" data-team="guest" id="matchPitchTabGuest">
+					{% if match.match_guest_picture|default('')|length %}
+					<img class="match-pitch-team-tab__crest" src="{{ env.getConfig('context_root') }}/uploads/club/{{ match.match_guest_picture|e('html_attr') }}" alt="" />
+					{% endif %}
+					<span class="match-pitch-team-tab__name">{{ match.match_guest_name }}</span>
+				</button>
+			</div>
+		</header>
+
+		<div class="match-pitch-panels">
+			{{ pitchmacros.matchPitchTeamPanel(match, 'home', home_nodes, home_bench, home_formation_label, home_substitution_timeline, home_summary) }}
+			{{ pitchmacros.matchPitchTeamPanel(match, 'guest', guest_nodes, guest_bench, guest_formation_label, guest_substitution_timeline, guest_summary) }}
+		</div>
+	</div>
+{% endmacro %}

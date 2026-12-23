@@ -1,0 +1,103 @@
+<section class="hd-card hd-feed-card" data-home-feed-tabs>
+	<header class="hd-card__head hd-feed-card__head">
+		<div class="hd-feed-tabs" role="tablist" aria-label="Startseiten-Feed">
+			<button type="button" class="hd-feed-tab is-active" role="tab" aria-selected="true" data-feed-tab="social">Social Feed</button>
+			<button type="button" class="hd-feed-tab" role="tab" aria-selected="false" data-feed-tab="club-news">Vereinsnews</button>
+		</div>
+	</header>
+	<div class="hd-card__body hd-feed-card__body">
+		<div class="hd-feed-panel is-active" data-feed-panel="social">
+			{% if socialHomePosts|default([])|length > 0 %}
+				{% for sp in socialHomePosts|slice(0,5) %}
+				<article class="hd-sf-item hd-sf-item--{{ sp.visual_template|default('social_club_post')|e('html_attr') }} {{ sp.visual_background_url|default('') ? '' : 'hd-sf-item--text-only' }}">
+					{% if sp.visual_background_url|default('') %}
+					<a class="hd-sf-visual hd-sf-visual--{{ sp.visual_state|default('plain')|e('html_attr') }} hd-sf-visual--tpl{{ sp.visual_asset_variant|default(1) }}" href="{{ env.getInternalUrl('media-center', 'section=social') }}" style="--sf-primary:{{ sp.source_club_asset.primary_rgb|default('35, 87, 217')|e('html_attr') }};--sf-secondary:{{ sp.source_club_asset.secondary_rgb|default('20, 48, 131')|e('html_attr') }};{% if sp.visual_background_url|default('') %}--sf-image:url('{{ sp.visual_background_url|e('html_attr') }}');{% endif %}">
+						{% if sp.visual_state|default('') %}<span class="hd-sf-status">{% if sp.visual_state == 'confirmed' %}Bestätigt{% elseif sp.visual_state == 'failed' %}Gescheitert{% elseif sp.visual_state == 'rumor' %}Gerücht{% elseif sp.visual_state == 'injury' %}Update{% elseif sp.visual_state == 'coach' %}Trainer{% elseif sp.visual_state == 'match-report' %}Spielbericht{% elseif sp.visual_state == 'analysis' %}Analyse{% elseif sp.visual_state == 'column' %}Kolumne{% elseif sp.visual_state == 'highlights' %}Highlight{% else %}News{% endif %}</span>{% endif %}
+						{% if sp.source_club_asset.id|default(0) > 0 and sp.target_club_asset.id|default(0) > 0 and sp.asset_validation_ok|default(false) %}<span class="hd-sf-source-logo">{% if sp.source_club_asset.logo_url|default('') %}<img src="{{ sp.source_club_asset.logo_url|e('html_attr') }}" alt="" loading="lazy" />{% else %}<b><i class="icon-shield" aria-hidden="true"></i></b>{% endif %}</span>{% endif %}
+						{% if sp.player_asset.picture_url|default('')|length > 0 and sp.asset_validation_ok|default(false) %}
+						<img class="hd-sf-player" src="{{ sp.player_asset.picture_url|e('html_attr') }}" alt="{{ sp.player_asset.name|default('')|e('html_attr') }}" />
+						{% elseif sp.player_asset.id|default(0) > 0 %}
+						<span class="hd-sf-silhouette" aria-hidden="true">{{ sp.player_asset.name|default('?')|slice(0,2)|upper|e }}</span>
+						{% elseif sp.source_club_asset.logo_url|default('')|length > 0 %}
+						<img class="hd-sf-main-logo" src="{{ sp.source_club_asset.logo_url|e('html_attr') }}" alt="" loading="lazy" />
+						{% else %}
+						<span class="hd-sf-silhouette" aria-hidden="true">⚽</span>
+						{% endif %}
+						{% if sp.target_club_asset.id|default(0) > 0 and sp.asset_validation_ok|default(false) %}
+						<span class="hd-sf-target-logo">{% if sp.target_club_asset.logo_url|default('') %}<img src="{{ sp.target_club_asset.logo_url|e('html_attr') }}" alt="" loading="lazy" />{% else %}<b><i class="icon-shield" aria-hidden="true"></i></b>{% endif %}</span>
+						{% endif %}
+					</a>
+					{% endif %}
+					<div class="hd-sf-content">
+						<div class="hd-sf-hd">
+							<div class="hd-sf-ava">
+								{% if sp.logo_url|default('')|length > 0 %}<img src="{{ sp.logo_url|e('html_attr') }}" alt="" loading="lazy" />{% else %}<span>{{ sp.initials|default('??')|e }}</span>{% endif %}
+							</div>
+							<div class="hd-sf-meta">
+								<span class="hd-sf-club">{{ sp.verein_name|e }}</span><span class="hd-sf-verified" title="Verifizierter Account">✓</span>
+								<time>{{ sp.time_rel|e }}</time>
+							</div>
+						</div>
+						<div class="hd-sf-text"><a href="{{ env.getInternalUrl('media-center', 'section=social') }}">{{ sp.text|e|nl2br }}</a></div>
+						{% if sp.link_url|default('')|length > 0 %}<div class="hd-sf-press-link"><a href="{{ sp.link_url|e('html_attr') }}">{{ sp.link_label|default(i18n.getMessage('social_feed_press_link_default'))|e }}</a></div>{% endif %}
+						<div class="hd-sf-foot">
+							{% if socialHomeUserId|default(0) > 0 and sp.id > 0 %}
+							<form method="post" action="{{ env.getInternalActionUrl('social-feed-like-toggle', 'post_id=' ~ sp.id ~ '&return_page=home', 'home') }}">
+								<input type="hidden" name="page" value="home" /><input type="hidden" name="action" value="social-feed-like-toggle" /><input type="hidden" name="post_id" value="{{ sp.id|e }}" /><input type="hidden" name="return_page" value="home" />
+								<button type="submit" title="Gefällt mir">♡ <span>{{ sp.like_count|default(0)|number_format(0, ',', '.') }}</span></button>
+							</form>
+							{% else %}<span>♡ {{ sp.like_count|default(0)|number_format(0, ',', '.') }}</span>{% endif %}
+							<a href="{{ env.getInternalUrl('social-feed', 'post=' ~ sp.id) }}">💬 {{ sp.comment_count|default(0)|number_format(0, ',', '.') }}</a>
+						</div>
+					</div>
+				</article>
+				{% endfor %}
+			{% else %}<p class="hd-empty">{{ i18n.getMessage('social_feed_empty') }}</p>{% endif %}
+		</div>
+
+		<div class="hd-feed-panel" data-feed-panel="club-news" hidden>
+			{% if clubNewsHomeItems|default([])|length > 0 %}
+				{% for item in clubNewsHomeItems|slice(0,5) %}
+				<a class="hd-cn-item rmd-cn-home-item" href="{{ env.getInternalUrl('club-news-details', 'id=' ~ item.id) }}">
+					{% if item.hero_image|default('') %}<img class="rmd-cn-home-cover" src="{{ item.hero_image }}" alt="" loading="lazy">{% endif %}
+					<span class="hd-cn-logo">{% if item.logo_url|default('')|length > 0 %}<img src="{{ item.logo_url|e('html_attr') }}" alt="" loading="lazy" />{% else %}{{ item.verein_kurz|default('FC')|slice(0,2)|upper|e }}{% endif %}</span>
+					<span class="hd-cn-copy"><b>{{ item.verein_name|e }} <i>✓</i></b><small>{{ item.time_rel|e }}</small><strong>{{ item.title|e }}</strong>{% if item.subtitle %}<span>{{ item.subtitle|e }}</span>{% endif %}</span>
+				</a>
+				{% endfor %}
+			{% else %}<p class="hd-empty">Noch keine Vereinsnews vorhanden.</p>{% endif %}
+		</div>
+	</div>
+	<footer class="hd-card__foot hd-feed-card__foot">
+		<a data-feed-more="social" href="{{ env.getInternalUrl('media-center', 'section=social') }}">Alle Social-Posts anzeigen</a>
+		<a data-feed-more="club-news" href="{{ env.getInternalUrl('media-center', 'section=clubnews') }}" hidden>Alle Vereinsnews anzeigen</a>
+	</footer>
+</section>
+
+<script>
+(function () {
+	var roots = document.querySelectorAll('[data-home-feed-tabs]');
+	for (var r = 0; r < roots.length; r++) {
+		(function (root) {
+			root.addEventListener('click', function (event) {
+				var tab = event.target.closest ? event.target.closest('[data-feed-tab]') : null;
+				if (!tab || !root.contains(tab)) return;
+				var key = tab.getAttribute('data-feed-tab');
+				var tabs = root.querySelectorAll('[data-feed-tab]');
+				var panels = root.querySelectorAll('[data-feed-panel]');
+				var links = root.querySelectorAll('[data-feed-more]');
+				for (var i = 0; i < tabs.length; i++) {
+					var active = tabs[i].getAttribute('data-feed-tab') === key;
+					tabs[i].classList.toggle('is-active', active);
+					tabs[i].setAttribute('aria-selected', active ? 'true' : 'false');
+				}
+				for (var j = 0; j < panels.length; j++) {
+					var panelActive = panels[j].getAttribute('data-feed-panel') === key;
+					panels[j].classList.toggle('is-active', panelActive);
+					panels[j].hidden = !panelActive;
+				}
+				for (var k = 0; k < links.length; k++) links[k].hidden = links[k].getAttribute('data-feed-more') !== key;
+			});
+		})(roots[r]);
+	}
+})();
+</script>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="credit_tab">Loans</message>
+	<message id="credit_title">Loan</message>
+	<message id="credit_take_title">Take a loan</message>
+	<message id="credit_active_title">Active loan</message>
+	<message id="credit_field_bank">Bank</message>
+	<message id="credit_field_amount">Amount</message>
+	<message id="credit_field_interest">Interest</message>
+	<message id="credit_field_duration">Duration</message>
+	<message id="credit_field_remaining">Remaining</message>
+	<message id="credit_field_remaining_matchdays">Remaining matchdays</message>
+	<message id="credit_seasons_label">seasons</message>
+	<message id="credit_due_end_hint">Note: the remaining amount will be debited at the end of the duration (balloon payment).</message>
+	<message id="credit_take_button">Take loan</message>
+	<message id="credit_repay_button">Repay in full</message>
+	<message id="credit_err_active_exists">There is already an active loan.</message>
+	<message id="credit_err_no_active">No active loan.</message>
+	<message id="credit_err_cooldown">You must wait one season after repayment.</message>
+	<message id="credit_err_bank_not_found">Bank not available.</message>
+	<message id="credit_err_amount_invalid">Invalid amount.</message>
+	<message id="credit_err_duration_invalid">Invalid duration.</message>
+
+	<message id="credit_take_subject">Loan</message>
+	<message id="credit_installment_subject">Loan installment</message>
+	<message id="credit_repay_subject">Loan repayment</message>
+</messages>
+

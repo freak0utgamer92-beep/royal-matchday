@@ -1,0 +1,145 @@
+{% extends "base.twig" %}
+
+{% block page_title %}Ergebnisse und Spielplan{% endblock %}
+
+{% block page_content %}
+{% set ctx = env.getConfig('context_root') %}
+{% set tab = hub_tab|default('today') %}
+{% set status = hub_status|default('all') %}
+{% set period = hub_period|default('today') %}
+{% set country = hub_country|default('') %}
+{% set leagueid = hub_league_id|default(0) %}
+{% set datevalue = hub_date|default('') %}
+{% set filtertail = hub_filter_tail|default('&period=' ~ period) %}
+{% set common = 'hub=' ~ tab ~ '&status=' ~ status ~ filtertail %}
+
+<section class="results-hub" data-results-hub>
+	<header class="results-hub__title"><i class="icon-calendar"></i><span>ERGEBNISSE UND SPIELPLAN</span></header>
+
+	<nav class="results-hub__tabs" aria-label="Wettbewerbsansicht">
+		<a class="{{ tab == 'leagues' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=leagues&period=all') }}">Ligen</a>
+		<a class="{{ tab == 'cup' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=cup&period=all') }}">Pokal</a>
+		<a class="{{ tab == 'today' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=today&period=today') }}">Heute</a>
+		<a class="{{ tab == 'friendly' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=friendly&period=all') }}">Freundschaftsspiele</a>
+		<a class="{{ tab == 'schedule' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=schedule&period=all') }}">Spielplan</a>
+		<a class="{{ tab == 'statistics' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=statistics&period=all') }}">Statistiken</a>
+	</nav>
+
+	<div class="results-hub__toolbar">
+		<nav class="results-hub__statuses" aria-label="Spielstatus">
+			<a class="{{ status == 'all' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=' ~ tab ~ '&status=all' ~ filtertail) }}">Alle Spiele <b>{{ hub_counts.all|default(0) }}</b></a>
+			{% if hub_has_club %}<a class="{{ status == 'mine' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=' ~ tab ~ '&status=mine' ~ filtertail) }}">Meine Spiele <b>{{ hub_counts.mine|default(0) }}</b></a>{% endif %}
+			<a class="{{ status == 'live' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=' ~ tab ~ '&status=live' ~ filtertail) }}">Live <b>{{ hub_counts.live|default(0) }}</b></a>
+			<a class="{{ status == 'finished' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=' ~ tab ~ '&status=finished' ~ filtertail) }}">Fertig <b>{{ hub_counts.finished|default(0) }}</b></a>
+			<a class="{{ status == 'scheduled' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', 'hub=' ~ tab ~ '&status=scheduled' ~ filtertail) }}">Geplant <b>{{ hub_counts.scheduled|default(0) }}</b></a>
+		</nav>
+
+		<details class="results-hub__filter">
+			<summary><i class="icon-filter"></i> Filter <span>⌄</span></summary>
+			<form method="get" action="{{ ctx }}/">
+				<input type="hidden" name="page" value="results" />
+				<input type="hidden" name="hub" value="{{ tab|e('html_attr') }}" />
+				<input type="hidden" name="status" value="{{ status|e('html_attr') }}" />
+				<label>Zeitraum
+					<select name="period">
+						<option value="today" {{ period == 'today' ? 'selected' : '' }}>Heute</option>
+						<option value="yesterday" {{ period == 'yesterday' ? 'selected' : '' }}>Gestern</option>
+						<option value="week" {{ period == 'week' ? 'selected' : '' }}>Diese Woche</option>
+						<option value="all" {{ period == 'all' ? 'selected' : '' }}>Gesamtzeitraum</option>
+					</select>
+				</label>
+				<label>Datum <input type="date" name="date" value="{{ datevalue|e('html_attr') }}" /></label>
+				{% if tab == 'leagues' %}
+				<label>Land
+					<select name="country">
+						<option value="">Alle Länder</option>
+						{% for item in hub_countries %}<option value="{{ item|e('html_attr') }}" {{ country == item ? 'selected' : '' }}>{{ item }}</option>{% endfor %}
+					</select>
+				</label>
+				<label>Liga
+					<select name="leagueid">
+						<option value="0">Alle Ligen</option>
+						{% for league in hub_leagues %}{% if country|length == 0 or league.country == country %}<option value="{{ league.id }}" {{ leagueid == league.id ? 'selected' : '' }}>{{ league.country }} · {{ league.name }}</option>{% endif %}{% endfor %}
+					</select>
+				</label>
+				{% endif %}
+				<button type="submit">Filter anwenden</button>
+			</form>
+		</details>
+	</div>
+
+	{% if tab == 'statistics' %}
+	<div class="results-hub__stats">
+		<div><span>Spiele</span><strong>{{ hub_stats.matches|default(0) }}</strong></div>
+		<div><span>Tore</span><strong>{{ hub_stats.goals|default(0) }}</strong></div>
+		<div><span>Live</span><strong>{{ hub_stats.live|default(0) }}</strong></div>
+		<div><span>Beendet</span><strong>{{ hub_stats.finished|default(0) }}</strong></div>
+		<div><span>Geplant</span><strong>{{ hub_stats.scheduled|default(0) }}</strong></div>
+		<div><span>Tore pro beendetes Spiel</span><strong>{% if hub_stats.finished|default(0) > 0 %}{{ (hub_stats.goals / hub_stats.finished)|number_format(2, ',', '.') }}{% else %}–{% endif %}</strong></div>
+	</div>
+	{% endif %}
+
+	<div class="results-hub__list">
+	{% for day in hub_groups %}
+		<section class="results-day">
+			<h2>{{ day.label }}</h2>
+			{% for match in day.matches %}
+			<article class="universal-matchcard universal-matchcard--{{ match.status }} {{ match.is_mine ? 'is-mine' : '' }}" data-match-id="{{ match.id }}">
+				<a class="universal-matchcard__click" href="{{ env.getInternalUrl('match', 'id=' ~ match.id ~ (match.status == 'live' ? '#live' : '')) }}" aria-label="Spieldetails {{ match.home_name }} gegen {{ match.guest_name }}"></a>
+				<div class="universal-matchcard__when">
+					<strong>{{ match.time }}</strong>
+					<span class="status status--{{ match.status }}">{% if match.status == 'live' %}<i></i>{% endif %}{{ match.status_label }}</span>
+				</div>
+				<div class="universal-matchcard__team universal-matchcard__team--home">
+					<div><strong>{{ match.home_name }}</strong><small>{{ match.country|default('') }}</small></div>
+					{% if match.home_picture|length %}<img src="{{ ctx }}/uploads/club/{{ match.home_picture|e('html_attr') }}" alt="" />{% else %}<span class="team-fallback">{{ match.home_name|slice(0, 1) }}</span>{% endif %}
+				</div>
+				<div class="universal-matchcard__score">
+					{% if match.status == 'scheduled' %}<strong>– : –</strong>{% else %}<strong>{{ match.home_goals }} : {{ match.guest_goals }}</strong>{% endif %}
+				</div>
+				<div class="universal-matchcard__team universal-matchcard__team--guest">
+					{% if match.guest_picture|length %}<img src="{{ ctx }}/uploads/club/{{ match.guest_picture|e('html_attr') }}" alt="" />{% else %}<span class="team-fallback">{{ match.guest_name|slice(0, 1) }}</span>{% endif %}
+					<div><strong>{{ match.guest_name }}</strong><small>{{ match.country|default('') }}</small></div>
+				</div>
+				<div class="universal-matchcard__competition">
+					<strong>{{ match.competition }}</strong>
+					{% if match.round|length %}<small>{{ match.round }}</small>{% endif %}
+				</div>
+				<div class="universal-matchcard__actions">
+					{% if match.status == 'live' %}<a title="Liveticker" href="{{ env.getInternalUrl('match', 'id=' ~ match.id ~ '#live') }}">▶</a>{% endif %}
+					{% if match.status == 'finished' %}<a title="Spielbericht" href="{{ env.getInternalUrl('match', 'id=' ~ match.id ~ '#highlights') }}">▤</a>{% endif %}
+					<a title="Statistik" href="{{ env.getInternalUrl('match', 'id=' ~ match.id ~ '#statistics') }}">↗</a>
+					<button type="button" class="match-favourite" data-favourite="{{ match.id }}" title="Spiel merken" aria-label="Spiel merken">☆</button>
+				</div>
+			</article>
+			{% endfor %}
+		</section>
+	{% else %}
+		<div class="results-hub__empty"><strong>Keine Spiele gefunden.</strong><span>Ändere Zeitraum, Wettbewerb oder Statusfilter.</span></div>
+	{% endfor %}
+	</div>
+
+	{% if hub_pages > 1 %}
+	<nav class="results-hub__pagination" aria-label="Seiten">
+		{% for number in 1..hub_pages %}<a class="{{ number == hub_page ? 'is-active' : '' }}" href="{{ env.getInternalUrl('results', common ~ '&p=' ~ number) }}">{{ number }}</a>{% endfor %}
+	</nav>
+	{% endif %}
+</section>
+
+<script>
+(function () {
+	var storeKey = 'ftg-favourite-matches';
+	var ids = [];
+	try { ids = JSON.parse(localStorage.getItem(storeKey) || '[]'); } catch (e) { ids = []; }
+	document.querySelectorAll('[data-favourite]').forEach(function (button) {
+		var id = String(button.getAttribute('data-favourite'));
+		function paint() { var active = ids.indexOf(id) !== -1; button.classList.toggle('is-active', active); button.textContent = active ? '★' : '☆'; }
+		paint();
+		button.addEventListener('click', function () {
+			var pos = ids.indexOf(id); if (pos === -1) { ids.push(id); } else { ids.splice(pos, 1); }
+			localStorage.setItem(storeKey, JSON.stringify(ids)); paint();
+		});
+	});
+}());
+</script>
+{% endblock %}

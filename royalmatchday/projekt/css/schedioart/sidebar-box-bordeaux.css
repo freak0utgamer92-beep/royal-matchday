@@ -1,0 +1,21 @@
+/**
+ * Entspricht layout.twig <style> .home-sidebar — nur falls diese Datei extra geladen wird.
+ */
+.home-sidebar .box {
+	border: 1px solid #7a0f0f !important;
+	border-radius: 2px;
+}
+
+.home-sidebar .box > h4 {
+	background: #7a0f0f !important;
+	color: #fff !important;
+	margin: -10px -10px 10px -10px !important;
+	padding: 8px 12px !important;
+	border-bottom: none !important;
+	font-weight: bold !important;
+	text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+}
+
+.home-sidebar .box > h4 a {
+	color: #fff !important;
+}

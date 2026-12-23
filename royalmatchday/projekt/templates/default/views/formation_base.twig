@@ -1,0 +1,696 @@
+{% extends "layoutwithoutsidebar.twig" %}
+
+{% import "macros/formelements.twig" as formelements %}
+{% import "macros/statisticelements.twig" as statisticelements %}
+
+{% block page_title %}
+{{ i18n.getMessage("formation_title") }}
+{% endblock %}
+
+{% block page_content %}
+
+{% block formation_shell_start %}{% endblock %}
+{% block formation_setup %}
+{% endblock %}
+
+{% if not stadium_formation|default(false) %}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/tactics-v2.css?v=20261118-ui2" />
+{% endif %}
+<script defer src="{{ env.getConfig('context_root') }}/js/tactics-v2.js?v=20261118-ui2"></script>
+<form id="formationForm" method="post">
+    {% include "blocks/tactics_v2.twig" %}
+	{% for playerNo in 1..11 %}
+		<input type="hidden" id="player{{ playerNo }}" name="player{{ playerNo }}" class="playerField" value="{{ formation['player' ~ playerNo] }}">
+		<input type="hidden" id="player{{ playerNo }}_pos" name="player{{ playerNo }}_pos"  value="{{ formation['player' ~ playerNo ~ '_pos'] }}">
+	{% endfor %}
+	{% if isReserveFormationPage|default(false) or isYouthFormationPage|default(false) or isTrainerAutomationFormationPage|default(false) %}
+		<input type="hidden" id="trainer_control_hidden" name="trainer_control" value="{{ formation.trainer_control|default(0) ? 1 : 0 }}">
+	{% endif %}
+	
+	{% for benchNo in 1..9 %}
+		<input type="hidden" id="bench{{ benchNo }}" name="bench{{ benchNo }}" value="{{ formation['bench' ~ benchNo] }}">
+	{% endfor %}
+	
+{% for subsNo in 1..5 %}
+		<input type="hidden" id="sub{{ subsNo }}_out" name="sub{{ subsNo }}_out" class="subsInputOutPlayer" data-subno="{{ subsNo }}"
+			 value="{{ formation['sub' ~ subsNo ~ "_out"] }}">
+		<input type="hidden" id="sub{{ subsNo }}_in" name="sub{{ subsNo }}_in"
+			value="{{ formation['sub' ~ subsNo ~ "_in"] }}">
+		<input type="hidden" id="sub{{ subsNo }}_minute" name="sub{{ subsNo }}_minute"
+			value="{{ formation['sub' ~ subsNo ~ "_minute"] }}">
+		<input type="hidden" id="sub{{ subsNo }}_condition" name="sub{{ subsNo }}_condition"
+			value="{{ formation['sub' ~ subsNo ~ "_condition"] }}">
+			<input type="hidden" id="sub{{ subsNo }}_position" name="sub{{ subsNo }}_position"
+			value="{{ formation['sub' ~ subsNo ~ "_position"] }}">
+	{% endfor %}
+	
+	{% block form_footer %}
+	{% endblock %}
+
+<div class="cm-page-pane is-active" data-cm-page-pane="aufstellung">
+<div class="cm-formation">
+	<div class="cm-formation-topbar">
+		<div class="cm-formation-topbar-left">
+			<div class="cm-title">{{ i18n.getMessage("formation_playground_title") }}</div>
+			<div class="cm-subtitle">{{ i18n.getMessage("formation_dragging_note_title") }}</div>
+		</div>
+		<div class="cm-formation-topbar-right">
+			<div class="cm-topstat cm-topstat-wide" id="cmTeamValues">
+				<div class="cm-topstat-label">Teamwerte</div>
+				<div class="cm-teamvalues">
+					<div class="cm-teamvalue"><b>OFF</b> <span id="cmTeamOff">–</span></div>
+					<div class="cm-teamvalue"><b>DEF</b> <span id="cmTeamDef">–</span></div>
+					<div class="cm-teamvalue"><b>PAS</b> <span id="cmTeamPas">–</span></div>
+					<div class="cm-teamvalue"><b>TEM</b> <span id="cmTeamTem">–</span></div>
+				</div>
+			</div>
+			<div class="cm-topstat">
+				<div class="cm-topstat-label">Teamstärke</div>
+				<div class="cm-topstat-value" id="cmTeamStrength">–</div>
+			</div>
+			<div class="cm-topstat">
+				<div class="cm-topstat-label">Chemie</div>
+				<div class="cm-topstat-value" id="cmTeamChemistry">–</div>
+			</div>
+			<div class="cm-topstat">
+				<div class="cm-topstat-label">Matchform</div>
+				<div class="cm-topstat-value" id="cmTeamForm">–</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="cm-formation-main">
+		<div class="cm-formation-left">
+
+			<div class="row cm-row-reset" style="margin-top:10px">
+				<div class="span5 pitchColumn cm-pitch-col">
+	
+		<div class="cm-pitch-wrap">
+		<div id="pitch">
+			{% block formation_positions %}
+            {% set presetLaRa = formation.formation_preset|default('') in ['f4213', 'f303112', 'f313012', 'f312112'] %}
+		
+			<div class="position T freePosition" data-position="goaly" data-mainposition="T">
+				<div class="positionLabel">{{ i18n.getMessage("player_mainposition_T") }}</div>
+			</div>
+			
+			{% if setup.defense > 3 %}
+				<div class="position LV freePosition{% if setup.defense > 4 %} goalyRow{% endif %}" data-position="defense" data-mainposition="LV">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_LV") }}</div>
+				</div>
+			{% endif %}
+			
+			{% if setup.defense == 4 or setup.defense == 2 %}
+				<div class="position IV leftPos freePosition" data-position="defense" data-mainposition="IV.leftPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_IV") }}</div>
+				</div>
+				<div class="position IV rightPos freePosition" data-position="defense" data-mainposition="IV.rightPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_IV") }}</div>
+				</div>
+			{% elseif setup.defense == 3 or setup.defense > 4 %}
+				<div class="position IV leftWing freePosition" data-position="defense" data-mainposition="IV.leftWing">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_IV") }}</div>
+				</div>
+				<div class="position IV centre freePosition" data-position="defense" data-mainposition="IV.centre">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_IV") }}</div>
+				</div>
+				<div class="position IV rightWing freePosition" data-position="defense" data-mainposition="IV.rightWing">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_IV") }}</div>
+				</div>
+			{% else %}
+				<div class="position IV freePosition" data-position="defense" data-mainposition="IV">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_IV") }}</div>
+				</div>
+			{% endif %}
+			
+			{% if setup.defense > 3 %}
+				<div class="position RV freePosition{% if setup.defense > 4 %} goalyRow{% endif %}" data-position="defense" data-mainposition="RV">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_RV") }}</div>
+				</div>
+			{% endif %}
+			
+			{% if setup.dm == 2 %}
+				<div class="position DM leftPos freePosition" data-position="midfield" data-mainposition="DM.leftPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_DM") }}</div>
+				</div>
+				<div class="position DM rightPos freePosition" data-position="midfield" data-mainposition="DM.rightPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_DM") }}</div>
+				</div>
+			{% elseif setup.dm == 1 %}
+				<div class="position DM freePosition" data-position="midfield" data-mainposition="DM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_DM") }}</div>
+				</div>
+			{% elseif setup.dm == 3 %}
+				<div class="position DM leftOuterPos freePosition" data-position="midfield" data-mainposition="DM.leftOuterPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_DM") }}</div>
+				</div>
+				<div class="position DM innerPos freePosition" data-position="midfield" data-mainposition="DM.innerPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_DM") }}</div>
+				</div>
+				<div class="position DM rightOuterPos freePosition" data-position="midfield" data-mainposition="DM.rightOuterPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_DM") }}</div>
+				</div>
+			{% endif %}
+			
+			{% set centralMid3 = formation.formation_preset in ['f433', 'f31321'] %}
+			{% set wideMid3 = formation.formation_preset in ['f31321w', 'f303112', 'f313012'] %}
+			{% set centralMid2 = formation.formation_preset in ['f433_2', 'f433_3', 'f41212_narrow', 'f523', 'f4213_2', 'f4231_3'] %}
+			{% set wideMid2 = formation.formation_preset in ['f442_2', 'f41212_wide'] %}
+			
+			{% if setup.midfield == 6 %}
+				<div class="position LM freePosition midfield6" data-position="midfield" data-mainposition="LM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_LM") }}</div>
+				</div>
+				<div class="position ZM leftOuterPos freePosition midfield6" data-position="midfield" data-mainposition="ZM.leftOuterPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position ZM leftPos freePosition midfield6" data-position="midfield" data-mainposition="ZM.leftPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position ZM rightPos freePosition midfield6" data-position="midfield" data-mainposition="ZM.rightPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position ZM rightOuterPos freePosition midfield6" data-position="midfield" data-mainposition="ZM.rightOuterPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position RM freePosition midfield6" data-position="midfield" data-mainposition="RM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_RM") }}</div>
+				</div>
+			{% elseif setup.midfield == 5 %}
+				<div class="position LM freePosition midfield5" data-position="midfield" data-mainposition="LM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_LM") }}</div>
+				</div>
+				<div class="position ZM leftPos freePosition midfield5" data-position="midfield" data-mainposition="ZM.leftPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position ZM freePosition midfield5" data-position="midfield" data-mainposition="ZM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position ZM rightPos freePosition midfield5" data-position="midfield" data-mainposition="ZM.rightPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position RM freePosition midfield5" data-position="midfield" data-mainposition="RM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_RM") }}</div>
+				</div>
+			{% elseif setup.midfield == 4 %}
+				<div class="position ZM leftPos freePosition" data-position="midfield" data-mainposition="ZM.leftPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position ZM rightPos freePosition" data-position="midfield" data-mainposition="ZM.rightPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+			{% elseif setup.midfield == 3 and wideMid3 %}
+				<div class="position LM freePosition" data-position="midfield" data-mainposition="LM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_LM") }}</div>
+				</div>
+				<div class="position ZM freePosition" data-position="midfield" data-mainposition="ZM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position RM freePosition" data-position="midfield" data-mainposition="RM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_RM") }}</div>
+				</div>
+			{% elseif setup.midfield == 3 and formation.formation_preset == 'f5131' %}
+				<div class="position LM freePosition" data-position="midfield" data-mainposition="LM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_LM") }}</div>
+				</div>
+				<div class="position OM freePosition" data-position="midfield" data-mainposition="OM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_OM") }}</div>
+				</div>
+				<div class="position RM freePosition" data-position="midfield" data-mainposition="RM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_RM") }}</div>
+				</div>
+			{% elseif setup.midfield == 3 and centralMid3 %}
+				<div class="position ZM leftPos freePosition" data-position="midfield" data-mainposition="ZM.leftPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position ZM freePosition" data-position="midfield" data-mainposition="ZM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position ZM rightPos freePosition" data-position="midfield" data-mainposition="ZM.rightPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+			{% elseif setup.midfield == 2 and centralMid2 %}
+				<div class="position ZM leftPos freePosition" data-position="midfield" data-mainposition="ZM.leftPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+				<div class="position ZM rightPos freePosition" data-position="midfield" data-mainposition="ZM.rightPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+			{% elseif setup.midfield == 2 and wideMid2 %}
+				<div class="position LM freePosition" data-position="midfield" data-mainposition="LM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_LM") }}</div>
+				</div>
+				<div class="position RM freePosition" data-position="midfield" data-mainposition="RM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_RM") }}</div>
+				</div>
+			{% elseif setup.midfield != 2 and setup.midfield != 0 %}
+				<div class="position ZM freePosition" data-position="midfield" data-mainposition="ZM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_ZM") }}</div>
+				</div>
+			{% endif %}
+			
+			{% if setup.midfield > 1 and setup.midfield != 5 and setup.midfield != 6 and not (setup.midfield == 3 and centralMid3) and not (setup.midfield == 3 and wideMid3) and not (setup.midfield == 3 and formation.formation_preset == 'f5131') and not (setup.midfield == 2 and (centralMid2 or wideMid2)) %}
+				<div class="position LM freePosition" data-position="midfield" data-mainposition="LM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_LM") }}</div>
+				</div>
+				<div class="position RM freePosition" data-position="midfield" data-mainposition="RM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_RM") }}</div>
+				</div>
+			{% endif %}
+			
+			{% if setup.om == 2 %}
+				<div class="position OM leftPos freePosition" data-position="midfield" data-mainposition="OM.leftPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_OM") }}</div>
+				</div>
+				<div class="position OM rightPos freePosition" data-position="midfield" data-mainposition="OM.rightPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_OM") }}</div>
+				</div>
+			{% elseif setup.om == 1 %}
+				<div class="position OM freePosition" data-position="midfield" data-mainposition="OM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_OM") }}</div>
+				</div>
+			{% elseif setup.om == 3 and formation.formation_preset in ['f4231_2', 'f4231_3'] %}
+				<div class="position LM freePosition cmBand4231" data-position="midfield" data-mainposition="LM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_LM") }}</div>
+				</div>
+				<div class="position OM freePosition cmBand4231" data-position="midfield" data-mainposition="OM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_OM") }}</div>
+				</div>
+				<div class="position RM freePosition cmBand4231" data-position="midfield" data-mainposition="RM">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_RM") }}</div>
+				</div>
+			{% elseif setup.om == 3 %}
+				<div class="position OM leftOuterPos freePosition" data-position="midfield" data-mainposition="OM.leftOuterPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_OM") }}</div>
+				</div>
+				<div class="position OM innerPos freePosition" data-position="midfield" data-mainposition="OM.innerPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_OM") }}</div>
+				</div>
+				<div class="position OM rightOuterPos freePosition" data-position="midfield" data-mainposition="OM.rightOuterPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_OM") }}</div>
+				</div>
+			{% endif %}
+			
+			{% if setup.striker == 1 %}
+				<div class="position MS freePosition" data-position="striker" data-mainposition="MS">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_MS") }}</div>
+				</div>
+			{% elseif setup.striker == 2 %}
+				<div class="position MS leftPos freePosition" data-position="striker" data-mainposition="MS.leftPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_MS") }}</div>
+				</div>
+				<div class="position MS rightPos freePosition" data-position="striker" data-mainposition="MS.rightPos">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_MS") }}</div>
+				</div>
+			{% elseif setup.striker == 3 %}
+				<div class="position LS freePosition" data-position="striker" data-mainposition="LS">
+					<div class="positionLabel">{% if presetLaRa %}LA{% else %}{{ i18n.getMessage("player_mainposition_LS") }}{% endif %}</div>
+				</div>
+				<div class="position MS freePosition" data-position="striker" data-mainposition="MS">
+					<div class="positionLabel">{{ i18n.getMessage("player_mainposition_MS") }}</div>
+				</div>
+				<div class="position RS freePosition" data-position="striker" data-mainposition="RS">
+					<div class="positionLabel">{% if presetLaRa %}RA{% else %}{{ i18n.getMessage("player_mainposition_RS") }}{% endif %}</div>
+				</div>
+			{% endif %}
+			
+{% if setup.outsideforward is defined and setup.outsideforward > 0 %}
+			{% for i in 1..setup.outsideforward %}
+				{% set pos = (i is odd) ? 'LS' : 'RS' %}
+				<div class="position {{ pos }} freePosition" data-position="striker" data-mainposition="{{ pos }}">
+					<div class="positionLabel">
+						{% if presetLaRa %}
+							{% if pos == 'LS' %}LA{% else %}RA{% endif %}
+						{% else %}
+							{{ i18n.getMessage("player_mainposition_" ~ pos) }}
+						{% endif %}
+					</div>
+				</div>
+			{% endfor %}
+			{% endif %}
+		
+            {% endblock %}
+		</div>
+		</div>
+		
+		<div class="cm-panel cm-bench-panel">
+			<div class="cm-panel-header">
+				<div class="cm-panel-title">{{ i18n.getMessage("formation_bench") }}</div>
+				<div class="cm-panel-hint">9 fixe Ersatzplätze</div>
+			</div>
+			<div class="cm-panel-body">
+		<div class="cm-bench-table cm-bench-grid" role="list">
+				{% for benchNo in 1..9 %}
+					<div class="benchposition freePosition cm-bench-card" role="listitem">
+						<div class="benchPlayerInfo">
+							<span class="benchPlaceholder">{{ i18n.getMessage("formation_bench_placeholder") }}</span>
+							<a class="benchPlayerRemove" href="#" title="{{ i18n.getMessage("player_button_remove_from_pitch") }}"><i class="icon-remove darkIcon"></i></a>
+							<a href="#" class="cm-bench-slot-picker" title="{{ i18n.getMessage("formation_bench_slot_picker") }}"><span aria-hidden="true">▾</span></a>
+							<a class="benchPlayerSubAdd btn btn-small" href="#subModal{{ benchNo }}" role="button" data-toggle="modal"><i class="icon-circle-arrow-right"></i> {{ i18n.getMessage("formation_bench_sub_in") }}</a>
+							
+							<div id="subModal{{ benchNo }}" class="modal hide fade" tabindex="-1" role="dialog" 
+								aria-labelledby="subModal{{ benchNo }}Label" aria-hidden="true">
+							  <div class="modal-header">
+							    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+							    <h3 id="subModal{{ benchNo }}Label">{{ i18n.getMessage("formation_bench_sub_title") }}</h3>
+							  </div>
+							  <div class="modal-body form-horizontal">
+							  	{{ formelements.textfield("sub_minute" ~ benchNo, i18n.getMessage("formation_substitutions_minute"), "", false, null, "number") }}
+							  	
+							  	<div class="control-group">
+									<label class="control-label" for="sub_out{{ benchNo }}">{{ i18n.getMessage("formation_substitutions_out") }}</label>
+									<div class="controls">
+										<select name="sub_out{{ benchNo }}" id="sub_out{{ benchNo }}" class="playersOutSelection">
+											<option> </option>
+										</select>
+									</div>
+								</div>
+								
+						  		<div class="control-group">
+									<label class="control-label" for="sub_condition{{ benchNo }}">{{ i18n.getMessage("formation_substitutions_condition") }}</label>
+									<div class="controls">
+										<select name="sub_condition{{ benchNo }}" id="sub_condition{{ benchNo }}">
+											<option value="">{{ i18n.getMessage("formation_substitutions_condition_none") }}</option>
+											<option value="Tie">{{ i18n.getMessage("formation_substitutions_condition_tie") }}</option>
+											<option value="Leading">{{ i18n.getMessage("formation_substitutions_condition_leading") }}</option>
+											<option value="Deficit">{{ i18n.getMessage("formation_substitutions_condition_deficit") }}</option>
+										</select>
+									</div>
+								</div>
+								
+								<div class="control-group">
+									<label class="control-label" for="sub_position{{ benchNo }}">{{ i18n.getMessage("formation_substitutions_position") }}</label>
+									<div class="controls">
+										<select name="sub_position{{ benchNo }}" id="sub_position{{ benchNo }}">
+											<option value="">{{ i18n.getMessage("formation_substitutions_position_default") }}</option>
+											{% for subPosition in ['T','LV','IV', 'RV', 'LM', 'DM', 'ZM', 'OM', 'RM', 'LS', 'MS', 'RS'] %}
+												<option value="{{ subPosition }}">{{ i18n.getMessage("option_" ~ subPosition) }}</option>
+											{% endfor %}
+										</select>
+									</div>
+								</div>
+							  </div>
+							  <div class="modal-footer">
+							  	<a href="#" class="btn btn-primary saveSubstitutionBtn" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage("button_save") }}</a>
+							    <a href="#" class="btn" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage("button_cancel") }}</a>
+							  </div>
+							</div>
+							
+							
+							<small class="benchPlayerSubInfo">
+								{{ i18n.getMessage("formation_substitutions_minute") }}: <strong class="benchPlayerSubInfoMinute"></strong>, <br>
+								{% if validationMsg["sub" ~ benchNo ~ "_minute"] is defined %}
+									<span class="text-error"><strong>{{ validationMsg["sub" ~ benchNo ~ "_minute"] }}</strong></span><br>
+								{% endif %}
+								
+								{{ i18n.getMessage("formation_substitutions_out") }}: <strong class="benchPlayerSubInfoPlayer"></strong>
+								<span class="benchPlayerSubInfoConditionTie">,<br> {{ i18n.getMessage("formation_substitutions_condition_tie") }}</span>
+								<span class="benchPlayerSubInfoConditionLeading">,<br> {{ i18n.getMessage("formation_substitutions_condition_leading") }}</span>
+								<span class="benchPlayerSubInfoConditionDeficit">,<br> {{ i18n.getMessage("formation_substitutions_condition_deficit") }}</span>
+								<span class="benchPlayerSubInfoPosition" style="display: none">,<br> <span class="subPositionLabel"></span></span>
+								<a href="#" class="removeSubstitutionBtn" title="{{ i18n.getMessage("player_button_remove_from_pitch") }}"><i class="icon-remove"></i></a>
+							</small>
+						</div>
+					</div>
+				{% endfor %}
+		</div>
+			</div>
+		</div>
+				</div>
+			</div>
+		</div>
+		<div class="cm-formation-right">
+
+			<div class="cm-panel cm-squad-panel">
+				<div class="cm-panel-header">
+					<div class="cm-panel-title">Spielerliste</div>
+					<div class="cm-panel-filter">
+						<input type="search" id="cmSquadSearch" class="cm-squad-search" placeholder="Spieler suchen…" autocomplete="off" />
+						<select id="cmPositionFilter" class="cm-filter-select">
+							<option value="all">Alle</option>
+							<option value="starter">Startelf</option>
+							<option value="bench">Bank</option>
+							<option value="goalkeeper">Torwart</option>
+							<option value="defense">Abwehr</option>
+							<option value="midfield">Mittelfeld</option>
+							<option value="striker">Sturm</option>
+						</select>
+					</div>
+				</div>
+				<div class="cm-panel-body cm-panel-body--squad">
+					<div class="cm-squad-scroll">
+					<table class="cm-squad-table" id="cmSquadTable">
+						<thead>
+							<tr>
+								<th>Pos</th>
+								<th>Spieler</th>
+								<th>Stärke</th>
+								<th>Nebenposition</th>
+								<th>Frische</th>
+								<th>{{ i18n.getMessage("entity_player_w_kondition")|default("Kondition") }}</th>
+								<th>Form</th>
+								<th>Aktion</th>
+							</tr>
+						</thead>
+						<tbody id="cmSquadTableBody">
+							<tr><td colspan="8" class="cm-muted">Lade Kader…</td></tr>
+						</tbody>
+					</table>
+					</div>
+				</div>
+			</div>
+
+			<div class="cm-panel cm-panel-subs">
+				<div class="cm-panel-header">
+					<div class="cm-panel-title">Geplante Auswechslungen</div>
+					<div class="cm-panel-hint">5 Wechselblöcke: Spieler raus, Spieler rein und Minute setzen.</div>
+				</div>
+				<div class="cm-panel-body" id="cmPlannedSubs">
+					<div class="cm-muted">Keine Wechsel geplant.</div>
+				</div>
+			</div>
+
+			<div class="cm-lineup-widgets">
+				<div class="cm-panel cm-widget-opponent">
+					<div class="cm-panel-header">
+						<div class="cm-panel-title">Nächster Gegner</div>
+					</div>
+					<div class="cm-panel-body">
+						{% if next_match is defined %}
+							<div class="cm-widget-teamrow">
+								{% if next_match.match_guest_logo|default('')|length > 0 %}
+									<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ next_match.match_guest_logo|e }}" alt="{{ next_match.match_guest_name|default(next_match.guest_team_name|default('Gegner'))|e }}">
+								{% elseif next_match.match_home_logo|default('')|length > 0 %}
+									<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ next_match.match_home_logo|e }}" alt="{{ next_match.match_home_name|default(next_match.home_team_name|default('Gegner'))|e }}">
+								{% endif %}
+								<div>
+									<strong>{{ next_match.match_guest_name|default(next_match.guest_team_name|default('Gegner')) }}</strong>
+									<span>{{ i18n.getMessage("matchtype_" ~ next_match.match_type)|default(i18n.getMessage("entity_match")) }}</span>
+								</div>
+							</div>
+							<div class="cm-widget-kpis">
+								<span>Formation <b>{{ formation.formation_preset|default('4-4-2') }}</b></span>
+								<span>Letzte Spiele <b>S U S N S</b></span>
+								<span>Topspieler <b>–</b></span>
+								<span>Gefährliche Seite <b>Links</b></span>
+							</div>
+						{% else %}
+							<div class="cm-muted">Kein Gegner ausgewählt.</div>
+						{% endif %}
+					</div>
+				</div>
+				<div class="cm-panel cm-widget-warnings">
+					<div class="cm-panel-header">
+						<div class="cm-panel-title">Warnungen</div>
+					</div>
+					<div class="cm-panel-body">
+						<ul class="cm-warning-list">
+							<li class="is-good">Teamcheck aktiv</li>
+							<li>Frische und Bankbesetzung werden automatisch bewertet.</li>
+							<li class="is-info">Positionen sind farbcodiert.</li>
+						</ul>
+					</div>
+				</div>
+				<div class="cm-panel cm-widget-matchinfo">
+					<div class="cm-panel-header">
+						<div class="cm-panel-title">Match-Informationen</div>
+					</div>
+					<div class="cm-panel-body cm-widget-kpis">
+						<span>Termin <b>{% if next_match.match_date is defined %}{{ env.getFormattedDatetime(next_match.match_date) }}{% elseif next_match.matchdate is defined %}{{ env.getFormattedDatetime(next_match.matchdate) }}{% else %}–{% endif %}</b></span>
+						<span>Status <b>{% if next_match.lineup_set_for_match|default(false) %}Aufgestellt{% else %}Nicht aufgestellt{% endif %}</b></span>
+						<span>Schiedsrichter <b>–</b></span>
+						<span>Zuschauer <b>Prognose offen</b></span>
+					</div>
+				</div>
+			</div>
+	
+	
+		{% if players is defined and players|length > 0 %}
+		
+			<div id="cmAllPlayers" style="display:none">
+			<div class="accordion" id="playersSelection">
+				{% for playerPosition, positionPlayers in players %}
+					<div class="accordion-group">
+						<div class="accordion-heading">
+							{% set typeImage = skin.getImage("icons/playertype_" ~ playerPosition ~ ".png") %}
+							{% if typeImage != null %}
+							<img src="{{ typeImage }}" class="pull-left" style="margin: 5px 5px 0px 2px" alt="{{ i18n.getMessage("player_position_" ~ playerPosition) }}">
+							{% endif %}
+							<a class="accordion-toggle" data-toggle="collapse" 
+								data-parent="#playersSelection" href="#collapse{{ playerPosition }}">{{ i18n.getMessage("player_position_" ~ playerPosition) }}</a>
+						</div>
+						<div id="collapse{{ playerPosition }}" class="accordion-body collapse{% if loop.last %} in{% endif %}">
+							{% for player in positionPlayers %}
+								{% set playerName = player_display_name(player.pseudonym|default(''),player.firstname|default(''),player.lastname|default('')) %}
+								
+								<div id="playerinfo{{ player.id }}" class="playerinfo{% if (player.matches_injured is not defined or player.matches_injured == 0) and (player.matches_blocked is not defined or player.matches_blocked == 0) %} playerDraggable{% else %} playerBlocked{% endif %}"
+									data-playerid="{{ player.id }}"
+									data-pname="{{ playerName }}"
+									data-position="{{ player.position }}"
+									data-mainposition="{% if player.position_main is defined %}{{ player.position_main }}{% endif %}"
+									data-secondposition="{% if player.position_second is defined %}{{ player.position_second }}{% endif %}"
+									data-thirdposition="{% if player.position_third is defined %}{{ player.position_third }}{% endif %}"
+									data-training-leave-until="{{ player.training_leave_until|default('') }}"
+									data-matches-injured="{{ player.matches_injured|default(0) }}"
+									data-matches-blocked="{{ player.matches_blocked|default(0) }}"
+									data-matchesblocked="{% if player.matches_injured is defined and player.matches_blocked is defined %}{{ player.matches_injured + player.matches_blocked }}{% else %}0{% endif %}"
+									data-freshness="{{ player.strength_freshness|default(0) }}"
+									data-stamina="{{ player.strength_stamina|default(0) }}"
+									data-standard-corner="{{ player.standard_corner|default(0) }}"
+									data-standard-freekick="{{ player.standard_freekick|default(0) }}"
+									data-standard-penalty="{{ player.standard_penalty|default(0) }}"
+									data-formrating="{{ player.form_rating|default(0) }}"
+									data-off="{{ player.attr_off|default(0) }}"
+									data-def="{{ player.attr_def|default(0) }}"
+									data-pas="{{ player.attr_pas|default(0) }}"
+									data-tem="{{ player.attr_tem|default(0) }}"
+									{% if env.getConfig("hide_strength_attributes", 0) != "1" or youthFormation is defined and youthFormation %}
+									data-strength="{{ player.strength }}"
+									data-position-strengths="{{ player|position_strengths|json_encode|e('html_attr') }}"
+									data-strengthsecondary="{{ (player.strength * (1 - ((env.getConfig("sim_strength_reduction_secondary") > 5) ? 5 : env.getConfig("sim_strength_reduction_secondary")) / 100))|number_format(4,'.','') }}"
+									data-strengthwrong="{{ (player.strength * (1 - env.getConfig("sim_strength_reduction_wrongposition") / 100))|number_format(4,'.','') }}"
+									{% endif %}
+									{% if player.picture is defined and player.picture|length > 0 %}
+									data-picture="{{ env.getConfig("context_root") }}/uploads/player/{{ player.picture }}"
+									{% endif %}
+									>
+									<div class="playerinfoBar">
+									
+										{% if playerPosition != "bench" and (player.matches_injured is not defined or player.matches_injured == 0) and (player.matches_blocked is not defined or player.matches_blocked == 0) %}
+											<div class="playerinfoIcons text-right ">
+													<a id="addLink{{ player.id }}" href="#" data-toggle="dropdown" class="btn btn-mini dropdown-toggle playerAddToPitchLink"><i class="icon-plus-sign"></i> {{ i18n.getMessage("player_button_to_pitch") }}</a>
+													<ul class="dropdown-menu text-left" role="menu" aria-labelledby="addLink{{ player.id }}">
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="T" >{{ i18n.getMessage("option_T") }}</a></li>
+														<li class="divider"></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="LV" >{{ i18n.getMessage("option_LV") }}</a></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="IV" >{{ i18n.getMessage("option_IV") }}</a></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="RV" >{{ i18n.getMessage("option_RV") }}</a></li>
+														<li class="divider"></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="DM" >{{ i18n.getMessage("option_DM") }}</a></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="LM" >{{ i18n.getMessage("option_LM") }}</a></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="ZM" >{{ i18n.getMessage("option_ZM") }}</a></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="RM" >{{ i18n.getMessage("option_RM") }}</a></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="OM" >{{ i18n.getMessage("option_OM") }}</a></li>
+														<li class="divider"></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="LS" >{{ i18n.getMessage("option_LS") }}</a></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="MS" >{{ i18n.getMessage("option_MS") }}</a></li>
+														<li><a href="#" class="playerAddToPitchLinkItem" data-target="RS" >{{ i18n.getMessage("option_RS") }}</a></li>
+													</ul>
+												<a href="#" class="btn btn-mini playerRemoveLink"><i class="icon-remove"></i> {{ i18n.getMessage("player_button_remove_from_pitch") }}</a>
+												<a href="#" class="btn btn-mini playerAddToBenchLink"><i class="icon-retweet"></i> {{ i18n.getMessage("player_button_to_bench") }}</a>
+												{% if youthFormation is defined and youthFormation %}
+													<a href="{{ env.getInternalUrl("youthplayer", "id=" ~ player.id) }}" class="btn btn-mini" target="_blank"><i class="icon-info-sign"></i> {{ i18n.getMessage("youthteam_action_profile")|default(i18n.getMessage("player_navlabel")) }}</a>
+												{% else %}
+													<a href="{{ env.getInternalUrl("player", "id=" ~ player.id) }}" class="btn btn-mini" target="_blank"><i class="icon-info-sign"></i> {{ i18n.getMessage("player_navlabel") }}</a>
+												{% endif %}
+											</div>
+										{% endif %}
+										{% if (player.position_main is defined and player.position_main|length > 0) %}
+											<span class="mainposition" title="{{ i18n.getMessage("option_" ~ player.position_main) }}">{{ i18n.getMessage("player_mainposition_" ~ player.position_main) }}</span>
+											{% if player.position_second is defined and player.position_second|default('')|length > 0 %}
+											/ <span class="secondposition" title="{{ i18n.getMessage("option_" ~ player.position_second) }}">{{ i18n.getMessage("player_mainposition_" ~ player.position_second) }}</span>
+											{% endif %}
+											{% if player.position_third is defined and player.position_third|default('')|length > 0 %}
+											/ <span class="thirdposition" title="{{ i18n.getMessage("option_" ~ player.position_third) }}">{{ i18n.getMessage("player_mainposition_" ~ player.position_third) }}</span>
+											{% endif %}
+										{% endif %}
+										
+										{% if player.player_nationality_filename is defined %}
+											{% set nationImg = skin.getImage("flags/players/" ~ player.player_nationality_filename ~ ".png") %}
+											{% if nationImg %}<img src="{{ nationImg }}" title="{{ player.player_nationality }}" alt="{{ player.player_nationality }}"  
+												style="width: 15px; height: 10px; vertical-align: baseline"/>{% endif %}
+										{% endif %}
+											
+										{% if player.training_leave_until %}<span class="label label-info">Regenerationsfreistellung bis {{ player.training_leave_until }}</span>{% endif %}
+										{% if player.matches_injured is defined and player.matches_injured > 0 %}
+											<span class="playerBlockedLabel" title="{{ i18n.getMessage("formation_team_blocked_injured") }}">
+												<i class="icon-medkit"></i> {{ player.matches_injured }}
+											</span>
+										{% elseif player.matches_blocked is defined and player.matches_blocked > 0 and not player.training_leave_until %}
+											<span class="playerBlockedLabel" title="{{ i18n.getMessage("formation_team_blocked_cards") }}">
+												<img src="{{ skin.getImage("icons/blocked_cards.png") }}" alt="{{ i18n.getMessage("formation_team_blocked_cards") }}" style="width: 13px; height: 13px" /> {{ player.matches_blocked }}
+											</span>
+{% endif %}
+										
+									</div>
+								
+									<span>{{ playerName }} ({{ player.age }}) {% if captain_id is defined and captain_id == player.id %}<i class="icon-group wstooltip" title="{{ i18n.getMessage("myteam_captain_tooltip") }}"></i>{% endif %}</span>
+									
+									<br>
+									<small>
+										{{ i18n.getMessage("player_details_statistic_matches") }}: {{ player.st_matches }}
+										| {{ i18n.getMessage("player_details_statistic_goals") }}: {{ player.st_goals }}
+										| {{ i18n.getMessage("player_details_statistic_yellow") }}: {{ player.st_cards_yellow }}
+										{% if player.marketvalue is defined %}
+										| {{ i18n.getMessage("entity_player_marktwert") }}: {{ format_market_value(player.marketvalue, env.getConfig("game_currency", "€")) }}
+										{% endif %}
+									</small>
+									
+									{% if env.getConfig("hide_strength_attributes", 0) != "1" or youthFormation is defined and youthFormation %}
+										<div class="playerinfoStrengthRow">
+											<div class="playerinfoStrengthLabelFull">{{ i18n.getMessage("entity_player_w_staerke") }}</div>
+											{{ statisticelements.progressbar(player.strength, "playerinfoStrength", true) }}
+										</div>
+										{% if player.strength_technique is defined %}
+										<div class="playerinfoStrengthRow">
+											<div class="playerinfoStrengthLabelFull">{{ i18n.getMessage("entity_player_w_technik") }}</div>
+											{{ statisticelements.progressbar(player.strength_technique, "playerinfoStrength") }}
+										</div>
+										<div class="playerinfoStrengthRow">
+											<div class="playerinfoStrengthLabelFull">{{ i18n.getMessage("entity_player_w_kondition") }}</div>
+											{{ statisticelements.progressbar(player.strength_stamina, "playerinfoStrength") }}
+										</div>
+										<div class="playerinfoStrengthRow">
+											<div class="playerinfoStrengthLabelFull">{{ i18n.getMessage("entity_player_w_frische") }}</div>
+											{{ statisticelements.progressbar(player.strength_freshness, "playerinfoStrength") }}
+										</div>
+										<div class="playerinfoStrengthRow">
+											<div class="playerinfoStrengthLabelFull">{{ i18n.getMessage("entity_player_w_zufriedenheit") }}</div>
+											{{ statisticelements.progressbar(player.strength_satisfaction, "playerinfoStrength") }}
+										</div>
+										{% endif %}
+									{% endif %}
+								</div>
+							{% endfor %}
+						</div>
+					</div>
+				{% endfor %}
+			
+			</div>
+			</div>
+			
+		{% else %}
+			<p>{{ i18n.getMessage("formation_team_noplayers") }}</p>
+		{% endif %}
+	
+		</div>
+	</div>
+</div>
+
+<p class="cm-muted-note"><em>{{ i18n.getMessage("formation_dragging_note_title") }}</em><br/>
+			{{ i18n.getMessage("formation_dragging_note") }}</p>
+</div>
+
+</form>
+{% block formation_shell_end %}{% endblock %}
+{% endblock %}

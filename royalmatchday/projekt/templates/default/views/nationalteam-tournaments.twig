@@ -1,0 +1,262 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("nationalteam_tournaments_title") }}
+{% endblock %}
+
+{% block page_content %}
+{% if activeTab == 'wc' or activeTab == 'ec' %}
+{% if activeTab == 'wc' %}
+{% set ntBgImage = 'weltmeisterschaft-bg.png' %}
+{% else %}
+{% set ntBgImage = 'europameisterschaft-bg.png' %}
+{% endif %}
+<style>
+	/* WM / EM / FIFA-Weltrangliste (Nationalmannschaften) */
+	html, body { background: transparent !important; }
+	body { position: relative; }
+	body:before {
+		content: "";
+		position: fixed;
+		left: 0; top: 0; right: 0; bottom: 0;
+		z-index: -1;
+		background: url("{{ env.getConfig('context_root') }}/img/{{ ntBgImage }}") no-repeat center 82%;
+		background-size: cover;
+		filter: saturate(1.05) contrast(1.05);
+	}
+	body:after {
+		content: "";
+		position: fixed;
+		left: 0; top: 0; right: 0; bottom: 0;
+		z-index: -1;
+		background: rgba(0,0,0,.20);
+	}
+	/* Einheitlich mit CL/EL/Super Cup / Klub-Weltrangliste */
+	#contentArea .box {
+		background: rgba(255,255,255,.65) !important;
+		backdrop-filter: saturate(1.05) blur(8px);
+		-webkit-backdrop-filter: saturate(1.05) blur(8px);
+		box-shadow: 0 2px 18px rgba(0,0,0,.12);
+	}
+	#contentArea .box .table > thead > tr > th {
+		background-color: rgba(255,255,255,.48);
+		border-bottom-color: rgba(0,0,0,.12);
+	}
+	#contentArea .box .table-striped > tbody > tr:nth-child(odd) > td,
+	#contentArea .box .table-striped > tbody > tr:nth-child(odd) > th {
+		background-color: rgba(255,255,255,.38);
+	}
+	#contentArea .box .table-striped > tbody > tr:nth-child(even) > td,
+	#contentArea .box .table-striped > tbody > tr:nth-child(even) > th {
+		background-color: rgba(255,255,255,.18);
+	}
+	.nt-group-tabs {
+		display: flex;
+		flex-wrap: wrap;
+		margin-bottom: 10px;
+		border-bottom: 1px solid rgba(0,0,0,.12);
+	}
+	.nt-group-tabs > li > a {
+		padding: 6px 10px;
+	}
+</style>
+{% endif %}
+{% set tournamentsPage = isU19Page|default(false) ? 'nationalteam-tournaments-u19' : 'nationalteam-tournaments' %}
+<h3>{{ i18n.getMessage("nationalteam_tournaments_title") }}{% if isU19Page|default(false) %} U19{% endif %}</h3>
+
+<ul class="nav nav-tabs">
+	{% if not isU19Page|default(false) %}
+	<li class="{% if activeTab == 'wc' %}active{% endif %}">
+		<a href="{{ env.getInternalUrl(tournamentsPage, "tab=wc&comp=wc") }}">Weltmeisterschaft</a>
+	</li>
+	<li class="{% if activeTab == 'ec' %}active{% endif %}">
+		<a href="{{ env.getInternalUrl(tournamentsPage, "tab=ec&comp=ec") }}">Europameisterschaft</a>
+	</li>
+	{% else %}
+	<li class="{% if activeTab == 'wc_u19' %}active{% endif %}">
+		<a href="{{ env.getInternalUrl(tournamentsPage, "tab=wc_u19&comp=wc_u19") }}">U19-Weltmeisterschaft</a>
+	</li>
+	<li class="{% if activeTab == 'ec_u19' %}active{% endif %}">
+		<a href="{{ env.getInternalUrl(tournamentsPage, "tab=ec_u19&comp=ec_u19") }}">U19-Europameisterschaft</a>
+	</li>
+	{% endif %}
+</ul>
+
+<div class="tab-content" style="margin-top: 12px;">
+	<div class="tab-pane {% if activeTab == 'wc' or activeTab == 'ec' or activeTab == 'wc_u19' or activeTab == 'ec_u19' %}active{% endif %}">
+		<h4>{{ competitionName }}</h4>
+		<ul class="nav nav-pills">
+			<li class="{% if activeSubTab == 'table' %}active{% endif %}">
+				<a href="{{ env.getInternalUrl(tournamentsPage, "tab=" ~ activeTab ~ "&comp=" ~ activeCompetition ~ "&subtab=table") }}">Tabelle</a>
+			</li>
+			<li class="{% if activeSubTab == 'schedule' %}active{% endif %}">
+				<a href="{{ env.getInternalUrl(tournamentsPage, "tab=" ~ activeTab ~ "&comp=" ~ activeCompetition ~ "&subtab=schedule") }}">Spielplan</a>
+			</li>
+			<li class="{% if activeSubTab == 'archive' %}active{% endif %}">
+				<a href="{{ env.getInternalUrl(tournamentsPage, "tab=" ~ activeTab ~ "&comp=" ~ activeCompetition ~ "&subtab=archive") }}">Saisonarchiv</a>
+			</li>
+		</ul>
+
+		<div class="tab-content" style="margin-top: 10px;">
+			<div class="tab-pane {% if activeSubTab == 'table' %}active{% endif %}">
+				{% if groupTables is empty %}
+					<div class="alert alert-info">Noch keine berechneten Gruppenspiele vorhanden.</div>
+				{% else %}
+					<ul class="nav nav-tabs nt-group-tabs">
+						{% for groupName, rows in groupTables %}
+						<li class="{% if loop.first %}active{% endif %}"><a href="#nt-grp-{{ loop.index }}" data-toggle="tab">{{ groupName }}</a></li>
+						{% endfor %}
+					</ul>
+					<div class="tab-content">
+						{% for groupName, rows in groupTables %}
+						<div class="tab-pane {% if loop.first %}active{% endif %}" id="nt-grp-{{ loop.index }}">
+							<table class="table table-striped">
+								<thead>
+									<tr>
+										<th style="width: 3em;">#</th>
+										<th>Team</th>
+										<th style="text-align:right;">Sp</th>
+										<th style="text-align:right;">T</th>
+										<th style="text-align:right;">GT</th>
+										<th style="text-align:right;">TD</th>
+										<th style="text-align:right;">Pkt</th>
+									</tr>
+								</thead>
+								<tbody>
+								{% for row in rows %}
+									<tr>
+										<td>{{ loop.index }}</td>
+										<td>{{ teamNameMap[row.team_id]|default('#' ~ row.team_id) }}</td>
+										<td style="text-align:right;">{{ row.played|default(0) }}</td>
+										<td style="text-align:right;">{{ row.gf|default(0) }}</td>
+										<td style="text-align:right;">{{ row.ga|default(0) }}</td>
+										<td style="text-align:right;">{{ row.gd|default(0) }}</td>
+										<td style="text-align:right;">{{ row.pts|default(0) }}</td>
+									</tr>
+								{% endfor %}
+								</tbody>
+							</table>
+						</div>
+						{% endfor %}
+					</div>
+				{% endif %}
+			</div>
+
+			<div class="tab-pane {% if activeSubTab == 'schedule' %}active{% endif %}">
+				{% if tournamentMatches is empty %}
+					<p>{{ i18n.getMessage("nationalteam_tournaments_no_data") }}</p>
+				{% else %}
+					<table class="table table-striped">
+						<thead>
+							<tr><th>Datum</th><th>Runde</th><th>Gruppe</th><th>Heim</th><th>Gast</th><th style="text-align:right;">Ergebnis</th></tr>
+						</thead>
+						<tbody>
+						{% for m in tournamentMatches %}
+							<tr>
+								<td>{{ env.getFormattedDate(m.datum|default(0)) }}</td>
+								<td>{{ m.pokalrunde }}</td>
+								<td>{{ m.pokalgruppe|default('-') }}</td>
+								<td>{{ teamNameMap[m.home_verein]|default('#' ~ m.home_verein) }}</td>
+								<td>{{ teamNameMap[m.gast_verein]|default('#' ~ m.gast_verein) }}</td>
+								<td style="text-align:right;">
+									{% if m.berechnet == '1' %}
+										{{ m.home_tore|default(0) }} : {{ m.gast_tore|default(0) }}
+										{% if m.decision_type|default('') == 'penalties' %}<small>n. E. ({{ m.home_penalty_goals|default(0) }}:{{ m.gast_penalty_goals|default(0) }})</small>{% elseif m.decision_type|default('') == 'extra_time' %}<small>n. V.</small>{% endif %}
+									{% else %}-{% endif %}
+								</td>
+							</tr>
+						{% endfor %}
+						</tbody>
+					</table>
+				{% endif %}
+			</div>
+
+			<div class="tab-pane {% if activeSubTab == 'archive' %}active{% endif %}">
+				{% if archiveRows is empty %}
+					<div class="alert alert-info">Noch keine abgeschlossene Saison im Archiv vorhanden.</div>
+				{% else %}
+					<table class="table table-striped">
+						<thead>
+							<tr>
+								<th>Saison</th>
+								<th>Sieger</th>
+								<th>Finalist</th>
+								<th>Torschützenkönig</th>
+							</tr>
+						</thead>
+						<tbody>
+						{% for a in archiveRows %}
+							<tr>
+								<td>
+									<a href="{{ env.getInternalUrl(tournamentsPage, "tab=" ~ activeTab ~ "&comp=" ~ activeCompetition ~ "&subtab=archive&archive_season=" ~ a.season_id) }}">
+										{{ a.season_name|default(a.season_id) }}
+									</a>
+								</td>
+								<td>{{ teamNameMap[a.winner_team_id]|default('#' ~ a.winner_team_id) }}</td>
+								<td>{{ teamNameMap[a.finalist_team_id]|default('#' ~ a.finalist_team_id) }}</td>
+								<td>
+									{% if a.top_scorer_player_id|default(0) > 0 %}
+										<a href="{{ env.getInternalUrl("player", "id=" ~ a.top_scorer_player_id) }}">{{ playerNameMap[a.top_scorer_player_id]|default('#' ~ a.top_scorer_player_id) }}</a>
+										({{ a.top_scorer_goals }})
+									{% else %}
+										-
+									{% endif %}
+								</td>
+							</tr>
+						{% endfor %}
+						</tbody>
+					</table>
+
+					{% if archiveDetail is not empty %}
+						<div class="well" style="margin-top: 12px;">
+							<h4 style="margin-top: 0;">Saison-Detail: {{ archiveDetail.season_name|default(archiveDetail.season_id) }}</h4>
+							<table class="table">
+								<tbody>
+									<tr>
+										<th style="width: 220px;">Sieger</th>
+										<td>{{ teamNameMap[archiveDetail.winner_team_id]|default('#' ~ archiveDetail.winner_team_id) }}</td>
+									</tr>
+									<tr>
+										<th>Finalist</th>
+										<td>{{ teamNameMap[archiveDetail.finalist_team_id]|default('#' ~ archiveDetail.finalist_team_id) }}</td>
+									</tr>
+									<tr>
+										<th>Dritter</th>
+										<td>{% if archiveDetail.third_place_team_id|default(0) > 0 %}{{ teamNameMap[archiveDetail.third_place_team_id]|default('#' ~ archiveDetail.third_place_team_id) }}{% else %}-{% endif %}</td>
+									</tr>
+									<tr>
+										<th>Torschützenkönig</th>
+										<td>
+											{% if archiveDetail.top_scorer_player_id|default(0) > 0 %}
+												<a href="{{ env.getInternalUrl("player", "id=" ~ archiveDetail.top_scorer_player_id) }}">{{ playerNameMap[archiveDetail.top_scorer_player_id]|default('#' ~ archiveDetail.top_scorer_player_id) }}</a>
+												({{ archiveDetail.top_scorer_goals }} Tore)
+											{% else %}-{% endif %}
+										</td>
+									</tr>
+									<tr>
+										<th>Beste Vorlage</th>
+										<td>
+											{% if archiveDetail.top_assist_player_id|default(0) > 0 %}
+												<a href="{{ env.getInternalUrl("player", "id=" ~ archiveDetail.top_assist_player_id) }}">{{ playerNameMap[archiveDetail.top_assist_player_id]|default('#' ~ archiveDetail.top_assist_player_id) }}</a>
+												({{ archiveDetail.top_assist_assists }} Assists)
+											{% else %}-{% endif %}
+										</td>
+									</tr>
+									<tr>
+										<th>Bester Spieler</th>
+										<td>
+											{% if archiveDetail.best_player_id|default(0) > 0 %}
+												<a href="{{ env.getInternalUrl("player", "id=" ~ archiveDetail.best_player_id) }}">{{ playerNameMap[archiveDetail.best_player_id]|default('#' ~ archiveDetail.best_player_id) }}</a>
+											{% else %}-{% endif %}
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					{% endif %}
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% if previewOpponentAnalysis %}
+<div class="well well-small" style="margin-bottom:14px">
+	<h5 style="margin-top:0">{{ i18n.getMessage("matchpreview_oppo_title") }}</h5>
+	{% if previewOpponentAnalysis.halftime_note|default('')|length %}
+		<p class="text-muted"><small>{{ previewOpponentAnalysis.halftime_note }}</small></p>
+	{% endif %}
+	<p><strong>{{ i18n.getMessage("matchpreview_oppo_formation_label") }}</strong> {{ previewOpponentAnalysis.formation_label }}
+		<span class="text-muted">({{ i18n.getMessage("matchpreview_oppo_accuracy", [ previewOpponentAnalysis.accuracy ]) }})</span>
+	</p>
+	<ul class="unstyled" style="margin-bottom:10px">
+		<li><strong>{{ i18n.getMessage("matchpreview_oppo_line_def") }}</strong> {{ previewOpponentAnalysis.def_tactic }} — <span class="muted">{{ i18n.getMessage("matchpreview_oppo_pressing_inline") }} {{ previewOpponentAnalysis.press_def }}</span></li>
+		<li><strong>{{ i18n.getMessage("matchpreview_oppo_line_mid") }}</strong> {{ previewOpponentAnalysis.mid_tactic }} — <span class="muted">{{ i18n.getMessage("matchpreview_oppo_pressing_inline") }} {{ previewOpponentAnalysis.press_mid }}</span></li>
+		<li><strong>{{ i18n.getMessage("matchpreview_oppo_line_att") }}</strong> {{ previewOpponentAnalysis.att_tactic }} — <span class="muted">{{ i18n.getMessage("matchpreview_oppo_pressing_inline") }} {{ previewOpponentAnalysis.press_att }}</span></li>
+	</ul>
+	<p><strong>{{ i18n.getMessage("matchpreview_oppo_reco_title") }}</strong></p>
+	<p class="text-info">{{ previewOpponentAnalysis.recommendation }}</p>
+	<p class="text-muted"><small>{{ previewOpponentAnalysis.disclaimer }}</small></p>
+</div>
+{% endif %}

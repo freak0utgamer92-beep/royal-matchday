@@ -1,0 +1,870 @@
+{% extends "layoutwithoutsidebar.twig" %}
+{% block page_container_class %}{{ " rmd-media-container rmd-cn-container rmd-cn-editor" }}{% endblock %}
+{% block page_head_assets %}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-club-news.css?v=3"><link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/royal-media.css?v=5">{% endblock %}
+
+{% block page_title %}
+{% if cn_edit_news %}Vereinsnews bearbeiten{% else %}Vereinsnews erstellen{% endif %}
+{% endblock %}
+
+{% block page_content %}
+<div class="royal-media royal-media--embedded">
+{% include 'views/royal-media-header.twig' with {media_section:'clubnews', media_discover:false} %}
+<div class="rm-embedded-content">
+
+
+<div class="cne-wrap">
+
+<header class="cne-heading">
+    <div class="cne-heading-logo">{% if cn_club.logo_url|default('') %}<img src="{{ cn_club.logo_url }}" alt="">{% else %}<i class="icon-edit" aria-hidden="true"></i>{% endif %}</div>
+    <div><p>{{ cn_club.team_name|default('Verein') }}</p><h1>{% if cn_edit_news %}Vereinsnews bearbeiten{% else %}Vereinsnews erstellen{% endif %}</h1></div>
+    <a href="{{ env.getInternalUrl('club-news-list', 'team=' ~ cn_edit_verein_id) }}" class="cne-btn cne-btn-secondary"><i class="icon-arrow-left" aria-hidden="true"></i> Zu Vereinsnews</a>
+</header>
+
+{# ---- JSON Data ---- #}
+<script type="application/json" id="cn-json-ui">{{ cn_editor_ui_json|raw }}</script>
+<script type="application/json" id="cn-json-matches">{{ cn_edit_matches_json|raw }}</script>
+<script type="application/json" id="cn-json-blocks">{{ cn_edit_blocks_json|raw }}</script>
+<script type="application/json" id="cn-json-ctx">{{ cn_context_root|json_encode|raw }}</script>
+{# Club name used for AJAX squad loading #}
+<script type="application/json" id="cn-json-teamname">{{ cn_club.team_name|default(cn_club.name|default(""))|json_encode|raw }}</script>
+<script type="application/json" id="cn-json-teamid">{{ cn_edit_verein_id|json_encode|raw }}</script>
+<script type="application/json" id="cn-json-squad">{{ cn_squad_players_json|raw }}</script>
+<script type="application/json" id="cn-json-transfer">{{ cn_transfer_players_json|raw }}</script>
+<script type="application/json" id="cn-json-default-hero">{{ cn_default_hero_image_url|json_encode|raw }}</script>
+
+<form class="cn-form" method="post" enctype="multipart/form-data" id="cne-form">
+    <input type="hidden" name="club_news_csrf" value="{{ cn_csrf }}">
+
+    <div class="cne-editor-grid">
+    <section class="cne-main cne-panel" aria-label="Beitrag bearbeiten">
+        <h2 class="cne-card-heading"><i class="icon-file" aria-hidden="true"></i> {% if cn_edit_news %}Beitrag bearbeiten{% else %}Neuer Beitrag{% endif %}</h2>
+    <div class="cne-basic-fields">
+        <div class="cne-primary-fields">
+        <div class="cne-field">
+            <div class="cne-title-row"><label class="cne-label" for="cne-title">Titel *</label><span class="cne-title-count" id="cne-title-count">0 / 150</span></div>
+            <input id="cne-title" type="text" name="title" class="cne-input" maxlength="150" required
+                   placeholder="News-Titel eingeben..."
+                   value="{% if cn_edit_news %}{{ cn_edit_news.title|e }}{% endif %}" />
+        </div>
+            <div class="cne-field">
+                <label class="cne-label" for="cne-category">Kategorie *</label>
+                <select id="cne-category" name="category" class="cne-select" required>
+                    {% for ck in cn_categories %}
+                    <option value="{{ ck|e }}"
+                        {% if cn_edit_news and cn_edit_news.category == ck %}selected{% elseif not cn_edit_news and loop.first %}selected{% endif %}>
+                        {{ i18n.getMessage("club_news_cat_" ~ ck) }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="cne-field">
+                <label class="cne-label" for="cne-status">Status</label>
+                <select id="cne-status" name="status" class="cne-select">
+                    <option value="draft"{% if cn_edit_news and cn_edit_news.status == 'draft' %} selected{% endif %}>Entwurf</option>
+                    <option value="published"{% if cn_edit_news and cn_edit_news.status == 'published' %} selected{% elseif not cn_edit_news %} selected{% endif %}>Veröffentlicht</option>
+                    <option value="archived"{% if cn_edit_news and cn_edit_news.status == 'archived' %} selected{% endif %}>Archiviert</option>
+                </select>
+            </div>
+        </div>
+        <details class="cne-extra">
+            <summary>Datum, Uhrzeit und Tags</summary>
+            <div class="cne-row">
+            <div class="cne-field">
+                <label class="cne-label">Datum</label>
+                <input type="date" name="publish_date" class="cne-input"
+                       value="{% if cn_edit_news %}{{ cn_edit_news.publish_date|default("")|e }}{% else %}{{ "now"|date("Y-m-d") }}{% endif %}" />
+            </div>
+            <div class="cne-field">
+                <label class="cne-label">Uhrzeit</label>
+                <input type="time" name="publish_time" class="cne-input"
+                       value="{% if cn_edit_news %}{{ cn_edit_news.publish_time|default("")|e }}{% else %}{{ "now"|date("H:i") }}{% endif %}" />
+            </div>
+        </div>
+        <div class="cne-field">
+            <label class="cne-label">Tags</label>
+            <input type="text" name="tags" class="cne-input"
+                   placeholder="z.B. Transfer, FCBayern, Bundesliga"
+                   value="{% if cn_edit_news %}{{ cn_edit_news.tags|default("")|e }}{% endif %}" />
+            <div class="cne-hint">Kommagetrennte Tags</div>
+        </div>
+        </details>
+    </div>
+
+    {# === INHALTSBAUSTEINE === #}
+    <div class="cne-writing">
+        <div class="cne-add-btns">
+            <button type="button" class="cne-add-btn" data-block="text"><i class="icon-font" aria-hidden="true"></i> Text</button>
+            <button type="button" class="cne-add-btn" data-block="heading"><i class="icon-font" aria-hidden="true"></i> Überschrift</button>
+            <button type="button" class="cne-add-btn" data-block="image"><i class="icon-picture" aria-hidden="true"></i> Bild</button>
+            <button type="button" class="cne-add-btn" data-block="gallery"><i class="icon-th-large" aria-hidden="true"></i> Galerie</button>
+            <button type="button" class="cne-add-btn" data-block="player_card"><i class="icon-user" aria-hidden="true"></i> Spielerkarte</button>
+            <button type="button" class="cne-add-btn" data-block="quote"><i class="icon-quote-left" aria-hidden="true"></i> Zitat</button>
+            <button type="button" class="cne-add-btn" data-block="match"><i class="icon-calendar" aria-hidden="true"></i> Spiel</button>
+            <button type="button" class="cne-add-btn" data-block="list"><i class="icon-list-ul" aria-hidden="true"></i> Liste</button>
+            <button type="button" class="cne-add-btn" data-block="divider"><i class="icon-minus" aria-hidden="true"></i> Trenner</button>
+        </div>
+        <div class="cne-blocks-list" id="cne-blocks-list">
+            <div class="cne-empty-blocks" id="cne-empty-hint">⬆ Bausteine hinzufügen um Inhalte zu erstellen</div>
+        </div>
+        <input type="hidden" name="blocks_json" id="blocks_json" value="" />
+    </div>
+
+    </section>
+    <aside class="cne-aside" aria-label="Ergänzungen zum Beitrag">
+        <section class="cne-panel cne-links">
+            <h2 class="cne-panel-title"><i class="icon-link" aria-hidden="true"></i> Beitrag verknüpfen</h2>
+            <div class="cne-link-actions">
+                <button type="button" class="cne-add-btn" data-block="player_card"><i class="icon-user" aria-hidden="true"></i> Spieler oder Transfer</button>
+                <button type="button" class="cne-add-btn" data-block="match"><i class="icon-calendar" aria-hidden="true"></i> Spiel</button>
+            </div>
+            <div class="cne-link-list" id="cne-link-list"></div>
+        </section>
+    <div class="cne-panel cne-cover-panel">
+        <div class="cne-panel-title"><i class="icon-picture"></i> Titelbild</div><p class="cne-panel-copy">JPG, PNG oder WebP · bis 5 MB</p>
+        <div class="cne-title-grid">
+            <label class="cne-title-drop" for="cne-hero-file"><span><i class="icon-picture cne-title-drop-icon"></i><strong>Bild auswählen oder hierher ziehen</strong><br><small>Empfohlenes Format: 16:9</small></span><input id="cne-hero-file" type="file" name="cn_hero_image" accept="image/jpeg,image/png,image/webp" /></label>
+            <div><div class="cne-title-preview"><span class="cne-title-preview-label">Vorschau</span><img id="cne-hero-preview" src="{% if cn_hero_image_url %}{{ cn_hero_image_url|e }}{% else %}{{ cn_default_hero_image_url|e }}{% endif %}" alt="Titelbild-Vorschau" /></div><div class="cne-title-actions"><button type="button" class="cne-btn cne-btn-secondary" id="cne-remove-hero"><i class="icon-trash"></i> Bild entfernen</button><button type="button" class="cne-btn cne-btn-ghost" id="cne-default-hero">Standardbild verwenden</button></div></div>
+        </div>
+        <input type="hidden" name="existing_hero_image" value="{{ cn_hero_image_file|default('')|e }}" /><input type="hidden" name="remove_hero_image" id="cne-remove-hero-value" value="0" />
+    </div>
+
+    </aside>
+    </div>
+
+    <input type="hidden" name="page" value="club-news-edit" />
+    <input type="hidden" name="action" value="save-club-news" />
+    <input type="hidden" name="verein_id" value="{{ cn_edit_verein_id|e }}" />
+    <input type="hidden" name="news_id" value="{% if cn_edit_news %}{{ cn_edit_news.id|e }}{% else %}0{% endif %}" />
+
+    <div class="cne-actions">
+        <a href="{{ env.getInternalUrl('club-news-list', 'team=' ~ cn_edit_verein_id) }}" class="cne-btn cne-btn-ghost"><i class="icon-remove"></i> Abbrechen</a>
+        <button type="button" class="cne-btn cne-btn-secondary" id="cne-draft-btn"><i class="icon-save"></i> Entwurf speichern</button>
+        <button type="button" class="cne-btn cne-btn-secondary" id="cne-preview-bot"><i class="icon-eye-open"></i> Vorschau</button>
+        <button type="button" class="cne-btn cne-btn-publish" id="cne-save-btn"><i class="icon-ok"></i> {% if cn_edit_news %}Änderungen speichern{% else %}News veröffentlichen{% endif %}</button>
+    </div>
+
+</form>
+</div>
+
+<div class="cne-preview-overlay" id="cne-preview-overlay" aria-hidden="true"><div class="cne-preview-dialog" role="dialog" aria-modal="true"><div class="cne-preview-head"><strong><i class="icon-eye-open"></i> Artikelvorschau</strong><button type="button" class="cne-preview-close" aria-label="Vorschau schließen">&times;</button></div><img class="cne-preview-hero" id="cne-preview-hero" alt=""><article class="cne-preview-article"><span class="cne-category-badge" id="cne-preview-category"></span><h2 id="cne-preview-title"></h2><div class="cne-preview-meta" id="cne-preview-meta"></div><div class="cne-preview-club">{{ cn_club.team_name|default('Verein')|e }}</div><div class="cne-preview-body" id="cne-preview-body"></div></article><div class="cne-preview-footer"><button type="button" class="cne-btn cne-btn-secondary cne-preview-close">Zurück zum Editor</button></div></div></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ─── Config ─── */
+var CTX='';try{CTX=JSON.parse(document.getElementById('cn-json-ctx').textContent)||'';}catch(e){}
+var MATCHES=[];try{MATCHES=JSON.parse(document.getElementById('cn-json-matches').textContent)||[];}catch(e){}
+var TEAM_NAME='';try{TEAM_NAME=JSON.parse(document.getElementById('cn-json-teamname').textContent)||'';}catch(e){}
+var TEAM_ID=0;try{TEAM_ID=parseInt(JSON.parse(document.getElementById('cn-json-teamid').textContent))||0;}catch(e){}
+var DEFAULT_HERO='';try{DEFAULT_HERO=JSON.parse(document.getElementById('cn-json-default-hero').textContent)||'';}catch(e){}
+var blocks=[];try{var p=JSON.parse(document.getElementById('cn-json-blocks').textContent);if(Array.isArray(p))blocks=p;}catch(e){}
+
+/* ─── Squad state ─── */
+var SQUAD=[];try{var _sq=JSON.parse(document.getElementById('cn-json-squad').textContent);if(Array.isArray(_sq))SQUAD=_sq;}catch(e){}
+var TRANSFER_PLAYERS=[];try{var _tp=JSON.parse(document.getElementById('cn-json-transfer').textContent);if(Array.isArray(_tp))TRANSFER_PLAYERS=_tp;}catch(e){}
+var squadReady=false;
+var squadCallbacks=[];
+function onSquadReady(cb){ if(squadReady) cb(SQUAD); else squadCallbacks.push(cb); }
+function fireSquadReady(){ squadReady=true; squadCallbacks.forEach(function(cb){try{cb(SQUAD);}catch(e){}}); squadCallbacks=[]; }
+
+/* ─── Parse playerssearch HTML to extract players ─── */
+function parseSquadHtml(html){
+    var parser=new DOMParser();
+    var doc=parser.parseFromString(html,'text/html');
+    var players=[];
+    var seen={};
+    // Parse table rows — each row is one player
+    var rows=doc.querySelectorAll('table.table tbody tr, table tbody tr');
+    rows.forEach(function(row){
+        var cells=row.querySelectorAll('td');
+        if(cells.length<2) return;
+        // Position from img src in first cell
+        var posImg=cells[0]&&cells[0].querySelector('img');
+        var position='';
+        if(posImg){var sm=(posImg.getAttribute('src')||'').match(/playertype_([^./]+)/);if(sm)position=sm[1];}
+        // Player link in second cell
+        var link=cells[1]&&cells[1].querySelector('a[href]');
+        if(!link) return;
+        var href=link.getAttribute('href')||'';
+        var idm=href.match(/[?&]id=(\d+)/);
+        if(!idm) return;
+        var id=idm[1];
+        if(seen[id]) return;
+        seen[id]=true;
+        var name=(link.textContent||'').trim();
+        // Strip quoted pseudonym for clean display (keep it for search)
+        var fullName=name;
+        var cleanName=name.replace(/"[^"]*"\s*/g,'').replace(/\s+/g,' ').trim();
+        players.push({id:id, name:cleanName, fullName:fullName, position:position});
+    });
+    // Fallback: find any player-details links outside a table
+    if(!players.length){
+        var links=doc.querySelectorAll('a[href]');
+        links.forEach(function(link){
+            var href=link.getAttribute('href')||'';
+            var idm=href.match(/[?&]id=(\d+)/);
+            if(!idm) return;
+            var id=idm[1];
+            if(seen[id]) return;
+            var name=(link.textContent||'').trim();
+            if(!name||name.length<2) return;
+            seen[id]=true;
+            players.push({id:id, name:name, fullName:name, position:''});
+        });
+    }
+    return players;
+}
+
+/* ─── loadSquad: data already loaded from inline JSON (no AJAX) ─── */
+function loadSquad(){ /* no-op: squad and transfer players loaded inline */ }
+
+/* ─── Helpers ─── */
+var TYPE_LABELS={studio_legacy:'Übernommener Inhalt',text:'Text',heading:'Überschrift',image:'Bild',gallery:'Galerie',player_card:'Spielerkarte',quote:'Zitat',match:'Spiel',list:'Liste',divider:'Trenner'};
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function playerImgUrl(p){
+    if(p && p.picture) return CTX+'/uploads/player/'+p.picture;
+    return '';
+}
+function squadSearch(q){
+    q=(q||'').toLowerCase().trim();
+    if(!q) return SQUAD.slice(0,12);
+    return SQUAD.filter(function(p){return (p.name||'').toLowerCase().indexOf(q)>=0||(p.fullName||'').toLowerCase().indexOf(q)>=0;}).slice(0,10);
+}
+function previewText(b){
+    var c=b.content||{};
+    if(b.type==='text') return (c.body||'').substring(0,60);
+    if(b.type==='heading') return c.text||'';
+    if(b.type==='image') return c.file?('📷 '+c.file):(c.url?'📷 '+c.url.substring(0,40):'— Bild —');
+    if(b.type==='gallery') return (c.images||[]).length+' Bild'+((c.images||[]).length!==1?'er':'');
+    if(b.type==='quote') return c.person_name||c.attribution||'';
+    if(b.type==='player_card') return (c.players||[]).map(function(p){return p.name;}).join(' + ')||'—';
+    if(b.type==='match') return c.home_name&&c.guest_name?c.home_name+' vs '+c.guest_name:'—';
+    if(b.type==='list') return (c.items||[]).length+' Einträge';
+    if(b.type==='divider') return '— — —';
+    return '';
+}
+
+/* ─── Build editor HTML per block type ─── */
+function editorHtml(b,idx){
+    if (b.type==='studio_legacy') return '<p>Dieser Inhalt stammt aus einem früheren Beitrag. Die Originaldaten bleiben gespeichert.</p>';
+    var c=b.content||{};
+
+    if(b.type==='text')
+        return '<div class="cne-field"><label class="cne-label">Text</label><textarea class="cne-textarea" data-field="body" rows="5">'+esc(c.body||'')+'</textarea></div>';
+
+    if(b.type==='heading')
+        return '<div style="display:flex;gap:10px"><div class="cne-field" style="flex:3"><label class="cne-label">Überschrift</label><input type="text" class="cne-input" data-field="text" value="'+esc(c.text||'')+'" /></div><div class="cne-field"><label class="cne-label">Ebene</label><select class="cne-select" data-field="level"><option value="2"'+(c.level==2?' selected':'')+'>H2</option><option value="3"'+(c.level!=2?' selected':'')+'>H3</option></select></div></div>';
+
+    if(b.type==='image'){
+        var ef=c.file||'';var eu=c.url||'';
+        var ph=ef?'<div class="cne-img-preview"><img id="imgprev-'+idx+'" src="'+esc(CTX+'/uploads/club_news/'+ef)+'" /></div>':
+                  (eu?'<div class="cne-img-preview"><img id="imgprev-'+idx+'" src="'+esc(eu)+'" /></div>':
+                  '<div class="cne-img-preview" id="imgprev-wrap-'+idx+'" style="display:none"><img id="imgprev-'+idx+'" /></div>');
+        return ph+
+            '<div class="cne-file-zone" onclick="document.getElementById(\'fup-'+idx+'\').click()">'+
+                '<input type="file" id="fup-'+idx+'" name="cn_images[]" accept="image/jpeg,image/png,image/webp" />'+
+                '<div class="cne-file-zone-label">📁 <span>Bild hochladen</span> — JPG/PNG vom PC oder Handy</div>'+
+            '</div>'+
+            '<input type="hidden" id="imgfile-'+idx+'" data-field="file" value="'+esc(ef)+'" />'+
+            '<div class="cne-field"><label class="cne-label">Bildunterschrift</label><input type="text" class="cne-input" data-field="caption" value="'+esc(c.caption||'')+'" /></div>';
+    }
+
+    if(b.type==='gallery'){
+        var gi=c.images||[];
+        var thumbs=gi.map(function(img,i){
+            var src=img.file?CTX+'/uploads/club_news/'+img.file:(img.url||'');
+            return'<div class="cne-gal-tw"><img class="cne-gal-th" src="'+esc(src)+'" /><button type="button" class="cne-gal-rm" data-gi="'+i+'">✕</button></div>';
+        }).join('');
+        return '<div class="cne-field"><label class="cne-label">Bilder hochladen (mehrere gleichzeitig)</label>'+
+            '<div class="cne-gallery-thumbs" id="galthumb-'+idx+'">'+thumbs+'</div>'+
+            '<div class="cne-file-zone" onclick="document.getElementById(\'galup-'+idx+'\').click()">'+
+                '<input type="file" id="galup-'+idx+'" name="cn_gallery_images_'+idx+'[]" accept="image/jpeg,image/png,image/webp" multiple />'+
+                '<div class="cne-file-zone-label">📁 <span>Bilder hinzufügen</span> — Mehrere gleichzeitig möglich</div>'+
+            '</div></div>';
+    }
+
+    if(b.type==='player_card'){
+        var pls=c.players||[];
+        var chips=pls.map(function(p,pi){
+            return '<div class="cne-player-chip" data-pi="'+pi+'"><span class="cne-player-chip-name">'+esc(p.name||'')+(p.number?' #'+esc(String(p.number)):'')+'</span><button type="button" class="cne-player-chip-rm" data-pi="'+pi+'">✕</button></div>';
+        }).join('');
+        return '<div class="cne-field"><label class="cne-label">Spieler (max. 2)</label>'+
+            '<div class="cne-player-chips" id="pchips-'+idx+'">'+chips+'</div>'+
+            '<div id="pac-area-'+idx+'">'+
+                '<div class="cne-squad-loading" id="pac-loading-'+idx+'"><div class="cne-squad-spinner"></div><span>Lade Kader...</span></div>'+
+            '</div>'+
+            '</div>'+
+            '<div class="cne-field"><label class="cne-label">Label (optional, z.B. Neuzugang)</label><input type="text" class="cne-input" data-field="label" value="'+esc(c.label||'')+'" /></div>';
+    }
+
+    if(b.type==='quote'){
+        var qt=c.person_type||'trainer';
+        var qi=c.person_image||'';
+        var qn=c.person_name||c.attribution||'';
+        return '<div class="cne-field"><label class="cne-label">Sprecher auswählen</label>'+
+            '<div id="qsel-area-'+idx+'">'+
+                '<div class="cne-squad-loading" id="qsel-loading-'+idx+'"><div class="cne-squad-spinner"></div><span>Lade Kader...</span></div>'+
+            '</div>'+
+            '<input type="hidden" id="qname-'+idx+'" data-field="person_name" value="'+esc(qn)+'" />'+
+            '</div>'+
+            '<div class="cne-field"><label class="cne-label">Rolle (optional, z.B. Cheftrainer)</label><input type="text" class="cne-input" data-field="role" value="'+esc(c.role||'')+'" /></div>'+
+            '<div class="cne-field"><label class="cne-label">Typ</label><select class="cne-select" data-field="person_type"><option value="trainer"'+(qt==='trainer'?' selected':'')+'>Trainer</option><option value="player"'+(qt==='player'?' selected':'')+'>Spieler</option><option value="goalkeeper"'+(qt==='goalkeeper'?' selected':'')+'>Torwart</option><option value="board"'+(qt==='board'?' selected':'')+'>Vorstand</option><option value="default"'+(qt==='default'?' selected':'')+'>Sonstige</option></select></div>'+
+            (qi?'<img class="cne-quote-avatar-preview show" id="qavatarimg-'+idx+'" src="'+esc(qi)+'" />':'<img class="cne-quote-avatar-preview" id="qavatarimg-'+idx+'" />')+
+            '<input type="hidden" id="qavatarfield-'+idx+'" data-field="person_image" value="'+esc(qi)+'" />'+
+            '<div class="cne-field"><label class="cne-label">Zitat-Text</label><textarea class="cne-textarea" data-field="body" rows="3">'+esc(c.body||c.text||'')+'</textarea></div>';
+    }
+
+    if(b.type==='match'){
+        var opts=MATCHES.map(function(m){
+            var l=(m.home_name||'')+' vs '+(m.guest_name||'')+(m.date_label?' ('+m.date_label+')':'')+(m.score?' '+m.score:'');
+            return '<option value="'+esc(String(m.id||m.match_id||''))+'"'+(c.match_id&&String(c.match_id)===String(m.id||m.match_id)?' selected':'')+'>'+esc(l)+'</option>';
+        }).join('');
+        return '<div class="cne-field"><label class="cne-label">Spiel aus dem Spielplan</label>'+
+            '<select class="cne-select" id="msel-'+idx+'"><option value="">— Spiel auswählen —</option>'+opts+'</select></div>'+
+            '<div class="cne-match-info'+(c.home_name?' visible':'')+'" id="minfo-'+idx+'">'+(c.home_name?esc(c.home_name+' vs '+(c.guest_name||'')+(c.score?' '+c.score:'')):'')+'</div>';
+    }
+
+    if(b.type==='list')
+        return '<div class="cne-field"><label class="cne-label">Einträge (ein Eintrag pro Zeile)</label><textarea class="cne-textarea" data-field="items_raw" rows="5">'+esc((c.items||[]).join('\n'))+'</textarea></div>';
+
+    if(b.type==='divider')
+        return '<p style="color:#3a5a74;font-size:12px;margin:0;">Trennlinie — kein Inhalt notwendig</p>';
+
+    return '';
+}
+
+/* ─── Squad-Widgets after squad is loaded ─── */
+
+function buildPlayerCardWidget(idx){
+    var area=document.getElementById('pac-area-'+idx);
+    if(!area) return;
+
+    var transfers_in = TRANSFER_PLAYERS.filter(function(p){ return p.direction === 'in'; });
+    var transfers_out = TRANSFER_PLAYERS.filter(function(p){ return p.direction === 'out'; });
+
+    /* Build option groups: Zugänge, Abgänge, Kader — immer Dropdown anzeigen */
+    var opts = '<option value="">— Spieler auswählen —</option>';
+    if(transfers_in.length){
+        opts += '<optgroup label="★ Neuzugänge (letzte Transfers)">';
+        transfers_in.forEach(function(p){
+            var label = '★ '+esc(p.name) + (p.other_club ? ' (von '+esc(p.other_club)+')' : '') + (p.position?' ['+esc(p.position)+']':'');
+            opts += '<option value="pid:'+p.id+'|name:'+esc(p.name)+'|pos:'+esc(p.position||'')+'|dir:in">'+label+'</option>';
+        });
+        opts += '</optgroup>';
+    }
+    if(transfers_out.length){
+        opts += '<optgroup label="↑ Abgänge (max. 3 Tage)">';
+        transfers_out.forEach(function(p){
+            var label = esc(p.name) + (p.other_club ? ' (zu '+esc(p.other_club)+')' : '') + (p.position?' ['+esc(p.position)+']':'');
+            opts += '<option value="pid:'+p.id+'|name:'+esc(p.name)+'|pos:'+esc(p.position||'')+'|dir:out">'+label+'</option>';
+        });
+        opts += '</optgroup>';
+    }
+    if(SQUAD.length){
+        opts += '<optgroup label="Aktueller Kader">';
+        SQUAD.forEach(function(p){
+            var label = esc(p.name) + (p.position?' ['+esc(p.position)+']':'');
+            opts += '<option value="pid:'+p.id+'|name:'+esc(p.name)+'|pos:'+esc(p.position||'')+'">'+label+'</option>';
+        });
+        opts += '</optgroup>';
+    }
+    opts += '<option value="__manual__">✏ Manuell eingeben...</option>';
+
+    area.innerHTML =
+        '<select class="cne-select" id="pselect-'+idx+'" style="margin-bottom:5px;">'+opts+'</select>'+
+        '<div id="pmanual-wrap-'+idx+'" style="display:none;margin-bottom:5px;">'+
+            '<input type="text" class="cne-input" id="pname-'+idx+'" placeholder="Spielername manuell eingeben..." />'+
+        '</div>'+
+        '<button type="button" class="cne-btn cne-btn-secondary" style="font-size:11px;padding:4px 10px;" id="pmanual-add-'+idx+'">+ Hinzufügen</button>';
+
+    var sel = document.getElementById('pselect-'+idx);
+    var manWrap = document.getElementById('pmanual-wrap-'+idx);
+
+    sel.addEventListener('change', function(){
+        if(sel.value === '__manual__'){
+            if(manWrap){ manWrap.style.display=''; document.getElementById('pname-'+idx).focus(); }
+        } else {
+            if(manWrap) manWrap.style.display = 'none';
+        }
+    });
+
+    var addBtn = document.getElementById('pmanual-add-'+idx);
+    if(addBtn){
+        addBtn.addEventListener('click', function(){
+            var val = sel.value;
+            if(val === '' ) return;
+            if(val === '__manual__'){
+                var nm = document.getElementById('pname-'+idx);
+                if(!nm || !nm.value.trim()) return;
+                addPlayerToCard(idx, {id:'', name:nm.value.trim(), position:''});
+                nm.value = '';
+                sel.value = '';
+                if(manWrap) manWrap.style.display = 'none';
+            } else {
+                var idm = val.match(/pid:([^|]+)/);
+                var namem = val.match(/name:([^|]+)/);
+                var posm = val.match(/pos:([^|]*)/);
+                var dirm = val.match(/dir:(in|out)/);
+                if(!namem) return;
+                var pid = idm ? parseInt(idm[1], 10) : 0;
+                var payload = {
+                    id: pid || '',
+                    name: namem[1] || '',
+                    position: posm ? posm[1] : ''
+                };
+                var tp = TRANSFER_PLAYERS.find(function(p){ return p.id === pid; });
+                if(tp){
+                    payload.transfer_id = tp.transfer_id || 0;
+                    payload.transfer_direction = tp.direction;
+                    payload.other_club = tp.other_club || '';
+                    payload.label = tp.direction === 'in' ? 'Neuzugang' : 'Abgang';
+                    payload.picture = tp.picture || '';
+                } else {
+                    var sp = SQUAD.find(function(p){ return p.id === pid; });
+                    if(sp) payload.picture = sp.picture || '';
+                }
+                if(dirm && dirm[1]){
+                    payload.transfer_direction = dirm[1];
+                    if(dirm[1] === 'in') payload.label = 'Neuzugang';
+                    if(dirm[1] === 'out') payload.label = 'Abgang';
+                }
+                addPlayerToCard(idx, payload);
+                sel.value = '';
+                if(manWrap) manWrap.style.display = 'none';
+            }
+        });
+    }
+}
+
+function buildQuoteWidget(idx){
+    var area=document.getElementById('qsel-area-'+idx);
+    if(!area) return;
+    var qname=document.getElementById('qname-'+idx);
+    var currentName=qname?qname.value:'';
+
+    /* Immer Dropdown anzeigen — Vereinsspieler + manuell */
+    var opts='<option value="">— Spieler/Person auswählen —</option>';
+    if(SQUAD.length){
+        opts += '<optgroup label="Vereinsspieler">';
+        SQUAD.forEach(function(sp){
+            var selected = currentName && (currentName===sp.name) ? ' selected' : '';
+            opts += '<option value="'+esc(String(sp.id))+'"'+selected+'>'+esc(sp.name||'')+(sp.position?' ('+esc(sp.position)+')':'')+'</option>';
+        });
+        opts += '</optgroup>';
+    }
+    opts += '<option value="__manual__">✏ Manuell eingeben...</option>';
+
+    var manualVal = '';
+    var isManual = currentName && !SQUAD.find(function(s){return s.name===currentName;});
+    if(isManual) manualVal = currentName;
+
+    area.innerHTML=
+        '<select class="cne-select" id="qselect-'+idx+'">'+opts+'</select>'+
+        '<input type="text" class="cne-input" id="qmanual-'+idx+'" placeholder="Name manuell eingeben..." style="display:none;margin-top:5px;" value="'+esc(manualVal)+'" />';
+
+    var sel=document.getElementById('qselect-'+idx);
+    var manInp=document.getElementById('qmanual-'+idx);
+
+    if(currentName){
+        var found=SQUAD.find(function(s){return s.name===currentName;});
+        if(found) sel.value=String(found.id);
+        else if(currentName){sel.value='__manual__';if(manInp) manInp.style.display='';}
+    }
+
+    sel.addEventListener('change',function(){
+        if(sel.value==='__manual__'){
+            if(manInp){manInp.style.display='';manInp.focus();}
+            return;
+        }
+        if(manInp) manInp.style.display='none';
+        var sp=SQUAD.find(function(s){return String(s.id)===sel.value;});
+        if(sp){
+            if(qname) qname.value=sp.name;
+            blocks[idx].content.person_name=sp.name;
+            blocks[idx].content.player_id=sp.id||0;
+            setQuoteAvatar(idx,playerImgUrl(sp));
+        } else {
+            if(qname) qname.value='';
+            blocks[idx].content.person_name='';
+            blocks[idx].content.player_id=0;
+            setQuoteAvatar(idx,'');
+        }
+        updPreview(idx);syncJSON();
+    });
+    if(manInp){
+        manInp.addEventListener('input',function(){
+            if(qname) qname.value=manInp.value;
+            blocks[idx].content.person_name=manInp.value;
+            blocks[idx].content.player_id=0;
+            setQuoteAvatar(idx,'');
+            updPreview(idx);syncJSON();
+        });
+    }
+    if(currentName){
+        var foundOnLoad=SQUAD.find(function(s){return s.name===currentName;});
+        if(foundOnLoad){
+            blocks[idx].content.player_id=foundOnLoad.id||0;
+            setQuoteAvatar(idx,playerImgUrl(foundOnLoad));
+        }
+    }
+}
+
+
+/* ─── Wire editor fields ─── */
+function wireEditor(b,idx){
+    var ed=document.getElementById('bked-'+idx); if(!ed) return;
+    // Normal fields
+    ed.querySelectorAll('[data-field]').forEach(function(inp){
+        var f=inp.getAttribute('data-field');
+        inp.addEventListener('change',function(){applyField(idx,f,inp);});
+        inp.addEventListener('input',function(){applyField(idx,f,inp);});
+    });
+    // Image upload
+    var fup=document.getElementById('fup-'+idx);
+    if(fup){ fup.addEventListener('change',function(){
+        if(!fup.files||!fup.files[0]) return;
+        var r=new FileReader();
+        r.onload=function(e){
+            var prev=document.getElementById('imgprev-'+idx);
+            var wrap=document.getElementById('imgprev-wrap-'+idx);
+            if(prev){prev.src=e.target.result;if(wrap)wrap.style.display='';}
+        };
+        r.readAsDataURL(fup.files[0]);
+        blocks[idx].content.file='__upload__';blocks[idx].content.url='';
+        updPreview(idx);syncJSON();
+    });}
+    // Gallery upload
+    var gup=document.getElementById('galup-'+idx);
+    if(gup){ gup.addEventListener('change',function(){
+        if(!gup.files||!gup.files.length) return;
+        if(!blocks[idx].content.images) blocks[idx].content.images=[];
+        var rem=Math.max(0,10-blocks[idx].content.images.length);
+        var toAdd=Math.min(gup.files.length,rem);
+        var gt=document.getElementById('galthumb-'+idx);
+        for(var i=0;i<toAdd;i++){(function(file){
+            var entry={file:'__upload__',url:'',pendingFile:file};
+            blocks[idx].content.images.push(entry);
+            var li=blocks[idx].content.images.length-1;
+            var rd=new FileReader();
+            rd.onload=function(ev){
+                entry.url=ev.target.result;
+                if(gt){var tw=document.createElement('div');tw.className='cne-gal-tw';tw.setAttribute('data-gi',li);tw.innerHTML='<img class="cne-gal-th" src="'+esc(ev.target.result)+'" /><button type="button" class="cne-gal-rm" data-gi="'+li+'">✕</button>';gt.appendChild(tw);}
+                syncJSON();
+            };
+            rd.readAsDataURL(file);
+        })(gup.files[i]);}
+        if(toAdd<gup.files.length) alert('Maximal 10 Bilder pro Galerie.');
+        updPreview(idx);
+    });}
+    // Gallery remove
+    var gt2=document.getElementById('galthumb-'+idx);
+    if(gt2) gt2.addEventListener('click',function(e){
+        var btn=e.target.closest('.cne-gal-rm');if(!btn)return;
+        var gi=parseInt(btn.getAttribute('data-gi'));
+        if(!isNaN(gi)&&blocks[idx].content.images){blocks[idx].content.images.splice(gi,1);btn.closest('.cne-gal-tw').remove();updPreview(idx);syncJSON();}
+    });
+    // Player chips remove
+    var pc=document.getElementById('pchips-'+idx);
+    if(pc) pc.addEventListener('click',function(e){
+        var btn=e.target.closest('.cne-player-chip-rm');if(!btn)return;
+        var pi=parseInt(btn.getAttribute('data-pi'));
+        if(!isNaN(pi)){blocks[idx].content.players=blocks[idx].content.players||[];blocks[idx].content.players.splice(pi,1);updChips(idx);updPreview(idx);syncJSON();}
+    });
+    // Match selector
+    var ms=document.getElementById('msel-'+idx);
+    if(ms){ ms.addEventListener('change',function(){
+        var mid=ms.value;
+        var m=MATCHES.find(function(x){return String(x.id||x.match_id)===String(mid);});
+        if(m){
+            blocks[idx].content.match_id=mid;
+            ['home_name','guest_name','home_logo_url','guest_logo_url','score','date_label','league_name','venue'].forEach(function(k){blocks[idx].content[k]=m[k]||'';});
+            var mi=document.getElementById('minfo-'+idx);if(mi){mi.textContent=(m.home_name||'')+' vs '+(m.guest_name||'')+(m.score?' '+m.score:'');mi.classList.add('visible');}
+        }
+        updPreview(idx);syncJSON();
+    });}
+    // Squad-dependent widgets
+    if(b.type==='player_card'){
+        onSquadReady(function(){buildPlayerCardWidget(idx);});
+    }
+    if(b.type==='quote'){
+        onSquadReady(function(){buildQuoteWidget(idx);});
+    }
+}
+
+/* ─── Quote avatar ─── */
+function setQuoteAvatar(idx,url){
+    var av=document.getElementById('qavatarimg-'+idx);
+    var af=document.getElementById('qavatarfield-'+idx);
+    if(av){if(url){av.src=url;av.classList.add('show');}else{av.src='';av.classList.remove('show');}}
+    if(af){af.value=url||'';blocks[idx].content.person_image=url||'';}
+    syncJSON();
+}
+
+/* ─── Manual add (no squad) ─── */
+function wireManualAdd(idx){
+    var btn=document.getElementById('pmanual-add-'+idx);
+    if(!btn) return;
+    btn.addEventListener('click',function(){
+        var nm=document.getElementById('pname-'+idx);
+        if(!nm||!nm.value.trim()) return;
+        addPlayerToCard(idx,{id:'',name:nm.value.trim(),position:''});
+        nm.value='';
+    });
+}
+
+/* ─── Field apply ─── */
+function applyField(idx,f,inp){
+    var v;
+    if(f==='items_raw') v=inp.value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    else if(f==='level') v=parseInt(inp.value);
+    else v=inp.value;
+    if(f==='items_raw') blocks[idx].content.items=v;
+    else blocks[idx].content[f]=v;
+    updPreview(idx);syncJSON();
+}
+
+/* ─── Add player to card ─── */
+function addPlayerToCard(idx,sp){
+    if(!blocks[idx].content.players) blocks[idx].content.players=[];
+    if(blocks[idx].content.players.length>=2){alert('Maximal 2 Spieler pro Karte.');return;}
+    var entry={
+        player_id:sp.id||0, name:sp.name||'', number:sp.number||'',
+        position:sp.position||'', nationality:sp.nationality||'',
+        age:sp.age||'', market_value:sp.market_value||'',
+        strength:sp.strength||'', contract_end:sp.contract_end||'',
+        transfer_id:sp.transfer_id||0,
+        transfer_direction:sp.transfer_direction||'',
+        other_club:sp.other_club||'',
+        label:sp.label||''
+    };
+    if(entry.transfer_direction==='in' && entry.other_club){
+        entry.prev_club=entry.other_club;
+    }
+    blocks[idx].content.players.push(entry);
+    updChips(idx);updPreview(idx);syncJSON();
+}
+
+/* ─── Update chips ─── */
+function updChips(idx){
+    var pc=document.getElementById('pchips-'+idx);if(!pc) return;
+    pc.innerHTML=(blocks[idx].content.players||[]).map(function(p,pi){
+        var tag='';
+        if(p.label) tag=' ['+p.label+']';
+        else if(p.transfer_direction==='in') tag=' [Neuzugang]';
+        else if(p.transfer_direction==='out') tag=' [Abgang]';
+        return '<div class="cne-player-chip"><span class="cne-player-chip-name">'+esc(p.name||'')+esc(tag)+(p.number?' #'+esc(String(p.number)):'')+'</span><button type="button" class="cne-player-chip-rm" data-pi="'+pi+'">✕</button></div>';
+    }).join('');
+    // Re-wire remove
+    pc.querySelectorAll('.cne-player-chip-rm').forEach(function(btn){
+        btn.addEventListener('click',function(){
+            var pi=parseInt(btn.getAttribute('data-pi'));
+            if(!isNaN(pi)){blocks[idx].content.players.splice(pi,1);updChips(idx);updPreview(idx);syncJSON();}
+        });
+    });
+}
+
+/* ─── Update preview text in header ─── */
+function updPreview(idx){
+    var list=document.getElementById('cne-blocks-list');if(!list) return;
+    var item=list.querySelector('[data-idx="'+idx+'"]');if(!item) return;
+    var pe=item.querySelector('.cne-block-preview');if(pe) pe.textContent=previewText(blocks[idx]);
+}
+
+/* ─── Sync JSON ─── */
+function renderLinks(){
+    var list=document.getElementById('cne-link-list');
+    list.replaceChildren();
+    function add(index,title,details){
+        var button=document.createElement('button');
+        button.type='button';
+        button.className='cne-link-summary';
+        var name=document.createElement('strong');
+        name.textContent=title;
+        var meta=document.createElement('small');
+        meta.textContent=details;
+        button.append(name,meta);
+        button.addEventListener('click',function(){
+            var editor=document.getElementById('bked-'+index);
+            if(!editor)return;
+            editor.classList.add('open');
+            editor.scrollIntoView({block:'center'});
+            var input=editor.querySelector('input:not([type="hidden"]),select,textarea');
+            if(input)input.focus({preventScroll:true});
+        });
+        list.append(button);
+    }
+    blocks.forEach(function(block,index){
+        var content=block.content||{};
+        if(block.type==='player_card'){
+            (content.players||[]).forEach(function(player){
+                if(!player.name)return;
+                var kind=player.transfer_direction==='in'?'Neuzugang':player.transfer_direction==='out'?'Abgang':'Spieler';
+                add(index,player.name,[kind,player.position,player.other_club].filter(Boolean).join(' · '));
+            });
+        }
+        if(block.type==='match'&&content.spiel_id){
+            var match=MATCHES.find(function(item){return String(item.id||item.match_id)===String(content.spiel_id);})||content;
+            var title=[match.home_name,match.guest_name].filter(Boolean).join(' – ');
+            add(index,title||'Verknüpftes Spiel',['Spiel',match.league_name,match.date_label].filter(Boolean).join(' · '));
+        }
+    });
+    if(!list.children.length){
+        var hint=document.createElement('p');
+        hint.textContent='Noch keine Verknüpfungen.';
+        list.append(hint);
+    }
+}
+
+function syncJSON(){
+    renderLinks();
+    var inp=document.getElementById('blocks_json');
+    blocks.forEach(function(block,index){
+        if(block.type!=='gallery') return;
+        var field=document.getElementById('galup-'+index);
+        if (!field) return;
+        var files=new DataTransfer();
+        (block.content.images||[]).forEach(function(media){if(media.pendingFile) files.items.add(media.pendingFile);});
+        field.files=files.files;
+    });
+    if(inp) inp.value=JSON.stringify(blocks,function(key,value){
+        if(key==='pendingFile'||(key==='url'&&typeof value==='string'&&value.indexOf('data:')===0)) return undefined;
+        return value;
+    });
+}
+
+/* ─── Build block DOM element ─── */
+function buildEl(b,idx){
+    var el=document.createElement('div');
+    el.className='cne-block-item';el.setAttribute('data-idx',idx);el.draggable=true;
+    el.innerHTML=
+        '<div class="cne-block-header">'+
+            '<span class="cne-drag-handle" title="Verschieben">⠿</span>'+
+            '<span class="cne-block-badge t-'+b.type+'">'+(TYPE_LABELS[b.type]||b.type)+'</span>'+
+            '<span class="cne-block-preview">'+esc(previewText(b))+'</span>'+
+            '<div class="cne-block-actions">'+
+                '<button type="button" class="act-edit" title="Bearbeiten">✏</button>'+
+                '<button type="button" class="act-dup" title="Duplizieren">⎘</button>'+
+                '<button type="button" class="act-del" title="Löschen">🗑</button>'+
+            '</div>'+
+        '</div>'+
+        '<div class="cne-block-editor" id="bked-'+idx+'">'+editorHtml(b,idx)+'</div>';
+    el.querySelector('.act-edit').addEventListener('click',function(){
+        var ed=document.getElementById('bked-'+idx);if(ed) ed.classList.toggle('open');
+    });
+    el.querySelector('.act-dup').addEventListener('click',function(){
+        blocks.splice(idx+1,0,JSON.parse(JSON.stringify(blocks[idx])));renderBlocks();
+    });
+    el.querySelector('.act-del').addEventListener('click',function(){
+        if(confirm('Baustein löschen?')){blocks.splice(idx,1);renderBlocks();}
+    });
+    // Drag
+    el.addEventListener('dragstart',function(e){e.dataTransfer.setData('text/plain',String(idx));setTimeout(function(){el.style.opacity='0.4';},0);});
+    el.addEventListener('dragend',function(){el.style.opacity='';});
+    el.addEventListener('dragover',function(e){e.preventDefault();el.style.borderColor='#2869D8';});
+    el.addEventListener('dragleave',function(){el.style.borderColor='';});
+    el.addEventListener('drop',function(e){
+        e.preventDefault();el.style.borderColor='';
+        var from=parseInt(e.dataTransfer.getData('text/plain'));
+        if(isNaN(from)||from===idx) return;
+        var mv=blocks.splice(from,1)[0];blocks.splice(idx,0,mv);renderBlocks();
+    });
+    setTimeout(function(){wireEditor(b,idx,el);},0);
+    return el;
+}
+
+/* ─── Add new block ─── */
+function addBlock(type){
+    var c={};
+    if(type==='text') c={body:''};
+    else if(type==='heading') c={text:'',level:3};
+    else if(type==='image') c={file:'',url:'',caption:''};
+    else if(type==='gallery') c={images:[]};
+    else if(type==='player_card') c={players:[],label:''};
+    else if(type==='quote') c={person_name:'',role:'',person_type:'trainer',player_id:0,body:''};
+    else if(type==='match') c={match_id:''};
+    else if(type==='list') c={items:[]};
+    blocks.push({type:type,content:c});
+    renderBlocks();
+    var ni=blocks.length-1;
+    setTimeout(function(){var ed=document.getElementById('bked-'+ni);if(ed) ed.classList.add('open');},60);
+}
+
+/* ─── Render all blocks ─── */
+function renderBlocks(){
+    var list=document.getElementById('cne-blocks-list');
+    list.innerHTML='';
+    if(!blocks.length){
+        var hint=document.createElement('div');hint.className='cne-empty-blocks';hint.id='cne-empty-hint';
+        hint.textContent='⬆ Bausteine hinzufügen um Inhalte zu erstellen';
+        list.appendChild(hint);
+    } else {
+        blocks.forEach(function(b,i){list.appendChild(buildEl(b,i));});
+    }
+    var firstText=blocks.findIndex(function(block){return block.type==='text';});
+    if(firstText>=0)document.getElementById('bked-'+firstText).classList.add('open');
+    syncJSON();
+}
+
+/* ─── Init ─── */
+var titleInput=document.querySelector('[name="title"]');
+function updateTitleCount(){var out=document.getElementById('cne-title-count');if(out)out.textContent=String((titleInput&&titleInput.value)||'').length+' / 150';}
+if(titleInput){titleInput.addEventListener('input',updateTitleCount);updateTitleCount();}
+var categoryInput=document.querySelector('[name="category"]');
+function updateCategoryBadge(){var badge=document.getElementById('cne-category-badge');if(!badge||!categoryInput)return;badge.textContent=categoryInput.options[categoryInput.selectedIndex].text;badge.setAttribute('data-category',categoryInput.value);}
+if(categoryInput){categoryInput.addEventListener('change',updateCategoryBadge);updateCategoryBadge();}
+var heroFile=document.getElementById('cne-hero-file');
+var heroPreview=document.getElementById('cne-hero-preview');
+var removeHero=document.getElementById('cne-remove-hero-value');
+function useHeroFile(file){
+    if(!file)return;
+    if(file.size>5242880){alert('Das Titelbild darf maximal 5 MB groß sein.');heroFile.value='';return;}
+    if(['image/jpeg','image/png','image/webp'].indexOf(file.type)<0){alert('Erlaubt sind JPG, PNG und WEBP.');heroFile.value='';return;}
+    var reader=new FileReader();reader.onload=function(e){if(heroPreview)heroPreview.src=e.target.result;};reader.readAsDataURL(file);
+    if(removeHero)removeHero.value='0';
+}
+if(heroFile)heroFile.addEventListener('change',function(){if(heroFile.files&&heroFile.files[0])useHeroFile(heroFile.files[0]);});
+var heroDrop=document.querySelector('.cne-title-drop');
+if(heroDrop){heroDrop.addEventListener('dragover',function(e){e.preventDefault();heroDrop.style.borderColor='#2869D8';});heroDrop.addEventListener('dragleave',function(){heroDrop.style.borderColor='';});heroDrop.addEventListener('drop',function(e){e.preventDefault();heroDrop.style.borderColor='';if(e.dataTransfer.files&&e.dataTransfer.files[0]){heroFile.files=e.dataTransfer.files;useHeroFile(e.dataTransfer.files[0]);}});}
+function resetHero(){if(heroFile)heroFile.value='';if(heroPreview)heroPreview.src=DEFAULT_HERO;if(removeHero)removeHero.value='1';}
+var removeHeroBtn=document.getElementById('cne-remove-hero');if(removeHeroBtn)removeHeroBtn.addEventListener('click',resetHero);
+var defaultHeroBtn=document.getElementById('cne-default-hero');if(defaultHeroBtn)defaultHeroBtn.addEventListener('click',resetHero);
+var saveBtn=document.getElementById('cne-save-btn');if(saveBtn)saveBtn.addEventListener('click',function(){var s=document.querySelector('[name="status"]');if(s)s.value='published';syncJSON();document.getElementById('cne-form').submit();});
+var draftBtn=document.getElementById('cne-draft-btn');if(draftBtn)draftBtn.addEventListener('click',function(){var s=document.querySelector('[name="status"]');if(s)s.value='draft';syncJSON();document.getElementById('cne-form').submit();});
+var previewTop=document.getElementById('cne-preview-btn');if(previewTop)previewTop.addEventListener('click',doPreview);
+var previewBottom=document.getElementById('cne-preview-bot');if(previewBottom)previewBottom.addEventListener('click',doPreview);
+document.querySelectorAll('.cne-add-btn').forEach(function(btn){btn.addEventListener('click',function(){addBlock(btn.getAttribute('data-block'));});});
+function doPreview(){
+    syncJSON();
+    var body=[];
+    blocks.forEach(function(b){var c=b.content||{};
+        if(b.type==='text'&&c.body)body.push('<p>'+esc(c.body).replace(/\n/g,'<br>')+'</p>');
+        else if(b.type==='heading'&&c.text)body.push((c.level==2?'<h2>':'<h3>')+esc(c.text)+(c.level==2?'</h2>':'</h3>'));
+        else if(b.type==='image'){var src=c.url||(c.file&&c.file!=='__upload__'?CTX+'/uploads/club_news/'+c.file:'');if(src)body.push('<figure><img src="'+esc(src)+'" alt="">'+(c.caption?'<figcaption>'+esc(c.caption)+'</figcaption>':'')+'</figure>');}
+        else if(b.type==='gallery'&&(c.images||[]).length){body.push('<div>'+c.images.map(function(img){var src=img.url||(img.file&&img.file!=='__upload__'?CTX+'/uploads/club_news/'+img.file:'');return src?'<img style="width:31%;margin:1%" src="'+esc(src)+'" alt="">':'';}).join('')+'</div>');}
+        else if(b.type==='quote'&&c.body)body.push('<blockquote>'+esc(c.body)+'<br><small>'+esc(c.person_name||c.attribution||'')+'</small></blockquote>');
+        else if(b.type==='player_card')body.push('<div class="cne-preview-player"><strong>Spielerkarte</strong><br>'+esc((c.players||[]).map(function(p){return p.name;}).join(' · '))+'</div>');
+        else if(b.type==='match')body.push('<div class="cne-preview-match"><strong>Spiel</strong><br>'+esc((c.home_name||'')+' vs '+(c.guest_name||''))+'</div>');
+        else if(b.type==='list'&&(c.items||[]).length)body.push('<ul><li>'+c.items.map(esc).join('</li><li>')+'</li></ul>');
+        else if(b.type==='divider')body.push('<hr>');
+    });
+    var cat=document.querySelector('[name="category"]');var date=document.querySelector('[name="publish_date"]');var time=document.querySelector('[name="publish_time"]');
+    document.getElementById('cne-preview-hero').src=heroPreview?heroPreview.src:DEFAULT_HERO;
+    document.getElementById('cne-preview-title').textContent=(titleInput&&titleInput.value)||'News ohne Titel';
+    document.getElementById('cne-preview-category').textContent=cat?cat.options[cat.selectedIndex].text:'';document.getElementById('cne-preview-category').setAttribute('data-category',cat?cat.value:'');
+    document.getElementById('cne-preview-meta').textContent=((date&&date.value)||'')+' · '+((time&&time.value)||'');
+    document.getElementById('cne-preview-body').innerHTML=body.length?body.join(''):'<p>Noch kein Inhalt vorhanden.</p>';
+    document.getElementById('cne-preview-overlay').style.display='block';document.getElementById('cne-preview-overlay').setAttribute('aria-hidden','false');
+}
+document.querySelectorAll('.cne-preview-close').forEach(function(btn){btn.addEventListener('click',function(){document.getElementById('cne-preview-overlay').style.display='none';document.getElementById('cne-preview-overlay').setAttribute('aria-hidden','true');});});
+
+// Load squad first, then render blocks
+loadSquad();          // fires async AJAX
+fireSquadReady();     // squad loaded inline — fire immediately
+renderBlocks();       // renders immediately (squad widgets show spinner)
+syncJSON();
+})();
+</script>
+
+</div></div>
+{% endblock %}

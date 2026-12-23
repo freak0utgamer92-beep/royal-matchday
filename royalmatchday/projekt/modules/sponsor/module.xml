@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="clubs" version="1.0.0"/>
+    </dependencies>
+    
+    <admin>
+        <adminpage
+            id="sponsor"
+            entity="sponsor"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="sponsor AS SponsorTab" >
+
+                <overview delete="true" edit="true" >
+
+                    <column
+                        id="entity_sponsor_name"
+                        field="SponsorTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_sponsor_liga_id"
+                        field="LeagueTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    <column
+                        id="entity_sponsor_sponsor_type"
+                        field="SponsorTab.sponsor_type"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+					<column id="entity_sponsor_source_type" field="SponsorTab.source_type" type="text" sort="true" filter="true" />
+					<column id="entity_sponsor_league_level" field="SponsorTab.league_level" type="number" sort="true" />
+                    
+                    <column
+                        id="entity_sponsor_min_platz"
+                        field="SponsorTab.min_platz"
+                        type="number"
+                        sort="true" />
+
+                    <column
+                        id="entity_sponsor_max_platz"
+                        field="SponsorTab.max_platz"
+                        type="number"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_sponsor_max_teams"
+                        field="SponsorTab.max_teams"
+                        type="number"
+                        sort="true" />
+                    
+                    
+                	<join type="LEFT" jointable="liga AS LeagueTab" joincondition="SponsorTab.liga_id = LeagueTab.id" />
+                </overview>
+
+                <editform>
+                    <field id="name" type="text" required="true" />
+                    <field id="sponsor_type" type="select" selection="main,chest,outfitter,premium,side" required="true" />
+					<field id="source_type" type="select" selection="custom,real,fictional" required="true" />
+                    <field id="liga_id" type="foreign_key" entity="league" jointable="liga" cascade="delete" labelcolumns="land, name" required="false" />
+					<field id="league_level" type="number" required="false" />
+                    <field id="country_code" type="select" selection="DE,GB,EN,ES,IT,FR,TR,PT,NL,BR,AR,US,SA" required="false" />
+                    <field id="is_global" type="boolean" required="false" />
+
+					<field id="max_teams" type="number" required="true" />
+					<field id="min_platz" type="number" required="true" />
+					<field id="max_platz" type="number" required="false" />
+
+					<field id="base_amount" type="number" required="false" />
+					<field id="b_spiel" type="number" required="true" />
+					<field id="b_heimzuschlag" type="number" required="true" />
+
+					<field id="b_sieg" type="number" required="true" />
+					<field id="bonus_draw" type="number" required="false" />
+					<field id="bonus_loss" type="number" required="false" />
+					<field id="bonus_goal" type="number" required="false" />
+					<field id="bonus_clean_sheet" type="number" required="false" />
+
+					<field id="b_meisterschaft" type="number" required="true" />
+					<field id="bonus_top5" type="number" required="false" />
+					<field id="target_placement" type="number" required="false" />
+					<field id="bonus_cup" type="number" required="false" />
+					<field id="bonus_international" type="number" required="false" />
+					<field id="bonus_cl" type="number" required="false" />
+					<field id="bonus_el" type="number" required="false" />
+
+					<field id="min_contract_seasons" type="number" required="true" />
+					<field id="max_contract_seasons" type="number" required="true" />
+
+					<field id="negotiation_profile" type="select" selection="conservative,normal,generous" required="true" />
+                    <field id="profile_industry" type="text" required="false" />
+                    <field id="profile_disabled" type="boolean" required="false" />
+                    <field id="profile_finance" type="number" required="false" />
+                    <field id="profile_flexibility" type="number" required="false" />
+                    <field id="profile_risk" type="number" required="false" />
+                    <field id="profile_ambition" type="number" required="false" />
+                    <field id="profile_longevity" type="number" required="false" />
+                    <field id="profile_min_score" type="number" required="false" />
+                    <field id="profile_exclusivity" type="select" selection="none,category,industry" required="true" />
+					<field id="bild" type="file" />
+					
+                </editform>
+            </entity>
+        </adminpage>
+
+        <adminpage
+            id="sponsor-bulk-import"
+            navcategory="league"
+            permissionrole="r_daten"
+            filename="sponsor-bulk-import" />
+    </admin>
+    
+  <settings>
+      <setting id="sponsor_slot_main" category="game" type="number" default="1" />
+      <setting id="sponsor_slot_chest" category="game" type="number" default="1" />
+      <setting id="sponsor_slot_outfitter" category="game" type="number" default="1" />
+      <setting id="sponsor_slot_premium" category="game" type="number" default="4" />
+      <setting id="sponsor_slot_side" category="game" type="number" default="8" />
+      <setting id="sponsor_preseason_days" category="game" type="number" default="21" />
+      <setting id="sponsor_offers_per_category" category="game" type="number" default="5" />
+      <setting id="sponsor_offer_duration_days" category="game" type="number" default="7" />
+      <setting id="sponsor_decline_cooldown_days" category="game" type="number" default="14" />
+      <setting id="sponsor_negotiation_max_rounds" category="game" type="number" default="3" />
+  </settings>
+  
+  <actions>
+	<action id="choose-sponsor" controller="ChooseSponsorController" role="user">
+	    <param id="offer_id" type="number" required="true" min="1" max="2000000000" />
+	    <param id="slot" type="text" required="false" />
+	    <param id="slot_index" type="number" required="false" min="1" max="20" />
+	</action>
+	<action id="start-sponsor-negotiation" controller="StartSponsorNegotiationController" role="user">
+	    <param id="offer_id" type="number" required="true" min="1" max="2000000000" />
+	</action>
+	<action id="submit-sponsor-counter-offer" controller="SubmitSponsorCounterOfferController" role="user">
+	    <param id="negotiation_id" type="number" required="true" min="1" max="2000000000" />
+	    <param id="n_base" type="number" required="false" min="-20" max="20" />
+	    <param id="n_win" type="number" required="false" min="-20" max="20" />
+	    <param id="n_table" type="number" required="false" min="-20" max="20" />
+	    <param id="n_intl" type="number" required="false" min="-20" max="20" />
+	    <param id="n_cup" type="number" required="false" min="-20" max="20" />
+	    <param id="n_seasons" type="number" required="false" min="1" max="10" />
+	</action>
+	<action id="accept-sponsor-negotiation" controller="AcceptSponsorNegotiationController" role="user">
+	    <param id="negotiation_id" type="number" required="true" min="1" max="2000000000" />
+	</action>
+	<action id="cancel-sponsor-negotiation" controller="CancelSponsorNegotiationController" role="user">
+	    <param id="negotiation_id" type="number" required="true" min="1" max="2000000000" />
+	</action>
+	<action id="extend-sponsor-contract" controller="ExtendSponsorContractController" role="user">
+	    <param id="contract_id" type="number" required="true" min="1" max="2000000000" />
+	</action>
+	<action id="cancel-sponsor-contract" controller="CancelSponsorContractController" role="user">
+	    <param id="contract_id" type="number" required="true" min="1" max="2000000000" />
+	</action>
+	<action id="decline-sponsor-offer" controller="DeclineSponsorOfferController" role="user">
+	    <param id="offer_id" type="number" required="true" min="1" max="2000000000" />
+	</action>
+	
+  </actions>
+    
+    <pages>
+        <page
+            id="sponsor"
+            template="sponsor"
+            model="SponsorModel"
+            parentItem="office"
+            navitem="true"
+            navweight="5"
+            role="user">
+        </page>
+
+    </pages>
+    
+</module>

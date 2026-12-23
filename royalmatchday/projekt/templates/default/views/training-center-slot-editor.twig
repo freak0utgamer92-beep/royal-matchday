@@ -1,0 +1,66 @@
+{% import "views/training.twig" as ui %}
+<dialog class="tc-editor tc-editor-wide" data-training-editor aria-labelledby="tc-slot-title">
+<form method="post" action="{{ ui.route(squad,week,tab) }}" data-training-save>
+{{ ui.fields(squad,week,tab,token,'slot') }}
+<header class="tc-slot-hero"><h2 id="tc-slot-title">Trainingseinheit planen</h2><p>{{ squads[squad] }} · <span data-slot-caption></span></p><p data-slot-fixture hidden></p></header>
+<input type="hidden" name="training_date"><input type="hidden" name="slot">
+<input type="hidden" name="kind"><input type="hidden" name="match_id">
+<label class="tc-pad" data-slot-target hidden>Zielspiel für die Spielvorbereitung <select data-slot-match aria-label="Zielspiel"></select></label>
+{% if tab == 'preparation' and next %}<input type="hidden" name="training_match" value="{{ next.id }}">{% endif %}
+{% set categories={'rest':'Fitness & Regeneration','tactical':'Mannschaftstaktik','attack':'Offensive','defence':'Defensive','roles':'Positionsrollen','standards':'Standardsituationen','prep':'Spielvorbereitung'} %}
+{% set descriptions={
+'free':'Freiraum im Wochenplan lassen.',
+'regeneration':'Erholt trainingsfähige Spieler und stellt Frische wieder her.',
+'fitness':'Körperliche Belastbarkeit dosiert trainieren.',
+'endurance':'Längere Belastungsphasen trainieren.',
+'activation':'Mit geringer Belastung in Bewegung kommen.',
+'offense':'Offensive Abläufe einspielen.',
+'defense':'Abstände und Abstimmung in der Abwehr trainieren.',
+'tactics':'Die gespeicherte Mannschaftstaktik einspielen.',
+'buildup':'Das Aufbauspiel trainieren.',
+'pressing':'Gemeinsames Anlaufen abstimmen.',
+'counterpress':'Reaktion auf Ballverluste trainieren.',
+'possession':'Ballbesitz und Anspielstationen trainieren.',
+'transition':'Übergänge zwischen Angriff und Verteidigung einspielen.',
+'rotation':'Positionswechsel im Spielsystem abstimmen.',
+'roles':'Aufgaben im gespeicherten Rollensystem einspielen.',
+'goalkeeper':'Torwartrollen im Spielsystem trainieren.',
+'teamchemistry':'Abstimmung innerhalb der Mannschaft festigen.',
+'standards':'Ruhende Bälle für das Zielspiel vorbereiten.',
+'prep_scout':'Vorbereitung auf den kommenden Gegner.',
+'prep_tbreef':'Taktische Vorgaben vor dem Spiel besprechen.',
+'prep_plan':'Den gespeicherten Matchplan vorbereiten.',
+'prep_talk':'Mannschaftsansprache für das Zielspiel.',
+'prep_moti':'Selbstvertrauen für die Begegnung stärken.',
+'prep_focus':'Konzentration auf die bevorstehende Partie richten.',
+'prep_warm':'Mit leichter Belastung auf das Spiel vorbereiten.',
+'prep_match':'Kurz vor dem Zielspiel aktivieren.',
+'prep_offhi':'Offensive Abläufe mit zusätzlicher Belastung üben.',
+'prep_offlo':'Offensive Abläufe in einer leichten Einheit abstimmen.'
+} %}
+<nav class="tc-category-list" aria-label="Trainingskategorien">
+{% for id,label in categories %}<button type="button" data-training-category="{{ id }}" aria-pressed="false">{{ label }}</button>{% endfor %}
+</nav>
+<div class="tc-kind-grid">
+{% for id,def in types %}
+{% set category=id in ['free','regeneration','fitness','endurance','activation'] ? 'rest' : (id == 'offense' ? 'attack' : (id in ['defense','pressing','counterpress'] ? 'defence' : (id in ['roles','rotation','goalkeeper'] ? 'roles' : (id == 'standards' ? 'standards' : def[1])))) %}
+<button type="button" data-training-kind="{{ id }}" data-category="{{ category }}" data-effect="{{ def[1] }}"
+    data-load="{{ def[4] }}" data-freshness="{{ def[2] }}" data-fitness="{{ def[3] }}" aria-pressed="false">
+<strong><i class="{{ def[1] == 'prep' ? 'icon-flag' : (def[1] == 'rest' ? 'icon-heart' : 'icon-tasks') }}" aria-hidden="true"></i> {{ def[0] }}</strong>
+<span>{{ descriptions[id]|default(def[0]) }}</span><small>{{ ['Keine','Geringe','Geringe','Mittlere','Erhöhte'][def[4]]|default('Erhöhte') }} Belastung</small>
+</button>
+{% endfor %}
+</div>
+<section class="tc-card" data-slot-config hidden>
+<h2 data-selection-name>Ausgewählte Einheit</h2>
+<div class="tc-pad">
+<label>Intensität <select name="intensity">{% for key,title in intensities %}<option value="{{ key }}">{{ title }}</option>{% endfor %}</select></label>
+<p data-training-preview aria-live="polite"></p>
+<label class="tc-check"><input type="checkbox" name="locked" value="1"> Für Co-Trainer sperren</label>
+<small>Der Co-Trainer darf diese Einheit bei automatischer Neuplanung nicht verändern.</small>
+</div>
+</section>
+<p data-save-error role="alert" hidden></p>
+<div class="tc-inline"><button type="submit" data-slot-save disabled>Speichern</button><button type="submit" name="training_op" value="remove_slot" data-slot-remove hidden>Entfernen</button><button type="button" data-close-dialog>Abbrechen</button></div>
+</form>
+</dialog>

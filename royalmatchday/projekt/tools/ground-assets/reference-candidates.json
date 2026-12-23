@@ -1,0 +1,220 @@
+{
+  "schema": "blueprint-fm.reference-candidates.v1",
+  "source": "Wikimedia Commons",
+  "note": "Suchtreffer sind unbestätigt. Bildrechte, Motiv und Architektur vor Nutzung prüfen.",
+  "items": [
+    {
+      "object_id": "auto_stadium_osm_relation_7115752_0",
+      "name": "Parkhaus der Allianz-Arena",
+      "candidates": [
+        {
+          "title": "File:20200228 Fröttmaning 02.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:20200228_Fr%C3%B6ttmaning_02.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/7/79/20200228_Fr%C3%B6ttmaning_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 5567,
+          "height": 3722,
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Flocci Nivis",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:20220130 Allianz Arena 02.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:20220130_Allianz_Arena_02.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/20220130_Allianz_Arena_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 6016,
+          "height": 4016,
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Flocci Nivis",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Allianz Arena Pahu.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:Allianz_Arena_Pahu.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Allianz_Arena_Pahu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 1508,
+          "height": 782,
+          "license": "Public domain",
+          "license_url": "",
+          "artist": "Patrick Huebgen",
+          "attribution": "false",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Parkhaus der Allianz-Arena 01.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:Parkhaus_der_Allianz-Arena_01.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Parkhaus_der_Allianz-Arena_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 5889,
+          "height": 3938,
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Flocci Nivis",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Parkhaus der Allianz-Arena 02.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:Parkhaus_der_Allianz-Arena_02.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Parkhaus_der_Allianz-Arena_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 6032,
+          "height": 4032,
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Flocci Nivis",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "object_id": "auto_stadium_osm_way_937020587_0",
+      "name": "Allianz Arena Gästeparkhaus",
+      "candidates": [
+        {
+          "title": "File:Gästeparkhaus Allianz Arena Werner-Heisenberg-Allee (München) 01.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_(M%C3%BCnchen)_01.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/f/f4/G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_%28M%C3%BCnchen%29_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 4096,
+          "height": 2304,
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Wikitarisch",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Gästeparkhaus Allianz Arena Werner-Heisenberg-Allee (München) 02.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_(M%C3%BCnchen)_02.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_%28M%C3%BCnchen%29_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 4096,
+          "height": 2304,
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Wikitarisch",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Gästeparkhaus Allianz Arena Werner-Heisenberg-Allee (München) 04.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_(M%C3%BCnchen)_04.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_%28M%C3%BCnchen%29_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 4096,
+          "height": 2304,
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Wikitarisch",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Gästeparkhaus Allianz Arena Werner-Heisenberg-Allee (München) 05.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_(M%C3%BCnchen)_05.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/3b/G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_%28M%C3%BCnchen%29_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 4096,
+          "height": 2304,
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Wikitarisch",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Gästeparkhaus Allianz Arena Werner-Heisenberg-Allee (München) 06.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_(M%C3%BCnchen)_06.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_%28M%C3%BCnchen%29_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 4096,
+          "height": 2304,
+          "license": "CC BY 4.0",
+          "license_url": "https://creativecommons.org/licenses/by/4.0",
+          "artist": "Wikitarisch",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        }
+      ]
+    },
+    {
+      "object_id": "auto_stadium_osm_relation_18413487_0",
+      "name": "Allianz Arena.",
+      "candidates": [
+        {
+          "title": "File:Allianz Arena zu verschiedenen Zeiten.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:Allianz_Arena_zu_verschiedenen_Zeiten.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Allianz_Arena_zu_verschiedenen_Zeiten.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 4811,
+          "height": 4434,
+          "license": "CC BY-SA 2.5",
+          "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+          "artist": "Richard Bartz, Munich aka Makro Freak , Composition Niabot",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Allianz arena at night Richard Bartz.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:Allianz_arena_at_night_Richard_Bartz.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Allianz_arena_at_night_Richard_Bartz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 5000,
+          "height": 1786,
+          "license": "CC BY-SA 2.5",
+          "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+          "artist": "Richard Bartz, Munich aka Makro Freak ",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Allianz arena daylight Richard Bartz.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:Allianz_arena_daylight_Richard_Bartz.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Allianz_arena_daylight_Richard_Bartz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 5000,
+          "height": 2061,
+          "license": "CC BY-SA 2.5",
+          "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+          "artist": "Richard Bartz, Munich aka Makro Freak ",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Allianz arena golden hour Richard Bartz.jpg",
+          "description_page": "https://commons.wikimedia.org/wiki/File:Allianz_arena_golden_hour_Richard_Bartz.jpg",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Allianz_arena_golden_hour_Richard_Bartz.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 5000,
+          "height": 1676,
+          "license": "CC BY-SA 2.5",
+          "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+          "artist": "Richard Bartz, Munich aka Makro Freak ",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        },
+        {
+          "title": "File:Iglesia de la Santa Cruz, Múnich, Alemania, 2013-02-11, DD 03.JPG",
+          "description_page": "https://commons.wikimedia.org/wiki/File:Iglesia_de_la_Santa_Cruz,_M%C3%BAnich,_Alemania,_2013-02-11,_DD_03.JPG",
+          "image_url": "https://upload.wikimedia.org/wikipedia/commons/d/db/Iglesia_de_la_Santa_Cruz%2C_M%C3%BAnich%2C_Alemania%2C_2013-02-11%2C_DD_03.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+          "width": 4741,
+          "height": 3096,
+          "license": "CC BY-SA 3.0",
+          "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+          "artist": "Diego Delso",
+          "attribution": "true",
+          "status": "unverified_candidate",
+          "selected": false
+        }
+      ]
+    }
+  ]
+}

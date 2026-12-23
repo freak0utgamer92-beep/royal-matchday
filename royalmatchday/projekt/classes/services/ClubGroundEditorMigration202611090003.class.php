@@ -1,0 +1,15 @@
+<?php
+/** Explicit AdminCenter migration; never called during ordinary page rendering. */
+class ClubGroundEditorMigration202611090003 {
+ public static function up($db){
+  $sql=array(
+   "CREATE TABLE IF NOT EXISTS club_ground_sites (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,team_id INT UNSIGNED NOT NULL,name VARCHAR(160) NOT NULL,kind VARCHAR(20) NOT NULL,active TINYINT NOT NULL DEFAULT 1,draft_json MEDIUMTEXT NOT NULL,edit_version INT UNSIGNED NOT NULL DEFAULT 1,published_revision_id BIGINT UNSIGNED NULL,updated_at INT UNSIGNED NOT NULL,created_at INT UNSIGNED NOT NULL,KEY(team_id,active)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+   "CREATE TABLE IF NOT EXISTS club_ground_assets (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,team_id INT UNSIGNED NOT NULL DEFAULT 0,name VARCHAR(160) NOT NULL,kind VARCHAR(20) NOT NULL,mime VARCHAR(40) NOT NULL,width INT UNSIGNED NOT NULL,height INT UNSIGNED NOT NULL,bytes INT UNSIGNED NOT NULL,sha256 CHAR(64) NOT NULL,content MEDIUMBLOB NOT NULL,created_by INT UNSIGNED NOT NULL,created_at INT UNSIGNED NOT NULL,KEY(team_id,kind),KEY(sha256)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+   "CREATE TABLE IF NOT EXISTS club_ground_revisions (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,site_id BIGINT UNSIGNED NOT NULL,label VARCHAR(160) NOT NULL,kind VARCHAR(20) NOT NULL,snapshot_json MEDIUMTEXT NOT NULL,created_by INT UNSIGNED NOT NULL,created_at INT UNSIGNED NOT NULL,KEY(site_id,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+   "CREATE TABLE IF NOT EXISTS club_ground_templates (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,name VARCHAR(160) NOT NULL,team_id INT UNSIGNED NOT NULL DEFAULT 0,scene_json MEDIUMTEXT NOT NULL,created_by INT UNSIGNED NOT NULL,created_at INT UNSIGNED NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+   "CREATE TABLE IF NOT EXISTS club_ground_generation_jobs (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,site_id BIGINT UNSIGNED NOT NULL,base_version INT UNSIGNED NOT NULL,kind VARCHAR(20) NOT NULL,target_id VARCHAR(64) NOT NULL DEFAULT '',prompt TEXT NOT NULL,reference_ids TEXT NOT NULL,budget_cents INT UNSIGNED NOT NULL DEFAULT 0,status VARCHAR(24) NOT NULL DEFAULT 'prepared',progress TINYINT UNSIGNED NOT NULL DEFAULT 0,result_revision_id BIGINT UNSIGNED NULL,lock_token VARCHAR(64) NOT NULL DEFAULT '',locked_until INT UNSIGNED NOT NULL DEFAULT 0,last_error VARCHAR(500) NOT NULL DEFAULT '',created_by INT UNSIGNED NOT NULL,created_at INT UNSIGNED NOT NULL,updated_at INT UNSIGNED NOT NULL,queued_at INT UNSIGNED NOT NULL DEFAULT 0,KEY(status,locked_until),KEY(site_id,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+  );foreach($sql as$q)if(!$db->connection->query($q))throw new RuntimeException('Gelände-Editor konnte nicht eingerichtet werden.');
+  foreach(array('/admin/config/jobs.xml')as$file)JobConfigFileService::registerJob(BASE_FOLDER.$file,'groundgen',array('name'=>'Ground generator queue','name_de'=>'Vereinsgelände: Generatoraufträge','class'=>'ClubGroundGeneratorJob','interval'=>'2','last_ping'=>'','stop'=>'0','error'=>'','inittime'=>'0'));
+ }
+}
+

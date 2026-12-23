@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="entity_fanshop_product_category">Fanshop-Kategorie</message>
+	<message id="entity_fanshop_product_category_name">Name</message>
+	<message id="entity_fanshop_product_category_sort_order">Sortierung</message>
+	<message id="entity_fanshop_product_category_is_active">Aktiv</message>
+
+	<message id="entity_fanshop_product">Fanshop-Produkt</message>
+	<message id="entity_fanshop_product_name">Produktname</message>
+	<message id="entity_fanshop_product_category_id">Kategorie</message>
+	<message id="entity_fanshop_product_description">Beschreibung</message>
+	<message id="entity_fanshop_product_image">Icon/Bild</message>
+	<message id="entity_fanshop_product_unlock_fanshop_level">Freischaltung Fanshop-Stufe</message>
+	<message id="entity_fanshop_product_production_cost">Produktionskosten pro Stück</message>
+	<message id="entity_fanshop_product_production_time_hours">Produktionszeit pro Charge (Stunden)</message>
+	<message id="entity_fanshop_product_default_price">Standard-Verkaufspreis</message>
+	<message id="entity_fanshop_product_min_price">Mindestpreis</message>
+	<message id="entity_fanshop_product_max_price">Maximalpreis</message>
+	<message id="entity_fanshop_product_base_popularity">Basis-Beliebtheit</message>
+	<message id="entity_fanshop_product_saturation_loss_per_month">Sättigungs-Verlust pro Monat</message>
+	<message id="entity_fanshop_product_storage_size">Lagergröße pro Einheit</message>
+	<message id="entity_fanshop_product_is_player_product">Spielerartikel</message>
+	<message id="entity_fanshop_product_is_special_product">Sonderprodukt</message>
+	<message id="entity_fanshop_product_sort_order">Sortierung</message>
+	<message id="entity_fanshop_product_is_active">Aktiv</message>
+
+	<message id="entity_fanshop_collection">Fanshop-Kollektion</message>
+	<message id="entity_fanshop_collection_name">Name</message>
+	<message id="entity_fanshop_collection_type">Typ</message>
+	<message id="entity_fanshop_collection_unlock_fanshop_level">Freischaltung Fanshop-Stufe</message>
+	<message id="entity_fanshop_collection_cost">Kosten</message>
+	<message id="entity_fanshop_collection_duration_days">Dauer (Tage)</message>
+	<message id="entity_fanshop_collection_popularity_reset">Beliebtheit auf 100% setzen</message>
+	<message id="entity_fanshop_collection_sales_bonus_percent">Verkaufsbonus (%)</message>
+	<message id="entity_fanshop_collection_affected_category_id">Betroffene Kategorie</message>
+	<message id="entity_fanshop_collection_is_active">Aktiv</message>
+
+	<message id="entity_fanshop_special_edition">Fanshop-Sonderedition</message>
+	<message id="entity_fanshop_special_edition_name">Name</message>
+	<message id="entity_fanshop_special_edition_unlock_fanshop_level">Freischaltung Fanshop-Stufe</message>
+	<message id="entity_fanshop_special_edition_cost">Kosten</message>
+	<message id="entity_fanshop_special_edition_product_name">Spezialprodukt</message>
+	<message id="entity_fanshop_special_edition_duration_days">Dauer (Tage)</message>
+	<message id="entity_fanshop_special_edition_demand_bonus_percent">Nachfragebonus (%)</message>
+	<message id="entity_fanshop_special_edition_is_active">Aktiv</message>
+
+	<message id="entity_fanshop_player_presentation">Spielerpräsentation</message>
+	<message id="entity_fanshop_player_presentation_name">Name</message>
+	<message id="entity_fanshop_player_presentation_unlock_fanshop_level">Freischaltung Fanshop-Stufe</message>
+	<message id="entity_fanshop_player_presentation_cost">Kosten</message>
+	<message id="entity_fanshop_player_presentation_popularity_bonus">Popularitätsbonus</message>
+	<message id="entity_fanshop_player_presentation_jersey_sales_bonus_percent">Trikotverkaufsbonus (%)</message>
+	<message id="entity_fanshop_player_presentation_duration_days">Dauer (Tage)</message>
+	<message id="entity_fanshop_player_presentation_is_active">Aktiv</message>
+</messages>

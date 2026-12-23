@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+
+	<message id="social-feed-reports_navlabel">Social feed — reports</message>
+	<message id="social_feed_admin_reports_intro">User-reported comments appear here. You can delete the comment or dismiss the report.</message>
+	<message id="social_feed_admin_reports_empty">No open reports.</message>
+	<message id="social_feed_admin_col_date">Time</message>
+	<message id="social_feed_admin_col_comment">Comment</message>
+	<message id="social_feed_admin_col_reporter">Reporter</message>
+	<message id="social_feed_admin_col_post">Thread</message>
+	<message id="social_feed_admin_open_thread">Open in feed</message>
+	<message id="social_feed_admin_dismiss">Dismiss</message>
+	<message id="social_feed_admin_dismiss_ok">Report marked as done.</message>
+	<message id="social_feed_deleted_comment">Comment deleted.</message>
+	<message id="social_feed_delete_confirm_cmt">Really delete this comment?</message>
+	<message id="social_feed_delete_comment">Delete comment</message>
+	<message id="entity_rumorjournalist">Transfer journalists</message>
+	<message id="entity_rumortemplate">Rumor templates</message>
+	<message id="rumorjournalist_navlabel">Transfer journalists</message>
+	<message id="rumortemplate_navlabel">Rumor templates</message>
+	<message id="entity_rumorjournalist_name">Name</message>
+	<message id="entity_rumorjournalist_picture">Picture</message>
+	<message id="entity_rumorjournalist_credibility">Credibility (0-100)</message>
+	<message id="entity_rumorjournalist_activity">Activity (0-100)</message>
+	<message id="entity_rumorjournalist_speciality_scope">Speciality scope</message>
+	<message id="entity_rumorjournalist_speciality_value">Speciality value</message>
+	<message id="entity_rumorjournalist_source_type">Source type</message>
+	<message id="entity_rumorjournalist_enabled">Enabled</message>
+	<message id="entity_rumortemplate_rumor_type">Rumor type</message>
+	<message id="entity_rumortemplate_template_text">Template text</message>
+	<message id="entity_rumortemplate_enabled">Enabled</message>
+	<message id="option_insider">Insider</message>
+	<message id="option_mixed">Mixed</message>
+	<message id="option_boulevard">Boulevard</message>
+	<message id="option_country">Country</message>
+	<message id="option_transfer">Transfer</message>
+	<message id="option_loan">Loan</message>
+	<message id="option_free">Free transfer</message>
+	<message id="option_uncertain">Uncertain</message>
+	<message id="option_hit_offer">Real offer</message>
+	<message id="option_hit_offer_insider">Real offer (Insider)</message>
+	<message id="option_hit_offer_normal">Real offer (Normal rumor)</message>
+	<message id="option_hit_offer_spec">Real offer (Speculation)</message>
+	<message id="option_hit_talks">Negotiations</message>
+	<message id="option_hit_talks_insider">Negotiations (Insider)</message>
+	<message id="option_hit_talks_normal">Negotiations (Normal rumor)</message>
+	<message id="option_hit_talks_spec">Negotiations (Speculation)</message>
+	<message id="option_hit_near_done">Almost done</message>
+	<message id="option_hit_herewego">Here we go</message>
+	<message id="option_transfer_failed">Transfer failed</message>
+	<message id="option_loan_failed">Loan failed</message>
+	<message id="option_player_rejected">Player rejected</message>
+	<message id="option_talks_delayed">Talks delayed</message>
+	<message id="option_contract_failed">Contract extension rejected</message>
+	<message id="settings_label_social_feed_rumor_halfseason_matches">Rumor lock after transfer (half season matches)</message>
+	<message id="settings_label_social_feed_rumor_halfseason_matches_help">No rumors are allowed until this number of season matches after a transfer.</message>
+	<message id="settings_label_social_feed_rumor_fullseason_matches">Rumor lock after transfer (full season matches)</message>
+	<message id="settings_label_social_feed_rumor_fullseason_matches_help">If the player is playing regularly, the lock stays active until this number of season matches.</message>
+	<message id="settings_label_social_feed_profile_mixed_success_pct">Profile Mixed: transfer succeeds (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_failed_pct">Profile Mixed: transfer fails (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_delayed_pct">Profile Mixed: delayed (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_rejected_pct">Profile Mixed: player rejects (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_quality_insider_pct">Profile Mixed: insider quality (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_quality_normal_pct">Profile Mixed: normal quality (%)</message>
+	<message id="settings_label_social_feed_profile_mixed_quality_spec_pct">Profile Mixed: speculation (%)</message>
+	<message id="settings_label_social_feed_profile_insider_success_pct">Profile Insider: transfer succeeds (%)</message>
+	<message id="settings_label_social_feed_profile_insider_failed_pct">Profile Insider: transfer fails (%)</message>
+	<message id="settings_label_social_feed_profile_insider_delayed_pct">Profile Insider: delayed (%)</message>
+	<message id="settings_label_social_feed_profile_insider_rejected_pct">Profile Insider: player rejects (%)</message>
+	<message id="settings_label_social_feed_profile_insider_quality_insider_pct">Profile Insider: insider quality (%)</message>
+	<message id="settings_label_social_feed_profile_insider_quality_normal_pct">Profile Insider: normal quality (%)</message>
+	<message id="settings_label_social_feed_profile_insider_quality_spec_pct">Profile Insider: speculation (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_success_pct">Profile Boulevard: transfer succeeds (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_failed_pct">Profile Boulevard: transfer fails (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_delayed_pct">Profile Boulevard: delayed (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_rejected_pct">Profile Boulevard: player rejects (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_quality_insider_pct">Profile Boulevard: insider quality (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_quality_normal_pct">Profile Boulevard: normal quality (%)</message>
+	<message id="settings_label_social_feed_profile_boulevard_quality_spec_pct">Profile Boulevard: speculation (%)</message>
+	<message id="settings_label_social_feed_profile_weights_help">Note: values do not need to sum to 100. The system uses relative weights.</message>
+
+	<!-- System settings -->
+	<message id="settings_label_social_feed_wordblock">Word filter / blocklist (one word per line)</message>
+
+</messages>

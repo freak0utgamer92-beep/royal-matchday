@@ -1,0 +1,184 @@
+{% set cs = player.card_stats|default({}) %}
+{% set tier = player.squad_circle_tier|default('average') %}
+{% set sc = player.squad_contract_status|default('long') %}
+{% set form = player.squad_form|default({ dots: [], rating: null }) %}
+{% set main_pos = player.position_main|default('') %}
+{% set sec_parts = [] %}
+{% if player.position_second|default('')|length > 0 and player.position_second != main_pos %}
+	{% set sec_parts = sec_parts|merge([player.position_second]) %}
+{% endif %}
+{% if player.position_third|default('')|length > 0 and player.position_third != main_pos and player.position_third not in sec_parts %}
+	{% set sec_parts = sec_parts|merge([player.position_third]) %}
+{% endif %}
+{% set ft = player.squad_form_trend|default('flat') %}
+{% set main_pos_label = i18n.getMessage("player_position_" ~ player.position) %}
+{% if main_pos|length > 0 %}
+	{% set main_pos_label = main_pos_label ~ " · " ~ main_pos %}
+{% endif %}
+
+<article class="tm-card msq-card msq-card-v2 tm-tier-{{ tier }}">
+	<div class="msq-card-row msq-card-row--head">
+		<div class="msq-head-photo">
+			<div class="tm-card-photo-wrap msq-head-photo-wrap">
+				{% if player.picture|default('')|length > 0 %}
+				<img class="tm-card-photo" src="{{ env.getConfig("context_root") }}/uploads/player/{{ player.picture|e('html_attr') }}" alt="" />
+				{% else %}
+				<div class="tm-card-photo tm-card-photo--fallback" aria-hidden="true">{{ (player.firstname|default('')|slice(0,1)) ~ (player.lastname|default('')|slice(0,1)) }}</div>
+				{% endif %}
+			</div>
+		</div>
+		<div class="msq-head-main">
+			{% set spp = squad_profile_page|default('player') %}
+			<h3 class="tm-card-name msq-card-title">
+				<a href="{{ env.getInternalUrl(spp, "id=" ~ player.id) }}">{{ player_display_name(player.pseudonym|default(''),player.firstname|default(''),player.lastname|default('')) }}</a>
+			</h3>
+			<div class="msq-pos-block">
+				<div class="msq-pos-line"><span class="msq-pos-k">{{ i18n.getMessage("myteam_squad_main_position_label") }}:</span> <span class="msq-pos-v">{{ main_pos_label }}</span></div>
+				<div class="msq-pos-line"><span class="msq-pos-k">{{ i18n.getMessage("myteam_squad_secondary_positions_label") }}:</span>
+					<span class="msq-pos-v">{% if sec_parts|length > 0 %}{{ sec_parts|join(', ') }}{% else %}—{% endif %}</span>
+				</div>
+			</div>
+			<div class="msq-head-meta">
+				{% if player.loan_role|default('') == 'borrowed' %}<span class="label label-info" title="Leihspieler">Ausgeliehen von {{ player.loan_lender_team_name }}</span>{% endif %}
+				{% if player.player_nationality_filename|default('')|length > 0 %}
+				<span class="tm-nat">
+					<img class="tm-flag" src="{{ skin.getImage("flags/players/" ~ player.player_nationality_filename ~ ".png") }}" alt="" />
+				</span>
+				{% endif %}
+				<span class="msq-age">{{ player.age }} {{ i18n.getMessage("myteam_squad_age_suffix") }}</span>
+				{% if player.veteran_tier|default('')|length > 0 %}
+				<span class="msq-veteran-badge msq-veteran-badge--{{ player.veteran_tier }}" title="{{ i18n.getMessage(player.player_reputation.tier_label_key|default('veteran_tier_unknown')) }}">{{ i18n.getMessage(player.player_reputation.tier_label_key|default('veteran_tier_unknown'))|slice(0, 1) }}</span>
+				{% endif %}
+				<span class="msq-contract msq-contract--{{ sc }}" title="{{ i18n.getMessage('myteam_squad_contract_' ~ sc) }}"></span>
+				<span class="msq-form-row" title="{{ i18n.getMessage('myteam_squad_form_hint') }}">
+					{% for d in form.dots|default([]) %}
+					<span class="msq-dot msq-dot--{{ d }}"></span>
+					{% endfor %}
+					{% if form.rating is defined and form.rating > 0 %}
+					<span class="msq-rating">{{ form.rating|number_format(1, ',', '.') }}</span>
+					{% endif %}
+				</span>
+			</div>
+		</div>
+		<div class="msq-head-mv">
+			<div class="tm-mv-block">
+				<div class="tm-mv-label">{{ i18n.getMessage('entity_player_marktwert') }}</div>
+				<div class="tm-mv-value">
+					{{ format_market_value(player.marketvalue|default(0), env.getConfig("game_currency", "€"), ' ') }}
+					{% if player.squad_mv_trend|default('flat') == 'up' %}
+					<span class="msq-mv-trend msq-mv-trend--up" title="{{ i18n.getMessage('myteam_squad_mv_trend_up') }}">↑</span>
+					{% elseif player.squad_mv_trend == 'down' %}
+					<span class="msq-mv-trend msq-mv-trend--down" title="{{ i18n.getMessage('myteam_squad_mv_trend_down') }}">↓</span>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="msq-card-row msq-card-row--stats">
+		<div class="msq-stats-circle">
+			<div class="tm-ovr-badge" title="{{ i18n.getMessage('playertable_head_strength') }}">
+				<span class="tm-ovr-badge__n">{{ cs.ges|default(player.strength)|strength }}</span>
+				<span class="tm-ovr-badge__l">GES</span>
+			</div>
+		</div>
+		{% if env.getConfig("hide_strength_attributes", 0) != "1" %}
+		<div class="tm-stat-grid msq-stat-grid msq-stat-grid--six">
+			{% set rows = [
+				['off', 'myteam_card_attr_off', cs.off|default(0)],
+				['def', 'myteam_card_attr_def', cs.def|default(0)],
+				['pas', 'myteam_card_attr_pas', cs.pas|default(0)],
+				['tem', 'myteam_card_attr_tem', cs.tem|default(0)],
+				['phy', 'myteam_card_attr_phy', cs.phy|default(0)],
+				['for', 'myteam_card_attr_for', cs.for|default(0)]
+			] %}
+			{% for row in rows %}
+			{% set sk = row[0] %}
+			{% set val = row[2] > 100 ? 100 : (row[2] < 0 ? 0 : row[2]) %}
+			<div class="tm-stat-row">
+				<span class="tm-stat-k">{{ i18n.getMessage(row[1]) }}</span>
+				<div class="tm-bar"><span class="tm-bar-fill tm-bar-fill--{{ sk }}" style="width: {{ val }}%"></span></div>
+				<span class="tm-stat-v">{{ row[2] }}</span>
+			</div>
+			{% endfor %}
+		</div>
+		{% endif %}
+	</div>
+
+	<div class="msq-card-row msq-card-row--foot">
+		<div class="msq-foot-contract">
+			{% if squad_is_youth|default(false) %}
+			<strong>{{ i18n.getMessage("youth_squad_seasons_remaining")|default("Saison(en)") }}:</strong>
+			{{ player.youth_seasons_remaining|default(0) }}
+			{% elseif player.loan_role|default('') == 'borrowed' %}
+				<strong>Leihe:</strong> von {{ player.loan_lender_team_name }} · Rückkehr nach {{ player.loan_seasons_remaining|default(player.loan_seasons) }} Saison(en)
+			{% elseif player.lending_matches > 0 %}
+			<strong>{{ i18n.getMessage("myteam_squad_contract_label") }}:</strong>
+			<em title="{{ i18n.getMessage("lending_myteam_borrowed_badge_title", [player.lending_matches]) }}">{{ player.lending_matches }} {{ i18n.getMessage("entity_player_vertrag_spiele") }}</em>
+			{% else %}
+			<strong>{{ i18n.getMessage("myteam_squad_contract_label") }}:</strong>
+			{{ player.contract_matches }} {{ i18n.getMessage("myteam_squad_contract_matches_unit") }}
+			· {{ player.contract_salary|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }} / {{ i18n.getMessage("myteam_squad_salary_per") }}
+			{% endif %}
+		</div>
+		<div class="msq-foot-status">
+			<span class="msq-foot-pill" title="{{ i18n.getMessage('myteam_squad_footer_development_note') }}"><strong>{{ i18n.getMessage("myteam_squad_footer_development") }}:</strong>
+				{% if player.squad_development_delta is not null %}
+				{{ i18n.getMessage("myteam_squad_footer_development_value", [player.squad_development_delta]) }}
+				{% else %}
+				{{ i18n.getMessage("myteam_squad_footer_development_none") }}
+				{% endif %}
+			</span>
+			<span class="msq-foot-pill"><strong>{{ i18n.getMessage("myteam_squad_footer_formtrend") }}:</strong>
+				{% if ft == 'up' %}<span class="msq-trend-ico" title="{{ i18n.getMessage('myteam_squad_form_trend_up') }}">📈</span> {{ i18n.getMessage("myteam_squad_form_trend_up") }}
+				{% elseif ft == 'down' %}<span class="msq-trend-ico" title="{{ i18n.getMessage('myteam_squad_form_trend_down') }}">📉</span> {{ i18n.getMessage("myteam_squad_form_trend_down") }}
+				{% else %}<span class="msq-trend-ico">➡️</span> {{ i18n.getMessage("myteam_squad_form_trend_flat") }}
+				{% endif %}
+			</span>
+			<span class="msq-foot-pill"><strong>{{ i18n.getMessage("myteam_squad_footer_training") }}:</strong>
+				{% if player.squad_has_training_boost|default(false) %}
+				{{ i18n.getMessage("myteam_squad_footer_training_active") }}
+				{% else %}
+				{{ i18n.getMessage("myteam_squad_footer_training_inactive") }}
+				{% endif %}
+			</span>
+		</div>
+		{% if squad_can_manage|default(true) %}
+		<div class="msq-foot-actions">
+			{% set ap = squad_ajax_page|default('myteam') %}
+			<div class="msq-icons-top">
+				{% if not squad_is_youth|default(false) %}
+				{% if player.unsellable == 1 %}
+				<a class="ajaxLink" href="#" title="{{ i18n.getMessage("myteam_unsellable_unmark_tooltip") }}"
+					data-ajaxtarget="pagecontent" data-ajaxquerystr="page={{ ap }}&action=unmarkUnsellable&id={{ player.id }}"><i class="icon-eye-close darkIcon"></i></a>
+				{% endif %}
+				{% if player.lending_fee > 0 and player.lending_owner_id == 0 %}
+				<a class="ajaxLink wstooltip" href="#" title="{{ i18n.getMessage("lending_lendable_unmark", [player.lending_fee]) }}"
+					data-ajaxtarget="pagecontent" data-ajaxquerystr="page={{ ap }}&action=unmarkLendable&id={{ player.id }}"><i class="icon-share-alt darkIcon"></i></a>
+				{% endif %}
+				{% if player.transfermarket %}
+				<a class="wstooltip" href="{{ env.getInternalUrl("transfer-bid", "id=" ~ player.id) }}" title="{{ i18n.getMessage("entity_player_transfermarkt") }}"><i class="icon-hand-up darkIcon"></i></a>
+				{% endif %}
+				{% if player.id == captain_id and captain_id|default(0) > 0 %}
+				<i class="icon-group wstooltip" title="{{ i18n.getMessage("myteam_captain_tooltip") }}"></i>
+				{% endif %}
+				{% if player.active_loan_contract_id|default(0) > 0 and player.loan_buy_option_price|default(0) > 0 %}
+				<a class="ajaxLink btn btn-mini btn-success" href="#"
+					data-ajaxtarget="pagecontent"
+					data-ajaxquerystr="page={{ ap }}&action=loan-buy-option&id={{ player.active_loan_contract_id }}"
+					title="{{ i18n.getMessage('loan_buy_option_button') }}">
+					<i class="icon-shopping-cart"></i>
+				</a>
+				{% endif %}
+				{% endif %}
+			</div>
+			{% include "blocks/myteam-player-actions.twig" with { squad_can_manage: squad_can_manage|default(true) } %}
+		</div>
+		{% endif %}
+	</div>
+	{% if squad_can_manage|default(true) and player.squad_show_position_adjust_usage|default(false) %}
+	<div class="msq-card-row msq-card-row--adjust muted small">
+		{{ i18n.getMessage("myteam_position_adjust_usage_label", [player.position_adjust_used|default(0), player.position_adjust_max|default(2)]) }}
+	</div>
+	{% endif %}
+</article>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="international-competition_navlabel">Internationaler Wettbewerb</message>
+	<message id="champions-league_navlabel">Champions League</message>
+	<message id="europa-league_navlabel">Europa League</message>
+	<message id="conference-league_navlabel">Conference League</message>
+	<message id="super-cup_navlabel">Super Cup</message>
+	<message id="intcomp_round_award_subject">Internationaler Wettbewerb: Rundenprämie</message>
+	<message id="intcomp_tv_rights_subject">Internationale TV-Rechte</message>
+</messages>

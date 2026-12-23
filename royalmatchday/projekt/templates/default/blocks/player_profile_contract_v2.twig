@@ -1,0 +1,21 @@
+{% set currency = env.getConfig("game_currency", "€") %}
+<div class="pp2-overview-grid pp2-contract-grid">
+ <section class="pp2-card"><h3>Vertragsdaten</h3><dl class="pp2-facts">
+  <div><dt>Restlaufzeit</dt><dd>{{ player.player_contract_matches }} Saisons</dd></div>
+  <div><dt>Gehalt pro Saison</dt><dd>{{ player.player_contract_salary|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+  <div><dt>Gehalt pro Woche</dt><dd>{{ (player.player_contract_salary / 52)|round|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+  <div><dt>Torprämie</dt><dd>{{ player.player_contract_goalbonus|default(0)|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+  <div><dt>Einsatzprämie</dt><dd>{{ player.player_contract_appearancebonus|default(0)|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+  <div><dt>Vorlagenprämie</dt><dd>{{ player.player_contract_assistbonus|default(0)|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+  <div><dt>Titelprämie</dt><dd>{{ player.player_contract_titlebonus|default(0)|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+  <div><dt>Ausstiegsklausel</dt><dd>{% if player.player_contract_release_clause|default(0) %}{{ player.player_contract_release_clause|number_format(0, ',', '.') }} {{ currency }}{% else %}Keine{% endif %}</dd></div>
+ </dl></section>
+ <section class="pp2-card"><h3>Markt &amp; Perspektive</h3><dl class="pp2-facts">
+  <div><dt>Marktwert</dt><dd>{{ format_market_value(player.player_marketvalue, currency) }}</dd></div>
+  <div><dt>Potenzial</dt><dd>{% if player.player_potenzial_band_min|default(0) %}{{ player.player_potenzial_band_min|strength }}–{{ player.player_potenzial_band_max|strength }} %{% else %}—{% endif %}</dd></div>
+  <div><dt>Transferstatus</dt><dd>{% if player.player_transfermarket|default(0) %}Auf Transferliste{% elseif player.player_unsellable|default(0) %}Unverkäuflich{% else %}Nicht gelistet{% endif %}</dd></div>
+  <div><dt>Leihstatus</dt><dd>{% if player.lending_owner_id|default(0) %}Leihspieler{% else %}Nicht verliehen{% endif %}</dd></div>
+  <div><dt>Nachfrage</dt><dd>{{ player_value_context.demand_label|default('Normal') }}</dd></div>
+  <div><dt>Reputation</dt><dd>{{ player_value_context.reputation_label|default('Etabliert') }}</dd></div>
+ </dl></section>
+</div>

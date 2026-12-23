@@ -1,0 +1,96 @@
+{% set currency = env.getConfig('game_currency', '€') %}
+{% set metrics = {goals:'Tore', assists:'Vorlagen', matches:'Einsätze'} %}
+{% set contractFields = {matches:'Vertragslaufzeit', salary:'Gehalt pro Saison', goal_bonus:'Torprämie', appearance_bonus:'Einsatzprämie', assist_bonus:'Vorlagenprämie', title_bonus:'Titelprämie', clean_sheet_bonus:'Zu-null-Prämie', release_clause:'Ausstiegsklausel'} %}
+<section class="tn-card tn-documents" aria-labelledby="tn-documents-{{ document_namespace|default('') }}{{ signing_document_phase|default('title') }}">
+  <h2 class="tn-head" id="tn-documents-{{ document_namespace|default('') }}{{ signing_document_phase|default('title') }}">{{ signing_document_phase|default('') == 'club_offer' ? 'Transfervereinbarung' : (signing_document_phase|default('') == 'player_contract' ? 'Spielervertrag' : 'Dokumente und Angebotsversionen') }}</h2>
+  <div class="tn-document-list">
+    {% set displayed = [] %}
+    {% for revision in signing_document_phase|default('') ? negotiation_revisions|filter(r => r.phase == signing_document_phase)|slice(0,1) : negotiation_revisions %}
+      {% set club = revision.phase == 'club_offer' %}
+      {% set latest = revision.phase not in displayed %}
+      {% set displayed = displayed|merge([revision.phase]) %}
+      {% set t = revision.terms %}
+            {% set confirmed = latest and (club ? o.club_accepted_at|default(0) > 0 : (o.player_accepted_at|default(0) > 0 and o.player_contract_terms_json|default(''))) %}
+      {% set status = finished|default(false) and confirmed ? 'Verbindlich abgeschlossen' :
+        (not latest ? 'Frühere Angebotsfassung' : (o.rejection_code|default('') == 'cancelled' ? 'Zurückgezogen' :
+        (negotiation_expired|default(false) and not finished|default(false) ? 'Abgelaufen' :
+        (o.club_status|default('') == 'rejected' or (not club and o.player_status|default('') in ['rejected_terms','rejected_move']) ? 'Abgelehnt' :
+        (confirmed ? 'Angenommen' : (club and o.club_status|default('') == 'countered' ? 'Gegenangebot' : 'Angebot übermittelt')))))) %}
+      <details class="tn-document" id="tn-version-{{ document_namespace|default('') }}{{revision.revision_number}}" {% if latest %}open{% endif %}>
+        <summary>{{ club ? (t.loan ? 'Leihvereinbarung' : 'Transfervereinbarung') : 'Spielervertrag' }} · Version {{ revision.revision_number }} · {{status}}</summary>
+        <div class="tn-document-sheet">
+          <div class="tn-document-brand"><img src="{{ctx}}/img/royal-matchday-logo.png" alt="Royal Matchday"> <small>Virtuelles Spieldokument</small></div>
+          <p>RMD-{{ club ? 'TR' : 'PC' }}-{{ negotiation_offer_id }} · Fassung {{ revision.revision_number }} · {{ env.getFormattedDatetime(revision.created_at) }}</p>
+          <h3>{{ club ? (t.loan ? 'Leihvereinbarung' : 'Transfervereinbarung') : 'Spielervertrag' }}</h3><p class="tn-document-state">{{ pname }}</p>
+          <div class="tn-document-parties">
+            {% if seller.bild|default('') %}<img src="{{ctx}}/uploads/club/{{seller.bild}}" alt="">{% endif %}
+            <span>{{ seller.name }} → {{ buyer.name }}</span>
+            {% if buyer.bild|default('') %}<img src="{{ctx}}/uploads/club/{{buyer.bild}}" alt="">{% endif %}
+            {% if not club and player.player_picture|default('') %}<img src="{{ctx}}/uploads/player/{{player.player_picture}}" alt="">{% endif %}
+          </div>
+          <p class="tn-document-state">{{status}}</p>
+          <dl>
+          <dt>Aufnehmender Verein</dt><dd>{{buyer.name}}</dd>
+          {% if club %}
+          <dt>Abgebender Verein</dt><dd>{{seller.name}}</dd>
+          {% endif %}
+          {% if club %}
+            {% if t.loan %}
+              <dt>Transferart</dt><dd>Leihe</dd><dt>Leihgebühr</dt><dd>{{ t.loan_fee|number_format(0,',','.') }}&nbsp;{{ currency }}</dd>
+              <dt>Leihdauer</dt><dd>{{ t.loan_seasons }} {{ t.loan_seasons == 1 ? 'Saison' : 'Saisons' }}</dd>
+              <dt>Gehaltsbeteiligung</dt><dd>{{ t.salary_share }} %</dd>
+              <dt>Mindesteinsatzquote</dt><dd>{{ t.min_play }} %</dd>
+              {% if t.buy_option > 0 %}<dt>Kaufoption</dt><dd>{{ t.buy_option|number_format(0,',','.') }}&nbsp;{{ currency }}{% if t.buy_option_installments is defined %} · {{ t.buy_option_installments }} {{ t.buy_option_installments == 1 ? 'Rate' : 'Raten' }}{% endif %}</dd>{% endif %}
+              {% if t.buy_obligation > 0 and t.buy_obligation_enabled|default(false) %}<dt>Kaufpflicht</dt><dd>{{ t.buy_obligation|number_format(0,',','.') }}&nbsp;{{ currency }}{% if t.buy_obligation_installments is defined %} · {{ t.buy_obligation_installments }} {{ t.buy_obligation_installments == 1 ? 'Rate' : 'Raten' }}{% endif %}</dd>{% endif %}
+            {% else %}
+              <dt>Transferart</dt><dd>{{ t.exchange.out|default([]) or t.exchange.in|default([]) ? 'Festtransfer mit Spielertausch' : 'Festtransfer' }}</dd><dt>Ablöse</dt><dd>{{ t.amount|number_format(0,',','.') }}&nbsp;{{ currency }}</dd>
+              <dt>Saisonraten</dt><dd>{{ t.installments }}</dd>
+              {% if t.installments|default(1) > 0 %}
+                {% set base = (t.amount / t.installments)|round(0,'floor') %}
+                <dt>Erste Rate bei Abschluss</dt><dd>{{ (t.amount - base * (t.installments - 1))|number_format(0,',','.') }}&nbsp;{{ currency }}</dd>
+                {% if t.installments > 1 %}<dt>Weitere Rate je Saison</dt><dd>{{ base|number_format(0,',','.') }}&nbsp;{{ currency }}</dd>{% endif %}
+              {% endif %}
+              {% if t.resale_pct > 0 %}<dt>Weiterverkaufsbeteiligung</dt><dd>{{ t.resale_pct }} %</dd>{% endif %}
+              {% if t.bonus_amount > 0 %}<dt>Leistungsbonus</dt><dd>{{ t.bonus_amount|number_format(0,',','.') }}&nbsp;{{ currency }} · {{ t.bonus_target }} {{ attribute(metrics,t.bonus_metric)|default(t.bonus_metric) }}</dd>{% endif %}
+            {% endif %}
+            {% for direction, ids in t.exchange|default({}) %}
+              {% if ids|length > 0 %}
+                <dt>{{ direction == 'out' ? 'Tauschspieler vom Käufer' : 'Tauschspieler vom Verkäufer' }}</dt>
+                <dd>{% if negotiation_signing.exchange_names|default([]) %}{{ negotiation_signing.exchange_names[direction == 'out' ? 0 : (t.exchange.out|default([]) ? 1 : 0)] }}{% else %}{% for playerId in ids %}<a href="{{ env.getInternalUrl('player','id='~playerId) }}">Spieler #{{ playerId }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</dd>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <dt>Vertragsbeginn</dt><dd>{{ negotiation_terms.buy_obligation_enabled|default(false) ? 'Bei Vollzug der Kaufpflicht' : 'Mit dem Wechsel' }}</dd>
+            {% if t.matches > 0 and t.salary > 0 %}
+              <dt>Vertragsende</dt><dd>Nach {{ t.matches }} {{ t.matches == 1 ? 'Spielsaison' : 'Spielsaisons' }}</dd>
+              <dt>Grundgehalt gesamt</dt><dd>{{ (t.salary * t.matches)|number_format(0,',','.') }}&nbsp;{{ currency }}</dd>
+              <dt>Rechnerisch pro Woche</dt><dd>{{ (t.salary / 52)|number_format(0,',','.') }}&nbsp;{{ currency }}</dd>
+            {% endif %}
+            {% for key, label in contractFields %}
+              {% if attribute(t,key) is defined %}
+                <dt>{{ label }}</dt><dd>{% if key == 'matches' %}{{ t.matches }} {{ t.matches == 1 ? 'Saison' : 'Saisons' }}{% else %}{{ attribute(t,key)|number_format(0,',','.') }}&nbsp;{{ currency }}{% endif %}</dd>
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          </dl>
+
+          {% if latest and negotiation_signing|default(null) %}
+            {% set signing = negotiation_signing %}
+            <div class="tn-signatures">
+              {% if club %}
+                {% include 'blocks/transfer-signature.twig' with {signature: seller.manager_name|default('') ?: (seller.user_id|default(0) == 0 ? 'Virtuelle Vereinsvertretung' : ''), signatureClub:seller, signatureAt:signing.seller_at, signatureRole:'Abgebender Verein'} %}
+                {% include 'blocks/transfer-signature.twig' with {signature: buyer.manager_name|default('') ?: (buyer.user_id|default(0) == 0 ? 'Virtuelle Vereinsvertretung' : ''), signatureClub:buyer, signatureAt:signing.buyer_at, signatureRole:'Aufnehmender Verein'} %}
+              {% else %}
+                {% include 'blocks/transfer-signature.twig' with {signature:buyer.manager_name|default(''), signatureClub:buyer, signatureAt:signing.signed_at, signatureRole:'Aufnehmender Verein'} %}
+                {% include 'blocks/transfer-signature.twig' with {signature:pname, signatureClub:{}, signatureAt:signing.player_at, signatureRole:'Spieler', signaturePicture:player.player_picture|default('')} %}
+              {% endif %}
+            </div>
+          {% endif %}
+          <button type="button" class="tn-print" data-nc-print>Fassung drucken / als PDF speichern</button>
+        </div>
+      </details>
+    {% else %}
+      <p>Für dieses Angebot sind keine Dokumentversionen gespeichert.</p>
+    {% endfor %}
+  </div>
+</section>

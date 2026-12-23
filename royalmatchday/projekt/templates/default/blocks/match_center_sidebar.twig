@@ -1,0 +1,80 @@
+{% set mc_player_page = mc_player_page|default('player') %}
+{% set mc_player_uploads = mc_player_uploads|default('player') %}
+{% if match.match_simulated and motm is defined and motm and motm.player_id|default(0) > 0 %}
+<div class="mc-widget mc-widget--motm">
+	<div class="mc-widget__title">{{ i18n.getMessage("match_overview_motm_title") }}</div>
+	<div class="mc-widget__body">
+		<div class="mc-motm-side">
+			<img class="mc-motm-side__icon" src="{{ env.getConfig("context_root") }}/img/player-stats/motm.png" alt="" />
+			{% if motm.picture|default('')|length > 0 %}
+				<img class="mc-motm-side__photo" src="{{ env.getConfig("context_root") }}/uploads/{{ mc_player_uploads }}/{{ motm.picture|e('html_attr') }}" alt="" />
+			{% else %}
+				<span class="mc-motm-side__photo mc-motm-side__photo--ph" aria-hidden="true">★</span>
+			{% endif %}
+			<div class="mc-motm-side__info">
+				<div class="mc-motm-side__label">{{ i18n.getMessage("player_profile_stats_col_motm") }}</div>
+				<a class="mc-motm-side__name" href="{{ env.getInternalUrl(mc_player_page, "id=" ~ motm.player_id) }}">{{ motm.name|e }}</a>
+			</div>
+		</div>
+	</div>
+</div>
+{% endif %}
+
+{% if mc_highlights|default([])|length > 0 %}
+<div class="mc-widget">
+	<div class="mc-widget__title">{{ i18n.getMessage("match_center_highlights") }}</div>
+	<div class="mc-widget__body">
+		{% for h in mc_highlights %}
+		<div class="mc-hl-row mc-hl-row--{{ h.kind }}{% if h.kind == 'card' %} mc-hl-row--card-{{ h.card_variant|default('yellow') }}{% endif %}">
+			<span class="mc-hl-min">{{ h.minute }}'</span>
+			<span class="mc-hl-body">
+				<span class="mc-hl-main">
+					{% if h.kind == 'goal' %}<span class="mc-hl-icon mc-hl-icon--goal" aria-hidden="true">⚽</span>{% else %}<span class="mc-hl-icon mc-hl-icon--card mc-hl-icon--{{ h.card_variant|default('yellow') }}" aria-hidden="true">{% if h.card_variant|default('') == 'red' %}🟥{% else %}🟨{% endif %}</span>{% endif %}
+					<strong>{{ h.label|e }}</strong>
+					{% if h.score|default('')|length %}<span class="mc-hl-score">{{ h.score|e }}</span>{% endif %}
+				</span>
+				{% if h.kind == 'goal' and h.assist|default('')|length > 0 %}
+				<span class="mc-hl-assist">{{ i18n.getMessage("match_details_overview_assist") }}: {{ h.assist|e }}</span>
+				{% endif %}
+			</span>
+		</div>
+		{% endfor %}
+	</div>
+</div>
+{% endif %}
+
+{% if not mc_hide_sidebar_stats|default(false) and mc_sidebar_stats|default([])|length > 0 %}
+<div class="mc-widget">
+	<div class="mc-widget__title">{{ i18n.getMessage("match_center_match_stats") }}</div>
+	<div class="mc-widget__body">
+		{% for row in mc_sidebar_stats %}
+		<div class="mc-stat-row">
+			<div class="mc-stat-row__label">
+				{% if row.key == 'possession' %}{{ i18n.getMessage("match_center_stat_possession") }}
+				{% elseif row.key == 'shots' %}{{ i18n.getMessage("match_center_stat_shots") }}
+				{% elseif row.key == 'chances' %}{{ i18n.getMessage("match_center_stat_chances") }}
+				{% elseif row.key == 'corners' %}{{ i18n.getMessage("match_center_stat_corners") }}
+				{% elseif row.key == 'passes' %}Passquote
+				{% elseif row.key == 'duels' %}Zweikämpfe gewonnen
+				{% else %}{{ i18n.getMessage("match_center_stat_cards") }}{% endif %}
+			</div>
+			{% if row.percent|default(false) %}
+			<div class="mc-stat-dual">
+				<span class="mc-stat-dual__home" style="width: {{ row.home }}%;"></span>
+				<span class="mc-stat-dual__guest" style="width: {{ row.guest }}%;"></span>
+			</div>
+			<div class="mc-stat-values">
+				<span>{{ row.home }}%</span>
+				<span>{{ row.guest }}%</span>
+			</div>
+			{% else %}
+			<div class="mc-stat-values">
+				<span>{{ row.home }}</span>
+				<span>{{ row.guest }}</span>
+			</div>
+			{% endif %}
+		</div>
+		{% endfor %}
+	</div>
+</div>
+{% endif %}

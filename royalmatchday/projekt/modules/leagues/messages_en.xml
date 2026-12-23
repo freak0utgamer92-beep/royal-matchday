@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="leagues_navlabel">Leagues</message>
+    <message id="manager-overview_navlabel">Managers</message>
+    <message id="manager_overview_navlabel">Managers</message>
+    <message id="manager_overview_title">Active managers by league</message>
+    <message id="manager_overview_filter_all_countries">All countries</message>
+    <message id="manager_overview_filter_all_leagues">All leagues</message>
+    <message id="manager_overview_manager">Manager</message>
+    <message id="manager_overview_hits">%d clubs with manager</message>
+    <message id="manager_overview_empty">No clubs with manager found for this filter.</message>
+    <message id="leagues_title">Tables</message>
+    
+    <message id="league_navlabel">Table</message>
+    
+    <message id="leaguetable_block_title">Latest Table</message>
+    <message id="leaguetable_block_noteamsavailable">There are no teams in this league.</message>
+    
+    <message id="leaguetable_head_place">Position</message>
+    <message id="leaguetable_head_place_abbr">P</message>
+    <message id="leaguetable_head_club">Club</message>
+    <message id="leaguetable_head_matches">Matches</message>
+    <message id="leaguetable_head_matches_abbr">M</message>
+    <message id="leaguetable_head_wins">Wins</message>
+    <message id="leaguetable_head_wins_abbr">W</message>
+    <message id="leaguetable_head_draws">Draws</message>
+    <message id="leaguetable_head_draws_abbr">D</message>
+    <message id="leaguetable_head_defeats">Losses</message>
+    <message id="leaguetable_head_defeats_abbr">L</message>
+    <message id="leaguetable_head_goals">Goals</message>
+    <message id="leaguetable_head_goalsdiff">Goals Difference</message>
+    <message id="leaguetable_head_goalsdiff_abbr">GD</message>
+    <message id="leaguetable_head_score">Points</message>
+    
+    <message id="leaguetable_button_type">Table Type</message>
+    <message id="leaguetable_button_type_total">Total Standings</message>
+    <message id="leaguetable_button_type_home">Home Table</message>
+    <message id="leaguetable_button_type_guest">Away Table</message>
+    
+    <message id="leaguetable_timedelay_info">There might be a delay in displaying the most current standings.</message>
+
+	<message id="nationalcup_navlabel">National cup</message>
+	<message id="nationalcup_heading">National cup</message>
+	<message id="nationalcup_none">There is no national cup available for your country in this season yet.</message>
+	<message id="nationalcup_stat_modus">Mode</message>
+	<message id="nationalcup_stat_teams">Teams</message>
+	<message id="nationalcup_stat_matches">Matches</message>
+	<message id="nationalcup_modus_knockout">Knockout</message>
+	<message id="nationalcup_form_label">Form</message>
+	<message id="nationalcup_spotlight_placeholder">No fixtures are available yet for the selected round.</message>
+	<message id="nationalcup_side_title">Info</message>
+	<message id="nationalcup_side_body">The national cup is the domestic title competition — a shot at the trophy, solid prize money, and prestige. Every match counts!</message>
+	<message id="nationalcup_winners_title">Recent winners</message>
+	<message id="nationalcup_info_title">Competition</message>
+	<message id="nationalcup_info_body">The %s is your national cup — trophies and prestige.</message>
+	<message id="nationalcup_prize_title">Prize money</message>
+	<message id="nationalcup_prize_row_winner">Winner prize</message>
+	<message id="nationalcup_prize_row_runnerup">Runner-up prize</message>
+	<message id="nationalcup_prize_row_per_round">Prize per round</message>
+	<message id="nationalcup_cta_results">View round fixtures</message>
+	<message id="nationalcup_cta_rounds">Back to rounds</message>
+	<message id="nationalcup_tab_overview">Overview</message>
+	<message id="nationalcup_tab_schedule">Schedule</message>
+	<message id="nationalcup_tab_bracket">Bracket</message>
+	<message id="nationalcup_tab_teams">Teams</message>
+	<message id="nationalcup_tab_stats">Statistics</message>
+	<message id="nationalcup_tab_history">History</message>
+	<message id="nationalcup_tab_rules">Rules</message>
+	<message id="nationalcup_stats_scorers">Goals</message>
+	<message id="nationalcup_stats_assists">Assists</message>
+	<message id="nationalcup_stats_cs">Clean sheets (GK)</message>
+	<message id="nationalcup_stats_empty">No evaluated data yet in this cup season.</message>
+	<message id="nationalcup_no_rounds_yet">Rounds appear once cup fixtures are scheduled.</message>
+	<message id="nationalcup_pending_opponent">Opponent TBD — pairing after draw or further cup results</message>
+	<message id="nationalcup_waiting_title">%s: Teams waiting for the draw</message>
+	<message id="nationalcup_waiting_note">These clubs have already qualified for the next round. Winners of the current qualifying round will be added before the pairings are drawn.</message>
+	<message id="nationalcup_fatal_title">National cup — error (debug)</message>
+	<message id="nationalcup_fatal_intro">The page could not be fully loaded. Details below; a log file was also written on the server.</message>
+	<message id="nationalcup_fatal_log_hint">Log file (overwritten on each new error): generated/nationalcup_last_error.log — for MySQL errors also generated/sql_error_last.log</message>
+	<message id="nationalcup_debug_sql_heading">Last SQL (DbConnection)</message>
+	<message id="nationalcup_debug_admin_hint">URL debug: <code>&amp;nc_debug=1</code> only works when you are <strong>logged in as an administrator</strong> (or enable “national_cup_show_debug” globally in settings).</message>
+	<message id="nationalcup_debug_denied_title">Cup debug not enabled</message>
+	<message id="nationalcup_debug_denied_body"><code>nc_debug=1</code> only enables the technical diagnosis for logged-in admins. Alternatively enable “National cup: debug line” in admin settings — then it is visible to everyone.</message>
+</messages>

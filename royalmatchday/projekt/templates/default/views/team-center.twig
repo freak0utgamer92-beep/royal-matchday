@@ -1,0 +1,220 @@
+{% extends "base.twig" %}
+{% block page_title %}Mein TeamCenter{% endblock %}
+{% block page_columns %}
+<main class="rmd-teamcenter">
+    <header class="rmd-teamcenter__hero">
+        <h1>Mein TeamCenter</h1>
+        <a href="{{ env.getInternalUrl('messages') }}">Offizielle Nachrichten</a>
+    </header>
+    {% if team_reports %}<section><h2>Spieltagsberichte in meinem Zuständigkeitsbereich</h2>
+        {% for report in team_reports %}<article><h3>{{ report.competition|default(report.scope_key) }} · {{ report.round_key }} · {{ report.kind == 'review' ? 'Nachbericht' : 'Vorbericht' }}</h3>
+        <p>{{ report.editor|default('System') }} · Frist {{ report.deadline|date('d.m.Y H:i') }} · {{ report.news_id ? (report.forum_thread_id ? 'Veröffentlicht' : 'Forumveröffentlichung ausstehend') : (report.decision == 'auto' ? 'Automatische Erstellung beauftragt' : (report.draft_news_id ? 'Entwurf vorhanden' : 'Entscheidung ausstehend')) }}</p>
+        {% if report.chat_message_id %}<a href="{{ env.getInternalUrl('home') }}#chat-channel={{ report.channel }}&amp;chat-message={{ report.chat_message_id }}">Chat</a> {% endif %}
+        {% if report.news_id %}<a href="{{ env.getInternalUrl('league-news-details','id=' ~ report.news_id) }}">News</a> {% endif %}
+        {% if report.forum_thread_id %}<a href="{{ env.getInternalUrl('home') }}#forum-topic={{ report.forum_thread_id }}">Forum</a>{% endif %}
+        {% if report.last_error %}<p>{{ report.last_error }}</p>{% endif %}</article>{% endfor %}</section>{% endif %}
+    <div class="rmd-teamcenter__grid">
+        <section>
+            <h2>Rollen und Zuständigkeiten</h2>
+            {% if team_admin %}<article><h3>Projektleitung</h3><a href="{{ env.getConfig('context_root') }}/admin/">Zum AdminCenter</a></article>{% endif %}
+            {% for role in team_roles %}
+                <article>
+                    <h3>{{ role.label }}{% if role.is_substitute %} · Vertretung{% endif %}</h3>
+                    <p>{{ role.league|default(role.country|default('Spielwelt')) }}</p>
+                    <p>{{ role.description }}</p>
+                    {% if role.team_role == 'league_editor' %}
+                        <p><a href="{{ env.getInternalUrl('media-center','section=interviews') }}">Interviews und Presseanfragen</a></p>
+                    {% endif %}
+                    {% if role.ends_at %}<p>Gültig bis {{ role.ends_at|date('d.m.Y H:i') }}</p>{% endif %}
+                    {% if role.leagues %}
+                        <h4>Ligabetreuung</h4>
+                        <ul>
+                        {% for league in role.leagues %}
+                            <li><a href="{{ env.getInternalUrl('league','id=' ~ league.id) }}">{{ league.name }}</a> · {{ league.land }}
+                                {% if league.next_match %} · Nächster Spieltermin {{ league.next_match|date('d.m.Y H:i') }}{% endif %}
+                            </li>
+                        {% endfor %}
+                        </ul>
+                    {% endif %}
+                    {% if role.next_matchday %}
+                        <h4>Topspiel-Vorschläge · Spieltag {{ role.next_matchday[0].spieltag }}</h4>
+                        <ol>
+                        {% for match in role.next_matchday %}
+                            <li>{{ match.home }} – {{ match.away }} · {{ match.datum|date('d.m. H:i') }}
+                                · {{ match.interest }}/100</li>
+                        {% endfor %}
+                        </ol>
+                        <p>Die Vorschläge berücksichtigen Tabellenposition und Punkteabstand.</p>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </section>
+        <section>
+            <h2>Meine Aufgaben und Fristen</h2>
+            {% for task in team_tasks %}
+                <article>
+                    <h3>{{ task.title }}</h3>
+                    {% if task.description %}<p class="rmd-teamcenter__body">{{ task.description }}</p>{% endif %}
+                    {% if task.due_at %}<p>Frist {{ task.due_at|date('d.m.Y H:i') }}{% if not task.completed_at and task.due_at < team_now %} · Überfällig{% endif %}</p>{% endif %}
+                    {% if task.report is defined %}
+                        <p>{{ task.report.news_id ? (task.report.forum_thread_id ? 'Veröffentlicht' : 'Forumveröffentlichung ausstehend') : (task.report.decision == 'auto' ? 'Automatische Erstellung beauftragt' : (task.report.draft_news_id ? 'In Bearbeitung' : 'Entscheidung ausstehend')) }}</p>
+                        {% if task.report.news_id %}<a href="{{ env.getInternalUrl('league-news-details','id=' ~ task.report.news_id) }}">Bericht ansehen</a>{% elseif task.report.draft_news_id and task.report.decision != 'auto' %}<a href="{{ env.getInternalUrl('league-news-edit','newsid=' ~ task.report.draft_news_id) }}">Bericht bearbeiten</a>{% endif %}
+                        {% if task.report.chat_message_id %}<a href="{{ env.getInternalUrl('home') }}#chat-channel={{ task.report.channel }}&amp;chat-message={{ task.report.chat_message_id }}">Aufgabenkarte im Chat öffnen</a>{% endif %}
+                        {% if task.report.forum_thread_id %}<a href="{{ env.getInternalUrl('home') }}#forum-topic={{ task.report.forum_thread_id }}">Forumthema</a>{% endif %}
+                        {% if task.report.last_error %}<p>{{ task.report.last_error }}</p>{% endif %}
+                    {% elseif task.import_status|default('') %}
+                        <p>{{ task.import_club|default('Importverein') }} · {{ {'assigned':'Vereinsimport offen','submitted':'In Prüfung','returned':'Zurückgegeben','approved':'Freigegeben'}[task.import_status] }}</p>
+                        {% if task.import_feedback %}<p>{{ task.import_feedback }}</p>{% endif %}
+                        {% if task.import_status in ['assigned','returned'] %}
+                        <form method="post" action="{{ env.getInternalUrl('team-center') }}">
+                            <input type="hidden" name="action" value="team-center-submit-import">
+                            <input type="hidden" name="task_id" value="{{ task.id }}">
+                            <input type="hidden" name="csrf" value="{{ team_csrf }}">
+                            <label>Änderungen und Importquellen beschreiben<textarea name="report" minlength="10" maxlength="3000" required></textarea></label>
+                            <button class="btn btn-primary" type="submit">Vereinsimport einreichen</button>
+                        </form>
+                        {% endif %}
+                    {% elseif task.completed_at %}<p>Erledigt am {{ task.completed_at|date('d.m.Y') }}</p>{% else %}
+                        <form method="post" action="{{ env.getInternalUrl('team-center') }}">
+                            <input type="hidden" name="action" value="team-center-complete-task">
+                            <input type="hidden" name="task_id" value="{{ task.id }}">
+                            <input type="hidden" name="csrf" value="{{ team_csrf }}">
+                            <button class="btn btn-primary" type="submit">Als erledigt markieren</button>
+                        </form>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p>Dir sind aktuell keine Aufgaben zugewiesen.</p>
+            {% endfor %}
+        </section>
+    </div>
+    {% if team_ceremonies|default([]) %}
+    <section class="rmd-teamcenter__grid" aria-label="Liga-Galas">
+        <section>
+            <h2>Termine der Liga-Galas</h2>
+            {% for event in team_ceremonies %}
+                <article>
+                    <h3>{{ event.title }}</h3>
+                    <p>{{ event.scheduled_at|date('d.m.Y H:i') }} · {{ event.confirmed ? 'Freigegeben' : 'Automatisch geplant' }}</p>
+                    <form method="post" action="{{ env.getInternalUrl('team-center') }}">
+                        <input type="hidden" name="action" value="team-center-gala-date">
+                        <input type="hidden" name="ceremony_id" value="{{ event.id }}">
+                        <input type="hidden" name="csrf" value="{{ team_csrf }}">
+                        {% if not event.confirmed %}<button class="btn" type="submit" name="gala_operation" value="confirm">Termin freigeben</button>{% endif %}
+                        <label>Späterer Termin<input type="datetime-local" name="scheduled_at" min="{{ (event.scheduled_at + 60)|date('Y-m-d\\TH:i') }}"></label>
+                        <button class="btn" type="submit" name="gala_operation" value="postpone">Termin verschieben</button>
+                    </form>
+                </article>
+            {% endfor %}
+        </section>
+    </section>
+    {% endif %}
+    {% if team_awards %}
+    <section class="rmd-teamcenter__grid" aria-label="Award-Nominierungen">
+        <section>
+            <h2>Award-Nominierungen</h2>
+            {% for ballot in team_awards %}
+                <article>
+                    <h3>{{ ballot.title }}</h3>
+                    <p>{{ ballot.league }} · Abstimmungsbeginn {{ ballot.starts_at|date('d.m.Y H:i') }}</p>
+                    {% if ballot.deadline|default(0) %}
+                        <p>Prüffrist bis {{ ballot.deadline|date('d.m.Y H:i') }}</p>
+                        {% for candidate in ballot.nominees %}
+                            <p><strong>{{ candidate.display_name }}</strong> · {{ candidate.reason }}</p>
+                        {% else %}<p>Für diesen Award gibt es noch keine Nominierungen.</p>{% endfor %}
+                        <form method="post" action="{{ env.getInternalUrl('team-center') }}">
+                            <input type="hidden" name="action" value="team-center-nominate-award">
+                            <input type="hidden" name="award_id" value="{{ ballot.id }}">
+                            <input type="hidden" name="subject_id" value="0">
+                            <input type="hidden" name="club_id" value="0">
+                            <input type="hidden" name="csrf" value="{{ team_csrf }}">
+                            <button class="btn btn-primary" type="submit" name="award_operation" value="approve">Geprüfte Abstimmung freigeben</button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{{ env.getInternalUrl('team-center') }}">
+                        <input type="hidden" name="action" value="team-center-nominate-award">
+                        <input type="hidden" name="award_id" value="{{ ballot.id }}">
+                        <input type="hidden" name="csrf" value="{{ team_csrf }}">
+                        {% if ballot.category starts with 'coach_' %}
+                            <label>Manager-ID<input type="number" name="subject_id" min="1" required></label>
+                            <label>Vereins-ID<input type="number" name="club_id" min="1" required></label>
+                        {% elseif ballot.category starts with 'transfer_' %}
+                            <label>Transfer-ID<input type="number" name="subject_id" min="1" required></label>
+                            <input type="hidden" name="club_id" value="0">
+                        {% else %}
+                            <label>Vereins-ID<input type="number" name="subject_id" min="1" required></label>
+                            <input type="hidden" name="club_id" value="0">
+                        {% endif %}
+                        <label>Begründung<textarea name="reason" maxlength="450" required></textarea></label>
+                        <button class="btn btn-primary" type="submit">Zur Prüfung nominieren</button>
+                    </form>
+                </article>
+            {% endfor %}
+        </section>
+    </section>
+    {% endif %}
+    {% if team_editorial %}
+        <section class="rmd-teamcenter__grid" aria-label="Redaktionsaufträge"><section>
+            <h2>Redaktionsaufträge</h2>
+            {% for assignment in team_editorial %}
+                <article>
+                    <h3>{{ assignment.title }}</h3>
+                    <p>{{ assignment.league }} · Frist {{ assignment.closes_at|date('d.m.Y H:i') }}</p>
+                    <p class="rmd-teamcenter__body">{{ assignment.brief }}</p>
+                    {% if assignment.feedback %}<p>{{ assignment.feedback }}</p>{% endif %}
+                    {% if assignment.article_state == 'published' %}
+                        <a href="{{ env.getInternalUrl('league-news-details','id=' ~ assignment.news_id) }}">Veröffentlichten Beitrag öffnen</a>
+                    {% elseif assignment.article_state == 'submitted' %}<p>Beitrag in Prüfung</p>
+                    {% elseif assignment.review_state == 'open' and assignment.closes_at > team_now %}
+                        <form method="post" action="{{ env.getInternalUrl('team-center') }}">
+                            <input type="hidden" name="action" value="team-center-submit-editorial">
+                            <input type="hidden" name="review_id" value="{{ assignment.id }}">
+                            <input type="hidden" name="csrf" value="{{ team_csrf }}">
+                            <label>Titel<input name="title" maxlength="180" required value="{{ assignment.article_title|default('') }}"></label>
+                            <label>Spielbericht oder Vorschau<textarea rows="6" name="article" minlength="40" maxlength="10000" required>{{ assignment.article|default('') }}</textarea></label>
+                            <button type="submit" class="btn btn-primary">Beitrag zur Prüfung einreichen</button>
+                        </form>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </section></section>
+    {% endif %}
+    {% if team_reviews %}
+        <section class="rmd-teamcenter__grid" aria-label="Interne Prüfverfahren"><section>
+            <h2>Interne Prüfverfahren</h2>
+            {% for review in team_reviews %}
+                <article>
+                    <h3>{{ review.title }}</h3>
+                    <p>{{ review.category }} · {{ review.league }} · {{ review.record_label }}</p>
+                    <p class="rmd-teamcenter__body">{{ review.brief }}</p>
+                    {% if review.article_state|default('') in ['submitted','published'] %}
+                        <h4>{{ review.article_title }}</h4><p class="rmd-teamcenter__body">{{ review.article }}</p>
+                    {% endif %}
+                    <p>Abstimmungsfrist {{ review.closes_at|date('d.m.Y H:i') }} · Mindeststimmen {{ review.quorum }}</p>
+                    {% if review.state == 'closed' %}
+                        <p>{{ review.choices[review.decision]|default('An die Projektleitung eskaliert') }}</p>
+                    {% elseif review.own_choice %}
+                        <p>Deine Stimme: {{ review.choices[review.own_choice] }}</p>
+                    {% elseif review.closes_at > team_now and review.can_vote %}
+                        <form method="post" action="{{ env.getInternalUrl('team-center') }}">
+                            <input type="hidden" name="action" value="team-center-vote-review">
+                            <input type="hidden" name="review_id" value="{{ review.id }}">
+                            <input type="hidden" name="csrf" value="{{ team_csrf }}">
+                            <label>Entscheidung<select name="choice" required>
+                                {% for key, label in review.choices %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+                            </select></label>
+                            <label>Begründung<textarea name="reason" maxlength="2000" required></textarea></label>
+                            <button type="submit" class="btn btn-primary">Stimme abgeben</button>
+                        </form>
+                    {% elseif not review.can_vote %}<p>Zur Abstimmung muss ein fremder Beitrag eingereicht sein.</p>
+                    {% else %}<p>Auswertung ausstehend</p>{% endif %}
+                </article>
+            {% endfor %}
+        </section></section>
+    {% endif %}
+</main>
+{% endblock %}
+{% block page_head_assets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-teamcenter.css?v=1">
+{% endblock %}

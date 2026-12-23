@@ -1,0 +1,74 @@
+<div class="tcx" data-tcx-root>
+  <header class="tcx-header">
+    <div><h1>TRAININGSLAGER</h1><p>Bereite dein Team optimal auf die Saison vor.</p></div>
+    <div class="tcx-head-actions"><div class="tcx-budget"><span>●</span><small>VERFÜGBARES BUDGET</small><b>{{ teamBudget|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</b></div><a class="tcx-plan" href="{{ env.getConfig('context_root') }}/?page=trainingcamp">TRAININGSLAGER PLANEN <span>▣</span></a></div>
+  </header>
+
+  <nav class="tcx-tabs" aria-label="Trainingslager Bereiche">
+    <button class="is-active" data-tcx-tab="current">AKTUELLES TRAININGSLAGER</button>
+    <button data-tcx-tab="timeline">VERLAUF</button>
+    <button data-tcx-tab="history">EFFEKT-HISTORIE</button>
+    <button data-tcx-tab="compare">VERGLEICH</button>
+  </nav>
+
+  <section class="tcx-panel is-active" data-tcx-panel="current">
+    <div class="tcx-hero-card">
+      <div class="tcx-section-title">AKTUELLES TRAININGSLAGER <span class="tcx-status">GEBUCHT</span></div>
+      <div class="tcx-hero-grid">
+        <div class="tcx-image"><img src="{{ env.getConfig('context_root') }}/{{ bookedCamp.visual_path|default('img/trainingcamp/munich.webp') }}" alt="{{ bookedCamp.display_name|default(bookedCamp.name)|e('html_attr') }}"><strong><span class="tc2-flag tc2-flag--{{ bookedCamp.flag_code|default('world') }}" role="img" aria-label="Flagge {{ bookedCamp.country }}"></span> {{ bookedCamp.display_name|default(bookedCamp.name) }}, {{ bookedCamp.country|upper }}</strong></div>
+        <dl class="tcx-facts">
+          <div><dt>Dauer</dt><dd>{{ activeCampUi.total_days }} Tage</dd></div>
+          <div><dt>Zeitraum</dt><dd>{{ env.getFormattedDate(bookedCamp.date_start) }} – {{ env.getFormattedDate(bookedCamp.date_end) }}</dd></div>
+          <div><dt>Schwerpunkt</dt><dd>{{ activeCampUi.focus_label }}</dd></div>
+          <div><dt>Unterkunft</dt><dd>{{ bookedCamp.rating|default(4.5) }} Sterne</dd></div>
+          <div><dt>Kosten</dt><dd>{{ bookedCamp.costs|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }} / Spieler / Tag</dd></div>
+        </dl>
+        <div class="tcx-summary"><h3>ZUSAMMENFASSUNG</h3><p>Der feste Trainingsplan legt den Schwerpunkt auf {{ activeCampUi.focus_label }}. Die Einheiten bereiten auf die nächsten Spiele vor. Teamchemie und Eingespieltheit wirken befristet.</p><div class="tcx-score"><div><span>Aktueller Tag</span><b>{{ activeCampUi.current_day }} / {{ activeCampUi.total_days }}</b></div><div><span>Vorbereitung</span><b>{{ activeCampUi.days_left }} Tage verbleibend</b></div></div></div>
+      </div>
+    </div>
+
+    <div class="tcx-dashboard">
+      <article class="tcx-card"><h3>MANNSCHAFTSEFFEKTE</h3><ul class="tcx-effects"><li>Teamchemie <b>+{{ activeCampUi.mods.chemistry|default(3) }}</b></li><li>Selbstvertrauen <b>+{{ activeCampUi.mods.confidence|default(2) }}</b></li><li>Frische <b>+{{ activeCampUi.mods.freshness|default(1) }}</b></li><li>Eingespieltheit <b>+{{ activeCampUi.mods.cohesion|default(2) }}</b></li></ul><div class="tcx-safe">Die Mannschaftseffekte gelten für die vorbereiteten Pflichtspiele.</div></article>
+      <article class="tcx-card"><h3>TRAININGSBEREICHE</h3><p>Diese Schwerpunkte prägen den Trainingsplan.</p>{% for attr in activeCampUi.focus_attributes %}<div class="tcx-progress"><span>{{ attr }}</span></div>{% endfor %}</article>
+      <article class="tcx-card tcx-wide"><h3>TRAININGSPLAN IM DETAIL</h3>{% for day in activeCampHistory.days|default([]) %}<div class="tcx-plan-row"><b>▣ &nbsp; Tag {{ day.day_no }}</b><span>{{ day.title }}</span><em class="{% if day.day_no <= activeCampUi.current_day %}done{% endif %}">{% if day.day_no < activeCampUi.current_day %}Abgeschlossen{% elseif day.day_no == activeCampUi.current_day %}Heute{% else %}Geplant{% endif %}</em></div>{% endfor %}</article>
+    </div>
+  </section>
+
+  <section class="tcx-panel" data-tcx-panel="timeline">
+    <div class="tcx-titlebar"><div><h2>{{ bookedCamp.display_name|default(bookedCamp.name) }}, {{ bookedCamp.country }}</h2><p>{{ env.getFormattedDate(bookedCamp.date_start) }} – {{ env.getFormattedDate(bookedCamp.date_end) }} · {{ activeCampUi.total_days }} Tage · {{ activeCampUi.focus_label }}</p></div><div class="tcx-stars">★★★★★</div></div>
+    <div class="tcx-timeline-layout">
+      <div class="tcx-days">
+        {% for day in activeCampHistory.days|default([]) %}
+        <article class="tcx-day {% if day.day_no == activeCampUi.current_day %}is-today{% endif %}"><div class="tcx-day-no"><small>TAG</small><b>{{ day.day_no }}</b></div><div class="tcx-day-main"><h3>{{ day.title }}</h3><p><strong>Schwerpunkte:</strong> {{ day.focus_primary }} · {{ day.focus_secondary }}</p><div class="tcx-load"><span>Belastung</span><i>{% for n in 1..5 %}<b class="{% if n <= day.load_level %}on{% endif %}"></b>{% endfor %}</i></div></div><div class="tcx-day-effects">{% if day.chemistry_delta > 0 %}<span>Teamchemie <b>+{{ day.chemistry_delta }}</b></span>{% endif %}{% if day.freshness_delta != 0 %}<span>Frische <b class="{% if day.freshness_delta < 0 %}minus{% endif %}">{{ day.freshness_delta > 0 ? '+' : '' }}{{ day.freshness_delta }}</b></span>{% endif %}</div></article>
+        {% else %}<div class="tcx-empty">Der Tagesplan wird beim Buchen erzeugt.</div>{% endfor %}
+      </div>
+      <aside class="tcx-charts">
+        <article class="tcx-card"><h3>BELASTUNGSDIAGRAMM</h3>{% for day in activeCampHistory.days|default([]) %}<div class="tcx-chart-row"><span>Tag {{ day.day_no }}</span><i><b style="width:{{ day.load_percent }}%"></b></i><em>{{ day.load_level }}/5</em></div>{% endfor %}</article>
+        <article class="tcx-card"><h3>TRAININGSSCHWERPUNKTE</h3>{% for attr in activeCampUi.focus_attributes %}<div class="tcx-chart-row"><span>{{ attr }}</span></div>{% endfor %}</article>
+        <article class="tcx-card"><h3>SPIELERVERGLEICH</h3>{% set comparisonPlayers = activeCampUi.dev_report.all|default([]) %}{% for p in comparisonPlayers|slice(0,4) %}<div class="tcx-player-row"><span>{{ p.name }}</span><b>{{ p.freshness_pct|round }} % Frische</b></div>{% else %}<p class="muted">Für den Kader liegen keine Frischewerte vor.</p>{% endfor %}</article>
+      </aside>
+    </div>
+  </section>
+
+  <section class="tcx-panel" data-tcx-panel="history">
+    <div class="tcx-titlebar"><div><h2>EFFEKT-HISTORIE</h2><p>Ergebnisse und Wirkung aller bisherigen Trainingslager.</p></div></div>
+    {% if campHistories|length > 0 %}
+    <div class="tcx-history-grid">
+      <article class="tcx-card tcx-history-table"><h3>SAISONHISTORIE</h3><table><thead><tr><th>Saison</th><th>Ort</th><th>Schwerpunkt</th><th>Frischeeffekt</th><th>Bewertung</th></tr></thead><tbody>{% for h in campHistories %}<tr><td>{{ h.season_label }}</td><td>{{ h.camp_name }}</td><td>{{ h.focus_label }}</td><td class="green">{{ h.team_freshness|default(0) > 0 ? ' +' }}{{ h.team_freshness|default(0) }}</td><td class="gold">{% for n in 1..5 %}{{ n <= h.rating ? '★' : '☆' }}{% endfor %}</td></tr>{% endfor %}</tbody></table></article>
+      <article class="tcx-card"><h3>MANNSCHAFTSENTWICKLUNG</h3>{% for x in historyAggregate.chemistry|default([]) %}<div class="tcx-history-stat"><span>{{ x.season }} · Teamchemie</span><b>+{{ x.value }}</b></div>{% endfor %}{% for x in historyAggregate.confidence|default([]) %}<div class="tcx-history-stat"><span>{{ x.season }} · Selbstvertrauen</span><b>+{{ x.value }}</b></div>{% endfor %}</article>
+      <article class="tcx-card"><h3>ERFOLGSQUOTE</h3>{% for rating,count in historyAggregate.ratings|default([]) %}<div class="tcx-rating-row"><span>{% for n in 1..5 %}{{ n <= rating ? '★' : '☆' }}{% endfor %}</span><b>{{ count }}</b></div>{% endfor %}</article>
+      <article class="tcx-card"><h3>FRÜHERE ATTRIBUTBUCHUNGEN</h3>{% for a in historyAggregate.attributes|default([]) %}<div class="tcx-chart-row"><span>{{ a.label }}</span><i><b style="width:{{ a.total }}%"></b></i><em>+{{ a.total|round }} %</em></div>{% endfor %}</article>
+      <article class="tcx-card tcx-season-start"><h3>BEOBACHTUNG ZUM SAISONSTART</h3>{% for h in campHistories|slice(0,4) %}<div class="tcx-start-row"><div><b>{{ h.season_label }} · {{ h.camp_name }}</b><span>Erste {{ h.start_results.played }} Pflichtspiele</span></div><strong>{{ h.start_results.wins }} S &nbsp; {{ h.start_results.draws }} U &nbsp; {{ h.start_results.losses }} N<br><small>Ø-Note {{ h.start_results.average_grade > 0 ? h.start_results.average_grade : '–' }}</small></strong></div>{% endfor %}</article>
+    </div>
+    {% else %}<div class="tcx-empty">Noch kein Trainingslager abgeschlossen. Nach dem ersten Abschluss entsteht hier automatisch die Saisonhistorie.</div>{% endif %}
+  </section>
+
+  <section class="tcx-panel" data-tcx-panel="compare">
+    <div class="tcx-titlebar"><div><h2>TRAININGSLAGER VERGLEICHEN</h2><p>Zwei Standorte direkt gegenüberstellen und die nächste Saison fundiert planen.</p></div></div>
+    <div class="tcx-compare-selects"><label>Trainingslager A<select data-compare-a>{% for c in camps %}<option value="{{ loop.index0 }}">{{ c.display_name }} · {{ c.country }}</option>{% endfor %}</select></label><span>VS</span><label>Trainingslager B<select data-compare-b>{% for c in camps %}<option value="{{ loop.index0 }}" {% if loop.index0 == 1 %}selected{% endif %}>{{ c.display_name }} · {{ c.country }}</option>{% endfor %}</select></label></div>
+    <div class="tcx-compare" data-compare-output></div>
+    <script type="application/json" data-compare-data>[{% for c in camps %}{"name":"{{ c.display_name|e('js') }}","country":"{{ c.country|e('js') }}","focus":"{{ c.focus_label|e('js') }}","duration":"3–7 Tage","cost":"{{ c.costs|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€')|e('js') }} / Spieler / Tag","rating":"{{ c.rating }}","image":"{{ env.getConfig('context_root') }}/{{ c.visual_path }}"}{% if not loop.last %},{% endif %}{% endfor %}]</script>
+  </section>
+
+  <footer class="tcx-info"><b>ⓘ &nbsp; WICHTIG:</b> Trainingslager wirken auf Frische und befristete Spielvorbereitung.</footer>
+</div>

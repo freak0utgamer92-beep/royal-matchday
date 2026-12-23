@@ -1,0 +1,74 @@
+{% import 'views/royal-media-card.twig' as cards %}
+{% set transfer = media_section in ['transfer-center','rumors','transfers','ticker'] %}
+{% set magazine = media_section in ['magazine','analyses','columns'] %}
+{% set social = media_section == 'social' %}
+{% set stream = media_mixed or media_section in ['clubnews','leaguenews'] %}
+{% set discussion_posts = [] %}
+{% for post in sf_posts|default([]) if post.comment_count > 0 %}{% set discussion_posts = discussion_posts|merge([post]) %}{% endfor %}
+{% set sidebar = (transfer and media_story) or (social and (media_trends or discussion_posts)) or (media_section in ['overview','transfer-center'] and media_ticker) %}
+<div class="rm-layout{{ sidebar ? ' rm-layout--sidebar' : '' }}">
+  <div class="rm-content">
+    {% if social %}
+      {% include 'views/royal-media-social.twig' %}
+    {% else %}
+      {% if media_section != 'overview' %}
+        {% set titles = {'articles':'Nachrichten','top':'Top-News','history':'Medienarchiv','clubnews':'Vereinsnews','leaguenews':'Liga & Wettbewerbe','background':'Hintergrundberichte','transfer-center':'Transferzentrum','rumors':'Transfergerüchte','transfers':'Bestätigte Transfers','ticker':'Transfer-Ticker','reports':'Spielberichte','magazine':'Magazin','analyses':'Analysen','columns':'Kolumnen'} %}
+        <h1 class="rm-heading">{{ titles[media_section] }}{% set tournament = media_cup ?: media_competition %}{% if tournament %} <span>· {% if tournament.mark %}<img class="rm-competition-mark" src="{{ ctx }}/{{ tournament.mark }}" alt="">{% endif %}{{ tournament.name }}</span>{% elseif media_country %} <span>· {% if media_country_flag %}<img class="rm-competition-mark" src="{{ ctx }}/{{ media_country_flag }}" alt="">{% endif %}{{ media_country }}</span>{% endif %}</h1>
+        {% if media_section == 'clubnews' and sf_club_id %}<a class="rm-button" href="{{ env.getInternalUrl('club-news-edit') }}">Vereinsnews erstellen</a>{% endif %}
+        {% if media_section != 'ticker' %}{% include 'views/royal-media-filter.twig' %}{% endif %}
+      {% endif %}
+      {% if media_completed_transfers %}<section class="rm-headlines"><h2>Bestätigte Wechsel</h2><div class="rm-transfer-list">{% for movement in media_completed_transfers %}{% include 'blocks/royal-media-transfer-card.twig' with {transfer:movement} %}{% endfor %}</div></section>{% endif %}
+      {% if stream %}
+        {% if media_lead %}{% if media_lead.kind == 'article' %}{{ cards.card(media_lead.data, env, 'hero') }}{% else %}{{ cards.local(media_lead.data, env, 'club') }}{% endif %}{% endif %}
+        {% if media_mixed %}<section class="rm-panel rm-feed-heading"><h2>{{ media_section == 'overview' ? 'Aktueller Medienfeed' : (transfer ? 'Transfermeldungen' : 'Aktuelle Nachrichten') }}</h2>{% if media_section == 'overview' %}{% include 'views/royal-media-feed-filters.twig' %}{% include 'views/royal-media-filter.twig' %}{% endif %}</section>{% endif %}
+        <div class="rm-feed">{% include 'views/media-center-stream.twig' %}</div>
+      {% elseif media_section == 'ticker' %}
+        <section class="rm-panel"><h2>Aktuelle Entwicklungen</h2>{{ cards.ticker(media_ticker, env) }}</section>
+      {% elseif media_articles %}
+        {% set feature = media_page == 1 and not (media_query or media_period or media_sort == 'oldest') and media_section in ['overview','transfer-center','magazine'] %}
+        {% if feature %}
+          <section aria-label="Top-Meldungen" class="rm-lead">
+            {{ cards.card(media_articles|first, env, 'hero') }}
+            {% if media_articles|length > 1 %}<div class="rm-secondary">
+              {% for article in media_articles|slice(1,3) %}{{ cards.card(article, env, 'inline') }}{% endfor %}
+            </div>{% endif %}
+          </section>
+        {% endif %}
+        {% set entries = media_articles|slice(feature ? 4 : 0, media_section == 'overview' ? 8 : 40) %}
+        {% if entries %}
+        <section class="rm-headlines">
+          <h2>{{ transfer ? 'Aktuelle Transferbewegungen' : (feature ? 'Weitere Schlagzeilen' : 'Artikel') }}</h2>
+          <div class="{{ transfer ? 'rm-transfer-list' : 'rm-headline-grid' }}">
+            {% for article in entries %}{{ cards.card(article, env, transfer ? 'transfer' : 'tile') }}{% endfor %}
+          </div>
+        </section>
+        {% endif %}
+      {% elseif media_section != 'overview' or not (media_club_news or media_league_news) %}
+        <p class="rm-panel rm-empty"><i class="icon-file-alt" aria-hidden="true"></i> {{ media_query or media_competition or media_cup or media_country ? 'Für diese Auswahl gibt es keine veröffentlichten Artikel.' : 'In diesem Bereich sind noch keine Artikel veröffentlicht.' }}</p>
+      {% endif %}
+    {% endif %}
+    {% include 'views/royal-media-pagination.twig' %}
+  </div>
+
+  {% if sidebar %}<aside class="rm-sidebar">
+    {% if transfer and media_story %}
+      {% include 'views/royal-media-story.twig' %}
+    {% elseif social %}
+      {% set social_posts = sf_posts|default([]) %}
+      {% if media_trends %}<section class="rm-panel"><h2>Hashtags im Feed</h2><div class="rm-link-list">
+        {% for tag,count in media_trends %}<a href="{{ env.getInternalUrl('media-center','section=social&q=' ~ tag|url_encode) }}">{{ tag }} <small>{{ count }} {{ count == 1 ? 'Beitrag' : 'Beiträge' }}</small></a>{% endfor %}
+      </div></section>{% endif %}
+      {% set active_posts = discussion_posts %}
+      {% if active_posts %}<section class="rm-panel"><h2>Diskussionen im Feed</h2><div class="rm-link-list">
+        {% for post in active_posts|slice(0,5) %}<a href="{{ env.getInternalUrl('social-feed','post=' ~ post.id) }}">{{ post.verein_name }} <small>{{ post.comment_count }} Kommentare</small></a>{% endfor %}
+      </div></section>{% endif %}
+    {% elseif media_ticker and not social %}
+      <section class="rm-panel"><h2>Transfer-Ticker</h2>{{ cards.ticker(media_ticker|slice(0,5), env) }}<a class="rm-panel-footer" href="{{ env.getInternalUrl('media-center','section=ticker') }}">Zum Ticker →</a></section>
+    {% endif %}
+    {% if media_section == 'overview' and media_topics and not media_articles %}
+    <section class="rm-panel"><h2>Meistgelesen</h2><ol class="rm-ranking">
+      {% for item in media_topics %}<li><a href="{{ env.getInternalUrl('media-center','article=' ~ item.id) }}">{{ item.title }}</a></li>{% endfor %}
+    </ol></section>
+    {% endif %}
+  </aside>{% endif %}
+</div>

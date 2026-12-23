@@ -1,0 +1,83 @@
+{% if completedtransfers is defined and completedtransfers|length > 0 %}
+
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>{{ i18n.getMessage("transfer_date") }}</th>
+				<th>{{ i18n.getMessage("entity_player") }}</th>
+				<th>{{ i18n.getMessage("transfer_from") }}</th>
+				<th>{{ i18n.getMessage("transfer_to") }}</th>
+				<th>{{ i18n.getMessage("transfer_bid_amount") }} / {{ i18n.getMessage("transfer_offer_type_loan") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+  
+	  	{% for transfer in completedtransfers %}
+			<tr>
+				<td>{{ env.getFormattedDate(transfer.transfer_date) }}</td>
+				<td><a href="{{ env.getInternalUrl("player", "id=" ~ transfer.player_id) }}">{{ transfer.player_firstname }} {{ transfer.player_lastname }}</a></td>
+				<td>{% if transfer.from_id > 0 %}
+				<a href="{{ env.getInternalUrl("team", "id=" ~ transfer.from_id) }}">{{ transfer.from_name }}{% if transfer.transfer_youth_promotion|default('') %} <span class="text-muted">{{ i18n.getMessage("transfer_youth_badge_source") }}</span>{% endif %}</a>
+				{% else %}-{% endif %}
+				</td>
+				<td><a href="{{ env.getInternalUrl("team", "id=" ~ transfer.to_id) }}">{{ transfer.to_name }}{% if transfer.transfer_youth_promotion == 'to_first' %} <span class="text-muted">{{ i18n.getMessage("transfer_youth_badge_pro") }}</span>{% elseif transfer.transfer_youth_promotion == 'to_reserve' %} <span class="text-muted">{{ i18n.getMessage("transfer_youth_badge_reserve") }}</span>{% endif %}</a></td>
+				<td>
+					{% if transfer.transfer_youth_promotion|default('') %}
+						<p class="text-muted"><small>{{ i18n.getMessage("transfer_youth_promotion_amount") }}</small></p>
+					{% else %}
+						{% if transfer.directtransfer_is_loan|default('0') == '1' or transfer.directtransfer_is_loan|default(0) == 1 %}
+							<p><span class="label label-info">{{ i18n.getMessage("transfer_list_badge_loan") }}</span></p>
+							<p><small>{{ i18n.getMessage('transfer_advanced_loan_fee') }}: {{ transfer.directtransfer_loan_fee|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</small></p>
+						{% endif %}
+						{% if transfer.hand_money > 0 %}
+						<p><small>{{ i18n.getMessage("transfer_bid_handmoney") }}</small><br>
+						{{ transfer.hand_money|number_format(0, ',', ' ')  }} {{ env.getConfig("game_currency", "€") }}</p>
+						{% endif %}
+					
+						<p>
+							{% if transfer.directtransfer_is_loan|default('0') == '1' or transfer.directtransfer_is_loan|default(0) == 1 %}
+								{% if transfer.directtransfer_amount|default(0) > 0 %}
+									{{ transfer.directtransfer_amount|number_format(0, ',', ' ')  }} {{ env.getConfig("game_currency", "€") }}
+								{% endif %}
+							{% else %}
+								{% if transfer.directtransfer_amount|default(0) > 0 %}
+									{{ transfer.directtransfer_amount|number_format(0, ',', ' ')  }} {{ env.getConfig("game_currency", "€") }}
+								{% else %}
+									{{ transfer.amount|default(0)|number_format(0, ',', ' ')  }} {{ env.getConfig("game_currency", "€") }}
+								{% endif %}
+							{% endif %}
+							{% if transfer.installment_seasons|default(1) > 1 %}
+								<br><small>{{ i18n.getMessage('transfer_advanced_installment_seasons') }}: {{ transfer.installment_seasons }}</small>
+								{% if transfer.installment_amount_per_season|default(0) > 0 %}
+									<br><small>{{ i18n.getMessage('finances_installmentplans_per_season') }}: {{ transfer.installment_amount_per_season|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}{% if transfer.installment_residual_amount|default(0) > 0 %} (+ {{ i18n.getMessage("finances_installmentplans_last_residual") }} {{ transfer.installment_residual_amount|number_format(0, ',', ' ') }}){% endif %}</small>
+								{% endif %}
+							{% endif %}
+							{% if transfer.transfer_youth_solidarity_amount|default(0) > 0 %}
+								<br><small class="text-warning">{{ i18n.getMessage('transfer_youth_solidarity_amount') }}: {{ transfer.transfer_youth_solidarity_amount|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</small>
+							{% endif %}
+							
+							{% if transfer.exchangeplayer1_id > 0 or transfer.exchangeplayer2_id > 0 %}
+								<ul class="unstyled">
+									{% if transfer.exchangeplayer1_id > 0  %}
+									<li><small>+ <a href="{{ env.getInternalUrl("player", "id=" ~ transfer.exchangeplayer1_id) }}">{% if transfer.exchangeplayer1_pseudonym|length > 0 %}{{ transfer.exchangeplayer1_pseudonym }}{% else %}{{ transfer.exchangeplayer1_firstname }} {{ transfer.exchangeplayer1_lastname }}{% endif %}</a></small></li>
+									{% endif %}
+									
+									{% if transfer.exchangeplayer2_id > 0  %}
+									<li><small>+ <a href="{{ env.getInternalUrl("player", "id=" ~ transfer.exchangeplayer2_id) }}">{% if transfer.exchangeplayer2_pseudonym|length > 0 %}{{ transfer.exchangeplayer2_pseudonym }}{% else %}{{ transfer.exchangeplayer2_firstname }} {{ transfer.exchangeplayer2_lastname }}{% endif %}</a></small></li>
+									{% endif %}
+								</ul>
+							{% endif %}
+						
+						</p>
+					{% endif %}
+				</td>
+			</tr>
+	  	{% endfor %}
+	  	
+		</tbody>
+	</table>
+
+
+{% else %}
+	<p>{{ i18n.getMessage("transfers_no_transfers") }}</p>
+{% endif %}

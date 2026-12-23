@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_player_talks_enabled">Spielergespräche aktivieren</message>
+	<message id="settings_label_player_talks_max_per_week">Max. Spielergespräche pro Woche (Verein)</message>
+
+	<message id="settings_label_player_talks_public_enabled">Öffentliche Leaks aktivieren</message>
+	<message id="settings_label_player_talks_public_max_per_week">Max. öffentliche Leaks pro Woche (gesamt)</message>
+
+	<message id="settings_label_player_talks_public_newsmagazine_enabled">Leak-Kanal „Newsmagazin“ aktiv</message>
+	<message id="settings_label_player_talks_public_interview_enabled">Leak-Kanal „Interview“ aktiv</message>
+
+	<message id="settings_label_player_talks_public_max_per_week_social">Max./Woche: Social Feed</message>
+	<message id="settings_label_player_talks_public_max_per_week_newsmagazine">Max./Woche: Newsmagazin</message>
+	<message id="settings_label_player_talks_public_max_per_week_interview">Max./Woche: Interview</message>
+
+	<message id="settings_label_player_talks_public_weight_social">Gewichtung: Social Feed (%)</message>
+	<message id="settings_label_player_talks_public_weight_newsmagazine">Gewichtung: Newsmagazin (%)</message>
+	<message id="settings_label_player_talks_public_weight_interview">Gewichtung: Interview (%)</message>
+
+	<message id="settings_label_player_talks_leak_pct_leader_deny">Leak-Chance (%) Führungsspieler: Ablehnen</message>
+	<message id="settings_label_player_talks_leak_pct_leader_wait">Leak-Chance (%) Führungsspieler: Warten</message>
+	<message id="settings_label_player_talks_leak_pct_normal_deny">Leak-Chance (%) Normal: Ablehnen</message>
+	<message id="settings_label_player_talks_leak_pct_normal_wait">Leak-Chance (%) Normal: Warten</message>
+</messages>
+

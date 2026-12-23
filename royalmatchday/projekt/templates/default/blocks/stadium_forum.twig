@@ -1,0 +1,29 @@
+<section class="hd3-panel stadium-forum" data-rmd-widget="forum"{% if 'forum' in home_hidden_widgets|default([]) %} hidden{% endif %} {% if env.user.id %}data-stadium-forum{% endif %}>
+  <header>
+    <h3>Forum – letzte Themen</h3>
+    {% if env.user.id %}<button type="button" data-dashboard-forum="home">Alle Themen →</button>{% endif %}
+  </header>
+  {% if env.user.id %}
+    <div class="stadium-forum-tabs" aria-label="Forum-Ansicht">
+      <button type="button" data-stadium-view="recent" aria-pressed="true">Letzte Beiträge</button>
+      <button type="button" data-stadium-view="new" aria-pressed="false">Neue Themen</button>
+    </div>
+    <div data-stadium-threads aria-live="polite"><p class="hd3-empty">Forum wird geladen …</p></div>
+  {% else %}
+    <p class="hd3-empty">Melde dich an, um Beiträge und Themen zu sehen.</p>
+  {% endif %}
+</section>
+{% if env.user.id %}
+<section class="hd3-panel stadium-stats" data-rmd-widget="stats"{% if 'stats' in home_hidden_widgets|default([]) %} hidden{% endif %}>
+  <header><h3>Community</h3></header>
+  <dl>
+    <div><i class="icon-group" aria-hidden="true"></i><dt>Manager</dt><dd data-stadium-stat="members">{{ home_community.members|default('–') }}</dd></div>
+    <div><i class="icon-comments" aria-hidden="true"></i><dt>Beiträge</dt><dd data-stadium-stat="posts">–</dd></div>
+    <div><i class="icon-eye-open" aria-hidden="true"></i><dt>Themen</dt><dd data-stadium-stat="threads">–</dd></div>
+    <div class="stadium-online"><i class="icon-circle" aria-hidden="true"></i><dt>Online</dt><dd data-stadium-stat="online_count">{{ home_community.online|default('–') }}</dd></div>
+    <div><i class="icon-user" aria-hidden="true"></i><dt title="Anmeldung in den letzten 30 Tagen">Aktive Manager</dt><dd>{{ home_community.active|default('–') }}</dd></div>
+    <div><i class="icon-flag" aria-hidden="true"></i><dt>Freie Vereine</dt><dd>{{ home_community.free|default('–') }}</dd></div>
+    <div><i class="icon-signal" aria-hidden="true"></i><dt>Laufende Spiele</dt><dd data-rmd-live-count>–</dd></div>
+  </dl>
+</section>
+{% endif %}

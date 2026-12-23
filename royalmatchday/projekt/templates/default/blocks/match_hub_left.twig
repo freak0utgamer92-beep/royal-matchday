@@ -1,0 +1,63 @@
+{% set qs = mc_quick_stats|default({}) %}
+{% set analysis = mc_analysis|default({}) %}
+{% set zones = mc_zone_control|default({}) %}
+
+<section class="mc-hub-panel mc-hub-panel--stats">
+	<h3>Spielstatistiken</h3>
+	<div class="mc-hub-stat-head">
+		<strong>{{ match.match_home_name|e }}</strong>
+		<strong>{{ match.match_guest_name|e }}</strong>
+	</div>
+	{% set statRows = [
+		{'label':'Ballbesitz','home':qs.possession_home|default(50),'guest':qs.possession_guest|default(50),'bar_home':qs.possession_home|default(50),'bar_guest':qs.possession_guest|default(50),'suffix':'%'},
+		{'label':'Schüsse','home':qs.shots_home|default(0),'guest':qs.shots_guest|default(0),'bar_home':qs.shots_home|default(0),'bar_guest':qs.shots_guest|default(0),'suffix':''},
+		{'label':'Ecken','home':qs.corners_home|default(0),'guest':qs.corners_guest|default(0),'bar_home':qs.corners_home|default(0),'bar_guest':qs.corners_guest|default(0),'suffix':''},
+		{'label':'Karten','home':qs.cards_home|default(0),'guest':qs.cards_guest|default(0),'bar_home':qs.cards_home|default(0),'bar_guest':qs.cards_guest|default(0),'suffix':''},
+		{'label':'Passquote','home':qs.passes_home|default(0),'guest':qs.passes_guest|default(0),'bar_home':qs.passes_home|default(0),'bar_guest':qs.passes_guest|default(0),'suffix':'%'},
+		{'label':'Zweikämpfe gewonnen','home':qs.duels_home|default(0),'guest':qs.duels_guest|default(0),'bar_home':qs.duels_home|default(0),'bar_guest':qs.duels_guest|default(0),'suffix':''}
+	] %}
+	{% for row in statRows %}
+	<div class="mc-hub-stat">
+		<div class="mc-hub-stat__numbers">
+			<b>{{ row.home }}{{ row.suffix }}</b>
+			<span>{{ row.label }}</span>
+			<b>{{ row.guest }}{{ row.suffix }}</b>
+		</div>
+		{% set sum = row.bar_home + row.bar_guest %}
+		{% set hp = sum > 0 ? (row.bar_home / sum * 100)|round : 50 %}
+		<div class="mc-hub-dualbar" style="--mc-home-share:{{ hp }}%;">
+			<i></i><i></i>
+		</div>
+	</div>
+	{% endfor %}
+</section>
+
+<section class="mc-hub-panel">
+	<h3>Zonenkontrolle</h3>
+	<div class="mc-zone-grid" aria-label="Zonenkontrolle">
+		{% for code in ['AL','AM','AR','ML','MM','MR','DL','DM','DR'] %}
+			{% set zone = zones[code]|default({'home':50,'guest':50}) %}
+			<div class="mc-zone-cell" style="--mc-zone-home:{{ zone.home|default(50) }}%;">
+				<strong>{{ zone.home|default(50) }}%</strong>
+				<small>{{ zone.guest|default(50) }}%</small>
+			</div>
+		{% endfor %}
+	</div>
+	<div class="mc-hub-legend">
+		<span><i class="mc-hub-legend__home"></i>{{ match.match_home_name|e }}</span>
+		<span><i class="mc-hub-legend__guest"></i>{{ match.match_guest_name|e }}</span>
+	</div>
+</section>
+
+<section class="mc-hub-panel">
+	<h3>Momentum</h3>
+	<div class="mc-hub-momentum">
+		{% for seg in mc_momentum|default([]) %}
+			{% set hp = seg.home_pct|default(50) %}
+			<i class="{% if hp > 55 %}is-home{% elseif hp < 45 %}is-guest{% else %}is-even{% endif %}" style="--mc-momentum-height:{{ (hp - 50)|abs + 18 }}px"></i>
+		{% endfor %}
+	</div>
+	{% if match.match_simulated and analysis.verdict|default('')|length %}
+		<p class="mc-hub-note">{{ analysis.verdict|e }}</p>
+	{% endif %}
+</section>

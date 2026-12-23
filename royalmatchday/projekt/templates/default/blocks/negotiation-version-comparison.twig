@@ -1,0 +1,39 @@
+{% set contract = negotiation_phase == 'player_contract' %}
+{% set versions = [] %}
+{% for revision in negotiation_revisions %}
+  {% if revision.phase == (contract ? 'player_contract' : 'club_offer') and versions|length < 2 %}{% set versions = versions|merge([revision]) %}{% endif %}
+{% endfor %}
+<section class="tn-card tn-contract-comparison">
+  <h2 class="tn-head">{{ contract ? 'Gespeicherte Vertragsversionen' : 'Angebotsvergleich' }}</h2>
+  <div class="tn-body">
+    {% if versions|length < 2 %}
+      <p>Der Vergleich ist verfügbar, sobald zwei Versionen übermittelt wurden.</p>
+    {% else %}
+      {% set before = versions[1] %}
+      {% set after = versions[0] %}
+      {% set loan = after.terms.loan|default(false) or before.terms.loan|default(false) %}
+      {% set fields = contract ? {matches:['Laufzeit',''],salary:['Saisongehalt',money],goal_bonus:['Torprämie',money],appearance_bonus:['Einsatzprämie',money],assist_bonus:['Vorlagenprämie',money],title_bonus:['Titelprämie',money],clean_sheet_bonus:['Zu-null-Prämie',money],release_clause:['Ausstiegsklausel',money]} :
+        (loan ? {loan_fee:['Leihgebühr',money],loan_seasons:['Leihdauer',''],salary_share:['Gehaltsbeteiligung','%'],min_play:['Mindesteinsatzquote','%'],buy_option:['Kaufoption',money],buy_option_installments:['Raten der Kaufoption',''],buy_obligation:['Kaufpflicht',money],buy_obligation_installments:['Raten der Kaufpflicht','']} :
+        {amount:['Ablösesumme',money],installments:['Raten',''],resale_pct:['Weiterverkaufsbeteiligung','%'],bonus_amount:['Leistungsbonus',money],bonus_metric:['Bonusart',''],bonus_target:['Zielwert','']}) %}
+      {% set changes = 0 %}
+      {% for key,info in fields %}
+        {% if attribute(before.terms,key)|default(null) != attribute(after.terms,key)|default(null) %}{% set changes = changes + 1 %}{% endif %}
+      {% endfor %}
+      {% if negotiation_pad|default(false) %}<p>{{changes}} {{ changes == 1 ? 'Kondition geändert' : 'Konditionen geändert' }}.</p>{% endif %}
+      {% set metrics = {goals:'Tore',assists:'Vorlagen',matches:'Einsätze'} %}
+      <table>
+        <thead><tr><th scope="col">Kondition</th><th scope="col">{{ before.created_by|default(0) == negotiation_user|default(-1) ? 'Dein Angebot · ' : '' }}Version {{before.revision_number}}</th><th scope="col">{{ after.created_by|default(0) == negotiation_user|default(-1) ? 'Dein Angebot · ' : (o.club_status|default('') == 'countered' and is_buyer ? 'Gegenangebot · ' : '') }}Version {{after.revision_number}}</th></tr></thead>
+        <tbody>
+        {% for key, info in fields %}
+          {% set older = attribute(before.terms,key)|default(null) %}
+          {% set newer = attribute(after.terms,key)|default(null) %}
+          <tr><th scope="row">{{info[0]}}</th>
+          {% for value in [older,newer] %}
+            <td{% if loop.last and older != newer %} class="tn-value-changed"{% endif %}>{% if value is null %}–{% elseif key == 'bonus_metric' %}{{attribute(metrics,value)|default('Kein Bonus')}}{% else %}{{value|number_format(0,',','.')}}{% if info[1] %}&nbsp;{{info[1]}}{% endif %}{% endif %}{% if loop.last and older != newer %}<small>Geändert</small>{% endif %}</td>
+          {% endfor %}</tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+</section>

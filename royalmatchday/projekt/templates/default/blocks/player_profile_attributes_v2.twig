@@ -1,0 +1,13 @@
+<section class="pp2-card">
+  <h3>Attribute</h3>
+  <div class="pp2-category-tabs">
+  {% for category in player.player_global_attribute_categories|default([]) %}<a href="#pp2-cat-{{ loop.index }}">{{ category.label }}</a>{% endfor %}
+  </div>
+  <div class="pp2-attribute-detail-grid">
+  {% for category in player.player_global_attribute_categories|default([]) %}
+    <article id="pp2-cat-{{ loop.index }}"><header><h4>{{ category.label }}</h4><strong>{{ category.average|default(0) }}</strong></header>
+    {% for attr in category.items|default([]) %}<div class="pp2-attribute"><span>{{ attr.label }}</span><i><b style="width:{{ attr.value }}%"></b></i><strong>{{ attr.value }}</strong></div>{% endfor %}
+    </article>
+  {% endfor %}
+  </div>
+</section>

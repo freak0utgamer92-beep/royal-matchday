@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="entity_league">liga</message>
+	<message id="entity_league_name">Nombre</message>
+	<message id="entity_league_kurz">Siglas</message>
+	<message id="entity_league_land">País</message>
+	<message id="entity_league_logo">Logo de liga</message>
+	<message id="entity_league_p_steh">Avg. utilización de gradas</message>
+	<message id="entity_league_p_sitz">Avg. utilización de los asientos</message>
+	<message id="entity_league_p_haupt_steh">Avg. utilización de gradas (tribuna)</message>
+	<message id="entity_league_p_haupt_sitz">Avg. utilización de los asientos (tribuna)</message>
+	<message id="entity_league_p_vip">Avg. utilización de los asientos VIP</message>
+	<message id="entity_league_preis_steh">Avg. precio de gradas</message>
+	<message id="entity_league_preis_sitz">Avg. precio de asientos</message>
+	<message id="entity_league_preis_vip">Avg. precio de asientos VIP</message>
+	<message id="entity_league_news_admin">Entrada de noticias de liga</message>
+	<message id="entity_league_news_admin_liga_id">Liga</message>
+	<message id="entity_league_news_admin_author_user_id">Autor</message>
+	<message id="entity_league_news_admin_title">Titulo</message>
+	<message id="entity_league_news_admin_category">Categoria</message>
+	<message id="entity_league_news_admin_matchday_phase">Fase / jornada</message>
+	<message id="entity_league_news_admin_published">Publicado</message>
+	<message id="entity_league_news_admin_created_at">Creado (timestamp)</message>
+	<message id="entity_league_news_admin_updated_at">Actualizado (timestamp)</message>
+	<message id="entity_league_storyline_admin">Storyline dinamica</message>
+	<message id="entity_league_storyline_admin_liga_id">Liga</message>
+	<message id="entity_league_storyline_admin_saison_id">ID temporada</message>
+	<message id="entity_league_storyline_admin_spieltag">Jornada</message>
+	<message id="entity_league_storyline_admin_event_key">Categoria</message>
+	<message id="entity_league_storyline_admin_title">Titulo</message>
+	<message id="entity_league_storyline_admin_excerpt">Texto</message>
+	<message id="entity_league_storyline_admin_time_label">Etiqueta de tiempo</message>
+	<message id="entity_league_storyline_admin_hero_player_name">Jugador heroe</message>
+	<message id="entity_league_storyline_admin_hero_player_picture">Foto jugador heroe (ruta)</message>
+	<message id="entity_league_storyline_admin_hero_team_logo">Logo equipo heroe (ruta)</message>
+	<message id="entity_league_storyline_admin_created_at">Creado (timestamp)</message>
+	<message id="entity_league_storyline_admin_updated_at">Actualizado (timestamp)</message>
+</messages>

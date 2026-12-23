@@ -1,0 +1,15 @@
+<span class="award-identity{% if large|default(false) %} award-identity-large{% endif %}">
+    <span class="award-identity-face">
+        {% if person.portrait_url|default('') %}<img src="{{ person.portrait_url }}" alt="" loading="lazy">
+        {% elseif previewQuery and person.demo_portrait|default(false) %}{% include "blocks/award_demo_face.twig" with {demoFace:person.demo_portrait} %}
+        {% elseif person.profile_page|default('') == 'team' and person.crest_url|default('') %}<img src="{{ person.crest_url }}" alt="" loading="lazy">
+        {% else %}<i class="icon-user" aria-hidden="true"></i>{% endif %}
+    </span>
+    <span class="award-identity-copy"><strong>
+        {% if person.flag_symbol|default('') %}<svg class="award-flag" role="img" aria-label="{{ person.nation }}" viewBox="0 0 4 3"><use href="{{ person.flag_symbol }}"></use></svg>{% endif %}
+        {{ person.name }}</strong>
+        {% if person.club|default('') or (large|default(false) and person.position|default('')) %}
+            <small>{% if person.crest_url|default('') %}<img class="award-crest" src="{{ person.crest_url }}" alt="" loading="lazy">{% endif %}{{ person.club|default('') }}{% if large|default(false) and person.position|default('') %} · {{ person.position }}{% endif %}</small>
+        {% endif %}
+    </span>
+</span>

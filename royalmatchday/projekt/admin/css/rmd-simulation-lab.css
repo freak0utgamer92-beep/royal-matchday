@@ -1,0 +1,53 @@
+.rmd-lab {max-width: 1050px; display:grid; gap:1rem; margin-inline:auto; padding:clamp(.65rem,2vw,1.35rem); background:#e8f1fa; color:#132947; border:1px solid #c9d6e5; border-radius:1.2rem}
+.rmd-lab [hidden] {display:none!important}
+.rmd-lab-hero {background:#0d182e; border-radius:1rem; color:#fff; padding:1.55rem}
+.rmd-lab-hero h1 {font-size:clamp(1.45rem,3vw,2.1rem); color:inherit; margin:0 0 .45rem}
+.rmd-lab-hero p {color:#b6c8e0; margin:0}
+.rmd-lab-areas {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem}
+.rmd-lab-areas a {background:#fff; color:#132947; border:1px solid transparent; text-decoration:none; padding:1rem; min-height:4rem; border-radius:.85rem; display:grid; gap:.45rem; align-content:center}
+.rmd-lab-areas a:hover,.rmd-lab-areas a:focus-visible {border-color:#356acc; text-decoration:underline}
+.rmd-lab-panel {background:#fff; border:1px solid #d5e0eb; border-radius:1rem; padding:clamp(1rem,3vw,1.65rem); scroll-margin-top:6rem; min-width:0}
+.rmd-lab-panel h2 {font-size:clamp(1.2rem,2.5vw,1.6rem); margin:0 0 .85rem}
+.rmd-lab-panel h3 {margin-top:1.45rem}
+.rmd-lab-panel fieldset {margin-bottom:1rem}
+.rmd-lab-panel legend {font-size:1rem; font-weight:700; margin-bottom:.45rem}
+.rmd-lab-radio {display:flex; align-items:center; gap:.65rem; margin:.6rem 0}
+.rmd-lab-radio input {margin:0; accent-color:#163a79}
+.rmd-lab label select,.rmd-lab label input[type=number] {display:block; width:100%; min-height:2.55rem; margin:.4rem 0 .75rem; box-sizing:border-box}
+.rmd-lab-callout {background:#e8f1fa; border-radius:.6rem; padding:1rem}
+.rmd-lab-callout p {margin:.3rem 0 0}
+.rmd-lab-actions {display:flex; gap:.55rem; flex-wrap:wrap}
+.rmd-lab progress {width:100%; margin-top:1rem; accent-color:#1764ce}
+.rmd-lab-table {width:100%; border-collapse:collapse; text-align:left}
+.rmd-lab-table th,.rmd-lab-table td {padding:.57rem .3rem; border-bottom:1px solid #e1e9f1}
+.rmd-lab-table td:last-child {font-weight:700}
+.rmd-lab-history {list-style:none; margin:0; padding:0}
+.rmd-lab-history li {display:flex; justify-content:space-between; align-items:center; gap:.65rem; padding:.7rem 0; border-top:1px solid #e1e9f1}
+.rmd-lab-history li div span {display:block; color:#495e79}
+.rmd-lab-history [data-result=Bestanden] {color:#08784b}
+.rmd-lab-history [data-result=Prüfen] {color:#9c5100}
+.rmd-lab-bars {display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:clamp(.2rem,1vw,.8rem); margin-bottom:1rem;text-align:center}
+.rmd-lab-bars strong {font-size:clamp(.57rem,1.5vw,.9rem)}
+.rmd-lab-bars>div>div {height:7.5rem; display:flex; align-items:end; justify-content:center; border-bottom:1px solid #c9d6e5; background:repeating-linear-gradient(to top,#e2eaf4 0 1px,transparent 1px 25%)}
+.rmd-lab-bars>div>div>div {width:75%; height:var(--value); background:#3d82dd;border-radius:.35rem .35rem 0 0}
+.rmd-lab-dev-controls,.rmd-lab-event-grid {display:grid; gap:.85rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+.rmd-lab-development-chart canvas {display:block; width:100%; height:auto}
+.rmd-lab-event-grid dl {display:grid; grid-template-columns:1fr auto; gap:.25rem}
+.rmd-lab-event-grid dt {overflow-wrap:anywhere}
+.rmd-lab-event-grid dd {margin:0}
+.rmd-lab-hero{position:relative;padding-inline-end:7rem}
+.rmd-lab-hero img{position:absolute;inset:auto 1rem auto auto;width:5rem;max-height:4rem;object-fit:contain}
+.rmd-lab-inline{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end}
+.rmd-lab-inline label{margin:0;min-width:0;max-width:100%}
+.rmd-lab-inline select{max-width:100%}
+.rmd-lab-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));gap:.75rem;margin:.75rem 0}
+.rmd-lab-summary>div{border:1px solid #ced9e6;border-radius:.65rem;background:#f3f7fc;padding:1rem;text-align:center}
+.rmd-lab-summary strong{font-size:1.55rem;color:#172b4d}
+.rmd-lab-summary p{margin:.5rem 0 .25rem;font-weight:650}
+.rmd-lab-scroll{max-width:100%;overflow:auto}
+.rmd-lab [data-coverage-categories]{max-height:32rem;margin:1rem 0}
+.rmd-lab [data-coverage-details]{max-width:100%;overflow:auto}
+.rmd-lab [data-coverage-details] details {min-width:8rem}
+.rmd-lab [data-bench-results]{max-width:100%;overflow:auto}
+.rmd-lab [hidden]{display:none!important}
+@media(max-width:550px){.rmd-lab-inline label{width:100%}.rmd-lab-hero img{width:3.75rem}}

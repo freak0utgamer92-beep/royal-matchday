@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="de" class="tn-pad">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ block('page_title') }}</title>
+  <link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/fmpad-transfer.css?v=303">
+</head>
+<body>
+  {% if viewHandler is defined %}<div class="tn-pad-feedback">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>{% endif %}
+  {% block default_page_heading %}{% endblock %}
+  {% block page_content %}{% endblock %}
+</body>
+</html>

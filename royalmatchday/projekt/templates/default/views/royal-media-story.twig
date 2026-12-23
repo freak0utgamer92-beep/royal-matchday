@@ -1,0 +1,9 @@
+<section class="rm-panel">
+  <h2>Transferverlauf</h2>
+  {% set phases = ['Redaktionelle Spekulation','Beobachtung','Interesse laut Redaktion','Gemeldeter Kontakt','Angebot','Verhandlungen','Einigung','Offiziell bestätigt'] %}
+  <ol class="rm-story">
+    {% for item in media_story|reverse %}
+      <li><a href="{{ env.getInternalUrl('media-center','article=' ~ item.id) }}"><time datetime="{{ item.published_at|date('c') }}">{{ item.published_at|date('d.m.') }}</time><strong>{{ phases[item.story_phase]|default('Entwicklung') }}</strong><span>{{ item.title }}</span></a></li>
+    {% endfor %}
+  </ol>
+</section>

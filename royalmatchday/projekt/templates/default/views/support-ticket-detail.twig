@@ -1,0 +1,56 @@
+{% extends "views/help-center-shell.twig" %}
+{% import "macros/help-center.twig" as ui %}
+{% set hc_active = 'mine' %}
+{% block hc_subtitle %}Meine Anfragen › RMD-{{ st_ticket.id }}{% endblock %}
+{% block hc_body %}
+ {% set ticket = st_ticket %}
+ {% set progress = st_can_reply ? (ticket.status == 'offen' ? (st_assigned_at ? 2 : 1) : 3) : 4 %}
+ <div class="hc-detail-grid">
+  <section class="hc-card"><h2>{{ ticket.title }}</h2>
+   <div class="hc-body">
+    <ol class="hc-progress" aria-label="Bearbeitungsfortschritt">
+     {% for phase in ['Eingegangen','Zugewiesen','In Bearbeitung','Abgeschlossen'] %}
+      <li{% if loop.index == progress %} aria-current="step"{% endif %} class="{{ loop.index < progress ? 'done' : '' }}"><i class="{{ loop.index < progress ? 'icon-ok' : 'icon-circle' }}" aria-hidden="true"></i>{{ phase }}</li>
+     {% endfor %}
+    </ol>
+    {% for msg in st_messages %}
+     <article class="hc-message {{ msg.is_staff ? 'hc-staff' : '' }}"><header><strong>{{ msg.author_label }}</strong><time>{{ msg.created_at|date('d.m.Y · H:i') }}</time></header><p>{{ msg.body }}</p>
+      {{ ui.files(st_files,env,ticket.id,msg.id) }}
+      {% if loop.first and ticket.screenshot_path %}<a class="hc-file" href="{{ env.getInternalUrl('support-file','ticket=' ~ ticket.id ~ '&legacy_message=0') }}"><img src="{{ env.getInternalUrl('support-file','ticket=' ~ ticket.id ~ '&legacy_message=0') }}" alt="Screenshot" loading="lazy"></a>{% endif %}
+      {% if msg.attachment_path %}<a class="hc-file" href="{{ env.getInternalUrl('support-file','ticket=' ~ ticket.id ~ '&legacy_message=' ~ msg.id) }}"><img src="{{ env.getInternalUrl('support-file','ticket=' ~ ticket.id ~ '&legacy_message=' ~ msg.id) }}" alt="Anhang" loading="lazy"></a>{% endif %}
+     </article>
+    {% endfor %}
+    {% if st_can_reply %}
+     <form class="hc-form" method="post" enctype="multipart/form-data" action="{{ env.getInternalActionUrl('support-ticket-reply','id=' ~ ticket.id,'support-ticket-detail') }}">
+      <input type="hidden" name="help_csrf" value="{{ hc_csrf }}"><input type="hidden" name="help_form" value="{{ hc_form }}"><input type="hidden" name="ticket_id" value="{{ ticket.id }}">
+      <label>Antwort schreiben<textarea name="body" minlength="2" maxlength="8000" required rows="4"></textarea></label>
+      <label class="hc-upload">Anhang hinzufügen<input type="file" name="support_attachment" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+      <button class="hc-button">Antwort senden</button>
+     </form>
+    {% else %}
+     <div class="hc-actions">
+      {% for op,label in {'reopen':'Anfrage wiedereröffnen',(st_archived ? 'restore' : 'archive'):(st_archived ? 'Aus Archiv holen' : 'Archivieren')} %}
+       <form method="post" action="{{ env.getInternalActionUrl('support-help','id=' ~ ticket.id,'support-ticket-detail') }}">{{ ui.hidden(hc_csrf,op) }}<input type="hidden" name="ticket" value="{{ ticket.id }}"><button class="hc-button hc-secondary">{{ label }}</button></form>
+      {% endfor %}
+     </div>
+    {% endif %}
+   </div>
+  </section>
+  <section class="hc-card"><h2><i class="icon-file" aria-hidden="true"></i> Ticketakte</h2><div class="hc-body">
+   <dl class="hc-facts">
+    <div><dt>Referenz</dt><dd>RMD-{{ ticket.id }}</dd></div>
+    <div><dt>Status</dt><dd><span class="hc-tag {{ ticket.status }}">{{ ticket.status_label }}</span></dd></div>
+    <div><dt>Zuständiges Team</dt><dd>{{ ticket.assignment_team|default('Support') }}</dd></div>
+    <div><dt>Erstellt</dt><dd>{{ ticket.created_at|date('d.m.Y · H:i') }}</dd></div>
+    <div><dt>Letzte Aktivität</dt><dd>{{ ticket.updated_at|date('d.m.Y · H:i') }}</dd></div>
+    <div><dt>Priorität</dt><dd>{{ ticket.priority_label }}</dd></div>
+    <div><dt>Kategorie</dt><dd>{{ ticket.support_area_label }}</dd></div>
+    {% if ticket.team_name %}<div><dt>Verein</dt><dd>{{ ticket.team_name }}</dd></div>{% endif %}
+    {% if ticket.match_id %}<div><dt>Spiel</dt><dd><a href="{{ env.getInternalUrl('match','id=' ~ ticket.match_id) }}">#{{ ticket.match_id }}</a></dd></div>{% endif %}
+    {% if ticket.player_id %}<div><dt>Spieler</dt><dd><a href="{{ env.getInternalUrl('player','id=' ~ ticket.player_id) }}">#{{ ticket.player_id }}</a></dd></div>{% endif %}
+    {% if ticket.context.page_identifier %}<div><dt>Modul</dt><dd>{{ ticket.context.page_identifier }}{% if ticket.context.origin_id %} · #{{ ticket.context.origin_id }}{% endif %}</dd></div>{% endif %}
+   </dl>
+  </div></section>
+ </div>
+{% endblock %}
+

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="teamsgenerator_navlabel">Generate Clubs</message>
+    
+    <message id="teamsgenerator_intro">Usually it is prohibited by the appropriate league associations to use original names in football games, except the provider has obtained a special licence for this purpose from the association. This tool generates for you randomly picked fantasy names which might be similar to original names, but not identical.</message>
+    
+    <message id="generator_label_league">League</message>
+    <message id="generator_label_numberofteams">Number of Teams</message>
+    <message id="generator_label_budget">Budget per team</message>
+    <message id="generator_label_generatestadium">Also generate a stadium for every team.</message>
+    <message id="generator_label_stadiumpattern">Stadium name</message>
+    <message id="generator_label_stadiumpattern_help">whereas "%s" is placeholder for the city name.</message>
+    
+    <message id="generator_label_stadium_p_stands">Standing room Sides</message>
+    <message id="generator_label_stadium_p_seats">Seats Sides</message>
+    <message id="generator_label_stadium_p_stands_grand">Standing room Grandstanding</message>
+    <message id="generator_label_stadium_p_seats_grand">Seats Grandstanding</message>
+    <message id="generator_label_stadium_p_vip">VIP Lounges</message>
+    
+    <message id="generator_label">Generate records automatically</message>
+    <message id="generator_button">Generate</message>
+    
+    <message id="generator_validationerror_numberofitems">You need to let generating at least one record.</message>
+    <message id="generator_validationerror_numberofitems_max">You can generate a maximum number of 100 records only at once.</message>
+    <message id="generator_validationerror_noleague">You need to select a league.</message>
+    
+    <message id="generator_success">Records have been successfully generated.</message>
+    
+	<message id="generator_err_filedoesnotexist">In order to generate data for this league, you need the file: %s</message>
+	<message id="generator_err_emptyfile">The following file has no valid entries: %s</message>
+	
+	<message id="playersgenerator_label_deviation">Max. Strength Deviation</message>
+	<message id="playersgenerator_label_deviation_help">If strength attributes shall deviate, you can specify a maximum deviation of, for instance, 10% for deviations from -10 to +10 points.</message>
+	
+	
+	<message id="playersgenerator_navlabel">Generate Players</message>
+	<message id="playersgenerator_noteams">There are no players in this league.</message>
+	<message id="playersgenerator_create_for_all_teams">Create players for all teams</message>
+	<message id="playersgenerator_create_for_single_teams">Create players separately for selected teams</message>
+	<message id="playersgenerator_head_playerscount">Number of existing players</message>
+	<message id="player_age">Players Age</message>
+	
+	<message id="player_age_help">in years</message>
+	
+	<message id="player_age_deviation">Max. Age Deviation</message>
+	<message id="player_age_deviation_help">If the players age shall deviate randomly, you can enter, for instance, 5 for a deviation of between -5 and +5 years.</message>
+	
+	<message id="playersgenerator_generator_for_transfermarket">Generator for transfer market</message>
+
+	<message id="transfermarkt_import_legend">Import from Transfermarkt</message>
+	<message id="transfermarkt_import_intro">Enter the URL of a club “Home” or “Squad” page on transfermarkt.de (e.g. …/startseite/verein/27). The system reads club name, league (as reference), crest, stadium (if listed), squad with positions, date of birth/age, nationality and market value, and creates a new club in the selected league. Match and season statistics are set to 0. Note: use only where you have the rights/licence; automated scraping may violate Transfermarkt’s terms of use.</message>
+	<message id="transfermarkt_import_url_label">Transfermarkt.de URL</message>
+	<message id="transfermarkt_import_submit">Import club</message>
+	<message id="transfermarkt_import_label_tm_league">Target league (OpenWebSoccer)</message>
+	<message id="transfermarkt_import_label_tm_budget">Initial club budget</message>
+	<message id="transfermarkt_import_label_tm_download_portraits">Download player portraits (optional, slower)</message>
+	<message id="transfermarkt_import_label_tm_remove_white_bg">Cut out portraits (remove background, requires GD, optional)</message>
+	<message id="transfermarkt_import_label_tm_check_duplicate_tm">Reject import if this Transfermarkt club ID was already imported</message>
+	<message id="transfermarkt_import_label_tm_check_duplicate_name">Reject import if a club with the same name already exists in this league</message>
+	<message id="transfermarkt_import_label_tm_import_u23">Also import U23 / II team automatically</message>
+	<message id="transfermarkt_import_label_tm_import_u19">Also import U19 team automatically</message>
+	<message id="transfermarkt_import_label_tm_u23_url">Optional U23 URL (fallback if auto search fails)</message>
+	<message id="transfermarkt_import_label_tm_u19_url">Optional U19 URL (fallback if auto search fails)</message>
+	<message id="transfermarkt_import_success_title">Club imported successfully</message>
+	<message id="transfermarkt_import_running">Import läuft…</message>
+	<message id="transfermarkt_import_success_detail">Internal club ID: %d. Players imported: %d. League (Transfermarkt): %s. Stadium: %s (approx. %d seats per Transfermarkt).</message>
+	<message id="transfermarkt_import_error_title">Import error</message>
+	<message id="transfermarkt_import_err_invalid_url">Please enter a valid Transfermarkt URL (club page containing /verein/&lt;ID&gt;).</message>
+	<message id="transfermarkt_import_err_no_club_id">No Transfermarkt club ID found in the URL.</message>
+	<message id="transfermarkt_import_err_no_slug">The URL is missing the club path segment (e.g. fc-bayern-munchen).</message>
+	<message id="transfermarkt_import_err_no_curl">PHP cURL is not available on this server (import cannot run).</message>
+	<message id="transfermarkt_import_err_http">Could not load the Transfermarkt page.</message>
+	<message id="transfermarkt_import_err_parse_club">Could not parse the club page (layout changed or access blocked).</message>
+	<message id="transfermarkt_import_err_league">The selected league does not exist.</message>
+	<message id="transfermarkt_import_err_duplicate_tm">This Transfermarkt club has already been imported (%s, internal ID %d).</message>
+	<message id="transfermarkt_import_err_duplicate_name">A club with the name “%s” already exists in this league (internal ID %d).</message>
+
+	<message id="transfermarkt_reprocess_legend">Reprocess Transfermarkt portraits</message>
+	<message id="transfermarkt_reprocess_intro">If players were already imported with Transfermarkt portraits, you can reprocess all existing images (tm_p_*) here, cut out backgrounds and automatically switch the database filenames to PNG. This may take a while.</message>
+	<message id="transfermarkt_reprocess_submit">Reprocess portraits</message>
+	<message id="transfermarkt_reprocess_success_title">Portraits processed</message>
+	<message id="transfermarkt_reprocess_success_detail">Scanned: %d. Converted: %d. DB updated: %d. Skipped: %d.</message>
+	<message id="transfermarkt_reprocess_error_title">Portrait processing error</message>
+</messages>

@@ -1,0 +1,581 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.2.2">
+
+    <dependencies>
+        <dependency module="players" version="1.0.0"/>
+    </dependencies>
+    
+  <settings>
+      <setting id="transfermarket_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="transfermarket_duration_days" category="transfermarket" type="number" default="7" />
+      <setting id="transfermarket_freeagent_duration_days" category="transfermarket" type="number" default="3" />
+      <setting id="transfermarket_computed_marketvalue" category="transfermarket" type="boolean" default="0" />
+      <setting id="transfermarket_value_per_strength" category="transfermarket" type="number" default="10000" />
+      <setting id="transfermarket_min_teamsize" category="transfermarket" type="number" default="18" />
+      <setting id="transfermarket_max_transactions_between_users" category="transfermarket" type="number" default="2" />
+      <setting id="marketvalue_dynamic_system_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="marketvalue_dynamic_match_enabled" category="transfermarket" type="boolean" default="0" />
+      <setting id="marketvalue_dynamic_match_max_pct" category="transfermarket" type="number" default="3" />
+      <setting id="marketvalue_dynamic_season_max_pct" category="transfermarket" type="number" default="8" />
+      <setting id="marketvalue_dynamic_sensitivity_match" category="transfermarket" type="number" default="12" />
+      <setting id="marketvalue_dynamic_sensitivity_season" category="transfermarket" type="number" default="35" />
+      <setting id="marketvalue_dynamic_attr_step_max" category="transfermarket" type="number" default="2" />
+      <setting id="marketvalue_dynamic_injury_matches_threshold" category="transfermarket" type="number" default="4" />
+      <setting id="marketvalue_dynamic_long_injury_penalty" category="transfermarket" type="number" default="15" />
+      <setting id="marketvalue_dynamic_decline_after_32" category="transfermarket" type="number" default="3" />
+      <setting id="marketvalue_dynamic_decline_after_32_season" category="transfermarket" type="number" default="10" />
+      <setting id="marketvalue_dynamic_youngster_bonus" category="transfermarket" type="number" default="3" />
+      <setting id="marketvalue_dynamic_youth_age_bonus" category="transfermarket" type="number" default="2" />
+      <setting id="marketvalue_dynamic_youth_age_bonus_season" category="transfermarket" type="number" default="10" />
+      <setting id="marketvalue_dynamic_youth_mv_cap" category="transfermarket" type="number" default="0" />
+      <setting id="marketvalue_dynamic_senior_mv_cap" category="transfermarket" type="number" default="250000000" />
+      <setting id="marketvalue_dynamic_youth_mv_per_strength" category="transfermarket" type="number" default="40000" />
+      <setting id="marketvalue_dynamic_potential_age_max" category="transfermarket" type="number" default="23" />
+      <setting id="marketvalue_dynamic_form_blend_pct" category="transfermarket" type="number" default="25" />
+      <setting id="ai_transfer_enabled" category="transfermarket" type="boolean" default="0" />
+      <setting id="ai_transfer_clubs_per_run" category="transfermarket" type="number" default="6" />
+      <setting id="ai_transfer_max_actions_per_club" category="transfermarket" type="number" default="2" />
+      <setting id="ai_transfer_bid_start_pct" category="transfermarket" type="number" default="85" />
+      <setting id="ai_transfer_bid_step_pct" category="transfermarket" type="number" default="10" />
+      <setting id="ai_transfer_bid_max_pct" category="transfermarket" default="105" type="number" />
+      <setting id="ai_transfer_bid_max_rounds_player" category="transfermarket" type="number" default="3" />
+      <setting id="ai_transfer_direct_start_pct" category="transfermarket" type="number" default="85" />
+      <setting id="ai_transfer_direct_min_score" category="transfermarket" type="number" default="72" />
+      <setting id="ai_transfer_direct_prefer_pct" category="transfermarket" type="number" default="35" />
+      <setting id="ai_transfer_max_direct_offers_day" category="transfermarket" type="number" default="3" />
+      <setting id="ai_transfer_player_move_cooldown_days" category="transfermarket" type="number" default="90" />
+      <setting id="ai_transfer_manager_priority_days" category="transfermarket" type="number" default="4" />
+      <setting id="ai_transfer_direct_reject_player_cooldown_hours" category="transfermarket" type="number" default="168" />
+      <setting id="ai_transfer_direct_reject_club_cooldown_hours" category="transfermarket" type="number" default="48" />
+      <setting id="ai_transfer_direct_reject_escalation_factor" category="transfermarket" type="number" default="2" />
+      <setting id="ai_transfer_direct_block_after_rejects" category="transfermarket" type="number" default="3" />
+      <setting id="ai_transfer_direct_max_userclub_contacts_day" category="transfermarket" type="number" default="2" />
+      <setting id="ai_transfer_min_squad_size" category="transfermarket" type="number" default="0" />
+      <setting id="ai_transfer_target_ttl_hours" category="transfermarket" type="number" default="72" />
+      <setting id="ai_transfer_loan_chance_pct" category="transfermarket" type="number" default="25" />
+      <setting id="ai_transfer_loan_need_score_min" category="transfermarket" type="number" default="60" />
+      <setting id="ai_transfer_loan_salary_share_max_pct" category="transfermarket" type="number" default="60" />
+      <setting id="ai_transfer_loan_buy_option_pct" category="transfermarket" type="number" default="90" />
+      <setting id="ai_transfer_exchange_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_exchange_max_value_diff_pct" category="transfermarket" type="number" default="35" />
+      <setting id="ai_transfer_exchange_min_squad_buffer" category="transfermarket" type="number" default="2" />
+      <setting id="ai_transfer_sell_min_pct" category="transfermarket" type="number" default="110" />
+      <setting id="ai_transfer_window_mode" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_offseason_activity_pct" category="transfermarket" type="number" default="35" />
+      <setting id="ai_transfer_competition_bids" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_incoming_per_run" category="transfermarket" type="number" default="2" />
+      <setting id="ai_transfer_list_min_bid_pct" category="transfermarket" type="number" default="50" />
+      <setting id="ai_transfer_rumor_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_rumor_named_pct" category="transfermarket" type="number" default="70" />
+      <setting id="ai_transfer_rumor_per_run" category="transfermarket" type="number" default="2" />
+      <setting id="ai_transfer_assistant_enabled" category="transfermarket" type="boolean" default="0" />
+      <setting id="ai_transfer_assistant_days_inactive" category="transfermarket" type="number" default="14" />
+      <setting id="ai_transfer_assistant_teams_per_run" category="transfermarket" type="number" default="3" />
+      <setting id="ai_transfer_chain_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_chain_ttl_hours" category="transfermarket" type="number" default="120" />
+      <setting id="ai_transfer_chain_bid_boost_pct" category="transfermarket" type="number" default="12" />
+      <setting id="ai_transfer_chain_max_active_club" category="transfermarket" type="number" default="2" />
+      <setting id="ai_transfer_chain_max_active_position" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_need_score_action_min" category="transfermarket" type="number" default="50" />
+      <setting id="ai_transfer_need_score_direct_min" category="transfermarket" type="number" default="85" />
+      <setting id="ai_transfer_need_score_transferroom_min" category="transfermarket" type="number" default="50" />
+      <setting id="ai_transfer_protected_star_strength" category="transfermarket" type="number" default="78" />
+      <setting id="ai_transfer_protected_talent_age" category="transfermarket" type="number" default="23" />
+      <setting id="ai_transfer_core_squad_size" category="transfermarket" type="number" default="15" />
+      <setting id="ai_transfer_core_untouchable_count" category="transfermarket" type="number" default="3" />
+      <setting id="ai_transfer_core_starting_min_offer_pct" category="transfermarket" type="number" default="185" />
+      <setting id="ai_transfer_core_extended_min_offer_pct" category="transfermarket" type="number" default="155" />
+      <setting id="ai_transfer_core_sales_max_per_season" category="transfermarket" type="number" default="2" />
+      <setting id="ai_transfer_job_squad_analysis_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_job_squad_analysis_clubs" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_squad_analysis_actions" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_squad_analysis_lock_seconds" category="transfermarket" type="number" default="900" />
+      <setting id="ai_transfer_job_squad_analysis_timeout_seconds" category="transfermarket" type="number" default="600" />
+      <setting id="ai_transfer_job_squad_analysis_retries" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_job_transferroom_demand_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_job_transferroom_demand_clubs" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_transferroom_demand_actions" category="transfermarket" type="number" default="5" />
+      <setting id="ai_transfer_job_transferroom_demand_lock_seconds" category="transfermarket" type="number" default="600" />
+      <setting id="ai_transfer_job_transferroom_demand_timeout_seconds" category="transfermarket" type="number" default="300" />
+      <setting id="ai_transfer_job_transferroom_demand_retries" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_job_transferroom_proposal_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_job_transferroom_proposal_clubs" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_transferroom_proposal_actions" category="transfermarket" type="number" default="15" />
+      <setting id="ai_transfer_job_transferroom_proposal_lock_seconds" category="transfermarket" type="number" default="600" />
+      <setting id="ai_transfer_job_transferroom_proposal_timeout_seconds" category="transfermarket" type="number" default="300" />
+      <setting id="ai_transfer_job_transferroom_proposal_retries" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_job_transferroom_review_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_job_transferroom_review_clubs" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_transferroom_review_actions" category="transfermarket" type="number" default="10" />
+      <setting id="ai_transfer_job_transferroom_review_lock_seconds" category="transfermarket" type="number" default="600" />
+      <setting id="ai_transfer_job_transferroom_review_timeout_seconds" category="transfermarket" type="number" default="300" />
+      <setting id="ai_transfer_job_transferroom_review_retries" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_job_purchase_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_job_purchase_clubs" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_purchase_actions" category="transfermarket" type="number" default="8" />
+      <setting id="ai_transfer_job_purchase_lock_seconds" category="transfermarket" type="number" default="600" />
+      <setting id="ai_transfer_job_purchase_timeout_seconds" category="transfermarket" type="number" default="300" />
+      <setting id="ai_transfer_job_purchase_retries" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_job_sale_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_job_sale_clubs" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_sale_actions" category="transfermarket" type="number" default="10" />
+      <setting id="ai_transfer_job_sale_lock_seconds" category="transfermarket" type="number" default="600" />
+      <setting id="ai_transfer_job_sale_timeout_seconds" category="transfermarket" type="number" default="300" />
+      <setting id="ai_transfer_job_sale_retries" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_job_negotiation_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_job_negotiation_clubs" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_negotiation_actions" category="transfermarket" type="number" default="10" />
+      <setting id="ai_transfer_job_negotiation_lock_seconds" category="transfermarket" type="number" default="600" />
+      <setting id="ai_transfer_job_negotiation_timeout_seconds" category="transfermarket" type="number" default="300" />
+      <setting id="ai_transfer_job_negotiation_retries" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_job_chain_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_job_chain_clubs" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_chain_actions" category="transfermarket" type="number" default="10" />
+      <setting id="ai_transfer_job_chain_lock_seconds" category="transfermarket" type="number" default="600" />
+      <setting id="ai_transfer_job_chain_timeout_seconds" category="transfermarket" type="number" default="300" />
+      <setting id="ai_transfer_job_chain_retries" category="transfermarket" type="number" default="1" />
+      <setting id="ai_transfer_job_cleanup_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="ai_transfer_job_cleanup_clubs" category="transfermarket" type="number" default="20" />
+      <setting id="ai_transfer_job_cleanup_actions" category="transfermarket" type="number" default="200" />
+      <setting id="ai_transfer_job_cleanup_lock_seconds" category="transfermarket" type="number" default="600" />
+      <setting id="ai_transfer_job_cleanup_timeout_seconds" category="transfermarket" type="number" default="300" />
+      <setting id="ai_transfer_job_cleanup_retries" category="transfermarket" type="number" default="1" />
+      <setting id="transferroom_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="transferroom_max_active_requests_per_club" category="transfermarket" type="number" default="3" />
+      <setting id="transferroom_default_duration_hours" category="transfermarket" type="number" default="72" />
+      <setting id="transferroom_min_duration_hours" category="transfermarket" type="number" default="24" />
+      <setting id="transferroom_max_duration_hours" category="transfermarket" type="number" default="168" />
+      <setting id="transferroom_proposal_ttl_hours" category="transfermarket" type="number" default="24" />
+      <setting id="transferroom_ai_enabled" category="transfermarket" type="boolean" default="1" />
+      <setting id="transferroom_ai_request_frequency" category="transfermarket" type="number" default="35" />
+      <setting id="transferroom_ai_proposal_frequency" category="transfermarket" type="number" default="45" />
+      <setting id="transferroom_ai_request_cooldown_hours" category="transfermarket" type="number" default="24" />
+      <setting id="transferroom_ai_proposal_cooldown_hours" category="transfermarket" type="number" default="24" />
+      <setting id="transferroom_ai_max_proposals_per_club_request" category="transfermarket" type="number" default="2" />
+      <setting id="transferroom_ai_max_proposals_per_player" category="transfermarket" type="number" default="3" />
+      <setting id="transferroom_ai_min_proposal_score" category="transfermarket" type="number" default="65" />
+      <setting id="transferroom_ai_review_min_age_hours" category="transfermarket" type="number" default="6" />
+      <setting id="transferroom_auto_delete_expired" category="transfermarket" type="boolean" default="1" />
+      <setting id="transferroom_match_weight_position" category="transfermarket" type="number" default="35" />
+      <setting id="transferroom_match_weight_strength" category="transfermarket" type="number" default="25" />
+      <setting id="transferroom_match_weight_budget" category="transfermarket" type="number" default="20" />
+      <setting id="transferroom_match_weight_age" category="transfermarket" type="number" default="20" />
+  </settings>
+  
+    <admin>
+        <adminpage
+            id="scouting-scouts"
+            navcategory="league"
+            permissionrole="r_daten"
+            filename="scouting-scouts" />
+        <adminpage
+            id="scouting-scout-bulk-import"
+            navcategory="league"
+            permissionrole="r_daten"
+            filename="scouting-scout-bulk-import" />
+        <adminpage
+            id="scouting-pool"
+            navcategory="league"
+            permissionrole="r_daten"
+            filename="scouting-pool" />
+        <adminpage
+            id="scouting-pool-bulk-import"
+            navcategory="league"
+            permissionrole="r_daten"
+            filename="scouting-pool-bulk-import" />
+    </admin>
+
+    <pages>
+        <page
+            id="transfermarket"
+            template="transfermarket-overview"
+            model="TransfermarketOverviewModel"
+            role="user"
+            navitem="true"
+            navweight="2"
+            navitemOnlyForConfigEnabled="transfermarket_enabled">
+	        <page
+	            id="sell-player"
+	            template="sell-player"
+	            model="PlayerDetailsModel"
+	            role="user" />
+	        
+	        <page
+	            id="transfer-bid"
+	            template="transfer-bid"
+	            model="PlayerDetailsModel"
+	            role="user">
+	            <script file="jquery.countdown.min.js" />
+	         </page>
+	        
+	        <page
+	            id="scouting-center"
+	            template="scouting-center"
+	            model="ScoutingCenterModel"
+	            role="user"
+	            navitem="true"
+	            navweight="3">
+	            <css file="scouting-watchlist.css?v=14" />
+	         </page>
+
+	        <page
+	            id="scouting-watchlist"
+	            template="scouting-watchlist"
+	            model="ScoutingWatchlistModel"
+	            role="user"
+	            navitem="false">
+	            <css file="scouting-watchlist.css?v=14" />
+	         </page>
+	        
+	        <page
+	            id="scouting-search-orders"
+	            template="scouting-search-orders"
+	            model="ScoutingSearchOrdersModel"
+	            role="user"
+	            navitem="false">
+	            <css file="scouting-watchlist.css?v=14" />
+	         </page>
+	        
+	        <page
+	            id="scouting-scouts"
+	            template="scouting-scouts"
+	            model="ScoutingScoutsModel"
+	            role="user"
+	            navitem="false">
+	            <css file="scouting-watchlist.css?v=14" />
+	         </page>
+
+	        <page
+	            id="scouting-reports"
+	            template="scouting-reports"
+	            model="ScoutingReportsModel"
+	            role="user"
+	            navitem="false">
+	            <css file="scouting-watchlist.css?v=14" />
+	         </page>
+	        
+	        <page
+	            id="scouting-pool"
+	            template="scouting-pool"
+	            model="ScoutingPoolModel"
+	            role="user"
+	            navitem="false">
+	            <css file="scouting-watchlist.css?v=14" />
+	         </page>
+
+	        <page
+	            id="scouting-regions"
+	            template="scouting-regions"
+	            model="ScoutingRegionsModel"
+	            role="user"
+	            navitem="false">
+	            <css file="scouting-watchlist.css?v=14" />
+	         </page>
+            <css file="transfermarket-cards.css?v=12" />
+            <css file="transfermarket-feed.css?v=4" />
+        </page>
+        <page
+            id="transferroom"
+            template="transferroom"
+            model="TransferroomModel"
+            role="user"
+            navitem="false"
+            navitemOnlyForConfigEnabled="transferroom_enabled">
+            <css file="transfermarket-feed.css?v=5" />
+            <css file="transfermarket-cards.css?v=12" />
+            <css file="transferroom.css?v=9" />
+        </page>
+		<page
+			id="player-bank"
+			template="player-bank"
+			model="PlayerBankV4Model"
+			role="user"
+			navitem="true"
+			navweight="99"
+			parentItem="transfermarket">
+			<css file="player-bank.css?v=9" />
+		</page>
+
+    </pages> 
+    
+    <blocks>
+
+        <block
+            id="transfer-bid"
+            template="transfer-bid-block"
+            model="TransferBidModel"
+            includepages="transfer-bid"
+            area="content_bottom"
+            weight="0"
+            role="user" />
+        
+        <block
+            id="transfermarket-mybids"
+            template="transfer-bids-list"
+            model="MyTransferBidsModel"
+            includepages="none"
+            area="custom"
+            role="user" />
+        
+        <block
+            id="transfermarket-mytransfers"
+            template="transfers-list"
+            model="MyTransfersModel"
+            includepages="none"
+            area="custom"
+            role="user" />
+        
+        <block
+            id="transfermarket-lasttransfers"
+            template="transfers-feed-list"
+            model="LastTransfersModel"
+            includepages="none"
+            area="custom"
+            role="user" />
+        
+        <block
+            id="teamtransfers"
+            template="transfers-list"
+            model="TeamTransfersModel"
+            includepages="none"
+            area="custom"
+            role="user,guest" />
+        
+        <block
+            id="usertransfers"
+            template="transfers-list"
+            model="UserTransfersModel"
+            includepages="none"
+            area="custom"
+            role="user" />
+        
+    </blocks>
+    
+  <actions>
+	<action id="sell-player-to-bank" controller="SellPlayerToBankController" role="user" log="true">
+		<param id="id" type="number" required="true" min="1" />
+	</action>
+	<action id="sell-player" controller="SellPlayerController" role="user" log="true">
+		<param id="min_bid" type="number" required="false" min="0" max="1000000000" />
+		<param id="id" type="number" required="true" />
+	</action>
+	
+	<action id="transfer-bid" controller="TransferBidController" role="user" log="true">
+		<param id="amount" type="number" max="1000000000" min="0" />
+		<param id="handmoney" type="number" max="1000000000" min="0" />
+		<param id="contract_salary" type="number" max="1000000000" required="true" />
+		<param id="contract_goal_bonus" type="number" max="1000000000" min="1"/>
+		<param id="contract_appearance_bonus" type="number" max="1000000000" min="0"/>
+		<param id="contract_assist_bonus" type="number" max="1000000000" min="0"/>
+		<param id="contract_clean_sheet_bonus" type="number" max="1000000000" min="0"/>
+		<param id="contract_title_bonus" type="number" max="1000000000" min="0"/>
+		<param id="contract_release_clause" type="number" max="300000000" min="0"/>
+		<param id="resale_bonus_pct" type="number" max="100" min="0"/>
+		<param id="performance_metric" type="text" max="16"/>
+		<param id="performance_target" type="number" max="1000000" min="0"/>
+		<param id="performance_bonus_amount" type="number" max="1000000000" min="0"/>
+		<param id="loan_enabled" type="boolean"/>
+		<param id="loan_seasons" type="number" min="1" max="2"/>
+		<param id="loan_fee" type="number" max="1000000000" min="0"/>
+		<param id="loan_salary_share_pct" type="number" max="100" min="0"/>
+		<param id="loan_min_play_pct" type="number" max="100" min="0"/>
+		<param id="loan_buy_option_price" type="number" max="1000000000" min="0"/>
+		<param id="loan_buy_option_installment_seasons" type="number" min="1" max="5"/>
+		<param id="loan_buy_obligation" type="boolean"/>
+		<param id="loan_buy_obligation_price" type="number" max="1000000000" min="0"/>
+		<param id="loan_buy_obligation_installment_seasons" type="number" min="1" max="5"/>
+		<param id="installment_seasons" type="number" min="1" max="5"/>
+		<param id="contract_matches" type="number" min="1" max="5" required="true" />
+		<param id="id" type="number" required="true" />
+	</action>
+	
+	<action id="remove-player-from-transfermarket" controller="RemovePlayerFromTransfermarketController" role="user">
+		<param id="id" type="number" required="true" />
+	</action>
+	<action id="add-scouting-watchlist" controller="AddScoutingWatchlistController" role="user" log="true">
+		<param id="id" type="number" required="true" />
+	</action>
+	<action id="archive-scouting-report" controller="ArchiveScoutingReportController" role="user" log="true">
+		<param id="id" type="number" required="true" min="1" />
+		<param id="source" type="text" required="true" max="16" />
+		<param id="restore" type="boolean" required="false" />
+	</action>
+	<action id="report-player-strength" controller="ReportPlayerStrengthController" role="user" log="true">
+		<param id="player_id" type="number" required="true" min="1" />
+		<param id="club_id" type="number" required="true" min="1" />
+	</action>
+	<action id="create-scouting-search-order" controller="CreateScoutingSearchOrderController" role="user" log="true">
+		<param id="position_general" type="text" max="32" />
+		<param id="position_specific" type="text" max="32" />
+		<param id="age_min" type="number" required="true" min="15" max="40" />
+		<param id="age_max" type="number" required="true" min="15" max="40" />
+		<param id="nationality_region" type="text" max="32" />
+		<param id="nationality_country" type="text" max="64" />
+		<param id="nationality" type="text" max="64" />
+		<param id="min_strength" type="number" required="true" min="1" max="99" />
+		<param id="potential_min" type="number" required="true" min="1" max="102" />
+		<param id="market_value_max" type="text" max="32" />
+		<param id="source_pro" type="boolean" />
+		<param id="source_youth" type="boolean" />
+		<param id="source_reserve" type="boolean" />
+		<param id="source_pool" type="boolean" />
+		<param id="source_free" type="boolean" />
+		<param id="region_europe" type="boolean" />
+		<param id="region_southamerica" type="boolean" />
+		<param id="region_africa" type="boolean" />
+		<param id="region_asia" type="boolean" />
+		<param id="region_northamerica" type="boolean" />
+		<param id="region_oceania" type="boolean" />
+		<param id="country_europe" type="text" max="64" />
+		<param id="country_southamerica" type="text" max="64" />
+		<param id="country_africa" type="text" max="64" />
+		<param id="country_asia" type="text" max="64" />
+		<param id="country_northamerica" type="text" max="64" />
+		<param id="country_oceania" type="text" max="64" />
+		<param id="league_europe" type="text" max="96" />
+		<param id="league_southamerica" type="text" max="96" />
+		<param id="league_africa" type="text" max="96" />
+		<param id="league_asia" type="text" max="96" />
+		<param id="league_northamerica" type="text" max="96" />
+		<param id="league_oceania" type="text" max="96" />
+		<param id="countries_json" type="text" max="4000" />
+		<param id="leagues_json" type="text" max="4000" />
+		<param id="priority" type="text" max="16" />
+		<param id="duration_days" type="number" min="1" max="30" />
+		<param id="scout_id" type="number" min="0" />
+	</action>
+	<action id="update-scouting-search-order" controller="UpdateScoutingSearchOrderController" role="user" log="true">
+		<param id="id" type="number" required="true" />
+		<param id="position_general" type="text" max="32" />
+		<param id="position_specific" type="text" max="32" />
+		<param id="age_min" type="number" required="true" min="15" max="40" />
+		<param id="age_max" type="number" required="true" min="15" max="40" />
+		<param id="nationality_region" type="text" max="32" />
+		<param id="nationality_country" type="text" max="64" />
+		<param id="min_strength" type="number" required="true" min="1" max="99" />
+		<param id="potential_min" type="number" required="true" min="1" max="102" />
+		<param id="market_value_max" type="text" max="32" />
+		<param id="source_pro" type="boolean" />
+		<param id="source_youth" type="boolean" />
+		<param id="source_reserve" type="boolean" />
+		<param id="source_pool" type="boolean" />
+		<param id="source_free" type="boolean" />
+		<param id="region_europe" type="boolean" />
+		<param id="region_southamerica" type="boolean" />
+		<param id="region_africa" type="boolean" />
+		<param id="region_asia" type="boolean" />
+		<param id="region_northamerica" type="boolean" />
+		<param id="region_oceania" type="boolean" />
+		<param id="country_europe" type="text" max="64" />
+		<param id="country_southamerica" type="text" max="64" />
+		<param id="country_africa" type="text" max="64" />
+		<param id="country_asia" type="text" max="64" />
+		<param id="country_northamerica" type="text" max="64" />
+		<param id="country_oceania" type="text" max="64" />
+		<param id="league_europe" type="text" max="96" />
+		<param id="league_southamerica" type="text" max="96" />
+		<param id="league_africa" type="text" max="96" />
+		<param id="league_asia" type="text" max="96" />
+		<param id="league_northamerica" type="text" max="96" />
+		<param id="league_oceania" type="text" max="96" />
+		<param id="countries_json" type="text" max="4000" />
+		<param id="leagues_json" type="text" max="4000" />
+		<param id="priority" type="text" max="16" />
+		<param id="duration_days" type="number" min="1" max="30" />
+		<param id="scout_id" type="number" min="0" />
+	</action>
+	<action id="upgrade-scouting-region-network" controller="UpgradeScoutingRegionNetworkController" role="user" log="true">
+		<param id="region_key" type="text" required="true" max="64" />
+		<param id="region_name" type="text" required="true" max="96" />
+	</action>
+	<action id="delete-scouting-search-order" controller="DeleteScoutingSearchOrderController" role="user" log="true">
+		<param id="id" type="number" required="true" />
+	</action>
+	<action id="hire-scouting-scout" controller="HireScoutingScoutController" role="user" log="true">
+		<param id="id" type="number" required="true" />
+	</action>
+	<action id="release-scouting-scout" controller="ReleaseScoutingScoutController" role="user" log="true">
+		<param id="id" type="number" required="true" />
+	</action>
+	<action id="distribute-scouting-scout-point" controller="DistributeScoutingScoutPointController" role="user" log="true">
+		<param id="id" type="number" required="true" />
+		<param id="attribute" type="text" required="true" max="32" />
+	</action>
+	<action id="book-scouting-scout-course" controller="BookScoutingScoutCourseController" role="user" log="true">
+		<param id="id" type="number" required="true" />
+		<param id="course" type="text" required="true" max="48" />
+	</action>
+	<action id="transfer-bid-accept" controller="TransferBidAcceptController" role="user" log="true">
+		<param id="id" type="number" required="true" />
+		<param id="bid" type="number" required="true" />
+	</action>
+	<action id="transfer-bid-reject" controller="TransferBidRejectController" role="user" log="true">
+		<param id="id" type="number" required="true" />
+		<param id="bid" type="number" required="true" />
+	</action>
+	
+	<action id="trigger-release-clause" controller="TriggerReleaseClauseController" role="user" log="true">
+		<param id="id" type="number" required="true" min="1" />
+		<param id="contract_salary" type="number" max="1000000000" />
+		<param id="contract_goal_bonus" type="number" max="1000000000" min="0" />
+		<param id="contract_appearance_bonus" type="number" max="1000000000" min="0" />
+		<param id="contract_assist_bonus" type="number" max="1000000000" min="0" />
+		<param id="contract_clean_sheet_bonus" type="number" max="1000000000" min="0" />
+		<param id="contract_title_bonus" type="number" max="1000000000" min="0" />
+		<param id="contract_release_clause" type="number" max="300000000" min="0" />
+		<param id="contract_matches" type="number" min="1" max="6" />
+	</action>
+	<action id="transferroom-suggestion-interest" controller="TransferRoomSuggestionInterestController" role="user" log="true">
+		<param id="id" type="number" required="true" min="1" />
+	</action>
+	<action id="transferroom-create-suggestion" controller="TransferRoomCreateSuggestionController" role="user" log="true">
+		<param id="request_id" type="number" required="true" min="1" />
+		<param id="player_id" type="number" required="true" min="1" />
+		<param id="transfer_type" type="text" required="true" min="3" max="24" />
+		<param id="offer_amount" type="text" max="24" />
+		<param id="installment_seasons" type="number" min="1" max="5" />
+		<param id="contract_matches" type="number" min="1" max="6" />
+		<param id="contract_salary" type="text" max="24" />
+		<param id="contract_goal_bonus" type="text" max="24" />
+		<param id="contract_appearance_bonus" type="text" max="24" />
+		<param id="contract_assist_bonus" type="text" max="24" />
+		<param id="contract_clean_sheet_bonus" type="text" max="24" />
+		<param id="contract_title_bonus" type="text" max="24" />
+		<param id="contract_release_clause" type="text" max="24" />
+		<param id="resale_bonus_pct" type="number" min="0" max="100" />
+		<param id="performance_metric" type="text" max="16" />
+		<param id="performance_target" type="number" min="0" max="1000000" />
+		<param id="performance_bonus_amount" type="text" max="24" />
+		<param id="loan_seasons" type="number" min="1" max="2" />
+		<param id="loan_fee" type="text" max="24" />
+		<param id="loan_salary_share_pct" type="number" min="0" max="100" />
+		<param id="loan_min_play_pct" type="number" min="0" max="100" />
+		<param id="loan_buy_option_price" type="text" max="24" />
+		<param id="loan_buy_option_installment_seasons" type="number" min="1" max="5" />
+		<param id="loan_buy_obligation" type="boolean" />
+		<param id="loan_buy_obligation_price" type="text" max="24" />
+		<param id="loan_buy_obligation_installment_seasons" type="number" min="1" max="5" />
+		<param id="comment" type="text" max="500" />
+	</action>
+	<action id="transferroom-suggestion-reject" controller="TransferRoomSuggestionRejectController" role="user" log="true">
+		<param id="id" type="number" required="true" min="1" />
+	</action>
+	<action id="transferroom-close-request" controller="TransferRoomCloseRequestController" role="user" log="true">
+		<param id="id" type="number" required="true" min="1" />
+	</action>
+	<action id="transferroom-create-request" controller="TransferRoomCreateRequestController" role="user" log="true">
+		<param id="position" type="text" required="true" min="3" max="24" />
+		<param id="transfer_type" type="text" required="true" min="3" max="24" />
+		<param id="budget_max" type="text" required="false" max="24" />
+		<param id="strength_min" type="number" required="false" min="0" max="99" />
+		<param id="strength_max" type="number" required="false" min="0" max="99" />
+		<param id="age_min" type="number" required="false" min="0" max="50" />
+		<param id="age_max" type="number" required="false" min="0" max="50" />
+		<param id="nationality" type="text" required="false" max="64" />
+		<param id="play_style" type="text" required="false" max="64" />
+		<param id="deadline_days" type="number" required="true" min="1" max="30" />
+	</action>
+  </actions>
+    
+</module>

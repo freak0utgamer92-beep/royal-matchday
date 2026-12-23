@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_lending_enabled">Users can lend and borrow players.</message>
+	<message id="settings_label_lending_seasons_min">Minimum loan length (seasons)</message>
+	<message id="settings_label_lending_seasons_min_help">Shortest agreed loan duration in seasons (see season completion for borrower and owner leagues).</message>
+	<message id="settings_label_lending_seasons_max">Maximum loan length (seasons)</message>
+	<message id="settings_label_lending_seasons_max_help">Longest agreed loan duration in seasons.</message>
+
+	<message id="settings_label_lending_matches_min">Minimum loan length (matches)</message>
+	<message id="settings_label_lending_matches_max">Maximum loan length (matches)</message>
+</messages>

@@ -1,0 +1,28 @@
+{% extends "base.twig" %}
+
+{% block page_title %}Benachrichtigungen{% endblock %}
+
+{% block page_content %}
+<style>
+.nc{color:#e9f0f8;font-family:Arial,sans-serif}.nc *{box-sizing:border-box}.nc-head{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px 20px;border:1px solid #23435e;border-radius:6px;background:linear-gradient(135deg,#081d34,#061426)}.nc-head h2{margin:0;color:#f0bd55;font-size:18px}.nc-head p{margin:5px 0 0;color:#9eb0c1}.nc-head-actions{display:flex;gap:9px}.nc-btn{display:inline-block;padding:10px 14px;border:1px solid #315c83;border-radius:4px;background:#0d2c4e;color:#fff!important;text-decoration:none!important;font-weight:bold}.nc-btn--gold{border-color:#c18b2e;background:linear-gradient(#efbd58,#c98c2d);color:#17120a!important}.nc-tabs{display:flex;gap:8px;margin:12px 0}.nc-tabs a{padding:9px 16px;border:1px solid #284864;border-radius:4px;background:#07192c;color:#dce6f0!important;text-decoration:none!important;font-weight:bold}.nc-tabs a.active{border-color:#9a3d2d;background:#4c1718;color:#fff!important}.nc-list{border:1px solid #213d57;border-radius:6px;background:rgba(4,17,31,.96);overflow:hidden}.nc-item{display:grid;grid-template-columns:52px minmax(0,1fr) 155px;gap:14px;align-items:center;padding:16px 18px;border-bottom:1px solid #1b354d}.nc-item:last-child{border-bottom:0}.nc-item.unread{background:linear-gradient(90deg,rgba(28,67,105,.48),rgba(4,17,31,.2));box-shadow:inset 4px 0 #efb94f}.nc-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#102d4d;color:#efbc54;font-size:20px}.nc-copy a,.nc-copy span{display:block;color:#f2f6fa!important;text-decoration:none;font-weight:bold;line-height:1.45}.nc-copy small{display:block;margin-top:6px;color:#8fa4b8}.nc-state{text-align:right}.nc-state b{display:inline-block;padding:5px 8px;border-radius:12px;background:#15324d;color:#9fb0c1;font-size:11px}.nc-item.unread .nc-state b{background:#8b641e;color:#ffe4a5}.nc-empty{padding:65px;text-align:center;color:#91a6b9}@media(max-width:700px){.nc-head{align-items:flex-start;flex-direction:column}.nc-head-actions{width:100%;flex-direction:column}.nc-item{grid-template-columns:45px 1fr}.nc-state{grid-column:2;text-align:left}}
+</style>
+
+<div class="nc">
+	<header class="nc-head">
+		<div><h2>BENACHRICHTIGUNGSZENTRALE</h2><p>{{ notification_center_total }} Benachrichtigungen · {{ notification_center_unread }} ungelesen</p></div>
+		<div class="nc-head-actions"><a class="nc-btn" href="{{ env.getInternalUrl('notifications-center') }}">Aktualisieren</a>{% if notification_center_unread > 0 %}<a class="nc-btn nc-btn--gold" href="{{ env.getInternalActionUrl('mark-notifications-read', '', 'notifications-center') }}">Alle als gelesen markieren</a>{% endif %}</div>
+	</header>
+	<nav class="nc-tabs"><a class="{{ notification_center_filter == 'all' ? 'active' : '' }}" href="{{ env.getInternalUrl('notifications-center','filter=all') }}">Alle ({{ notification_center_total }})</a><a class="{{ notification_center_filter == 'unread' ? 'active' : '' }}" href="{{ env.getInternalUrl('notifications-center','filter=unread') }}">Ungelesen ({{ notification_center_unread }})</a></nav>
+	<section class="nc-list">
+	{% for notification in notification_center_items %}
+		<article class="nc-item {{ notification.seen == 0 ? 'unread' : '' }}">
+			<div class="nc-icon">{% if notification.eventtype == 'transferoffer' %}↔{% elseif notification.eventtype == 'message' %}✉{% else %}●{% endif %}</div>
+			<div class="nc-copy">{% if notification.link|length > 0 %}<a href="{{ notification.link }}">{{ notification.message|raw }}</a>{% else %}<span>{{ notification.message|raw }}</span>{% endif %}<small>{{ env.getFormattedDateTime(notification.eventdate) }}</small></div>
+			<div class="nc-state"><b>{{ notification.seen == 0 ? 'Ungelesen' : 'Gelesen' }}</b></div>
+		</article>
+	{% else %}
+		<div class="nc-empty">In dieser Ansicht sind keine Benachrichtigungen vorhanden.</div>
+	{% endfor %}
+	</section>
+</div>
+{% endblock %}

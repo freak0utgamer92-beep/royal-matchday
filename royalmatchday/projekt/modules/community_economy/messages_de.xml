@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+  <message id="nav_community_navlabel">Community</message>
+  <message id="community_title">Community</message>
+  <message id="community_navlabel">Übersicht</message>
+  <message id="community-predictions_title">Tippspiel</message>
+  <message id="community-predictions_navlabel">Tippspiel</message>
+  <message id="community-exchange_title">Manager-Börse</message>
+  <message id="community-exchange_navlabel">Manager-Börse</message>
+  <message id="community-wealth_title">Privatvermögen</message>
+  <message id="community-wealth_navlabel">Privatvermögen</message>
+  <message id="community-rankings_title">Ranglisten</message>
+  <message id="community-rankings_navlabel">Ranglisten</message>
+  <message id="advent-calendar_navlabel">Adventskalender</message>
+  <message id="advent-calendar_title">Adventskalender</message>
+  <message id="adminpage_advent-calendar-admin">Adventskalender</message>
+  <message id="adminpage_manager-stock-listings">Manager-Börse: Notierungen</message>
+  <message id="entity_manager_stock_team">Vereins-ID</message>
+  <message id="entity_manager_stock_symbol">Symbol</message>
+  <message id="entity_manager_stock_listed">Börsennotiert</message>
+  <message id="entity_manager_stock_price">Kurs</message>
+  <message id="team_id">Verein</message>
+  <message id="symbol">Symbol</message>
+  <message id="is_listed">Börsennotiert</message>
+  <message id="initial_price">Startkurs</message>
+  <message id="current_price">Aktueller Kurs</message>
+  <message id="season_open_price">Saisonstartkurs</message>
+</messages>

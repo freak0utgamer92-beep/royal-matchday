@@ -1,0 +1,27 @@
+{% extends "base.twig" %}
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% block page_title %}
+{{ i18n.getMessage("youth_directtransfer_offer_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+
+<p><strong>{{ player.firstname }} {{ player.lastname }}</strong> ({{ player.age }}) — {{ i18n.getMessage("entity_youthplayer_team_id") }}:
+{{ player.team_name|default('') }}</p>
+
+<form class="form-horizontal" method="post">
+
+{% include "blocks/youth_directtransfer_offer_form.twig" %}
+
+<div class="form-actions">
+	<button type="submit" class="btn btn-primary">{{ i18n.getMessage('button_submit') }}</button>
+	<a href="{{ env.getInternalUrl("youthplayer", "id=" ~ env.getRequestParameter('id')) }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a>
+</div>
+
+<input type="hidden" name="page" value="youth-directtransfer-offer"/>
+<input type="hidden" name="id" value="{{ env.getRequestParameter('id') }}"/>
+<input type="hidden" name="action" value="youth-directtransfer-offer"/>
+</form>
+
+{% endblock %}

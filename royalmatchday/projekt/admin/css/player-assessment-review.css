@@ -1,0 +1,36 @@
+.assessment-review{--navy:var(--ac-text);--navy-secondary:var(--ac-navy);--red:var(--ac-red);--text:var(--ac-text);--muted:var(--ac-muted);--surface:var(--ac-card);--light:var(--ac-raised);--line:var(--ac-border);--blue:var(--ac-blue);--green:var(--ac-success);color:var(--text);background:var(--ac-card);border-radius:12px;padding:clamp(10px,2.5vw,24px);min-width:0}
+.assessment-review h1,.assessment-review h2,.assessment-review h3,.assessment-review label,.assessment-review dt,.assessment-review th{color:var(--navy);margin-top:0}
+.assessment-review p{margin:.6rem 0 .9rem}
+.assessment-review a{color:var(--ac-link)}
+.assessment-review a:focus-visible,.assessment-review button:focus-visible,.assessment-review input:focus-visible,.assessment-review select:focus-visible,.assessment-review textarea:focus-visible{outline:3px solid #2869d8;outline-offset:2px}
+.assessment-tabs{display:flex;gap:.45rem;flex-wrap:wrap;margin:1rem 0}
+.assessment-tabs a{background:var(--ac-raised);color:var(--ac-muted);border-radius:8px;padding:.65rem .8rem;font-weight:650;text-decoration:none}
+.assessment-tabs a[aria-current]{background:var(--ac-red);color:#fff}
+.assessment-card,.assessment-metrics>div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem;margin:.8rem 0;color:var(--text)}
+.assessment-grid,.assessment-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:12px;margin:.75rem 0}
+.assessment-grid>.assessment-card,.assessment-metrics>div{margin:0;min-width:0}
+.assessment-metrics span,.assessment-activity small{display:block;color:var(--muted)}
+.assessment-metrics strong,.assessment-score{display:block;font-size:1.45rem;margin:.2rem 0;font-weight:750;color:var(--navy)}
+.assessment-meta,.assessment-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:12px}
+.assessment-meta dd{margin:0;color:var(--text)}
+.assessment-form,.assessment-pagination{display:flex;flex-wrap:wrap;align-items:end;gap:.75rem;margin:.65rem 0}
+.assessment-review label{display:block;font-weight:600}
+.assessment-review input:not([type=checkbox]),.assessment-review select,.assessment-review textarea{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--ac-border);background:var(--ac-card);color:var(--ac-text);border-radius:7px;padding:.4rem .5rem}
+.assessment-review input[type=checkbox]{accent-color:#2869d8}
+.assessment-review textarea{min-height:60px;max-width:36rem}
+.assessment-review button{color:var(--ac-muted);background:var(--navy-secondary);font-weight:650;border:0;border-radius:7px;padding:.53rem .75rem;cursor:pointer}
+.assessment-review button[type=submit]{background:var(--ac-red)}
+.assessment-table{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:.65rem 0}
+.assessment-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;background:var(--ac-card)}
+.assessment-table td,.assessment-table th{text-align:left;padding:.5rem .65rem;border-bottom:1px solid var(--line);vertical-align:middle}
+.assessment-table th{background:var(--light);font-weight:700;white-space:nowrap}
+.assessment-table tr:nth-child(even) td{background:var(--ac-card)}
+.assessment-table input[type=number]{display:inline-block;width:4.4rem}
+.assessment-photo{margin-right:.45rem;width:35px;height:35px;object-fit:cover;border-radius:50%;vertical-align:middle}
+.assessment-notice,.assessment-warning{padding:.65rem .85rem;border-radius:8px;background:var(--ac-card);color:var(--ac-text);border-left:4px solid var(--green)}
+.assessment-warning,.assessment-tag{background:var(--ac-raised);color:var(--ac-text);border-color:var(--ac-border)}
+.assessment-tag{display:inline-block;border-radius:5px;font-size:.82em;margin-left:.4rem;padding:.1rem .35rem}
+.assessment-activity{padding-left:1rem}
+.assessment-activity li{margin:.4rem 0}
+.assessment-muted{color:var(--muted)}
+@media(max-width:600px){.assessment-tabs a{padding:.45rem .55rem}.assessment-review{padding:.7rem}.assessment-table td,.assessment-table th{padding:.45rem}}

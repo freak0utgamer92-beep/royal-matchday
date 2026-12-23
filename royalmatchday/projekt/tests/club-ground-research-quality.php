@@ -1,0 +1,56 @@
+<?php
+/** Isolated MySQL 8 / PHP 8.4 acceptance suite. No production credentials or production writes.
+ * Default: synthetic fixtures. GROUND_RESEARCH_LIVE=1: real Commons metadata; optional saved OSM fixtures.
+ * Output: GROUND_RESEARCH_OUTPUT, outside the webroot recommended.
+ */
+require __DIR__.'/club-ground30/bootstrap.php';
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+file_put_contents(JOBS_CONFIG_FILE,'<?xml version="1.0"?><jobs><job id="groundresearch" name="Quality test" class="ClubGroundResearchJob" interval="1" stop="0"/></jobs>');
+function qrCheck($ok,$label){if(!$ok)throw new RuntimeException($label);echo 'PASS '.$label.PHP_EOL;}
+ClubGroundEditorMigration202611090003::up($db);ClubGroundGeoMigration202611100001::up($db);ClubGroundRegionalMigration202611100004::up($db);ClubGroundResearchMigration202611110002::up($db);ClubGroundResearchMigration202611110003::up($db);ClubGroundResearchMigration202611110003::up($db);
+$db->connection->query("CREATE TABLE IF NOT EXISTS verein(id INT PRIMARY KEY,name VARCHAR(160),status VARCHAR(4),stadt VARCHAR(100),land VARCHAR(100),stadium_name VARCHAR(160))");
+$live=getenv('GROUND_RESEARCH_LIVE')==='1';$out=getenv('GROUND_RESEARCH_OUTPUT');if(!$out)throw new RuntimeException('GROUND_RESEARCH_OUTPUT required');if(!is_dir($out))mkdir($out,0770,true);
+class QualityFixtureProvider extends ClubGroundResearchProvider {
+ public $calls=0;
+ public function fetch(string $url):array{$this->calls++;parse_str(parse_url($url,PHP_URL_QUERY),$q);if(($q['action']??'')==='wbgetentities')return array('entities'=>array());preg_match('/"([^"]+)"/',$q['gsrsearch'],$n);$name=$n[1]??'Site';$pages=array();
+  foreach(array('aerial overview','assistant referee female portrait','interior seating 2010','training complex overview','players match action','roof facade entrance')as$i=>$kind)$pages[]=array('pageid'=>abs(crc32($name.$i)),'title'=>'File:'.$name.' '.$kind.'.jpg','imageinfo'=>array(array('url'=>'https://upload.wikimedia.org/test/'.rawurlencode($name.$i).'.jpg','descriptionurl'=>'https://commons.wikimedia.org/wiki/File:'.rawurlencode($name.$i).'.jpg','thumburl'=>'https://upload.wikimedia.org/test/thumb.jpg','width'=>3200,'height'=>2000,'sha1'=>sha1($name.$i),'extmetadata'=>array('ImageDescription'=>array('value'=>$name.' '.$kind),'LicenseShortName'=>array('value'=>'CC BY-SA 4.0'),'DateTimeOriginal'=>array('value'=>$i===2?'2010-06-01':'2025-06-01')))));
+  return array('query'=>array('pages'=>$pages));}
+}
+class QualityNoNetwork extends ClubGroundResearchProvider{public function fetch(string $url):array{throw new LogicException('Warm cache attempted a network request');}}
+$provider=$live?new ClubGroundResearchProvider:new QualityFixtureProvider;$service=new ClubGroundResearchService($db,$provider);
+$clubs=array(1=>array('FC Bayern München','München','Deutschland','Allianz Arena',array(array('Allianz Arena',48.2187901,11.6236227,'stadium'),array('Säbener Straße',48.1019,11.5726,'training'),array('FC Bayern Campus',48.235,11.593,'training'))),2=>array('Manchester United','Manchester','United Kingdom','Old Trafford',array(array('Old Trafford',53.4631,-2.2913,'stadium'),array('Carrington Training Complex',53.429,-2.418,'training'))));
+foreach($clubs as$id=>$club){$s=$db->connection->prepare("INSERT IGNORE INTO verein VALUES(?,?,'1',?,?,?)");$s->bind_param('issss',$id,$club[0],$club[1],$club[2],$club[3]);$s->execute();
+ foreach($club[4]as[$name,$lat,$lon,$kind]){$scene=ClubGroundScene::blank($name,$kind);$scene['meta']['latitude']=$lat;$scene['meta']['longitude']=$lon;$json=json_encode($scene);$s=$db->connection->prepare('INSERT INTO club_ground_sites(team_id,name,kind,draft_json,updated_at,created_at) VALUES(?,?,?,?,1,1)');$s->bind_param('isss',$id,$name,$kind,$json);$s->execute();$sid=$db->connection->insert_id;$source='https://www.openstreetmap.org/way/'.abs(crc32($name));$s=$db->connection->prepare("INSERT INTO club_ground_geo_directory(team_id,site_id,name,kind,latitude,longitude,source_url,source_type,confidence,confirmed_by,confirmed_at) VALUES(?,?,?,?,?,?,?,'osm','admin_confirmed',1,1)");$s->bind_param('iissdds',$id,$sid,$name,$kind,$lat,$lon,$source);$s->execute();
+  $fixture=getenv('GROUND_QUALITY_OSM_DIR');$file=$fixture?($fixture.'/'.hash('sha256',$name).'.json'):'';$elements=$file&&is_file($file)?json_decode(file_get_contents($file),true)['elements']:array();
+  if(!$elements)foreach(range(1,$name==='Säbener Straße'?348:($name==='Allianz Arena'?34:15))as$n)$elements[]=array('type'=>'way','id'=>abs(crc32($name.$n)),'tags'=>array('building'=>$n===1?'stadium':'yes','name'=>$n===1?$name:'Surrounding building '.$n),'geometry'=>array(array('lat'=>$lat+$n*.000001,'lon'=>$lon),array('lat'=>$lat+.00005+$n*.000001,'lon'=>$lon),array('lat'=>$lat+.00005+$n*.000001,'lon'=>$lon+.00005),array('lat'=>$lat+$n*.000001,'lon'=>$lon)));
+  $keys=array();foreach($elements as$e){$key=hash('sha256',$e['type'].'/'.$e['id']);$keys[]=$key;$payload=json_encode($e);$s=$db->connection->prepare('REPLACE INTO club_ground_region_elements VALUES(?,?)');$s->bind_param('ss',$key,$payload);$s->execute();}
+  $k=hash('sha256',$name);$s=$db->connection->prepare("REPLACE INTO club_ground_region_windows VALUES(?,?,?,?,?,'https://www.openstreetmap.org','fixture',1,?)");$a=$lat-.02;$b=$lon-.02;$c=$lat+.02;$d=$lon+.02;$json=json_encode($keys);$s->bind_param('sdddds',$k,$a,$b,$c,$d,$json);$s->execute();
+ }
+}
+$before=$db->connection->query('SELECT * FROM club_ground_sites ORDER BY id')->fetch_all(MYSQLI_ASSOC);$report=array('php'=>PHP_VERSION,'mysql'=>$db->connection->server_info,'live_commons'=>$live,'osm'=>getenv('GROUND_QUALITY_OSM_DIR')?'saved OSM responses':'synthetic geometry fixtures','runs'=>array());
+foreach(array(1,2)as$team){
+ foreach(array('cold','warm')as$mode){$svc=$mode==='warm'?new ClubGroundResearchService($db,new QualityNoNetwork):$service;$t=microtime(true);$svc->start($team,1,true);$steps=0;$deadline=time()+240;
+  do{$svc->step($team);$v=$svc->view($team);$steps++;if(in_array($v['job']['status'],array('review','failed'),true))break;$next=$v['job']['next_at'];if($next>time())usleep(min(1000000,max(10000,($next-time())*1000000)));}while(time()<$deadline&&$steps<200);
+  $report['runs'][$team][$mode]=array('elapsed_s'=>round(microtime(true)-$t,3),'status'=>$v['job']['status'],'active_ms'=>$v['job']['state']['active_ms'],'metrics'=>$v['job']['state']['metrics'],'sites'=>$v['job']['state']['sources'],'reference_count'=>count($v['references']));
+  file_put_contents($out.'/team-'.$team.'-'.$mode.'.json',json_encode($v,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+  qrCheck($v['job']['status']==='review','Team '.$team.' '.$mode.' reaches review');qrCheck(!array_filter($v['references'],fn($r)=>$r['decision']!=='pending'||$r['rights_confirmed']),'No automatic approval');
+ }
+}
+qrCheck($db->connection->query('SELECT * FROM club_ground_sites ORDER BY id')->fetch_all(MYSQLI_ASSOC)===$before,'F: ground drafts, coordinates and publication pointers unchanged');
+$site=array('name'=>'Example Ground','latitude'=>48.2,'longitude'=>11.6,'key'=>'stadium','role'=>'stadium');$base=array('title'=>'Example Ground aerial overview','description'=>'','categories'=>'','width'=>3200,'height'=>2000,'source_url'=>'https://commons.wikimedia.org/wiki/File:test.jpg','source_key'=>'commons','captured_at'=>'2025-01-01');
+$good=ClubGroundReferenceQuality::evaluate($base,$site);
+foreach(array('assistant referee female portrait','Schiedsrichterassistentin im Stadion','Spielerin vor der Arena','players match action')as$subject){$m=ClubGroundReferenceQuality::evaluate(array_replace($base,array('title'=>'Example Ground '.$subject)),$site);qrCheck($m['quality']['score']<=10&&$m['unsuitable'],'B: rejected '.$subject);}
+qrCheck($good['quality']['score']>ClubGroundReferenceQuality::evaluate(array_replace($base,array('title'=>'Example Ground facade')),$site)['quality']['score'],'C: aerial outranks facade');
+$parking=ClubGroundReferenceQuality::evaluate(array_replace($base,array('title'=>'Example Ground parking lot','description'=>'Parking lot for Bundesliga soccer players')),$site);qrCheck(!$parking['person_image'],'Infrastructure captions mentioning parking for players remain infrastructure');
+$empty=ClubGroundReferenceQuality::evaluate(array('title'=>'Unknown','description'=>''),$site);qrCheck($empty['quality']['score']===0,'Missing evidence earns zero points');
+$historical=ClubGroundReferenceQuality::evaluate(array_replace($base,array('captured_at'=>'2010')),$site);qrCheck($historical['historical']&&!$historical['current_state_confirmed'],'Historical images do not prove current state');
+$group=ClubGroundReferenceQuality::groups(array(array('id'=>1,'site_key'=>'a','assigned_object'=>'','proposed_object'=>'','metadata'=>$good+array('sha1'=>'same','image_url'=>'https://a')),array('id'=>2,'site_key'=>'b','assigned_object'=>'','proposed_object'=>'','metadata'=>$good+array('sha1'=>'same','image_url'=>'https://b'))));qrCheck($group[0]['metadata']['duplicate_group']===$group[1]['metadata']['duplicate_group'],'Exact hash groups cross-site references without deleting');
+$v=$service->view(1);$ref=$v['references'][0]??null;qrCheck($ref!==null,'References exist');$service->curate(1,(int)$ref['id'],array('category'=>'stadium_interior','preferred'=>true,'hidden'=>true),1);
+$profiles=$db->connection->query('SELECT * FROM club_ground_research_buildings ORDER BY id')->fetch_all(MYSQLI_ASSOC);
+$service->start(1,1,true);$warm=new ClubGroundResearchService($db,new QualityNoNetwork);for($i=0;$i<40;$i++){if(!$warm->step(1))break;}
+$again=array_values(array_filter($service->view(1)['references'],fn($r)=>$r['id']===$ref['id']))[0];qrCheck($again['metadata']['manual']['hidden']&&$again['metadata']['category']==='stadium_interior','Manual curation survives refresh');qrCheck($db->connection->query('SELECT * FROM club_ground_research_buildings ORDER BY id')->fetch_all(MYSQLI_ASSOC)===$profiles,'F: existing profiles byte-for-byte unchanged on refresh');
+try{$service->decide(1,(int)$ref['id'],'','approved',false,1);throw new LogicException('Rights bypass');}catch(RuntimeException $e){qrCheck(str_contains($e->getMessage(),'Nutzungsrecht'),'Rights review remains mandatory');}
+$view=$service->manualReference(1,$ref['site_key'],array('title'=>'Administrator interior reference','source_url'=>'https://example.org/reference','image_url'=>'https://example.org/interior.jpg','category'=>'stadium_interior'),1);$manual=array_values(array_filter($view['references'],fn($r)=>$r['source_key']==='manual'));qrCheck(count($manual)===1&&$manual[0]['decision']==='pending'&&$manual[0]['metadata']['manual']['preferred'],'Preferred manual interior remains pending rights review');
+file_put_contents($out.'/performance.json',json_encode($report,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));file_put_contents($out.'/research-browser.json',json_encode($service->view(1),JSON_UNESCAPED_UNICODE));
+$_SESSION=array('club_ground_csrf'=>'quality-test');$admin=array('r_admin'=>1,'id'=>1,'name'=>'Testadministrator');ob_start();include dirname(__DIR__).'/admin/pages/club-ground-editor.php';file_put_contents($out.'/editor.html',ob_get_clean());
+echo 'Measurements: '.$out.'/performance.json'.PHP_EOL;

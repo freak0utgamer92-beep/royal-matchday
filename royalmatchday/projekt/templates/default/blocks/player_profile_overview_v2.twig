@@ -1,0 +1,79 @@
+{% import "macros/playerlists.twig" as playerlists %}
+{% set sat = player.player_strength_satisfaction|default(50) %}
+{% set fresh = player.player_strength_freshness|default(50) %}
+{% set confidence = player.player_confidence_effective|default(50) %}
+{% set currency = env.getConfig("game_currency", "€") %}
+{% set profile_secondary_positions = [] %}
+{% if player.player_position_second|default('')|length %}
+  {% set profile_secondary_positions = profile_secondary_positions|merge([i18n.getMessage("option_" ~ player.player_position_second)]) %}
+{% endif %}
+{% if player.player_position_third|default('')|length and player.player_position_third != player.player_position_second|default('') %}
+  {% set profile_secondary_positions = profile_secondary_positions|merge([i18n.getMessage("option_" ~ player.player_position_third)]) %}
+{% endif %}
+<div class="pp2-overview-grid">
+  <section class="pp2-card">
+    <h3>Persönliche Infos</h3>
+    <dl class="pp2-facts">
+      <div><dt>Nebenposition</dt><dd>{% if profile_secondary_positions|length %}{{ profile_secondary_positions|join('<br>')|raw }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Spielstile</dt><dd>{% if player.player_playstyles|default([])|length %}{{ player.player_playstyles|join(', ') }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Verein</dt><dd>{% if player.team_id > 0 %}<a href="{{ env.getInternalUrl('team', 'id=' ~ player.team_id) }}">{{ player.team_name }}</a>{% else %}Vereinslos{% endif %}</dd></div>
+      <div><dt>Geburtstag</dt><dd>{% if player.player_birthday %}{{ player.player_birthday|date(env.getConfig('date_format')) }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Nationalität</dt><dd>{{ countryLabelHero }}</dd></div>
+      <div><dt>Sprachen</dt><dd>{% include "blocks/player_profile_languages.twig" %}</dd></div>
+      <div><dt>Größe</dt><dd>{% if player.player_groesse|default(0) %}{{ player.player_groesse }} cm{% else %}—{% endif %}</dd></div>
+      <div><dt>Starker Fuß</dt><dd>{% if player.player_starker_fuss|default('')|length %}{{ i18n.getMessage("option_" ~ player.player_starker_fuss) }}{% else %}—{% endif %}</dd></div>
+      <div><dt>Charakter</dt><dd>{% if player.player_potenzial_trait|default('') == 'trainingsfaul' %}Bequem{% elseif confidence >= 75 %}Selbstbewusst{% elseif sat >= 70 %}Ausgeglichen{% else %}Ehrgeizig{% endif %}</dd></div>
+		<div><dt>Trikotnummer</dt><dd>{% if profileSquadNumber.number|default(0) > 0 %}#{{ profileSquadNumber.number }}{% else %}Noch nicht vergeben{% endif %}</dd></div>
+    </dl>
+  </section>
+  <section class="pp2-card">
+    <h3>Vertrag &amp; Finanzen</h3>
+    <dl class="pp2-facts">
+      <div><dt>Vertragslaufzeit</dt><dd>{{ player.player_contract_matches }} Saisons</dd></div>
+      <div><dt>Gehalt pro Saison</dt><dd>{{ player.player_contract_salary|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+      <div><dt>Gehalt pro Woche</dt><dd>{{ (player.player_contract_salary / 52)|round|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+      <div><dt>Marktwert</dt><dd>{{ format_market_value(player.player_marketvalue, currency) }}</dd></div>
+      <div><dt>Ausstiegsklausel</dt><dd>{% if player.player_contract_release_clause|default(0) > 0 %}{{ player.player_contract_release_clause|number_format(0, ',', '.') }} {{ currency }}{% else %}Keine{% endif %}</dd></div>
+	  <div><dt>Leihstatus</dt><dd>{% if activeLoan %}<span style="display:block"><span>Ausgeliehen von <a href="{{ env.getInternalUrl('team', 'id=' ~ activeLoan.lender_team_id) }}" style="display:inline-flex;align-items:center;gap:5px">{% if activeLoan.lender_logo|default('')|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ activeLoan.lender_logo|e }}" alt="" style="width:18px;height:18px;object-fit:contain">{% endif %}{{ activeLoan.lender_name }}</a></span><small style="display:block">Rückkehr nach {{ activeLoan.loan_seasons_remaining }} Saison(en)</small></span>{% elseif player.lending_owner_id|default(0) > 0 %}Ausgeliehen von {{ player.lending_owner_name }}{% else %}Nicht verliehen{% endif %}</dd></div>
+      <div><dt>Potenzial</dt><dd>{% if player.player_potenzial_band_min|default(0) > 0 %}{{ player.player_potenzial_band_min|strength }}–{{ player.player_potenzial_band_max|strength }} %{% else %}{{ player.player_potenzial|default('—')|strength }}{% endif %}</dd></div>
+      <div><dt>Berater</dt><dd>Keine Angabe</dd></div>
+      <div><dt>Torprämie</dt><dd>{{ player.player_contract_goalbonus|default(0)|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+    </dl>
+  </section>
+  <section class="pp2-card">
+    <h3>Mental &amp; Team</h3>
+    {% for meter in [{'label':'Zufriedenheit','value':sat},{'label':'Selbstvertrauen','value':confidence},{'label':'Fitness','value':fresh}] %}
+      <div class="pp2-meter"><span>{{ meter.label }}</span><strong>{{ meter.value }}%</strong><i><b style="width:{{ meter.value }}%"></b></i></div>
+    {% endfor %}
+    <dl class="pp2-facts pp2-facts--compact">
+      <div><dt>Mannschaftsrolle</dt><dd>{% if player.player_strength|default(0) >= 80 %}Schlüsselspieler{% elseif player.player_strength|default(0) >= 65 %}Wichtiger Spieler{% else %}Kaderspieler{% endif %}</dd></div>
+      <div><dt>Führungsqualität</dt><dd>{% if player.player_age|default(0) >= 29 %}Hoch{% elseif player.player_age|default(0) >= 24 %}Mittel{% else %}In Entwicklung{% endif %}</dd></div>
+      <div><dt>Status</dt><dd>{% if player.player_matches_injured|default(0) > 0 %}<span class="pp2-danger">Verletzt</span>{% elseif player.player_matches_blocked|default(0) > 0 %}<span class="pp2-warning">Gesperrt</span>{% elseif fresh < 35 %}<span class="pp2-warning">Stark erschöpft</span>{% else %}<span class="pp2-positive">Einsatzbereit</span>{% endif %}</dd></div>
+    </dl>
+  </section>
+</div>
+{% set legacy = playerClubLegacy.current|default(null) %}
+{% if legacy %}
+<section class="pp2-card pp2-legacy-card">
+  <div class="pp2-legacy-head"><div><small>🌟 VEREINSSTATUS</small><h3>{{ legacy.club_name }}</h3></div><strong>{{ legacy.status.icon }} {{ legacy.status.label }}</strong></div>
+  <div class="pp2-legacy-score"><b>{{ legacy.legacy_points|number_format(0, ',', '.') }}</b><span>Legendenpunkte</span></div>
+  <div class="pp2-legacy-progress"><i><b style="width:{{ legacy.progress }}%"></b></i>
+    {% if legacy.status.next > 0 %}<span>Noch {{ legacy.remaining|number_format(0, ',', '.') }} Punkte bis {{ legacy.status.next >= 750 ? 'Vereinslegende' : (legacy.status.next >= 500 ? 'Vereinsikone' : (legacy.status.next >= 300 ? 'Publikumsliebling' : 'Fanliebling')) }}</span>{% else %}<span>Höchste Statusstufe erreicht</span>{% endif %}
+  </div>
+  <div class="pp2-legacy-stats"><span>🏟 {{ legacy.appearances }} Einsätze</span><span>⚽ {{ legacy.goals }} Tore</span><span>🎯 {{ legacy.assists }} Vorlagen</span><span>🏆 {{ legacy.titles }} Titel</span></div>
+  <details class="pp2-legacy-details"><summary>So setzt sich der Wert zusammen</summary>{% for part in legacy.breakdown %}<div><span>{{ part.event_type|replace({'_':' '})|title }}</span><b>+{{ part.points|number_format(2, ',', '.') }}</b></div>{% endfor %}</details>
+  {% if legacy.hall_of_fame %}<p class="pp2-legacy-hof">🏛️ Dauerhaft in der Hall of Fame geehrt</p>{% else %}<p class="pp2-muted">Die Hall of Fame ehrt Vereinsikonen und Vereinslegenden erst nach ihrem Karriereende.</p>{% endif %}
+</section>
+{% endif %}
+<section class="pp2-card pp2-attribute-preview">
+  <h3>Attributübersicht <a href="#attributes" data-toggle="tab" class="pp2-text-link">Alle Attribute</a></h3>
+  <div class="pp2-attribute-columns">
+  {% for category in player.player_global_attribute_categories|default([]) %}
+    <div><h4>{{ category.label }}</h4>
+      {% for attr in category.items|default([])|slice(0, 5) %}
+      <div class="pp2-attribute"><span>{{ attr.label }}</span><i><b style="width:{{ attr.value }}%"></b></i><strong>{{ attr.value }}</strong></div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  </div>
+</section>

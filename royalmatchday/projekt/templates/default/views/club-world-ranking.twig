@@ -1,0 +1,208 @@
+{% extends "base.twig" %}
+
+{% block page_title %}{{ i18n.getMessage("club_world_ranking_navlabel") }}{% endblock %}
+
+{% block page_columns %}
+<main class="wr-page-shell" id="contentArea">
+	<div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+	{{ block("page_content") }}
+</main>
+{% endblock %}
+
+{% block page_content %}
+{% set ctx = env.getConfig('context_root') %}
+{% if wrMode|default('') == 'leagues' %}
+<link rel="stylesheet" href="{{ctx}}/css/rmd-technology.css?v=1">
+<section class="rt-wrap rt-ranking">
+    <nav class="rt-tabs" aria-label="Ranglisten">
+        <a href="{{env.getInternalUrl('club-world-ranking')}}">Vereine</a>
+        <a href="{{env.getInternalUrl('club-world-ranking','ranking=leagues')}}" aria-current="page">Ligen</a>
+    </nav>
+    <div class="rt-card">
+        <h1 class="rt-bar">Internationale Ligareputation</h1>
+        <div class="rt-body">
+            <ol class="rt-ranking-list">
+            {% for row in wrLeagueRows %}
+                <li><div><a href="{{env.getInternalUrl('public-results','liga='~row.league_id)}}">{{row.league_name}}</a>
+                    <small>{{row.country_code}} · {{row.classification}}{% if not row.cycle_id %} · Startwert{% endif %}</small></div>
+                    <strong>{{row.score|number_format(2,',','.')}}</strong></li>
+            {% else %}<li>Derzeit sind keine Ligawertungen verfügbar.</li>{% endfor %}
+            </ol>
+            <p><a href="{{env.getInternalUrl('public-world')}}#ligareputation">Saisonarchiv · Powered by RMD WorldDynamics</a></p>
+        </div>
+    </div>
+</section>
+{% else %}
+<p><a class="btn" href="{{env.getInternalUrl('club-world-ranking','ranking=leagues')}}">Internationale Ligareputation</a></p>
+{% set pager = wrPagination|default({}) %}
+{% set filterQuery = 'country=' ~ (countryFilter|default('')|url_encode) ~ '&q=' ~ (searchFilter|default('')|url_encode) %}
+
+<style>
+	html, body { background: #020815 !important; }
+	body.page-club-world-ranking:before { content:""; position:fixed; inset:0; z-index:-2; background:linear-gradient(180deg,rgba(1,7,19,.12),rgba(1,7,19,.94) 66%),url("{{ ctx }}/img/club-world-ranking-hero-v2.png") center 72px/cover no-repeat; filter:saturate(1.05) contrast(1.06); }
+	body.page-club-world-ranking:after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(circle at 50% 14%,rgba(25,95,210,.16),transparent 44%),linear-gradient(90deg,rgba(0,8,25,.8),transparent 25%,transparent 75%,rgba(0,8,25,.8)); }
+	body.page-club-world-ranking .container { width:auto; max-width:none; }
+	body.page-club-world-ranking footer { width:calc(100vw - 50px); margin-left:50%; transform:translateX(-50%); box-sizing:border-box; }
+	.wr-page-shell { width:calc(100vw - 48px); max-width:1880px; margin:20px auto 0; color:#e9f0fb; box-sizing:border-box; }
+	.wr-page { --wr-blue:#1d66e8; --wr-navy:#06142b; --wr-panel:rgba(4,19,43,.92); --wr-line:rgba(61,119,207,.38); --wr-gold:#f0bf3c; font-family:Arial,sans-serif; }
+	.wr-page * { box-sizing:border-box; }
+	.wr-page a { text-decoration:none; }
+	.wr-hero { position:relative; overflow:hidden; min-height:235px; padding:26px 28px 120px; border:1px solid rgba(45,101,190,.55); border-radius:8px 8px 0 0; background:linear-gradient(90deg,rgba(2,12,32,.93),rgba(2,18,46,.48) 48%,rgba(3,11,28,.91)),linear-gradient(180deg,rgba(2,10,27,.28),rgba(2,12,30,.78)),url("{{ ctx }}/img/club-world-ranking-hero-v2.png") center 51%/cover no-repeat; box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.04); }
+	.wr-hero:after { content:""; position:absolute; inset:auto 0 0; height:120px; background:linear-gradient(transparent,rgba(3,13,31,.98)); pointer-events:none; }
+	.wr-hero__top { position:relative; z-index:2; display:flex; justify-content:space-between; gap:34px; align-items:flex-start; }
+	.wr-title h1 { margin:0; color:#f6f8fc; font-size:34px; line-height:1; letter-spacing:.4px; text-transform:uppercase; text-shadow:0 3px 18px rgba(0,0,0,.7); }
+	.wr-title__subtitle { margin:6px 0 0; color:#fff; font-size:17px; }
+	.wr-title__meta { display:flex; align-items:center; gap:10px; margin-top:16px; color:#c9d6e9; font-size:13px; }
+	.wr-title__meta i { width:4px; height:4px; border-radius:50%; background:#4c84db; }
+	.wr-hero-stats { display:grid; grid-template-columns:repeat(3,minmax(145px,1fr)); gap:8px; min-width:510px; }
+	.wr-hero-stat { display:grid; grid-template-columns:38px 1fr; gap:10px; align-items:start; padding:4px 10px; border-left:1px solid rgba(82,137,220,.28); }
+	.wr-hero-stat:first-child { border-left:0; }
+	.wr-hero-stat__icon { color:#3282f6; font-size:27px; line-height:34px; text-align:center; }
+	.wr-hero-stat--leader .wr-hero-stat__icon { color:var(--wr-gold); }
+	.wr-hero-stat strong { display:block; color:#f6f9ff; font-size:22px; line-height:1.05; }
+	.wr-hero-stat span { display:block; margin-top:3px; color:#c6d0e0; font-size:12px; line-height:1.35; }
+	.wr-hero-stat b { display:block; color:#fff; font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:145px; }
+	.wr-podium { position:relative; z-index:4; display:flex; align-items:flex-end; gap:1px; margin:-105px 0 0; padding:0 28px; }
+	.wr-podium-card { order:3; position:relative; display:grid; grid-template-columns:64px 62px 1fr; gap:15px; align-items:center; min-height:112px; flex:1; padding:18px 24px; color:#fff; background:linear-gradient(130deg,rgba(4,24,58,.98),rgba(6,31,70,.82)); border:1px solid rgba(51,107,190,.55); box-shadow:inset 0 1px rgba(255,255,255,.04); }
+	.wr-podium-card--1 { order:2; min-height:124px; z-index:2; border-color:#efc54f; background:radial-gradient(circle at 27% 42%,rgba(255,205,76,.29),transparent 31%),radial-gradient(circle at 82% 8%,rgba(224,164,42,.16),transparent 35%),linear-gradient(112deg,#392a0d 0%,#1e2430 42%,#071a3a 100%); box-shadow:0 -2px 34px rgba(235,178,47,.28),0 10px 26px rgba(0,0,0,.34),inset 0 1px rgba(255,239,180,.34),inset 0 -18px 38px rgba(2,10,27,.34); border-radius:7px 7px 0 0; }
+	.wr-podium-card--1:before { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg,transparent 20%,rgba(255,226,139,.12) 38%,transparent 52%); border-radius:inherit; }
+	.wr-podium-card--1:after { content:""; position:absolute; left:13%; right:13%; top:0; height:2px; background:linear-gradient(90deg,transparent,#ffe595,transparent); box-shadow:0 0 14px rgba(255,209,77,.7); }
+	.wr-podium-card--1 > * { position:relative; z-index:1; }
+	.wr-podium-card--2 { order:1; border-radius:7px 0 0 0; }
+	.wr-podium-card--3 { order:3; border-radius:0 7px 0 0; }
+	.wr-medal { width:58px; height:58px; display:grid; place-items:center; border-radius:50%; color:#dce4ef; font-size:24px; font-weight:900; border:3px solid #8f9bad; background:linear-gradient(145deg,#243044,#0a101d); box-shadow:0 4px 15px rgba(0,0,0,.45); }
+	.wr-podium-card--1 .wr-medal { color:#ffdc66; border-color:#d9a81e; background:linear-gradient(145deg,#604812,#151106); }
+	.wr-podium-card--3 .wr-medal { color:#ef9b5a; border-color:#b95e25; background:linear-gradient(145deg,#4f2511,#140b08); }
+	.wr-club-logo { width:54px; height:54px; object-fit:contain; filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)); }
+	.wr-club-logo--empty { display:grid; place-items:center; border-radius:50%; background:#142d54; border:1px solid #39629b; color:#fff; font-weight:900; }
+	.wr-podium-copy { min-width:0; }
+	.wr-podium-copy strong { display:block; color:#f7f9fc; font-size:18px; line-height:1.1; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+	.wr-podium-card--1 .wr-podium-copy strong { color:#ffd763; font-size:23px; }
+	.wr-podium-copy small { display:flex; align-items:center; gap:7px; color:#cbd5e5; margin-top:7px; }
+	.wr-podium-copy b { display:block; margin-top:8px; color:#f0c34d; font-size:14px; }
+	.wr-flag { width:19px; height:13px; object-fit:cover; border-radius:1px; box-shadow:0 0 0 1px rgba(255,255,255,.14); }
+	.wr-layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:15px; margin-top:0; align-items:start; }
+	.wr-main { min-width:0; border:1px solid var(--wr-line); border-top:0; border-radius:0 0 7px 7px; background:rgba(2,14,34,.94); box-shadow:0 18px 40px rgba(0,0,0,.28); overflow:hidden; }
+	.wr-info-line { display:flex; gap:10px; align-items:center; min-height:48px; padding:10px 18px; color:#bec9da; font-size:12px; border-bottom:1px solid rgba(58,111,190,.3); background:rgba(4,20,46,.86); }
+	.wr-info-line i { color:#51a0ff; font-size:17px; }
+	.wr-info-line strong { color:#eef4fd; }
+	.wr-info-line em { margin-left:auto; color:#8f9db2; font-style:normal; white-space:nowrap; }
+	.wr-toolbar { display:grid; grid-template-columns:225px minmax(230px,360px) 1fr auto; gap:10px; align-items:center; padding:10px 16px; border-bottom:1px solid rgba(49,99,176,.34); }
+	.wr-control { height:40px; margin:0 !important; padding:0 13px !important; color:#dbe5f4 !important; background:#071934 !important; border:1px solid rgba(62,119,201,.48) !important; border-radius:5px !important; box-shadow:none !important; }
+	select.wr-control { width:100%; }
+	.wr-search { position:relative; margin:0; }
+	.wr-search input { width:100%; padding-right:42px !important; }
+	.wr-search button { position:absolute; right:1px; top:1px; width:39px; height:38px; border:0; color:#4c98ff; background:transparent; }
+	.wr-toolbar__clear { color:#8fa7c8; font-size:12px; }
+	.wr-toolbar__clear:hover { color:#fff; }
+	.wr-count { color:#e7edf6; font-size:13px; font-weight:700; white-space:nowrap; }
+	.wr-table-wrap { overflow-x:auto; }
+	.wr-table { width:100%; min-width:940px; border-collapse:collapse; margin:0; color:#e3eaf5; }
+	.wr-table thead th { height:42px; padding:8px 10px; color:#aebbd0; background:linear-gradient(180deg,#0c2454,#0a1b3c); border:1px solid rgba(51,101,180,.35); border-left:0; font-size:11px; text-transform:uppercase; letter-spacing:.35px; text-align:center; }
+	.wr-table thead th:nth-child(2) { text-align:left; }
+	.wr-table tbody td { height:58px; padding:7px 10px; border-bottom:1px solid rgba(40,84,150,.28); text-align:center; font-size:13px; background:rgba(2,13,31,.55); }
+	.wr-table tbody tr:nth-child(even) td { background:rgba(7,24,51,.62); }
+	.wr-table tbody tr:hover td { background:rgba(24,64,120,.42); }
+	.wr-table tbody tr.is-own-club td { background:linear-gradient(90deg,rgba(25,82,166,.3),rgba(184,132,22,.12)); border-top:1px solid rgba(231,178,53,.4); border-bottom-color:rgba(231,178,53,.4); }
+	.wr-rank { display:inline-grid; place-items:center; min-width:30px; height:30px; padding:0 7px; border-radius:50%; color:#dce4ef; font-weight:900; }
+	.wr-rank--1,.wr-rank--2,.wr-rank--3 { border:2px solid #d7a927; background:#32280d; color:#ffe478; }
+	.wr-rank--2 { border-color:#8f9db0; background:#1c2634; color:#e6edf5; }
+	.wr-rank--3 { border-color:#b7642d; background:#331c12; color:#f0a46c; }
+	.wr-team-cell { display:flex; align-items:center; gap:11px; min-width:230px; text-align:left; }
+	.wr-team-cell .wr-club-logo { width:36px; height:36px; flex:0 0 36px; }
+	.wr-team-cell .wr-club-logo--empty { font-size:11px; }
+	.wr-team-cell__copy { min-width:0; }
+	.wr-team-cell__copy a { display:block; color:#f4f7fb; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+	.wr-team-cell__copy a:hover { color:#ffd66a; }
+	.wr-team-cell__copy small { display:flex; align-items:center; gap:6px; margin-top:4px; color:#aab7c9; font-size:11px; }
+	.wr-points { display:inline-block; min-width:50px; padding:5px 7px; color:#f4c64f; background:rgba(59,44,6,.28); border:1px solid rgba(229,175,39,.72); border-radius:4px; font-weight:900; white-space:nowrap; }
+	.wr-gd--positive { color:#83d6a2; font-weight:700; }
+	.wr-gd--negative { color:#ff8b91; font-weight:700; }
+	.wr-form { display:flex; justify-content:center; gap:4px; }
+	.wr-form span { width:24px; height:24px; display:grid; place-items:center; border-radius:4px; color:#fff; font-size:11px; font-weight:900; border:1px solid rgba(255,255,255,.12); }
+	.wr-form__w { background:#176b37; }
+	.wr-form__d { background:#4b586b; }
+	.wr-form__l { background:#8e2027; }
+	.wr-form__empty { color:#6f7d91; }
+	.wr-trend { font-weight:900; white-space:nowrap; }
+	.wr-trend--up { color:#45cf6a; }
+	.wr-trend--down { color:#ff515c; }
+	.wr-trend--same { color:#8896a9; }
+	.wr-pager { display:grid; grid-template-columns:1fr auto 1fr; gap:15px; align-items:center; padding:12px 16px; color:#8493a8; font-size:12px; }
+	.wr-pager__pages { display:flex; gap:6px; align-items:center; justify-content:center; }
+	.wr-pager__pages a,.wr-pager__pages span { min-width:34px; height:34px; display:grid; place-items:center; padding:0 10px; color:#b9c7da; border:1px solid rgba(51,100,174,.38); border-radius:5px; background:#07182f; }
+	.wr-pager__pages a:hover,.wr-pager__pages a.is-active { color:#fff; background:#1748c7; border-color:#2d66f3; }
+	.wr-pager__pages span { border-color:transparent; background:transparent; }
+	.wr-pager__summary { text-align:right; }
+	.wr-side { display:flex; flex-direction:column; gap:14px; }
+	.wr-card { overflow:hidden; padding:18px; color:#dbe5f4; border:1px solid rgba(49,102,182,.48); border-radius:7px; background:linear-gradient(145deg,rgba(5,24,53,.96),rgba(3,15,35,.96)); box-shadow:0 12px 28px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.03); }
+	.wr-card h2 { margin:0 0 16px; color:#f0c850; font-size:15px; text-transform:uppercase; letter-spacing:.3px; }
+	.wr-own { display:grid; grid-template-columns:48px 1fr auto; gap:12px; align-items:center; }
+	.wr-own .wr-club-logo { width:48px; height:48px; }
+	.wr-own strong { display:block; color:#fff; font-size:14px; }
+	.wr-own small { display:flex; align-items:center; gap:6px; margin-top:5px; color:#aebbd0; }
+	.wr-own__rank { text-align:right; }
+	.wr-own__rank b { display:block; color:#f6d269; font-size:27px; line-height:1; }
+	.wr-own__rank span { display:block; margin-top:7px; color:#fff; font-weight:900; font-size:12px; }
+	.wr-own__rank em { display:block; margin-top:5px; font-style:normal; }
+	.wr-own-link { display:block; margin-top:17px; padding:10px; text-align:center; color:#dce7f8; border:1px solid rgba(58,118,207,.58); border-radius:5px; }
+	.wr-own-link:hover { color:#fff; background:rgba(31,84,166,.28); }
+	.wr-no-club { color:#92a2b8; font-size:13px; line-height:1.5; }
+	.wr-fact { display:grid; grid-template-columns:42px 34px minmax(0,1fr) auto; gap:9px; align-items:center; padding:13px 0; border-bottom:1px solid rgba(51,98,167,.3); }
+	.wr-fact:last-child { border-bottom:0; padding-bottom:0; }
+	.wr-fact__icon { width:38px; height:38px; display:grid; place-items:center; border-radius:50%; color:#50dc78; background:rgba(22,105,58,.38); font-size:18px; }
+	.wr-fact--down .wr-fact__icon { color:#ff626a; background:rgba(135,31,40,.38); }
+	.wr-fact--goals .wr-fact__icon { color:#66a8ff; background:rgba(22,69,139,.42); }
+	.wr-fact--balance .wr-fact__icon { color:#f4c651; background:rgba(112,80,13,.4); }
+	.wr-fact__clublogo { width:32px; height:32px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,.55)); }
+	.wr-fact__clublogo--empty { display:grid; place-items:center; border-radius:50%; color:#dce8fa; background:#10284b; border:1px solid rgba(91,142,215,.5); font-size:9px; font-weight:900; filter:none; }
+	.wr-fact > div { min-width:0; }
+	.wr-fact small { display:block; color:#9eacc1; font-size:11px; }
+	.wr-fact strong { display:block; margin-top:3px; color:#fff; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+	.wr-fact b { color:#d9e2ef; font-size:12px; white-space:nowrap; }
+	.wr-more details { border-bottom:1px solid rgba(51,98,167,.28); }
+	.wr-more details:last-child { border-bottom:0; }
+	.wr-more summary { cursor:pointer; list-style:none; padding:12px 0; color:#dce5f1; font-size:13px; }
+	.wr-more summary::-webkit-details-marker { display:none; }
+	.wr-more summary:after { content:"›"; float:right; color:#6d8fbe; font-size:20px; line-height:14px; }
+	.wr-more details[open] summary:after { transform:rotate(90deg); }
+	.wr-more p { margin:0 0 13px; color:#9faec2; font-size:12px; line-height:1.55; }
+	@media (max-width:1250px) { .wr-page-shell{width:calc(100vw - 28px)} .wr-layout{grid-template-columns:minmax(0,1fr) 300px} .wr-hero-stats{min-width:455px} .wr-podium-card{grid-template-columns:54px 48px 1fr;padding:16px;gap:10px} .wr-podium-copy strong{font-size:15px} .wr-podium-card--1 .wr-podium-copy strong{font-size:19px} }
+	@media (max-width:979px) { .wr-page-shell{width:calc(100vw - 20px);margin-top:10px} .wr-hero{padding:22px 18px 115px} .wr-hero__top{display:block} .wr-hero-stats{min-width:0;margin-top:22px} .wr-podium{padding:0 14px;overflow-x:auto;align-items:stretch} .wr-podium-card,.wr-podium-card--1{min-width:300px;min-height:112px} .wr-podium-card--1{order:1}.wr-podium-card--2{order:2}.wr-podium-card--3{order:3} .wr-layout{grid-template-columns:1fr} .wr-side{display:grid;grid-template-columns:1fr 1fr} .wr-card:last-child{grid-column:1/-1} .wr-toolbar{grid-template-columns:1fr 1fr auto} .wr-count{grid-column:1/-1;text-align:right} }
+	@media (max-width:640px) { .wr-title h1{font-size:26px} .wr-title__subtitle{font-size:14px} .wr-hero-stats{grid-template-columns:1fr;gap:6px} .wr-hero-stat{border-left:0;border-top:1px solid rgba(82,137,220,.2);padding:8px 0} .wr-podium{margin-top:-90px} .wr-toolbar{grid-template-columns:1fr} .wr-toolbar__clear,.wr-count{text-align:left} .wr-info-line{align-items:flex-start} .wr-info-line em{display:none} .wr-pager{grid-template-columns:1fr;text-align:center} .wr-pager__summary{text-align:center} .wr-side{grid-template-columns:1fr} .wr-card:last-child{grid-column:auto} }
+</style>
+
+<div class="wr-page">
+	<header class="wr-hero"><div class="wr-hero__top">
+		<div class="wr-title"><h1>Vereins-Weltrangliste</h1><p class="wr-title__subtitle">Die erfolgreichsten Vereine der Fußballwelt</p><div class="wr-title__meta"><span>Saison {{ wrSeasonLabel|default('—')|e }}</span><i></i><span>Aktualisiert nach dem letzten Spieltag</span></div></div>
+		<div class="wr-hero-stats"><div class="wr-hero-stat"><span class="wr-hero-stat__icon">◎</span><div><strong>{{ wrTotalClubs|default(0) }}</strong><b>Vereine</b><span>im Ranking</span></div></div><div class="wr-hero-stat"><span class="wr-hero-stat__icon">⚑</span><div><strong>{{ wrTotalCountries|default(0) }}</strong><b>Länder</b><span>vertreten</span></div></div><div class="wr-hero-stat wr-hero-stat--leader"><span class="wr-hero-stat__icon">♛</span><div><strong>#1</strong><b>{{ wrTopThree[0].club_name|default('—')|e }}</b><span>{{ wrTopThree[0].points|default(0) }} Punkte</span></div></div></div>
+	</div></header>
+
+	<section class="wr-podium" aria-label="Top 3 der Weltrangliste">
+	{% for club in wrTopThree|default([]) %}{% set rank = loop.index %}{% set cc = club.league_country_code|default('')|trim %}{% if cc|length %}{% set nationImg = skin.getImage('flags/players/' ~ cc ~ '.png') %}{% else %}{% set nationImg = skin.getImage('flags/players/' ~ (club.land|default(''))|replace({' ':'','ä':'a'}) ~ '.png') %}{% endif %}
+		<article class="wr-podium-card wr-podium-card--{{ rank }}"><span class="wr-medal">{{ rank }}</span>{% if club.club_picture|default('')|length %}<img class="wr-club-logo" src="{{ ctx }}/uploads/club/{{ club.club_picture|e('html_attr') }}" alt="{{ club.club_name|e('html_attr') }}">{% else %}<span class="wr-club-logo wr-club-logo--empty">{{ club.club_name|default('FC')|slice(0,2)|upper|e }}</span>{% endif %}<div class="wr-podium-copy"><strong>{{ club.club_name|e }}</strong><small>{% if nationImg %}<img class="wr-flag" src="{{ nationImg }}" alt="">{% endif %}{{ club.land|default('International')|e }}</small><b>{{ club.points|default(0) }} PKT</b></div></article>
+	{% endfor %}</section>
+
+	<div class="wr-layout">
+		<section class="wr-main">
+			<div class="wr-info-line"><i>ⓘ</i><span><strong>Wertungssystem:</strong> Sieg +3 · Unentschieden +1 · Niederlage 0 · Liga- und Pokalspiele inklusive internationaler Wettbewerbe</span><em>Freundschaftsspiele ausgeschlossen</em></div>
+			<form class="wr-toolbar" method="get" action="{{ env.getInternalUrl('club-world-ranking') }}"><input type="hidden" name="page" value="club-world-ranking"><select class="wr-control" name="country" aria-label="Land auswählen" onchange="this.form.submit()"><option value="">🌐 {{ i18n.getMessage('club_world_ranking_filter_all') }}</option>{% for land in landOptions %}<option value="{{ land|e('html_attr') }}"{% if countryFilter == land %} selected{% endif %}>{{ land|e }}</option>{% endfor %}</select><label class="wr-search"><input class="wr-control" type="search" name="q" value="{{ searchFilter|default('')|e('html_attr') }}" placeholder="Verein suchen…" autocomplete="off"><button type="submit" aria-label="Suchen">⌕</button></label>{% if countryFilter|default('')|length or searchFilter|default('')|length %}<a class="wr-toolbar__clear" href="{{ env.getInternalUrl('club-world-ranking') }}">Filter zurücksetzen</a>{% else %}<span></span>{% endif %}<span class="wr-count">{{ pager.from|default(0) }}–{{ pager.to|default(0) }} von {{ pager.total|default(0) }} Vereinen</span></form>
+			<div class="wr-table-wrap"><table class="wr-table"><thead><tr><th>#</th><th>Verein</th><th>Pkt.</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>TD</th><th>Form</th><th>Trend</th></tr></thead><tbody>
+			{% for r in rankingRows %}{% set cc = r.league_country_code|default('')|trim %}{% if cc|length %}{% set nationImg = skin.getImage('flags/players/' ~ cc ~ '.png') %}{% else %}{% set nationImg = skin.getImage('flags/players/' ~ (r.land|default(''))|replace({' ':'','ä':'a'}) ~ '.png') %}{% endif %}{% set gd = r.goals_for - r.goals_against %}
+				<tr{% if r.club_id == wrOwnClubId|default(0) %} class="is-own-club"{% endif %}><td><span class="wr-rank{% if r.display_rank <= 3 %} wr-rank--{{ r.display_rank }}{% endif %}">{{ r.display_rank }}</span></td><td><div class="wr-team-cell">{% if r.club_picture|default('')|length %}<img class="wr-club-logo" src="{{ ctx }}/uploads/club/{{ r.club_picture|e('html_attr') }}" alt="">{% else %}<span class="wr-club-logo wr-club-logo--empty">{{ r.club_name|slice(0,2)|upper|e }}</span>{% endif %}<div class="wr-team-cell__copy"><a href="{{ env.getInternalUrl('team','id=' ~ r.club_id) }}">{{ r.club_name|e }}</a><small>{% if nationImg %}<img class="wr-flag" src="{{ nationImg }}" alt="">{% endif %}{{ r.land|default('—')|e }}</small></div></div></td><td><span class="wr-points">{{ r.points }} PKT</span></td><td>{{ r.played }}</td><td>{{ r.wins }}</td><td>{{ r.draws }}</td><td>{{ r.losses }}</td><td>{{ r.goals_for }}:{{ r.goals_against }}</td><td><span class="{% if gd > 0 %}wr-gd--positive{% elseif gd < 0 %}wr-gd--negative{% endif %}">{% if gd > 0 %}+{% endif %}{{ gd }}</span></td><td><div class="wr-form" title="Letzte fünf gewertete Spiele">{% for result in r.form|default([]) %}<span class="wr-form__{{ result|lower }}">{% if result == 'W' %}S{% elseif result == 'D' %}U{% else %}N{% endif %}</span>{% else %}<span class="wr-form__empty">—</span>{% endfor %}</div></td><td>{% if r.rank_delta > 0 %}<span class="wr-trend wr-trend--up" title="{{ r.rank_delta }} Plätze gestiegen">▲ {{ r.rank_delta }}</span>{% elseif r.rank_delta < 0 %}<span class="wr-trend wr-trend--down" title="{{ r.rank_delta * -1 }} Plätze gefallen">▼ {{ r.rank_delta * -1 }}</span>{% else %}<span class="wr-trend wr-trend--same">—</span>{% endif %}</td></tr>
+			{% else %}<tr><td colspan="11">{{ i18n.getMessage('club_world_ranking_empty') }}</td></tr>{% endfor %}
+			</tbody></table></div>
+			<nav class="wr-pager" aria-label="Seitennavigation"><span>Zeige {{ pager.from|default(0) }}–{{ pager.to|default(0) }} von {{ pager.total|default(0) }} Vereinen</span><div class="wr-pager__pages">{% if pager.page|default(1) > 1 %}<a href="{{ env.getInternalUrl('club-world-ranking',filterQuery ~ '&wr_page=' ~ (pager.page - 1)) }}" aria-label="Vorherige Seite">←</a>{% endif %}{% if pager.pages|default(1) > 1 %}{% for pageNumber in 1..pager.pages %}{% if pageNumber == 1 or pageNumber == pager.pages or (pageNumber >= pager.page - 2 and pageNumber <= pager.page + 2) %}<a class="{% if pageNumber == pager.page %}is-active{% endif %}" href="{{ env.getInternalUrl('club-world-ranking',filterQuery ~ '&wr_page=' ~ pageNumber) }}">{{ pageNumber }}</a>{% elseif pageNumber == pager.page - 3 or pageNumber == pager.page + 3 %}<span>…</span>{% endif %}{% endfor %}{% endif %}{% if pager.page|default(1) < pager.pages|default(1) %}<a href="{{ env.getInternalUrl('club-world-ranking',filterQuery ~ '&wr_page=' ~ (pager.page + 1)) }}" aria-label="Nächste Seite">→</a>{% endif %}</div><span class="wr-pager__summary">25 pro Seite</span></nav>
+		</section>
+
+		<aside class="wr-side">
+			<section class="wr-card"><h2>Dein Verein</h2>{% if wrOwnClub|default(null) %}{% set own = wrOwnClub %}{% set cc = own.league_country_code|default('')|trim %}{% if cc|length %}{% set ownFlag = skin.getImage('flags/players/' ~ cc ~ '.png') %}{% else %}{% set ownFlag = null %}{% endif %}<div class="wr-own">{% if own.club_picture|default('')|length %}<img class="wr-club-logo" src="{{ ctx }}/uploads/club/{{ own.club_picture|e('html_attr') }}" alt="">{% else %}<span class="wr-club-logo wr-club-logo--empty">{{ own.club_name|slice(0,2)|upper|e }}</span>{% endif %}<div><strong>{{ own.club_name|e }}</strong><small>{% if ownFlag %}<img class="wr-flag" src="{{ ownFlag }}" alt="">{% endif %}{{ own.land|default('—')|e }}</small></div><div class="wr-own__rank"><b>#{{ own.display_rank }}</b><span>{{ own.points }} PKT.</span>{% if own.rank_delta > 0 %}<em class="wr-trend--up">▲ {{ own.rank_delta }}</em>{% elseif own.rank_delta < 0 %}<em class="wr-trend--down">▼ {{ own.rank_delta * -1 }}</em>{% endif %}</div></div><a class="wr-own-link" href="{{ env.getInternalUrl('club-world-ranking','wr_page=' ~ wrOwnClubPage) }}#wr-own-club">Position anzeigen&nbsp; →</a>{% else %}<p class="wr-no-club">Melde dich als Manager eines Vereins an, um deine Position direkt in der Weltrangliste zu sehen.</p>{% endif %}</section>
+			<section class="wr-card"><h2>Ranking-Fakten</h2>{% set climber = wrFacts.climber|default(null) %}{% if climber and climber.rank_delta > 0 %}<div class="wr-fact"><span class="wr-fact__icon">↗</span>{% if climber.club_picture|default('')|length %}<img class="wr-fact__clublogo" src="{{ ctx }}/uploads/club/{{ climber.club_picture|e('html_attr') }}" alt="">{% else %}<span class="wr-fact__clublogo wr-fact__clublogo--empty">{{ climber.club_name|slice(0,2)|upper|e }}</span>{% endif %}<div><small>Größter Aufsteiger</small><strong>{{ climber.club_name|e }}</strong></div><b class="wr-trend--up">▲ {{ climber.rank_delta }} Plätze</b></div>{% endif %}{% set faller = wrFacts.faller|default(null) %}{% if faller and faller.rank_delta < 0 %}<div class="wr-fact wr-fact--down"><span class="wr-fact__icon">↘</span>{% if faller.club_picture|default('')|length %}<img class="wr-fact__clublogo" src="{{ ctx }}/uploads/club/{{ faller.club_picture|e('html_attr') }}" alt="">{% else %}<span class="wr-fact__clublogo wr-fact__clublogo--empty">{{ faller.club_name|slice(0,2)|upper|e }}</span>{% endif %}<div><small>Größter Absteiger</small><strong>{{ faller.club_name|e }}</strong></div><b class="wr-trend--down">▼ {{ faller.rank_delta * -1 }} Plätze</b></div>{% endif %}{% set goals = wrFacts.most_goals|default(null) %}{% if goals %}<div class="wr-fact wr-fact--goals"><span class="wr-fact__icon">⚽</span>{% if goals.club_picture|default('')|length %}<img class="wr-fact__clublogo" src="{{ ctx }}/uploads/club/{{ goals.club_picture|e('html_attr') }}" alt="">{% else %}<span class="wr-fact__clublogo wr-fact__clublogo--empty">{{ goals.club_name|slice(0,2)|upper|e }}</span>{% endif %}<div><small>Meiste Tore</small><strong>{{ goals.club_name|e }}</strong></div><b>{{ goals.goals_for }} Tore</b></div>{% endif %}{% set balance = wrFacts.best_goal_difference|default(null) %}{% if balance %}<div class="wr-fact wr-fact--balance"><span class="wr-fact__icon">◆</span>{% if balance.club_picture|default('')|length %}<img class="wr-fact__clublogo" src="{{ ctx }}/uploads/club/{{ balance.club_picture|e('html_attr') }}" alt="">{% else %}<span class="wr-fact__clublogo wr-fact__clublogo--empty">{{ balance.club_name|slice(0,2)|upper|e }}</span>{% endif %}<div><small>Beste Bilanz</small><strong>{{ balance.club_name|e }}</strong></div><b>{% if balance.goal_difference > 0 %}+{% endif %}{{ balance.goal_difference }} TD</b></div>{% endif %}</section>
+			<section class="wr-card wr-more"><h2>Weitere Infos</h2><details><summary>Wertungssystem</summary><p>Für jeden Sieg gibt es drei Punkte, für jedes Unentschieden einen Punkt. Gewertet werden Liga- und Pokalspiele einschließlich internationaler Wettbewerbe. Freundschaftsspiele und Nationalmannschaften sind ausgeschlossen.</p></details><details><summary>Historie der Weltrangliste</summary><p>Die Weltrangliste summiert die gewerteten Ergebnisse saisonübergreifend. Bei Punktgleichheit entscheiden Tordifferenz und anschließend erzielte Tore.</p></details><details><summary>FAQ</summary><p>Die Rangliste wird nach jedem abgeschlossenen Pflichtspiel aktualisiert. Der Trend vergleicht die neue Position mit der vorherigen Rangberechnung.</p></details></section>
+		</aside>
+	</div>
+</div>
+
+<script>(function(){var ownRow=document.querySelector('tr.is-own-club');if(ownRow){ownRow.id='wr-own-club'}if(window.location.hash==='#wr-own-club'&&ownRow){setTimeout(function(){ownRow.scrollIntoView({behavior:'smooth',block:'center'})},120)}})();</script>
+{% endif %}
+{% endblock %}

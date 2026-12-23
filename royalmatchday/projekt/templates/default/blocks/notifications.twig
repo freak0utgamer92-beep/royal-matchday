@@ -1,0 +1,51 @@
+{% if notifications|length == 0 %}
+	{{ i18n.getMessage("userprofile_block_notifications_noneavailable") }}
+{% else %}
+
+<ul class="unstyled">
+	{% for notification in notifications %}
+		<li>
+			{% if notification.link|length >0 %}
+				<a href="{{ notification.link }}">{{ notification.message|raw }}</a>
+			{% else %}
+				<span>{{ notification.message|raw }}</span>
+			{% endif %}
+			<br>
+			<small class="{% if notification.seen == 0 %}text-error{% else %}muted{% endif %}">{{ env.getFormattedDateTime(notification.eventdate) }}</small>
+		</li>
+	{% endfor %}
+</ul>
+
+{% endif %}
+
+<div class="notification-popup-actions">
+	<a href="{{ env.getInternalUrl('notifications-center') }}">Alle anzeigen</a>
+	<a class="js-mark-notifications-read" href="{{ env.getInternalActionUrl('mark-notifications-read') }}">Alle als gelesen markieren</a>
+</div>
+
+<style>
+.notification-popup-actions{display:flex;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.14)}
+.notification-popup-actions a{flex:1;padding:7px 8px;border:1px solid #315b82;border-radius:4px;background:#0b2948;color:#fff!important;text-align:center;text-decoration:none;font-size:11px;font-weight:bold}
+.notification-popup-actions a:last-child{border-color:#a77a26;background:#74521a}
+</style>
+<script>
+(function(){
+	var link=document.querySelector('.js-mark-notifications-read');
+	if(!link||link.dataset.bound==='1')return;
+	link.dataset.bound='1';
+	link.addEventListener('click',function(ev){
+		if(!window.fetch)return;
+		ev.preventDefault();
+		fetch(link.href,{credentials:'same-origin'}).then(function(){
+			document.querySelectorAll('.wst-home-icon__badge,.notification-badge,.badge-notification').forEach(function(badge){
+				badge.textContent='0';
+				badge.style.display='none';
+			});
+			document.querySelectorAll('.text-error').forEach(function(item){
+				item.classList.remove('text-error');
+				item.classList.add('muted');
+			});
+		});
+	});
+})();
+</script>

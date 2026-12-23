@@ -1,0 +1,440 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="youth-team_navlabel">Youth Team</message>
+    <message id="youth-scouting_navlabel">Scouting</message>
+    <message id="youth-matchrequests_navlabel">Match Requests</message>
+    <message id="youth-international_navlabel">UEFA Youth League</message>
+    <message id="youth-matches_navlabel">Matches</message>
+    <message id="youth-leagues_navlabel">Youth leagues</message>
+    <message id="youth-league-table_navlabel">Youth standings</message>
+    <message id="youth-marketplace_navlabel">Marketplace</message>
+    <message id="youth-camp_navlabel">Youth Camp</message>
+    <message id="youth-academy_navlabel">Youth Academy</message>
+    
+    <message id="youthteam_title">My Youth Team</message>
+    <message id="youthteam_no_players">There are currently no players in your youth team.</message>
+    <message id="youthteam_scout_button">Scout for new talents</message>
+    
+    <message id="youthteam_showstatistics_tooltip">Show or collapse statistics</message>
+    
+    <message id="youthteam_min_age_info">A player must be at least %d years old in order to be moved to the professional team.</message>
+    
+    <message id="youthteam_action_make_professional">Transfer to professional team</message>
+    <message id="youthteam_action_make_professional_locked">Only after %s</message>
+    <message id="youthteam_action_move_to_youth">Move to youth</message>
+    <message id="youthteam_action_profile">View player profile</message>
+    <message id="youthteam_action_sell">Sell</message>
+    <message id="youthteam_action_lend">Offer for loan</message>
+    <message id="youthteam_action_fire">Dismiss</message>
+    <message id="youthteam_action_removefrommarket">Offered for transfer. Remove from market.</message>
+    <message id="youthteam_action_removefrommarket_short">Remove from market</message>
+    <message id="youthteam_action_buy">Buy</message>
+    
+    <message id="youthplayer-sell_navlabel">Offer youth player in public market</message>
+    <message id="youthplayer-sell_formlabel">Enter your desired transfer fee</message>
+    <message id="youthplayer-lend_navlabel">Offer youth player for loan</message>
+    <message id="youthplayer-lend_formlabel">Set loan fee and duration</message>
+    <message id="youthteam_lend_success">The player is now available for loan.</message>
+    
+    <message id="youthteam_err_notownplayer">The player does not belong to your team (anymore).</message>
+    <message id="youthteam_sell_err_alreadyonmarket">The player is already on the marketplace.</message>
+    
+    <message id="youthteam_sell_success">The player can now be bought by other managers.</message>
+    <message id="youthteam_removefrommarket_success">The player has been removed from the marketplace.</message>
+    <message id="youthteam_fire_success">The player got dismissed.</message>
+    <message id="youthteam_buy_success">The player belongs to your team now!</message>
+    
+    <message id="youthplayer-fire_navlabel">Dismiss youth player</message>
+    <message id="youthplayer-fire_formlabel">Remove from team</message>
+    <message id="youthplayer-fire_confirmationmsg">Do you really want to lay off this player? This cannot be undone later.</message>
+
+    <message id="youthplayer-buy_navlabel">Buy youth player</message>
+    <message id="youthplayer-buy_formlabel">Hire this player</message>
+    <message id="youthplayer-buy_confirmationmsg">Do you really want to buy this player? He will be immediately transferred to your team for the above mentioned transfer fee.</message>
+    
+    <message id="youthteam_buy_err_ownplayer">The player already belongs to your team.</message>
+    <message id="youthteam_buy_err_ownplayer_otherteam">You cannot buy players from one of your other teams.</message>
+    <message id="youthteam_buy_err_notenoughbudget">You cannot afford the transfer fee at the moment.</message>
+    <message id="youthteam_buy_err_use_offer">From the configured minimum age onward, instant purchases are not available. Please submit a transfer offer including contract terms (same flow as professional direct transfers).</message>
+    
+    <message id="youth_directtransfer_offer_navlabel">Youth player: transfer offer</message>
+    <message id="youth_transferoffer_profile_hint">Transfer offer (fee &amp; contract) on the player profile</message>
+    <message id="youth_transferoffer_contract_reference">Reference values derived from strength/market value (relevant when signing a professional contract later).</message>
+    <message id="youth_transferoffer_err_age">Direct offers are only available from the configured minimum age.</message>
+    <message id="youth_transferoffer_err_no_loan">Loans are not supported for youth direct offers.</message>
+    
+    <message id="youth_transferoffers_navlabel">Youth: received purchase offers</message>
+    <message id="youth_transferoffers_col_from">Club (bidder)</message>
+    <message id="youth_transferoffers_empty">No open youth purchase offers.</message>
+    
+    <message id="player_details_tab_youth_transferhistory">Transfer history</message>
+    <message id="youth_transfer_history_amount">Fee</message>
+    <message id="youth_transfer_history_contract_note">Contract details (offer)</message>
+    <message id="youth_transfer_history_source_offer">Offer</message>
+    
+	<message id="team_details_tab_youthplayers">Youth Team</message>
+	<message id="youthteam_no_players_in_team">This team has currently no youth players.</message>
+	
+	<message id="youthteam_transferfee_subject">Transfer fee for youth player</message>
+    <message id="youthteam_transfer_notification">The youth player <strong>{player}</strong> is now playing for <strong>{newteam}</strong>.</message>
+
+	<message id="youthplayer-makeprofessional_navlabel">Hire as professional</message>
+    <message id="youthplayer_navlabel">Youth player profile</message>
+    <message id="youth_profile_contract_head">Contract information</message>
+    <message id="youth_profile_contract_open_term">–</message>
+    <message id="youth_profile_badge_youth">Youth player</message>
+    <message id="youth_dev_label">Development</message>
+    <message id="youth_dev_total">Total</message>
+    <message id="youth_dev_no_points">No development points yet</message>
+    <message id="youth_dev_season">Season</message>
+    <message id="youth_dev_last_match">Last match</message>
+    <message id="youth_dev_recent_title">Recent development</message>
+    <message id="youth_dev_col_date">Date</message>
+    <message id="youth_dev_col_minutes">Min</message>
+    <message id="youth_dev_col_grade">Grade</message>
+    <message id="youth_dev_col_delta">Delta</message>
+    <message id="youth_dev_col_event">Event</message>
+    <message id="youth_dev_event_talent_surge">Talent surge</message>
+    <message id="youth_dev_event_form_drop">Form dip</message>
+    <message id="youth_dev_event_decay">Load penalty</message>
+    <message id="youth_dev_event_wonderkid">Wonderkid</message>
+	<message id="youthplayer_back_to_team">Back to youth team</message>
+	<message id="youthplayer_sell_button">Sell</message>
+	<message id="youthplayer_makeprofessional_button">Promote to pro squad</message>
+	<message id="youthplayer_fire_button">Release</message>
+	<message id="youthplayer_buy_button">Buy</message>
+	<message id="youthplayer-makeprofessional_formlabel">Move to professional team</message>
+	<message id="youthplayer-makeprofessional_form_intro">Select the player's main position. <strong>Note:</strong> This cannot be changed later.</message>
+    
+	<message id="youthteam_makeprofessional_err_tooyoung">The player's age must be at least %d years.</message>
+	<message id="youthteam_makeprofessional_err_locked">The player can only be promoted again after %d days.</message>
+	<message id="youthteam_makeprofessional_err_invalidmainposition">You selected an invalid main position.</message>
+	<message id="youthteam_makeprofessional_err_budgettooless">You cannot pay the player's salary at the moment.</message>
+	
+	<message id="youthteam_makeprofessional_success">The player now belongs to the professional team!</message>
+
+	<message id="youthteam_movefromprofessional_err_illegalplayer">Invalid player.</message>
+	<message id="youthteam_movefromprofessional_err_notavailable">The player is currently not available (e.g. transfer market or loan).</message>
+	<message id="youthteam_movefromprofessional_err_age">The player must be between %d and %d years old.</message>
+	<message id="youthteam_movefromprofessional_success">The player has been moved to the youth team.</message>
+	
+	<message id="youthteam_scouting_lastexecution">Last Scouting</message>
+	<message id="youthteam_scouting_lastexecution_never">Never executed before</message>
+	<message id="youthteam_scouting_nextpossibleexecution">The next scouting is earliest possible on %s</message>
+	
+	<message id="youthteam_scouting_schoosescout">Choose your favourite scout</message>
+	<message id="youthteam_scouting_noscoutavailable">There is no scout available at the moment.</message>
+	<message id="youthteam_scouting_schoosecountry">At which country shall be searched for new talents?</message>
+	<message id="youthteam_scouting_duration">Scouting duration</message>
+	<message id="youthteam_scouting_duration_short">Short</message>
+	<message id="youthteam_scouting_duration_medium">Medium</message>
+	<message id="youthteam_scouting_duration_long">Long</message>
+	<message id="youthteam_scouting_duration_days_suffix">days</message>
+	<message id="youthteam_scouting_err_active_mission">A scouting mission is already active. Wait for the report.</message>
+	<message id="youthteam_scouting_mission_started">Scout mission started.</message>
+	<message id="youthteam_scouting_mission_started_details">The report is expected on %s.</message>
+	<message id="youthteam_scouting_mission_active">Active mission</message>
+	<message id="youthteam_scouting_mission_eta">Report ETA</message>
+	<message id="youthteam_scouting_report_ready">A new scouting report has arrived.</message>
+	<message id="youthteam_scouting_report_ready_notification">Scout {scout} has returned from {country}. Your report is now available.</message>
+	<message id="youthteam_scouting_report_empty_notification">Scout {scout} has returned from {country}. Unfortunately, no talents were found.</message>
+	<message id="youthteam_scouting_report_title">Scouting report</message>
+	<message id="youthteam_scouting_report_sign">Sign player</message>
+	<message id="youthteam_scouting_report_reject">Reject all</message>
+	<message id="youthteam_scouting_report_continue">Continue scouting</message>
+	<message id="youthteam_scouting_report_sign_success">The talent has been signed and added to your youth team.</message>
+	<message id="youthteam_scouting_report_reject_success">Report closed. No player was signed.</message>
+	<message id="youthteam_scouting_report_err_notfound">The scouting report is no longer available.</message>
+	<message id="youthteam_scouting_report_err_candidate">This talent is not available anymore.</message>
+	<message id="youthteam_scouting_report_cap_hint">Only 1 talent can be signed per report.</message>
+	<message id="youthteam_scouting_mega_fund">Mega find! An exceptional talent has been discovered.</message>
+	
+	<message id="youthteam_scouting_err_breakviolation">The earliest date to scout next time would be: %s</message>
+	<message id="youthteam_scouting_err_invalidcountry">It is not possible to scout at the selected country. Please contact the administrator.</message>
+	<message id="youthteam_scouting_err_invalidscout">The selected scout does not exist (anymore).</message>
+	<message id="youthteam_scouting_err_notenoughbudget">You cannot afford the scout's fee at the moment.</message>
+	
+	<message id="youthteam_scouting_fee_subject">Fee for youth player scouting</message>
+	<message id="youthteam_scouting_mail_subject_ready">Scouting report from %s is ready</message>
+	<message id="youthteam_scouting_mail_body_ready">Boss,\n\nI am back from the scouting trip to %s and finalized the report.\nYou can now review the talents in youth scouting and make your decision.\n\n- %s</message>
+	<message id="youthteam_scouting_mail_subject_empty">Scouting trip to %s completed</message>
+	<message id="youthteam_scouting_mail_body_empty">Boss,\n\nI am back from the scouting trip to %s. This time I could not find a fitting talent there.\nIf you want, I can start the next mission immediately.\n\n- %s</message>
+	<message id="youthteam_scouting_failure">Unfortunately, the scout has not found any talented player during his trip.</message>
+	
+	<message id="youthteam_scouting_success">Congratulation! The scout could find a new talent.</message>
+	<message id="youthteam_scouting_success_details">Please welcome %s in your youth team!</message>
+	
+	<message id="youthteam_matchrequest_createnew">Post new request</message>
+	<message id="youthteam_matchrequest_none_available">There are no open match requests at the moment.</message>
+	<message id="youthteam_matchrequest_accept">Accept</message>
+	<message id="youthteam_matchrequest_cancel">Cancel</message>
+	
+	<message id="youth-matchrequests-create_navlabel">Post a new youth match request</message>
+	<message id="youthteam_matchrequest_create_date">Date and time</message>
+	<message id="youthteam_matchrequest_reward">Reward</message>
+	
+	<message id="youthteam_matchrequest_create_err_invaliddate">The entered date is invalid. If you have used the form properly, then contact an administrator, please.</message>
+	<message id="youthteam_matchrequest_create_err_too_many_open_requests">You may have only up to %d open match requests. Cancel your other requests or wait until they are expired.</message>
+	<message id="youthteam_matchrequest_create_err_budgetnotenough">You cannot afford the entered reward at the moment.</message>
+	<message id="youthteam_matchrequest_create_err_notenoughplayers">You do not have enough youth players in order to attend matches.</message>
+	
+	<message id="youthteam_matchrequest_create_success">Your match request has been successfully published.</message>
+	
+	<message id="youthteam_matchrequest_cancel_err_notfound">The match request does not exist (anymore). It might have been accepted already.</message>
+	<message id="youthteam_matchrequest_cancel_success">The match request has been succesfully cancelled.</message>
+	
+	<message id="youthteam_matchrequest_accept_err_ownrequest">You cannot play against yourself.</message>
+	
+	<message id="youthteam_matchrequest_err_maxperday_violated">You can have only %d youth match(es) per day.</message>
+	
+	<message id="youthteam_matchrequest_accept_success">The match has been successfully created!</message>
+	<message id="youthteam_matchrequest_accept_success_details">Set your tactics for this match now.</message>
+	
+	<message id="youthteam_matchrequest_reward_subject">Reward for accepting a youth match request</message>
+	<message id="youthteam_matchrequest_accept_notification">The team <strong>{team}</strong> has accepted your youth match request from {date}.</message>
+
+	<message id="youthmatches_title">Matches of my team</message>
+	<message id="youthmatches_no_matches">There haven't been any matches with your team so far.</message>
+	<message id="youthmatches_filter_league_only">Show youth league matches only</message>
+	<message id="youthmatches_filter_current_season">Current youth season only</message>
+	<message id="youthmatches_filter_all_leagues">— all youth leagues —</message>
+	<message id="youthmatches_col_type">Type</message>
+	<message id="youthmatches_type_league">League</message>
+	<message id="youthmatches_type_friendly">Friendly</message>
+	<message id="youth_mc_subtitle">Youth match center</message>
+	<message id="youth_mc_filter_all">All</message>
+	<message id="youth_mc_filter_league">League</message>
+	<message id="youth_mc_filter_friendly">Friendlies</message>
+	<message id="youth_mc_filter_home">Home</message>
+	<message id="youth_mc_filter_away">Away</message>
+	<message id="youth_mc_header_form">Form</message>
+	<message id="youth_mc_header_rank">Rank</message>
+	<message id="youth_mc_header_points">Pts</message>
+	<message id="youth_mc_header_next">Next match</message>
+	<message id="youth_mc_header_no_next">No upcoming match</message>
+	<message id="youth_mc_sidebar_table">Youth league (top)</message>
+	<message id="youth_mc_sidebar_talents">Top talents</message>
+	<message id="youth_mc_sidebar_dev">Development</message>
+	<message id="youth_mc_age_years">%d years</message>
+	<message id="youth_mc_strength_abbr">OVR</message>
+	<message id="youth_mc_action_lineup">Lineup</message>
+	<message id="youth_mc_action_preview">Preview</message>
+	<message id="youth_mc_action_talents">Talents</message>
+	<message id="youth_mc_vs">vs.</message>
+	<message id="youth_mc_matchday_abbr">MD</message>
+	<message id="youth_mc_venue_home">Home ground</message>
+	<message id="youth_mc_scouts_hint">Scouts: use youth scouting at your club</message>
+	<message id="youth_mc_status_today">Today</message>
+	<message id="youth_mc_status_tomorrow">Tomorrow</message>
+	<message id="youth_mc_status_finished">Full time</message>
+	<message id="youth_mc_status_upcoming">Upcoming</message>
+	<message id="youth_mc_status_lineup">Lineup incomplete</message>
+	<message id="youth_mc_top_match">Top clash</message>
+	<message id="youth_mc_footer_focus">In focus: %d high-potential talents</message>
+	<message id="youth_mc_footer_top">Squad peak: %s (%d)</message>
+	<message id="youth_mc_lineup_count">%d/11 in lineup</message>
+	<message id="youth_mc_season_label">Season %d</message>
+	<message id="youth_mc_land_unknown">(no country)</message>
+	<message id="youth_mc_label_country">Country</message>
+	<message id="youth_mc_label_league">Youth league</message>
+	<message id="youth_mc_label_club">Club</message>
+	<message id="youth_mc_suffix_u19">u19</message>
+	<message id="youth_mc_hero_kicker">Youth team</message>
+	<message id="youth_mc_hero_title">My youth team's matches</message>
+	<message id="youth_mc_hero_subtitle">Fixtures, results and your U19 development at a glance.</message>
+	<message id="youth_mc_hero_claim">Tomorrow's talents!</message>
+	<message id="youth_mc_no_season_games">No season matches yet</message>
+	<message id="youth_mc_place">place</message>
+	<message id="youth_mc_of_teams">of %d teams</message>
+	<message id="youth_mc_stat_matches">Matches</message>
+	<message id="youth_mc_stat_wins">Wins</message>
+	<message id="youth_mc_stat_draws">Draws</message>
+	<message id="youth_mc_stat_losses">Losses</message>
+	<message id="youth_mc_stat_goals">Goals</message>
+	<message id="youth_mc_stat_against">Goals against</message>
+	<message id="youth_mc_stat_average">Points average</message>
+	<message id="youth_mc_filter_all_games">All matches</message>
+	<message id="youth_mc_filter_youth_league">Youth league</message>
+	<message id="youth_mc_filter_youth_cup">Youth cup</message>
+	<message id="youth_mc_filter_youth_europe">Youth League</message>
+	<message id="youth_mc_competition_unavailable">This competition is not available in the game system yet.</message>
+	<message id="youth_mc_filter_venue">Venue</message>
+	<message id="youth_mc_filter_all_venues">All venues</message>
+	<message id="youth_mc_filter_competitive">Competitive matches only</message>
+	<message id="youth_mc_result_win">Win</message>
+	<message id="youth_mc_result_draw">Draw</message>
+	<message id="youth_mc_result_loss">Loss</message>
+	<message id="youth_mc_lineup_ready">Line-up submitted</message>
+	<message id="youth_mc_lineup_open">Line-up not submitted</message>
+	<message id="youth_mc_empty_title">No matches scheduled yet</message>
+	<message id="youth_mc_empty_text">No matches have been created for this youth team. They will appear here as soon as a fixture list is available.</message>
+	<message id="youth_mc_complete_table">Full standings</message>
+	<message id="youth_mc_show_all">Show all</message>
+	
+	<message id="youthmarketplace_no_players">No youth players are for sale at the moment.</message>
+	
+	<message id="youth-formation_navlabel">Formation</message>
+	<message id="youthformation_err_matchexpired">You cannot set a formation for this match anymore, because it is either already simulated or will be simulated shortly.</message>
+
+	<message id="youthteam_salarypayment_subject">Youth players' salary</message>
+	<message id="youthcamp_build_cost_subject">Youth camp construction costs</message>
+	<message id="youthcamp_daily_cost_subject">Youth camp maintenance</message>
+	<message id="youthcamp_overview_title">Camp Overview</message>
+	<message id="youthcamp_overview_info">You can own up to %d active/building camps.</message>
+	<message id="youthcamp_active_title">Active Camps &amp; Player ETA</message>
+	<message id="youthcamp_offers_title">Newly Generated Youth Players</message>
+	<message id="youthcamp_origin_camp">Origin Camp</message>
+	<message id="youthcamp_remaining">Remaining</message>
+	<message id="youthcamp_next_player_eta">Next Player (ETA)</message>
+	<message id="youthcamp_action_build">Build</message>
+	<message id="youthcamp_action_close">Close</message>
+	<message id="youthcamp_action_reopen">Reactivate</message>
+	<message id="youthcamp_action_accept">Add to Youth Team</message>
+	<message id="youthcamp_action_reject">Reject</message>
+	<message id="youthcamp_status_not_built">Not built</message>
+	<message id="youthcamp_status_building">Building</message>
+	<message id="youthcamp_status_active">Active</message>
+	<message id="youthcamp_status_closed">Closed</message>
+	<message id="youthcamp_build_finishes">Ready at: %s</message>
+	<message id="youthcamp_no_definitions">No youth camps are currently available.</message>
+	<message id="youthcamp_no_teamcamps">You have not built any youth camps yet.</message>
+	<message id="youthcamp_no_offers">No new camp talents are currently available.</message>
+	<message id="youthcamp_err_invalidcamp">The selected camp does not exist anymore.</message>
+	<message id="youthcamp_err_max_active">You already reached the maximum of %d camps.</message>
+	<message id="youthcamp_err_already_built">This camp is already built.</message>
+	<message id="youthcamp_err_not_owner">You are not allowed to access this camp entry.</message>
+	<message id="youthcamp_err_reopen_building">A camp under construction cannot be reactivated.</message>
+	<message id="youthcamp_err_offer_invalid">This player offer is no longer available.</message>
+	<message id="youthcamp_err_offer_expired">This player offer has expired.</message>
+	<message id="youthcamp_build_success">The youth camp was successfully commissioned.</message>
+	<message id="youthcamp_close_success">The youth camp was closed.</message>
+	<message id="youthcamp_reopen_success">The youth camp was reactivated.</message>
+	<message id="youthcamp_accept_success">The player was added to your youth team.</message>
+	<message id="youthcamp_reject_success">The player was rejected.</message>
+	
+	<message id="youth-match_navlabel">Youth Match</message>
+	<message id="youthmatch_statistic_avg_strength">Average Strength</message>
+	
+	<message id="ymreport_goal"><strong>Goal by {scorer}!</strong></message>
+	<message id="ymreport_attempt">{scorer} takes a shot at the goal.</message>
+	<message id="ymreport_tackle">Tackle between {winner} and {loser}. {winner} wins!</message>
+	<message id="ymreport_injury">{player} is injured and must leave the pitch.</message>
+	<message id="ymreport_card_yellowred">{player} gets the yellow-red card.</message>
+	<message id="ymreport_card_yellow">{player} gets a yellow card.</message>
+	<message id="ymreport_card_red">{player} gets a red card and must leave the pitch.</message>
+	<message id="ymreport_penalty_success"><strong>{player} converts a penalty kick!</strong></message>
+	<message id="ymreport_penalty_failure"><em>{player} misses a penalty!</em></message>
+	<message id="ymreport_substitution">Substitution! <strong>{in}</strong> replaces <strong>{out}</strong>.</message>
+
+	<message id="youth_leagues_title">Youth leagues</message>
+	<message id="youth_leagues_intro">Youth leagues by country. Standings are per season; only youth matches marked as league games with a valid league assignment count.</message>
+	<message id="youth_leagues_col_country">Country</message>
+	<message id="youth_leagues_col_name">League</message>
+	<message id="youth_leagues_col_level">Level</message>
+	<message id="youth_leagues_col_teams">Teams (season)</message>
+	<message id="youth_leagues_open_table">Table</message>
+	<message id="youth_leagues_season_hint">Team counts and tables prefer the open season per country; if that season has no memberships/matches yet, the latest populated youth-league season is used automatically.</message>
+	<message id="youth_leagues_season_label">Season</message>
+	<message id="youth_leagues_empty">No youth leagues have been created yet.</message>
+	<message id="youth_leagues_breadcrumb_parent">Youth team</message>
+	<message id="youth_leagues_stat_countries">Countries</message>
+	<message id="youth_leagues_stat_leagues">Youth leagues</message>
+	<message id="youth_leagues_stat_top_nations">Top nations</message>
+	<message id="youth_leagues_stat_my_teams">Your teams active</message>
+	<message id="youth_leagues_stat_my_teams_none">—</message>
+	<message id="youth_leagues_stat_my_teams_hint_none">No club of yours is entered in a youth league this season.</message>
+	<message id="youth_leagues_filter_all">All countries</message>
+	<message id="youth_leagues_filter_more">More …</message>
+	<message id="youth_leagues_search_placeholder">Search league …</message>
+	<message id="youth_leagues_col_land_liga">Country / league</message>
+	<message id="youth_leagues_col_strength">Strength</message>
+	<message id="youth_leagues_col_my_teams">Your teams</message>
+	<message id="youth_leagues_col_status">Status</message>
+	<message id="youth_leagues_top_box_title">Top youth leagues</message>
+	<message id="youth_leagues_top_box_cta">Show all</message>
+	<message id="youth_leagues_did_you_know">Did you know?</message>
+	<message id="youth_leagues_did_you_know_text">Youth players often develop faster in stronger leagues — watch minutes on pitch, form, and scouting.</message>
+	<message id="youth_leagues_open_youth_center">Open youth center</message>
+	<message id="youth_league_hub_tab_overview">Overview</message>
+	<message id="youth_league_hub_tab_table">Table</message>
+	<message id="youth_league_hub_tab_schedule">Fixtures</message>
+	<message id="youth_league_hub_tab_stats">Statistics</message>
+	<message id="youth_league_hub_tab_talents">Talents</message>
+	<message id="youth_league_hub_tab_history">History</message>
+	<message id="youth_league_hub_tab_records">Records</message>
+	<message id="youth_league_hub_tab_soon">Coming soon</message>
+	<message id="youth_league_hub_header_teams">Teams</message>
+	<message id="youth_league_hub_header_season">Season</message>
+	<message id="youth_league_hub_header_matchday">Last matchday</message>
+	<message id="youth_league_hub_header_matches_played">Matches counted</message>
+	<message id="youth_league_level_badge">Tier</message>
+	<message id="youth_league_table_title">Youth standings</message>
+	<message id="youth_league_table_notfound">This league was not found.</message>
+	<message id="youth_league_table_no_members">No clubs are registered for this league in this season.</message>
+	<message id="youth_leagues_back">Back to league list</message>
+	<message id="youth_league_table_col_team">Club</message>
+	<message id="youth_league_table_team_suffix"> U19</message>
+	<message id="youth_league_table_col_played">Pld</message>
+	<message id="youth_league_table_col_wins">W</message>
+	<message id="youth_league_table_col_draws">D</message>
+	<message id="youth_league_table_col_losses">L</message>
+	<message id="youth_league_table_col_goals">Goals</message>
+	<message id="youth_league_table_col_diff">GD</message>
+	<message id="youth_league_table_col_points">Pts</message>
+	<message id="youth_league_table_matchday">Matchday</message>
+	<message id="youth_league_table_avg_strength">Avg. strength</message>
+	<message id="youth_league_table_total_mv">Total MV</message>
+	<message id="youth_league_table_leader">Leader</message>
+	<message id="youth_league_table_top_talent_short">Top talent</message>
+	<message id="youth_league_table_top_scorer_short">Top scorer</message>
+	<message id="youth_league_table_goals_abbr">goals</message>
+	<message id="youth_league_table_col_form">Form</message>
+	<message id="youth_league_table_col_talents">Talents</message>
+	<message id="youth_league_table_col_mv">MV</message>
+	<message id="youth_league_table_goals_label">Goals</message>
+	<message id="youth_league_goals_tooltip">Goals for : against (league)</message>
+	<message id="youth_league_spotlight_top_talent">League top talent</message>
+	<message id="youth_league_spotlight_form_team">Best form</message>
+	<message id="youth_league_spotlight_best_offense">Best attack</message>
+	<message id="youth_league_spotlight_best_defense">Best defence</message>
+	<message id="youth_league_spotlight_conceded">Only %d goals conceded</message>
+	<message id="youth_league_spotlight_empty">Not enough data yet.</message>
+	<message id="youth_league_badge_strength">Strength</message>
+	<message id="youth_league_badge_potential">Potential</message>
+	<message id="youth_league_form_vs">%1$s — %2$s</message>
+	<message id="youth_league_hover_top_player">Top youth player</message>
+	<message id="youth_league_talents_summary_title">Squad talents</message>
+	<message id="youth_league_talents_wonder">Wonderkids (pot. ≥88): %d</message>
+	<message id="youth_league_talents_prospect">Development talents: %d</message>
+	<message id="youth_league_talents_pop_breakdown">Wonderkids: %1$d · Development talents: %2$d</message>
+	<message id="youth_league_talents_pop_empty">No wonderkids or development talents under the same rules as the star count — nobody in the squad matches right now.</message>
+	<message id="youth_league_table_legend_title">Colour key</message>
+	<message id="youth_league_legend_champ">Top / title race</message>
+	<message id="youth_league_legend_intl">International spots</message>
+	<message id="youth_league_legend_promo">Promotion zone</message>
+	<message id="youth_league_legend_releg">Relegation zone</message>
+	<message id="youth_league_tablemarkers_note_own_table">Markers are stored in youth_tabelle_markierung. Senior league markers (tabelle_markierung) are no longer used for youth tables — configure markers here per youth league.</message>
+	<message id="youth_league_tablemarkers_import_title">Import from senior league</message>
+	<message id="youth_league_tablemarkers_import_desc">Finds the senior league with the same country and a matching name, then copies its table markers into this youth league. Replaces all existing youth markers for the selected league.</message>
+	<message id="youth_league_tablemarkers_import_btn">Copy from senior league</message>
+	<message id="youth_league_tablemarkers_import_confirm_js">Delete all youth markers for this league and import markers from the mapped senior league?</message>
+	<message id="youth_league_tablemarkers_import_ok">%d markers imported from the senior league (previous youth markers for this league were replaced).</message>
+	<message id="youth_league_tablemarkers_import_err_map">No matching senior league found (country/name of the youth league).</message>
+	<message id="youth_league_tablemarkers_import_empty_src">The mapped senior league has no table markers.</message>
+	<message id="youth_league_tablemarkers_import_err_generic">Import could not be completed.</message>
+	<message id="youth_league_reward_subject">Youth league placement prize money</message>
+	
+	<message id="player_potential_trend_strong_up">clearly rising 🔼</message>
+	<message id="player_potential_trend_soft_up">slightly rising ⬆️</message>
+	<message id="player_potential_trend_stable">stable ➖</message>
+	<message id="player_potential_trend_soft_down">slightly declining ⬇️</message>
+	<message id="player_potential_trend_strong_down">sharply declining 🔻</message>
+	<message id="player_potential_trend_rising">slightly rising ⬆️</message>
+	<message id="player_potential_trend_falling">slightly declining ⬇️</message>
+	<message id="player_potential_trait_label_late_bloomer">Trait: Late bloomer</message>
+	<message id="player_potential_trait_label_wunderkind">Trait: Wonderkid</message>
+	<message id="player_potential_trait_label_trainingsfaul">Trait: Training-shy</message>
+	<message id="youthacademy_upgrade_cost_subject">Youth academy upgrade</message>
+	<message id="youthacademy_player_cost_subject">Academy player maintenance</message>
+</messages>

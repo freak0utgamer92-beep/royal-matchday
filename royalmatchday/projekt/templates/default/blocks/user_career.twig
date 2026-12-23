@@ -1,0 +1,62 @@
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% if careerItems is not defined or careerItems|length == 0 %}
+	{{ messagebox.box("", i18n.getMessage("career_no_records"), "info") }}
+{% else %}
+	<style>
+		.user-career-entry { border:1px solid rgba(120,120,120,.25); border-radius:8px; padding:10px; margin-bottom:10px; background:rgba(0,0,0,.08); }
+		.user-career-head { display:flex; justify-content:space-between; gap:8px; margin-bottom:8px; align-items:center; }
+		.user-career-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+		.user-career-kpi { border:1px solid rgba(120,120,120,.2); border-radius:6px; padding:6px; background:rgba(255,255,255,.02); }
+		.user-career-kpi-label { font-size:11px; opacity:.8; }
+		.user-career-kpi-value { font-weight:700; margin-top:2px; }
+		.user-career-detail { margin-top:8px; width:100%; border-collapse:collapse; font-size:11px; }
+		.user-career-detail th, .user-career-detail td { border:1px solid rgba(120,120,120,.25); padding:5px 6px; text-align:center; }
+		.user-career-detail th:first-child, .user-career-detail td:first-child { text-align:left; }
+		.user-career-departure { margin-top:8px; padding:7px 9px; border-left:3px solid #d9ad32; background:rgba(217,173,50,.08); font-size:12px; }
+		.user-career-departure strong { color:#e7c454; }
+		@media (max-width: 900px) { .user-career-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+	</style>
+	{% for item in careerItems %}
+	<div class="user-career-entry">
+		<div class="user-career-head">
+			<div>
+				<strong>
+				{% if item.is_nationalteam == 1 or item.is_nationalteam == '1' %}
+					{{ i18n.getMessage("career_type_nationalteam") }}
+				{% else %}
+					{{ i18n.getMessage("career_type_club") }}
+				{% endif %}
+				:</strong>
+				<a href="{{ env.getInternalUrl("team", "id=" ~ item.team_id) }}">{{ item.team_name }}</a>
+			</div>
+			<div>{{ env.getFormattedDate(item.date_from) }} - {% if item.date_to is empty %}{{ i18n.getMessage("career_present") }}{% else %}{{ env.getFormattedDate(item.date_to) }}{% endif %}</div>
+		</div>
+		<div class="user-career-grid">
+			<div class="user-career-kpi"><div class="user-career-kpi-label">Tabellenplatz</div><div class="user-career-kpi-value">{{ item.league_ranks|default('')|length ? item.league_ranks : '-' }}</div></div>
+			<div class="user-career-kpi"><div class="user-career-kpi-label">Pokalrunde</div><div class="user-career-kpi-value">{{ item.cup_round|default('')|length ? item.cup_round : '-' }}</div></div>
+			<div class="user-career-kpi"><div class="user-career-kpi-label">International</div><div class="user-career-kpi-value">{{ item.international_competition|default('')|length ? item.international_competition : '-' }}</div></div>
+			<div class="user-career-kpi"><div class="user-career-kpi-label">Punkte (nur Liga)</div><div class="user-career-kpi-value">{{ item.league_points|default(0) }}</div></div>
+			<div class="user-career-kpi"><div class="user-career-kpi-label">{{ i18n.getMessage("team_details_statistic_wins") }}</div><div class="user-career-kpi-value">{{ item.wins|default(0) }}</div></div>
+			<div class="user-career-kpi"><div class="user-career-kpi-label">{{ i18n.getMessage("team_details_statistic_draws") }}</div><div class="user-career-kpi-value">{{ item.draws|default(0) }}</div></div>
+			<div class="user-career-kpi"><div class="user-career-kpi-label">{{ i18n.getMessage("team_details_statistic_losses") }}</div><div class="user-career-kpi-value">{{ item.losses|default(0) }}</div></div>
+			<div class="user-career-kpi"><div class="user-career-kpi-label">Tore / Gegentore</div><div class="user-career-kpi-value">{{ item.goals_for|default(0) }} / {{ item.goals_against|default(0) }}</div></div>
+			<div class="user-career-kpi"><div class="user-career-kpi-label">Titel</div><div class="user-career-kpi-value">{{ item.titles_count|default(0) }}</div></div>
+		</div>
+		{% if item.date_to is not empty and item.departure_type|default('')|length > 0 %}
+			{% set reasonLabels = {'new_challenge':'Neue Herausforderung gesucht','sporting_reasons':'Sportliche Gründe','club_development':'Vereinsentwicklung','motivation':'Fehlende Motivation','time_reasons':'Zeitliche Gründe','other_challenge':'Andere Herausforderung','association_direction':'Ausrichtung des Verbands','other':'Sonstiges','account_closed':'Benutzerkonto geschlossen'} %}
+			<div class="user-career-departure"><strong>Abgang:</strong> {{ item.departure_type == 'voluntary_resignation' ? 'Freiwilliger Rücktritt' : (item.departure_type == 'account_closed' ? 'Benutzerkonto geschlossen' : 'Amtszeit beendet') }}{% if item.departure_reason|default('')|length > 0 and item.departure_reason != 'account_closed' %} · {{ reasonLabels[item.departure_reason]|default(item.departure_reason) }}{% endif %}</div>
+		{% endif %}
+		{% if item.competition_details|default([])|length > 0 %}
+		<table class="user-career-detail">
+			<thead><tr><th>Wettbewerb</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>T</th><th>GT</th><th>P (Liga)</th></tr></thead>
+			<tbody>
+				{% for d in item.competition_details %}
+				<tr><td>{{ d.comp_name }}</td><td>{{ d.matches }}</td><td>{{ d.wins }}</td><td>{{ d.draws }}</td><td>{{ d.losses }}</td><td>{{ d.goals_for }}</td><td>{{ d.goals_against }}</td><td>{{ d.points }}</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		{% endif %}
+	</div>
+	{% endfor %}
+{% endif %}

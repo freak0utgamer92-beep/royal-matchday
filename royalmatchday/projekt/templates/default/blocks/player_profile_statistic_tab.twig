@@ -1,0 +1,143 @@
+{% set _ct = careerStats.totals|default({}) %}
+
+{% include "blocks/player_profile_stats_tables.twig" with {
+	'iconBase': iconBase,
+	'uploadsLeagueBase': uploadsLeagueBase,
+	'isGk': isGk,
+	'seasonStats': seasonStats,
+	'careerStats': careerStats
+} %}
+
+<div class="pp-stats-charts-row">
+{% if profileAccess is not defined or profileAccess.form %}
+	<div class="pp-card pp-stats-chart-card">
+		<div class="pp-card__head"><h3 class="pp-card__title">{{ i18n.getMessage("player_details_grades_title") }} — letzte 10 Spiele</h3></div>
+		<div class="pp-card__body pp-stats-chart-card__body">
+			{% if grades is defined and grades|length > 0 %}
+				{% if grades|length == 1 %}
+					<p class="pp-stats-chart-single"><strong>{{ i18n.getMessage("player_details_grade_last_match") }}:</strong> {{ grades[0] }}</p>
+				{% else %}
+					{% set _gradeSlice = grades|slice(0, 10) %}
+					<div id="grades" class="pp-grades-chart"
+						data-series="[{% for grade in _gradeSlice %}{% if not loop.first %}, {% endif %}[{{ loop.index }}, {{ grade }}]{% endfor %}]"></div>
+				{% endif %}
+				<div class="pp-stats-chart-foot">
+					<span class="pp-stats-chart-foot__label">{{ i18n.getMessage("player_details_grade_average") }}</span>
+					<strong class="pp-stats-chart-foot__value">{% if player.player_avg_grade|default(0) > 0 %}{{ player.player_avg_grade|number_format(2, ',', '.') }}{% else %}—{% endif %}</strong>
+				</div>
+			{% else %}
+				<p class="pp-stats-empty">{{ i18n.getMessage("player_details_nogradesavailable") }}</p>
+			{% endif %}
+		</div>
+	</div>
+
+{% endif %}
+{% if profile is defined %}{% if profileAccess.market_value or profileAccess.market_history %}{% include 'blocks/player_profile_market_v3.twig' %}{% endif %}{% else %}
+	<div class="pp-card pp-stats-chart-card">
+		<div class="pp-card__head pp-stats-mv-head">
+			<h3 class="pp-card__title">{{ i18n.getMessage("player_details_marktwert_section_title") }}</h3>
+			<div class="pp-stats-mv-current">
+				<span class="pp-stats-mv-current__label">Aktuell</span>
+				<strong>{{ format_market_value(player.player_marketvalue, env.getConfig("game_currency", "€")) }}</strong>
+			</div>
+		</div>
+		<div class="pp-card__body pp-stats-chart-card__body">
+			{% if mvChart is defined and mvChart.has_data %}
+				{% set _mv_svg = mvChart.chart_svg|default('') %}
+				{% if _mv_svg|length > 0 %}
+				<div class="pp-mv-chart-wrap player-mv-chart-wrap">{{ _mv_svg|raw }}</div>
+				{% else %}
+				<p class="pp-stats-empty muted">{{ i18n.getMessage("player_details_marktwert_chart_unavailable") }}</p>
+				{% endif %}
+				<div class="pp-stats-mv-extremes">
+					<div class="pp-stats-mv-extreme pp-stats-mv-extreme--low">
+						<span class="pp-stats-mv-extreme__label">{{ i18n.getMessage("player_details_marktwert_lowest_label") }}</span>
+						<strong>{{ mvChart.min.formatted }}</strong>
+						{% if mvChart.min.context|default('')|length > 0 %}<span class="pp-stats-mv-extreme__ctx">{{ mvChart.min.context }}</span>{% endif %}
+					</div>
+					<div class="pp-stats-mv-extreme pp-stats-mv-extreme--high">
+						<span class="pp-stats-mv-extreme__label">{{ i18n.getMessage("player_details_marktwert_highest_label") }}</span>
+						<strong>{{ mvChart.max.formatted }}</strong>
+						{% if mvChart.max.context|default('')|length > 0 %}<span class="pp-stats-mv-extreme__ctx">{{ mvChart.max.context }}</span>{% endif %}
+					</div>
+				</div>
+				{% if _mv_svg|length > 0 %}
+				<p class="pp-stats-mv-hint muted">{{ i18n.getMessage("player_details_marktwert_chart_yaxis_hint") }}</p>
+				{% endif %}
+			{% else %}
+				<p class="pp-stats-empty">{{ i18n.getMessage("player_details_marktwert_chart_unavailable") }}</p>
+			{% endif %}
+		</div>
+	</div>
+{% endif %}
+</div>
+
+<div class="pp-card pp-stats-highlights">
+	<div class="pp-card__head"><h3 class="pp-card__title">Karriere-Highlights</h3></div>
+	<div class="pp-card__body">
+		<div class="pp-highlights-row">
+			{% if halloffame_enabled|default(false) and hofAwardProfile.has_awards|default(false) %}
+				{% for section in hofAwardProfile.sections %}
+					{% for g in section.groups %}
+						{% if g.win_count|default(0) > 0 %}
+						<div class="pp-highlight-item">
+							<span class="pp-highlight-item__icon" aria-hidden="true">
+								{% if g.icon_url|default('')|length > 0 %}
+									<img src="{{ g.icon_url|e('html_attr') }}" alt="" />
+								{% else %}&#127942;{% endif %}
+							</span>
+							<span class="pp-highlight-item__value">{{ g.win_count }}×</span>
+							<span class="pp-highlight-item__label">{{ g.award_name|e }}{% if g.league_name|default('')|length > 0 %}<br><small>{{ g.league_name|e }}</small>{% endif %}</span>
+						</div>
+						{% endif %}
+					{% endfor %}
+				{% endfor %}
+			{% endif %}
+			{% if _ct.goals|default(0) > 0 %}
+			<div class="pp-highlight-item">
+				<span class="pp-highlight-item__icon" aria-hidden="true">⚽</span>
+				<span class="pp-highlight-item__value">{{ _ct.goals }}</span>
+				<span class="pp-highlight-item__label">Karriere-Tore</span>
+			</div>
+			{% endif %}
+			{% if _ct.assists|default(0) > 0 %}
+			<div class="pp-highlight-item">
+				<span class="pp-highlight-item__icon" aria-hidden="true">👟</span>
+				<span class="pp-highlight-item__value">{{ _ct.assists }}</span>
+				<span class="pp-highlight-item__label">Karriere-Vorlagen</span>
+			</div>
+			{% endif %}
+			{% if _ct.matches|default(0) > 0 %}
+			<div class="pp-highlight-item">
+				<span class="pp-highlight-item__icon" aria-hidden="true">📋</span>
+				<span class="pp-highlight-item__value">{{ _ct.matches }}</span>
+				<span class="pp-highlight-item__label">Karriere-Spiele</span>
+			</div>
+			{% endif %}
+			{% if _ct.spieler_des_spiels|default(0) > 0 %}
+			<div class="pp-highlight-item">
+				<span class="pp-highlight-item__icon" aria-hidden="true">⭐</span>
+				<span class="pp-highlight-item__value">{{ _ct.spieler_des_spiels }}</span>
+				<span class="pp-highlight-item__label">{{ i18n.getMessage("player_profile_stats_col_motm") }}</span>
+			</div>
+			{% endif %}
+			{% if _ct.elf_des_tages|default(0) > 0 %}
+			<div class="pp-highlight-item">
+				<span class="pp-highlight-item__icon" aria-hidden="true">📰</span>
+				<span class="pp-highlight-item__value">{{ _ct.elf_des_tages }}</span>
+				<span class="pp-highlight-item__label">{{ i18n.getMessage("player_profile_stats_col_elf") }}</span>
+			</div>
+			{% endif %}
+			{% if _ct.elf_des_jahres|default(0) > 0 %}
+			<div class="pp-highlight-item">
+				<span class="pp-highlight-item__icon" aria-hidden="true">🏆</span>
+				<span class="pp-highlight-item__value">{{ _ct.elf_des_jahres }}</span>
+				<span class="pp-highlight-item__label">Elf des Jahres</span>
+			</div>
+			{% endif %}
+			{% if (_ct.goals|default(0) < 1) and (_ct.assists|default(0) < 1) and (_ct.matches|default(0) < 1) and not (halloffame_enabled|default(false) and hofAwardProfile.has_awards|default(false)) %}
+			<p class="pp-stats-empty">Noch keine Karriere-Highlights vorhanden.</p>
+			{% endif %}
+		</div>
+	</div>
+</div>

@@ -1,0 +1,21 @@
+{% extends "box.twig" %}
+
+{% block box_title %}
+{{ i18n.getMessage('langswitcher_block_title') }}
+{% endblock %}
+
+{% block box_content %}
+
+<ul class="languageswitcher">
+{% set currentPage = env.getRequestParameter("page")|default("home") %}
+{% set currentId = env.getRequestParameter("id")|default("") %}
+{% for language in i18n.supportedLanguages %}
+	{% set qs = "lang=" ~ language %}
+	{% if currentId|length > 0 %}
+		{% set qs = qs ~ "&id=" ~ currentId %}
+	{% endif %}
+	<li><a href="{{ env.getInternalActionUrl("switch-language", qs, currentPage) }}"><img src="{{ skin.getImage("flags/" ~ language ~ ".png") }}" width="24" height="24" alt="{{ i18n.getMessage('lang_label_' ~ language) }}" title="{{ i18n.getMessage('lang_label_' ~ language) }}" /></a></li>
+{% endfor %}
+</ul>
+
+{% endblock %}

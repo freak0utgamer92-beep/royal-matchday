@@ -1,0 +1,130 @@
+Nael
+Nidal
+Tarek
+Malik
+Adam
+Aabid
+Aadil
+Aariz
+Abadi
+Abadin
+Abd Allah
+Abd-al-Qadir
+Abdelghani
+Abdelkarim
+Abdellatif
+Abdul 
+Ahmad 
+Ali 
+Amir 
+Hakim
+Hamza 
+Hassan/Hasan	 
+Mohammed
+Muhammed 
+Mustafa 
+Nadim
+Omar 
+Osman 
+Yasin 
+Afzal
+Hadi
+Masud
+Medhi
+Nasim
+Rafi
+Rais
+Rayan
+Sadi
+Safi
+Sami
+Samir
+Zayn
+Bassam
+Djadi
+Djamal
+Hilal
+Kamal
+Lami
+Malak
+Melih
+Nadir
+Nuri
+Ruhi
+Said
+Shihab
+Faris
+Fath
+Jafar
+Junayid
+Khan
+Rami
+Sad
+Sinan
+Walid
+Zubair
+Ata
+Azmi
+Fuad
+Gabir
+Haris
+Isa
+Juma
+Kais
+Milad
+Nail
+Rabi
+Sani
+Zeki
+Ziya
+
+    Abbas
+    Abdul
+    Adam
+    Ahmet
+    Alias
+    Amel
+    Anis
+    Basara
+    Cebrail
+    Daris
+    Dayyan
+    Elamin
+    Elvedin
+    Eslem
+    Faris
+    Fatih
+    Halim
+    Hamit
+    Hamza
+    Hedi
+    Ibrahim
+    Ihsan
+    Ilyas
+    Imano
+    Jamilian
+    Kadir
+    Kamil
+    Karim
+    Kaya
+    Kemal
+    Leron
+    Malik
+    Meris
+    Moez
+    Nabil
+    Namik
+    Nedal
+    Niam
+    Nouri
+    Omar
+    Samir
+    Tarek
+    Thaer
+    Wael
+    Wali
+    Wasim
+    Yamin
+    Yassir
+    Yusuf
+    Zaid

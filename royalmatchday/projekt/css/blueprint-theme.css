@@ -1,0 +1,182 @@
+:root {
+  --bg-base: #0b1730;
+  --surface-header: #0b1730;
+  --surface-1: #111d33;
+  --surface-2: #172b4d;
+  --surface-hover: #243e64;
+  --primary: #2869d8;
+  --primary-dark: #1b51af;
+  --primary-light: #bcd3f0;
+  --border: #425679;
+  --border-active: #52729d;
+  --text-primary: #f4f8ff;
+  --text-secondary: #c9d9ef;
+  --text-muted: #a9bdd8;
+  --warning: #F2C94C;
+  --danger: #ED4C5C;
+  --notification: #EF4455;
+}
+
+/* Blueprint FM footer: compact, grouped and independent from legacy FTG branding. */
+.bp-footer{box-sizing:border-box;margin:18px 0 0;padding:0 20px;background:rgba(11,23,48,.97);border-top:1px solid rgba(82,114,157,.28);color:#f4f8ff;font-size:12px}
+.bp-footer-main{display:grid;grid-template-columns:minmax(220px,.9fr) minmax(420px,2fr);gap:36px;max-width:1440px;margin:0 auto;padding:20px 0 16px}
+.bp-footer-brandmark{display:flex;align-items:center;gap:10px}.bp-footer-mark{display:grid;place-items:center;width:28px;height:28px;color:#bcd3f0;border:1px solid #52729d;transform:skew(-12deg);font-size:13px}.bp-footer-brand strong{display:block;font-size:16px;letter-spacing:.04em}.bp-footer-brand small{display:block;margin-top:2px;color:#a9bdd8;font-size:11px}.bp-footer-brand p{margin:12px 0 0;color:#a9bdd8;font-size:11px}
+.bp-footer-links{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:24px}.bp-footer-links section{display:flex;flex-direction:column;gap:5px}.bp-footer-links h3{margin:0 0 5px;color:#bcd3f0;font-size:12px;font-weight:700;letter-spacing:.04em}.bp-footer-links a{color:#c9d9ef;text-decoration:none;line-height:1.35}.bp-footer-links a:hover{color:#ffffff}
+.bp-footer-bottom{display:flex;align-items:center;gap:22px;max-width:1440px;margin:0 auto;padding:11px 0;border-top:1px solid rgba(82,114,157,.16);color:#a9bdd8}.bp-footer-bottom>span:first-child{color:#d7e6fa}.bp-footer-status{display:inline-flex;align-items:center;gap:6px}.bp-footer-status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#159a59}.bp-footer-version{margin-left:auto}.bp-footer time{white-space:nowrap}
+#gameGuideContextHelp{background:#172b4d!important;border-color:#52729d!important;color:#bcd3f0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}
+/* Reserve/Jugend cards use the same Blueprint surfaces as every dashboard panel. */
+.hd3-team-row .accordion-group{border:1px solid rgba(82,114,157,.34)!important;border-radius:6px!important;background:#111d33!important;overflow:hidden}
+.hd3-team-row .accordion-heading,.hd3-team-row .accordion-heading a.accordion-toggle{background:linear-gradient(105deg,#172b4d,#0b1730)!important;color:#bcd3f0!important;border-color:rgba(82,114,157,.34)!important}
+.hd3-team-row .accordion-heading a.accordion-toggle:hover{background:#243e64!important;color:#ffffff!important}
+.hd3-team-row .accordion-inner{background:#111d33!important;color:#f4f8ff!important;border-top:1px solid rgba(82,114,157,.18)!important}
+.hd3-team-row .home-match-section-title{color:#bcd3f0!important}.hd3-team-row .home-match-datetime,.hd3-team-row .home-match-comp{color:#c9d9ef!important}.hd3-team-row .home-match-score{color:#ffffff!important}
+@media (max-width:760px){.bp-footer{padding:0 14px}.bp-footer-main{display:block;padding:16px 0 12px}.bp-footer-links{grid-template-columns:repeat(2,minmax(120px,1fr));gap:16px;margin-top:18px}.bp-footer-bottom{flex-wrap:wrap;gap:8px 14px}.bp-footer-version{margin-left:0}.bp-footer time{margin-left:auto}}
+
+
+/* Global Header / Manager Bar */
+.wst-home-topbar {
+  height: 70px !important;
+  min-height: 70px !important;
+  padding: 0 18px !important;
+  background: linear-gradient(180deg,rgba(5,19,17,.99),rgba(7,30,27,.98)) !important;
+  border-bottom: 1px solid rgba(55,235,157,.28) !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.38),0 1px 12px rgba(57,230,160,.06) !important;
+}
+.wst-home-topbar__left,.wst-home-topbar__right { height: 70px !important; }
+.wst-home-topbar__left { gap: 11px !important; }
+.wst-home-topbar__right { gap: 8px !important; }
+.wst-home-menu-button {
+  width: 42px !important;
+  height: 42px !important;
+  border: 1px solid #1B594B !important;
+  border-radius: 6px !important;
+  background: #0B2925 !important;
+  color: #79F0BC !important;
+  box-shadow: none !important;
+}
+.wst-home-menu-button:hover { border-color: var(--border-active) !important; background: #124438 !important; }
+.wst-home-brand { height: 48px !important; }
+.wst-home-brand img { height: 45px !important; }
+.wst-topbar-tools { gap: 3px !important; }
+.wst-topbar-tools .ftg-topbar-tool {
+  width: auto !important;
+  min-width: 88px !important;
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  border: 1px solid transparent !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-secondary) !important;
+}
+.wst-topbar-tools .ftg-topbar-tool:hover,
+.wst-topbar-tools .ftg-topbar-tool:focus {
+  border-color: #184A40 !important;
+  background: #0A2623 !important;
+  color: #fff !important;
+}
+.wst-topbar-tools .ftg-topbar-tool > span { color: #DDEAE6 !important; font-size: 11px !important; text-shadow: none !important; }
+.wst-topbar-tools .ftg-topbar-tool i { color: var(--primary-light) !important; }
+.wst-header-search,.wst-home-icon {
+  position: relative;
+  display: inline-grid !important;
+  place-items: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #A9BBB5 !important;
+  font-size: 17px !important;
+  cursor: pointer;
+  text-decoration: none !important;
+}
+.wst-header-search:hover,.wst-home-icon:hover { border-color: #184A40; background: #0D2D29; color: var(--primary-light) !important; }
+.wst-home-icon .badge,.wst-home-icon .label,.wst-home-icon__badge { background: var(--notification) !important; color: #fff !important; }
+.wst-home-user {
+  min-height: 50px;
+  padding: 0 7px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-primary) !important;
+}
+.wst-home-user:hover { border-color: rgba(82,114,157,.22); background: #0D2D29; }
+.wst-home-user img,.wst-home-user__avatar { width: 38px !important; height: 38px !important; border-color: #1B594B !important; }
+.wst-home-user__avatar { background: #0B5940 !important; color: var(--primary-light) !important; }
+.wst-home-user strong { color: var(--text-primary) !important; font-size: 12px; }
+.wst-home-user small { color: var(--text-secondary) !important; font-size: 10px; }
+.wst-home-user > i { color: var(--primary-light) !important; }
+
+/* Header dropdown and navigation drawer share the same system. */
+.wst-user-menu {
+  min-width: 240px !important;
+  padding: 7px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 6px !important;
+  background: rgba(5,21,19,.99) !important;
+  box-shadow: 0 18px 44px rgba(0,0,0,.55) !important;
+}
+.wst-user-menu li a { padding: 9px 11px !important; border-radius: 5px; color: var(--text-secondary) !important; }
+.wst-user-menu li a:hover { background: var(--surface-hover) !important; color: var(--primary-light) !important; }
+.wst-user-menu li a i { width: 19px; margin-right: 6px; color: var(--primary-light); }
+.wst-user-menu__section { color: var(--text-muted) !important; }
+.wst-user-menu__divider { background: rgba(82,114,157,.18) !important; }
+.wst-user-menu__item--active a { color: var(--primary-light) !important; }
+.wst-user-menu__logout { color: #ff9ca5 !important; }
+.wst-left-sidebar {
+  top: 70px !important;
+  background: linear-gradient(180deg,rgba(5,21,19,.995),rgba(2,13,12,.995)) !important;
+  border-right: 1px solid var(--border) !important;
+  box-shadow: 18px 0 42px rgba(0,0,0,.48) !important;
+}
+.wst-nav-card,.wst-nav-card:hover { border-color: var(--border) !important; background: transparent !important; }
+.wst-nav-search { border-color: var(--border) !important; background: var(--surface-1) !important; color: var(--primary-light) !important; }
+.wst-nav-search:focus-within { border-color: var(--border-active) !important; box-shadow: 0 0 0 2px rgba(82,114,157,.12) !important; }
+.wst-nav-list a { color: var(--text-secondary) !important; }
+.wst-nav-list a:hover,.wst-nav-list .active > a { background: var(--surface-hover) !important; color: var(--primary-light) !important; }
+.wst-nav-backdrop { top: 70px !important; background: rgba(0,8,7,.68) !important; }
+
+/* Shared surfaces: gold is reserved for semantic trophies and warnings. */
+.hd3-dashboard { --d3-bg:var(--bg-base);--d3-panel:var(--surface-1);--d3-panel2:var(--surface-2);--d3-green:var(--primary);--d3-emerald:var(--primary-dark);--d3-mint:var(--primary-light);--d3-line:rgba(82,114,157,.24);--d3-text:var(--text-primary);--d3-muted:var(--text-secondary); background: transparent !important; }
+.hd3-panel,.hd3-club-card,.hd3-media,.hd3-right>.hd-side-card,.hd3-right>.hd-feed-card { background: rgba(7,27,25,.96) !important; border-color: rgba(82,114,157,.22) !important; }
+
+/* The public home uses the same dashboard system instead of the legacy landing page. */
+.hd3-login { padding-bottom: 12px; }
+.hd3-login > .box { margin: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.hd3-login > .box > .box-header { display: none !important; }
+.hd3-login > .box > .box-content { padding: 11px 13px 2px !important; background: transparent !important; }
+.hd3-login form { display: grid; gap: 6px; }
+.hd3-login label { margin: 0; color: var(--text-secondary) !important; font-size: 11px; }
+.hd3-login input[type="text"],.hd3-login input[type="email"],.hd3-login input[type="password"] { width: 100%; box-sizing: border-box; margin: 0 0 3px; padding: 8px 9px; border: 1px solid var(--border) !important; border-radius: 5px; background: rgba(2,13,12,.9) !important; color: var(--text-primary) !important; }
+.hd3-login input:focus { border-color: var(--border-active) !important; box-shadow: 0 0 0 2px rgba(82,114,157,.12) !important; }
+.hd3-login .btn-primary { width: 100%; margin-top: 3px; border-color: var(--primary) !important; background: var(--primary) !important; color: #02110c !important; font-weight: 800; }
+.hd3-login p { margin: 9px 0 0; font-size: 11px; }
+.hd3-login a { color: var(--primary-light) !important; }
+
+@media(max-width:900px){
+  .wst-topbar-tools .ftg-topbar-tool{min-width:42px!important;padding:0 8px!important}
+  .wst-topbar-tools .ftg-topbar-tool>span{display:none!important}
+  .wst-home-brand img{max-width:180px!important}
+}
+@media(max-width:620px){
+  body{padding-top:112px!important}
+  .wst-home-topbar{height:112px!important;padding:0 8px!important;align-items:flex-start!important}
+  .wst-home-topbar__left,.wst-home-topbar__right{height:58px!important}
+  .wst-home-topbar__left{width:100%!important;padding-right:128px!important}
+  .wst-home-brand{display:flex!important}
+  .wst-home-brand img{max-width:116px!important;max-height:42px!important}
+  .wst-home-topbar__right{position:absolute!important;right:7px!important;top:0!important;gap:5px!important}
+  .wst-home-icon{width:30px!important;min-width:30px!important;height:36px!important;padding:0!important}
+  .wst-home-user{min-height:42px!important;padding:0 3px!important}
+  .wst-home-user img,.wst-home-user__avatar{width:32px!important;height:32px!important}
+  .wst-topbar-tools{position:absolute!important;left:7px!important;right:7px!important;top:61px!important;transform:none!important;width:auto!important;height:43px!important;display:flex!important;justify-content:center!important;gap:4px!important}
+  .wst-topbar-tools .ftg-topbar-tool{display:flex!important;flex:1 1 0!important;min-width:0!important;max-width:88px!important;height:39px!important;padding:0 5px!important;gap:5px!important;border:1px solid rgba(82,114,157,.22)!important;background:rgba(7,27,25,.72)!important}
+  .wst-topbar-tools .ftg-topbar-tool>span{display:inline-block!important;font-size:9px!important;white-space:nowrap!important}
+  .wst-topbar-tools .ftg-topbar-tool i{font-size:15px!important}
+  .wst-header-search{display:none!important}
+  .wst-home-user span{display:none!important}
+  .wst-left-sidebar{top:112px!important}
+  .wst-nav-backdrop{top:112px!important}
+}

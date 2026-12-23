@@ -1,0 +1,45 @@
+<style>
+.cn-tab-row { display: table; width: 100%; padding: 12px 8px; border-bottom: 1px solid #f0f0f0; }
+.cn-tab-row:last-child { border-bottom: none; }
+.cn-tab-badge { display: table-cell; vertical-align: middle; width: 52px; }
+.cn-tab-badge img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
+.cn-tab-text { display: table-cell; vertical-align: middle; padding-left: 6px; }
+.cn-tab-meta { font-size: 12px; color: #333; margin-bottom: 4px; }
+.cn-tab-meta .cn-tab-time { color: #555; }
+.cn-tab-title { font-weight: 700; font-size: 14px; line-height: 1.25; max-height: 3.75em; overflow: hidden; }
+.cn-tab-title a { color: #1a3a7a; text-decoration: none; }
+.cn-tab-title a:hover { color: #7a0f0f; }
+.cn-tab-ico { margin-left: 6px; color: #333; font-size: 13px; vertical-align: middle; text-decoration: none; }
+.cn-tab-head { margin-bottom: 10px; }
+.cn-tab-head .btn { margin-top: 4px; }
+</style>
+
+<div class="cn-tab-head">
+	<a class="btn btn-small" href="{{ env.getInternalUrl("club-news-list", "team=" ~ cn_tab_team_id) }}">Alle Vereinsnews</a>
+	{% if cn_tab_can_manage %}<a class="btn btn-small btn-primary" href="{{ env.getInternalUrl("club-news-edit", "team=" ~ cn_tab_team_id) }}">{{ i18n.getMessage("club_news_team_new") }}</a>{% endif %}
+</div>
+
+{% if cn_tab_items is defined and cn_tab_items|length > 0 %}
+	{% for it in cn_tab_items %}
+	<div class="cn-tab-row">
+		<div class="cn-tab-badge">
+			{% if it.logo_url|length > 0 %}
+				<img src="{{ it.logo_url|e }}" alt="" />
+			{% else %}
+				<span style="display:block;width:44px;height:44px;line-height:44px;text-align:center;border-radius:50%;background:#7a0f0f;color:#d4af37;font-weight:700;font-size:11px;">{{ (cn_tab_team_name|default("")|slice(0,2))|upper|e }}</span>
+			{% endif %}
+		</div>
+		<div class="cn-tab-text">
+			<div class="cn-tab-meta">
+				{{ it.meta_date|e }} | {{ it.meta_time|e }}{% if i18n.getMessage("club_news_time_suffix")|length > 0 %} {{ i18n.getMessage("club_news_time_suffix") }}{% endif %}
+				<a class="cn-tab-ico" href="{{ env.getInternalUrl("club-news-details", "id=" ~ it.id) }}" title="">💬</a>
+			</div>
+			<div class="cn-tab-title">
+				<a href="{{ env.getInternalUrl("club-news-details", "id=" ~ it.id) }}">{{ it.title|e }}</a>
+			</div>
+		</div>
+	</div>
+	{% endfor %}
+{% else %}
+	<p style="color:#888;font-style:italic;">{{ i18n.getMessage("club_news_team_empty") }}</p>
+{% endif %}

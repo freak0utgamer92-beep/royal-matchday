@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="players" version="1.0.0"/>
+		<dependency module="clubs" version="1.0.0"/>
+	</dependencies>
+
+	<pages>
+		<page
+			id="playerssearch"
+			template="playerssearch"
+			model="PlayersSearchModel"
+			role="user"
+			navitem="true"
+			navweight="30"
+			parentItem="team">
+		</page>
+	</pages>
+
+	<blocks>
+		<block
+			id="playerssearch-results"
+			template="playerssearch-results"
+			model="PlayersSearchModel"
+			role="user"
+			area="custom"
+			includepages="playerssearch"/>
+	</blocks>
+
+</module>

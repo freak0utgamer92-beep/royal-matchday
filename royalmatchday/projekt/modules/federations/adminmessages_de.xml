@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="category_federations_navlabel">Verbände</message>
+
+	<message id="federations_navlabel">Verbände</message>
+	<message id="federation_admin_rules_heading">Regelgeber (Regeln je Verband)</message>
+	<message id="federation_rule_label_max_transfer_debt">Max. Transfer-Schulden (EUR)</message>
+	<message id="federation_rule_label_sanction_points_limit">Sanktions-Punkte-Limit</message>
+	<message id="federation_rule_label_tax_annual_liga1_eur">Jährliche Abgabe (1. Liga, EUR)</message>
+	<message id="federation_rule_label_tax_annual_liga2_eur">Jährliche Abgabe (2. Liga, EUR)</message>
+	<message id="federation_rule_label_tax_annual_liga3_eur">Jährliche Abgabe (3. Liga, EUR)</message>
+	<message id="federation_rule_label_insolvency_budget_threshold_eur">Insolvenzschwelle (Budget &lt; , EUR)</message>
+	<message id="federation_rule_label_insolvency_release_budget_eur">Freigabe-Schwelle (Budget &gt;= , EUR)</message>
+	<message id="federation_rule_label_insolvency_ultimatum_days">Ultimatum (Tage, bevor Spieler freigegeben werden)</message>
+	<message id="federation_rule_label_insolvency_max_players_removed">Max. Spieler zur Entfernung</message>
+	<message id="federation_rule_label_insolvency_auction_duration_hours">Auktionsdauer (Stunden)</message>
+	<message id="federation_rule_label_fund_payout_pct">Verbandskasse: Ausschüttung (%)</message>
+	<message id="federation_rule_label_fund_sink_pct">Verbandskasse: Verwaltung/Sink (%)</message>
+	<message id="federation_rule_label_fund_prize_pct">Verbandskasse: Preisgeld-Anteil (%)</message>
+	<message id="federation_rule_label_fund_redistribution_pct">Verbandskasse: Umverteilungs-Anteil (%)</message>
+	<message id="federation_rule_label_fund_youth_pct">Verbandskasse: Jugendfonds-Anteil (%)</message>
+	<message id="federation_rule_label_federation_upstream_enabled">Automatische Weiterleitung nach oben aktiv (0/1)</message>
+	<message id="federation_rule_label_federation_upstream_tx_types">Weiterleitungsfähige Einnahme-Typen (CSV)</message>
+	<message id="federation_rule_label_national_upstream_pct">Anteil Nationalverband → Kontinentalverband (%)</message>
+	<message id="federation_rule_label_fifa_upstream_pct">Anteil Kontinentalverband → FIFA (%)</message>
+	<message id="federation_rule_label_ffp_warn_balance_eur">FFP Warn-Schwelle (EUR)</message>
+	<message id="federation_rule_label_ffp_critical_balance_eur">FFP Kritisch-Schwelle (EUR)</message>
+	<message id="federation_rule_label_ffp_extreme_balance_eur">FFP Extrem-Schwelle (EUR)</message>
+	<message id="federation_rule_label_ffp_fine_amount_eur">FFP Geldstrafe (EUR)</message>
+	<message id="federation_rule_label_ffp_points_deduction">FFP Punkteabzug</message>
+	<message id="federation_rule_label_ffp_transfer_block_days">FFP Transferlimit (Tage)</message>
+
+	<!-- Admin menu (Entity-based) -->
+	<message id="entity_federationmessagetemplate">Verbandsmeldungen – Vorlagen</message>
+	<message id="entity_federationeventlog">Verbandsmeldungen – Protokoll</message>
+	<message id="entity_federation">Verbände – Stammdaten</message>
+	<message id="entity_federation_name">Name</message>
+	<message id="entity_federation_code">Code</message>
+	<message id="entity_federation_federation_type">Ebene</message>
+	<message id="entity_federation_country_name">Land / Region</message>
+	<message id="entity_federation_logo">Logo</message>
+
+	<!-- Entity: federationmessagetemplate -->
+	<message id="entity_federationmessagetemplate_template_key">Vorlage</message>
+	<message id="entity_federationmessagetemplate_category">Kategorie</message>
+	<message id="entity_federationmessagetemplate_locale">Sprache</message>
+	<message id="entity_federationmessagetemplate_title">Titel</message>
+	<message id="entity_federationmessagetemplate_body">Text</message>
+
+	<!-- Entity: federationeventlog -->
+	<message id="entity_federationeventlog_created_at">Datum</message>
+	<message id="entity_federationeventlog_federation_name">Verband</message>
+	<message id="entity_federationeventlog_category">Kategorie</message>
+	<message id="entity_federationeventlog_country_code">Land</message>
+	<message id="entity_federationeventlog_message_text">Meldung</message>
+	<message id="entity_sportcourtjudgmenttemplate">Sportgerichtsurteile – Textvorlagen</message>
+	<message id="entity_sportcourtjudgmenttemplate_title">Titel</message>
+	<message id="entity_sportcourtjudgmenttemplate_body">Urteilstext</message>
+	<message id="entity_sportcourtjudgmenttemplate_locale">Sprache</message>
+	<message id="entity_sportcourtjudgmenttemplate_active">Aktiv</message>
+
+	<!-- Select options -->
+	<message id="option_general">Allgemein</message>
+	<message id="option_sportgericht">Sportgericht</message>
+	<message id="option_infrastructure">Infrastruktur</message>
+	<message id="option_tax">Steuern</message>
+	<message id="option_insolvency">Insolvenz</message>
+	<message id="option_competition">Wettbewerbe</message>
+	<message id="option_social">Sozial</message>
+	<message id="option_global">Weltverband</message>
+	<message id="option_continental">Kontinentalverband</message>
+	<message id="option_national">Nationalverband</message>
+
+	<!-- Select options: template keys -->
+	<message id="option_sportgericht_points">Sportgericht: Punktabzug</message>
+	<message id="option_sportgericht_fine">Sportgericht: Geldstrafe</message>
+	<message id="option_infrastructure_license_denied">Infrastruktur: Lizenz verweigert</message>
+	<message id="option_infrastructure_stadium_uefa">Infrastruktur: Stadion (international)</message>
+	<message id="option_tax_annual">Steuern: jährliche Abgabe</message>
+	<message id="option_insolvency_administration">Insolvenz: Zwangsverwaltung</message>
+	<message id="option_insolvency_transfer_ban_imposed">Insolvenz: Transfersperre verhängt</message>
+	<message id="option_insolvency_transfer_ban_lifted">Insolvenz: Transfersperre aufgehoben</message>
+	<message id="option_insolvency_ultimatum_started">Insolvenz: Ultimatum gestartet</message>
+	<message id="option_insolvency_ultimatum_expired">Insolvenz: Ultimatum abgelaufen</message>
+	<message id="option_insolvency_players_auctioned">Insolvenz: Spieler freigegeben (Auktion)</message>
+	<message id="option_insolvency_rescued">Insolvenz: Entwarnung / aufgehoben</message>
+	<message id="option_competition_excluded">Wettbewerbe: Ausschluss</message>
+	<message id="option_investigation">Social: Untersuchung</message>
+	<message id="option_fund_income">Verbandskasse: Einnahme</message>
+	<message id="option_fund_redistribution">Verbandskasse: Umverteilung</message>
+	<message id="option_fund_admin_sink">Verbandskasse: Verwaltung / Sink</message>
+	<message id="option_fund_youth_support">Verbandskasse: Jugendförderung</message>
+	<message id="option_fund_prize_boost">Verbandskasse: Preisgeld-Boost</message>
+	<message id="option_intcomp_prize_payout">International: Preisgelder ausgezahlt</message>
+	<message id="option_intcomp_draw">International: Auslosung &amp; Terminierung</message>
+	<message id="option_intcomp_pool_income">International: Wettbewerbspool aufgebaut</message>
+	<message id="option_fifa_share_received">FIFA: Anteil von Kontinentalverband erhalten</message>
+	<message id="option_fifa_global_income">FIFA: globale Saison-Einnahmen</message>
+	<message id="option_tv_rights_contract">TV-Rechte: neuer Landesvertrag</message>
+	<message id="option_tv_rights_payout">TV-Rechte: Auszahlung an Verband/Vereine</message>
+	<message id="sportcourt_navlabel">Sportgericht Verwaltung</message>
+	<message id="sportcourtjudgmenttemplate_navlabel">Sportgerichtsurteile (Vorlagen)</message>
+	<message id="tv-rights_navlabel">TV-Rechte</message>
+	<message id="federation-activity-check-admin_navlabel">Nichtabgaben-Check</message>
+	<message id="federation_activity_check_admin_intro">Prüft Nichtabgaben in Pflichtspielen und entzieht bei Grenzwert den Verein/Nationalposten.</message>
+	<message id="federation_activity_check_admin_rule">Regel: Entlassung ab %s Nichtabgaben in Serie oder ab %s Nichtabgaben innerhalb einer Saison.</message>
+	<message id="federation_activity_check_admin_run_done">Prüfung abgeschlossen. Entlassene Profi-Manager: %s, entlassene Nationaltrainer: %s.</message>
+	<message id="sportcourt_err_decision_reason_required">Begründung ist erforderlich.</message>
+	<message id="sportcourt_sender_name">Sportgericht</message>
+	<message id="sportcourt_admin_msg_success">Nachricht wurde ins Manager-Postfach zugestellt.</message>
+	<message id="sportcourt_admin_msg_err_empty">Betreff und Text dürfen nicht leer sein.</message>
+	<message id="sportcourt_admin_msg_err_recipient">Kein gültiger Empfänger (User-ID fehlt).</message>
+	<message id="sportcourt_admin_description_required">Die Beschreibung darf nicht leer sein.</message>
+	<message id="sportcourt_admin_edit_case_heading">Betreff und Beschreibung nachträglich bearbeiten</message>
+	<message id="sportcourt_admin_case_text_saved">Falltext wurde gespeichert (sichtbar in den öffentlichen Sportgerichtsurteilen).</message>
+	<message id="sportcourt_admin_feed_heading">Verbands-Social-Feed</message>
+	<message id="sportcourt_admin_feed_hint">Sendet den Fall inklusive beteiligter Vereine, Sachverhalt und Urteil als Meldung in den Verbands-Feed (z. B. nach Korrektur oder wenn zuvor kein Verband zugeordnet war).</message>
+	<message id="sportcourt_admin_push_feed_button">Feed-Eintrag jetzt senden</message>
+	<message id="sportcourt_admin_push_feed_ok">Verbands-Feed wurde aktualisiert.</message>
+	<message id="sportcourt_admin_forum_heading">WoltLab-Forum</message>
+	<message id="sportcourt_admin_forum_hint">Erstellt einen neuen Thread im konfigurierten Board (Einstellung „Forum-Board ID: Sportgericht“). Optional andere Board-ID für diesen Klick.</message>
+	<message id="sportcourt_admin_forum_board_label">Board-ID (0 = Standard aus Einstellungen)</message>
+	<message id="sportcourt_admin_forum_button">Ins Forum posten</message>
+	<message id="sportcourt_admin_forum_ok">Foren-Thread wurde angefordert.</message>
+	<message id="sportcourt_admin_forum_no_board">Kein Foren-Board konfiguriert (woltlab_forum_board_id_sportcourt oder woltlab_forum_board_id).</message>
+	<message id="sportcourt_admin_forum_empty_body">Kein Text für Forum: Beschreibung und Urteil sind leer.</message>
+	<message id="sportcourt_admin_forum_failed">Forum-API meldet einen Fehler.</message>
+	<message id="settings_label_woltlab_forum_board_id_sportcourt">Forum-Board ID: Sportgerichtsurteile (WoltLab)</message>
+	<message id="setting_sportcourt_judgments_public">Sportgerichtsurteile öffentlich anzeigen</message>
+	<message id="settings_label_sportcourt_judgments_public">Sportgerichtsurteile öffentlich anzeigen</message>
+
+	<message id="option_de">Deutsch</message>
+	<message id="option_en">Englisch</message>
+
+	<!-- Countries for country dropdown -->
+	<message id="option_DE">Deutschland</message>
+	<message id="option_EN">England</message>
+	<message id="option_ES">Spanien</message>
+	<message id="option_IT">Italien</message>
+	<message id="option_FR">Frankreich</message>
+	<message id="option_NL">Niederlande</message>
+	<message id="option_TR">Türkei</message>
+	<message id="option_PT">Portugal</message>
+	<message id="option_BR">Brasilien</message>
+	<message id="option_AR">Argentinien</message>
+	<message id="option_US">USA</message>
+	<message id="option_SA">Saudi Arabien</message>
+	<!-- Backward compatibility (legacy custom page) -->
+	<message id="federation-messages_navlabel">Verbandsmeldungen (Vorlagen &amp; Protokoll)</message>
+	<message id="federation_messages_admin_title">Verbandsmeldungen – Vorlagen &amp; Protokoll</message>
+	<message id="federation_messages_admin_intro">Texte für Meldungen im Namen der Verbände. Platzhalter: {verband}, {ma1}, {ma2}, {betrag}, {punkte}, {liga}</message>
+</messages>

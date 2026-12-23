@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<settings>
+		<setting id="player_talks_enabled" category="players" type="boolean" default="1" />
+		<setting id="player_talks_max_per_week" category="players" type="number" default="1" />
+		<setting id="player_talks_public_enabled" category="players" type="boolean" default="1" />
+		<setting id="player_talks_public_max_per_week" category="players" type="number" default="3" />
+		<setting id="player_talks_public_newsmagazine_enabled" category="players" type="boolean" default="1" />
+		<setting id="player_talks_public_interview_enabled" category="players" type="boolean" default="1" />
+		<setting id="player_talks_public_max_per_week_social" category="players" type="number" default="2" />
+		<setting id="player_talks_public_max_per_week_newsmagazine" category="players" type="number" default="1" />
+		<setting id="player_talks_public_max_per_week_interview" category="players" type="number" default="1" />
+		<setting id="player_talks_public_weight_social" category="players" type="number" default="60" />
+		<setting id="player_talks_public_weight_newsmagazine" category="players" type="number" default="25" />
+		<setting id="player_talks_public_weight_interview" category="players" type="number" default="15" />
+		<setting id="player_talks_leak_pct_leader_deny" category="players" type="number" default="35" />
+		<setting id="player_talks_leak_pct_leader_wait" category="players" type="number" default="20" />
+		<setting id="player_talks_leak_pct_normal_deny" category="players" type="number" default="12" />
+		<setting id="player_talks_leak_pct_normal_wait" category="players" type="number" default="6" />
+	</settings>
+
+	<actions>
+		<action id="player-talk-decision" controller="PlayerTalkDecisionController" role="user" log="true">
+			<param id="talk_id" type="number" required="true" min="1" max="2000000000" />
+			<param id="decision" type="text" required="true" min="2" max="16" />
+		</action>
+	</actions>
+
+	<eventlistener event="MatchCompletedEvent" class="PlayerTalksPlugin" method="onMatchCompleted" />
+
+</module>
+

@@ -1,0 +1,83 @@
+{% set records = portalRecords|default({}) %}
+{% set filters = {overview:'Übersicht',players:'Spielerrekorde',managers:'Managerrekorde',clubs:'Vereinsrekorde',countries:'Länderrekorde',awards:'Award-Rekorde'} %}
+{% set current = recordTab|default('overview') %}
+{% set topCountry = records.countries|default([])|first %}
+<nav class="award-portal-subnav" aria-label="Rekordbereiche">
+    {% for key,label in filters %}<a href="{{ env.getInternalUrl('halloffame','tab=records&records=' ~ key ~ previewQuery) }}"{% if current == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+{% if current == 'overview' %}
+    <section class="award-portal-panel"><h2>Rekorde der Spielwelt</h2>
+        <dl class="award-portal-metrics">
+            <div><dt>Vergebene Auszeichnungen</dt><dd>{{ archive.totals.awards|default(0) }}</dd></div>
+            <div><dt>Saisons mit Auszeichnungen</dt><dd>{{ archive.totals.seasons|default(0) }}</dd></div>
+            {% if topCountry %}<div><dt>{{ topCountry.name }}</dt><dd>{% if topCountry.flag|default('') %}<svg class="award-flag" aria-hidden="true" viewBox="0 0 4 3"><use href="{{ topCountry.flag }}"></use></svg> {% endif %}{{ topCountry.total }} Auszeichnungen</dd></div>{% endif %}
+        </dl>
+    </section>
+{% endif %}
+{% if current in ['overview','players','awards'] %}
+    {% if archive.ages|default([]) or records.best|default(null) or records.closest|default(null) %}
+    <section class="award-portal-panel award-record-feature"><h2>Historische Bestmarken</h2>
+        <div class="award-portal-spread">
+        {% for row in archive.ages|default([]) %}<article>
+            <h3>{{ loop.first ? 'Jüngster gespeicherter Gewinner' : 'Ältester gespeicherter Gewinner' }}</h3>
+            <strong>{{ row.age }} Jahre</strong><p>{{ row.name }} · {{ row.label }} · {{ row.season }}</p>
+            <a href="{{ env.getInternalUrl('halloffame','section=detail&ceremony=' ~ row.ceremony ~ '&award=' ~ row.code ~ previewQuery) }}">Auszeichnung →</a>
+        </article>{% endfor %}
+        {% for key,label in {best:'Höchster Punktanteil',closest:'Knappste Abstimmung'} if records[key]|default(null) %}
+            {% set row=records[key] %}<article><h3>{{ label }} · Ballon d’Or</h3>
+                <strong>{{ key == 'best' ? row.points : row.points - row.runner_up }} Punkte</strong>
+                <p>{{ row.name }} · {{ row.season }} · {{ row.papers }} Stimmzettel</p>
+                <a href="{{ env.getInternalUrl('halloffame','section=results&ceremony=' ~ row.ceremony ~ '&award=' ~ row.code ~ previewQuery) }}">Rangliste →</a>
+            </article>
+        {% endfor %}
+        </div>
+    </section>{% endif %}
+{% endif %}
+<div class="award-record-grid">
+    {% for key,label in {players:'Rekordspieler',managers:'Erfolgreichste Manager',clubs:'Erfolgreichste Vereine'} if current in ['overview',key] %}
+        <section class="award-portal-panel"><h2>{{ label }}</h2>
+            <ol class="award-record-list">{% for row in archive.leaders[key]|default([])|slice(0,current == 'overview' ? 5 : 12) %}
+                <li>
+                    {% if row.picture|default('') %}<img class="award-record-trophy" src="{{ assets }}/uploads/{{ key == 'clubs' ? 'club' : (key == 'managers' ? 'users' : 'player') }}/{{ row.picture|url_encode }}" alt="" loading="lazy">{% endif %}
+                    <span>{% if row.id|default(0) and not previewQuery %}<a href="{{ env.getInternalUrl(key == 'players' ? 'player' : (key == 'clubs' ? 'team' : 'user'),'id=' ~ row.id) }}">{{ row.name }}</a>{% else %}{{ row.name|default('Historisches Profil') }}{% endif %}
+                        {% if key == 'clubs' and row.global_wins is defined %}<small>Liga {{ row.league_wins }} · Global {{ row.global_wins }}</small>{% endif %}</span>
+                    <strong>{{ row.wins }}</strong>
+                </li>
+            {% else %}<li>Für diesen Bereich gibt es noch keine Rekorde.</li>{% endfor %}</ol>
+        </section>
+    {% endfor %}
+    {% if current in ['overview','countries'] %}
+        <section class="award-portal-panel"><h2>Erfolgreichste Länder</h2>
+            <ol class="award-record-list">{% for row in records.countries|default([]) %}<li>
+                {% if row.flag|default('') %}<svg class="award-flag" aria-hidden="true" viewBox="0 0 4 3"><use href="{{ row.flag }}"></use></svg>{% endif %}
+                <span>{{ row.name }}</span><strong>{{ row.total }}</strong></li>
+            {% else %}<li>Zu historischen Gewinnern liegen noch keine Länderangaben vor.</li>{% endfor %}</ol>
+        </section>
+    {% endif %}
+    {% if current in ['overview','awards'] %}
+        <section class="award-portal-panel"><h2>Auszeichnungen nach Kategorie</h2>
+            <ul class="award-record-list">{% for row in portalCatalogue|default([]) if row.total > 0 %}<li>
+                {% if row.trophy %}<img class="award-record-trophy" src="{{ assets }}/{{ row.trophy }}" alt="" loading="lazy">{% endif %}
+                <span><a href="{{ env.getInternalUrl('halloffame',row.latest ? 'section=detail&ceremony=' ~ row.latest.ceremony ~ '&award=' ~ row.code ~ previewQuery : 'section=results&award=' ~ row.code ~ previewQuery) }}">{{ row.name }}</a>
+                    <small>{{ {global_only:'Global',league_only:'Liga',international:'International'}[row.scope]|default('Auszeichnung') }}</small></span><strong>{{ row.total }}</strong></li>
+            {% else %}<li>Keine gespeicherten Auszeichnungen vorhanden.</li>{% endfor %}</ul>
+        </section>
+        <section class="award-portal-panel"><h2>Historische Gewinner</h2>
+            <ul class="award-record-list">{% for item in archive.gallery|default([])|slice(0,8) %}<li>
+                {% include 'blocks/award_identity.twig' with {person:item.winner} %}
+                <a href="{{ env.getInternalUrl('halloffame','section=detail&ceremony=' ~ item.ceremony ~ '&award=' ~ item.code ~ previewQuery) }}">{{ item.label }} · {{ item.season }}</a>
+            </li>{% else %}<li>Es sind noch keine historischen Gewinner veröffentlicht.</li>{% endfor %}</ul>
+        </section>
+        {% if records.chronicle|default([]) %}
+            <section class="award-portal-panel"><h2>Auszeichnungen pro Saison</h2>
+                {% set maximum = 1 %}{% for row in records.chronicle if row.total > maximum %}{% set maximum=row.total %}{% endfor %}
+                <ul class="award-bar-chart">{% for row in records.chronicle|reverse %}
+                    <li><span>{{ row.season }}</span><meter min="0" max="{{ maximum }}" value="{{ row.total }}">{{ row.total }}</meter><strong>{{ row.total }}</strong></li>
+                {% endfor %}</ul>
+            </section>
+        {% endif %}
+    {% endif %}
+    {% for key,label in {nominations:'Häufigste Nominierungen',streaks:'Siegesserien'} if records[key]|default([]) and current in ['overview','players','awards'] %}
+        <section class="award-portal-panel"><h2>{{ label }}</h2><ol class="award-record-list">{% for row in records[key] %}<li><span>{{ row.name }}</span><strong>{{ row.total }}</strong></li>{% endfor %}</ol></section>
+    {% endfor %}
+</div>

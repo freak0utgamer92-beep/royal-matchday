@@ -1,0 +1,115 @@
+<section class="smv2" data-currency="{{ env.getConfig('game_currency', '€')|e('html_attr') }}">
+	<header class="smv2-hero">
+		<div class="smv2-hero-icon"><i class="icon-user"></i></div>
+		<div class="smv2-hero-copy">
+			<h1>Mitarbeiter Markt</h1>
+			<p>Finde die passenden Mitarbeiter für deinen Verein</p>
+			<small>Vergleiche Fähigkeiten, Erfahrung und Gehalt und verstärke deinen Stab gezielt.</small>
+			<span class="smv2-hero-meta"><b>{{ marketGroupCounts.all|default(100) }}</b> Mitarbeiter verfügbar · neuer Markt alle 48 Stunden</span>
+		</div>
+		<label class="smv2-hero-search" for="smv2-search">
+			<i class="icon-search"></i>
+			<input id="smv2-search" type="search" placeholder="Mitarbeiter suchen ..." autocomplete="off" />
+		</label>
+	</header>
+
+	{% if hireCooldownActive is defined and hireCooldownActive %}
+		{{ messagebox.box(i18n.getMessage('mitarbeiter_info_hire_cooldown', hireCooldownRemainingHours), '', 'warning') }}
+	{% endif %}
+
+	<div class="smv2-market-grid">
+		<div class="smv2-main">
+			<div class="smv2-filter-panel" aria-label="Mitarbeiter filtern">
+				<label><span>Position</span><select id="smv2-position"><option value="">Alle</option>{% for posKey, _ in positions|default([]) %}{% set posMsg = 'mitarbeiter_position_' ~ posKey %}<option value="{{ posKey|e('html_attr') }}">{{ i18n.hasMessage(posMsg) ? i18n.getMessage(posMsg) : positionLabels[posKey]|default(positionLabelsFallback[posKey]|default(posKey)) }}</option>{% endfor %}</select></label>
+				<label><span>Bereich</span><select id="smv2-area"><option value="">Alle</option><option value="trainer">Trainer</option><option value="scouts">Scouts</option><option value="medical">Medizinisches Team</option><option value="analysts">Analysten</option><option value="other">Sonstige</option></select></label>
+				<label><span>Nationalität</span><select id="smv2-nationality"><option value="">Alle</option>{% for nat in marketNationalities|default([]) %}<option value="{{ nat|e('html_attr') }}">{{ nat }}</option>{% endfor %}</select></label>
+				<label><span>Vertrag</span><select id="smv2-contract"><option value="">Alle</option><option value="1">1 Saison</option><option value="2">2 Saisons</option><option value="3">3+ Saisons</option></select></label>
+				<label><span>Spezialgebiet</span><select id="smv2-specialization"><option value="">Alle</option>{% for specialization in marketSpecializations|default([]) %}<option value="{{ specialization|e('html_attr') }}">{{ specialization }}</option>{% endfor %}</select></label>
+				<label class="smv2-salary-filter"><span>Max. Gehalt / Saison</span><select id="smv2-salary"><option value="">Beliebig</option><option value="50000">50.000 €</option><option value="100000">100.000 €</option><option value="250000">250.000 €</option><option value="500000">500.000 €</option></select></label>
+			</div>
+
+			<nav class="smv2-quick-filters" aria-label="Rollen-Schnellfilter">
+				<button class="is-active" type="button" data-group-filter=""><i class="icon-th-large"></i><span>Alle Mitarbeiter</span><b>{{ marketGroupCounts.all|default(0) }}</b></button>
+				<button type="button" data-group-filter="trainer"><i class="icon-tasks"></i><span>Trainer</span><b>{{ marketGroupCounts.trainer|default(0) }}</b></button>
+				<button type="button" data-group-filter="scouts"><i class="icon-search"></i><span>Scouts</span><b>{{ marketGroupCounts.scouts|default(0) }}</b></button>
+				<button type="button" data-group-filter="medical"><i class="icon-plus-sign"></i><span>Mediziner</span><b>{{ marketGroupCounts.medical|default(0) }}</b></button>
+				<button type="button" data-group-filter="analysts"><i class="icon-bar-chart"></i><span>Analysten</span><b>{{ marketGroupCounts.analysts|default(0) }}</b></button>
+				<button type="button" data-group-filter="other"><i class="icon-user"></i><span>Sonstige</span><b>{{ marketGroupCounts.other|default(0) }}</b></button>
+			</nav>
+
+			<div class="smv2-result-toolbar">
+				<strong><span id="smv2-result-count">{{ marketStaff|default([])|length }}</span> Mitarbeiter gefunden</strong>
+				<div class="smv2-result-actions">
+					<label><span>Sortierung:</span><select id="smv2-sort"><option value="rating">Beste Bewertung</option><option value="experience">Meiste Erfahrung</option><option value="salary-asc">Gehalt aufsteigend</option><option value="salary-desc">Gehalt absteigend</option><option value="name">Name</option></select></label>
+					<button class="smv2-view-btn is-active" type="button" data-view="cards" title="Kartenansicht"><i class="icon-th-large"></i></button>
+					<button class="smv2-view-btn" type="button" data-view="list" title="Listenansicht"><i class="icon-list"></i></button>
+					<button id="smv2-reset" class="smv2-reset" type="button" title="Filter zurücksetzen"><i class="icon-refresh"></i></button>
+				</div>
+			</div>
+
+			<div class="smv2-cards" id="smv2-cards">
+			{% for staff in marketStaff|default([]) %}
+				{% set posMsg = 'mitarbeiter_position_' ~ staff.position %}
+				{% set roleLabel = i18n.hasMessage(posMsg) ? i18n.getMessage(posMsg) : positionLabels[staff.position]|default(positionLabelsFallback[staff.position]|default(staff.position)) %}
+				<article class="smv2-card" tabindex="0"
+					data-staff-id="{{ staff.id }}" data-group="{{ staff.marketGroup|e('html_attr') }}" data-position="{{ staff.position|e('html_attr') }}"
+					data-position-label="{{ roleLabel|e('html_attr') }}" data-name="{{ staff.name|e('html_attr') }}" data-nationality="{{ staff.nationality|e('html_attr') }}"
+					data-region="{{ staff.regionLabel|e('html_attr') }}" data-specialization="{{ staff.specializationLabel|e('html_attr') }}"
+					data-personality="{{ staff.personalityLabel|e('html_attr') }}" data-age="{{ staff.age|default(0) }}" data-contract="{{ staff.contract_seasons_remaining|default(1) }}"
+					data-strength="{{ staff.strength|default(0) }}" data-experience="{{ staff.experience|default(0) }}" data-salary="{{ staff.salary_season|default(0) }}"
+					data-portrait="{{ staff.portraitIndex|default(0) }}" data-hire-url="{% if not staff.hireBlocked|default(false) %}{{ env.getInternalActionUrl('hire-staff', 'id=' ~ staff.id)|e('html_attr') }}{% endif %}"
+					data-blocked-reason="{{ staff.hireBlockedReason|default('')|e('html_attr') }}">
+					<button class="smv2-favorite" type="button" title="Auf die Merkliste" aria-label="Auf die Merkliste"><i class="icon-star-empty"></i></button>
+					<div class="smv2-card-top">
+						<div class="smv2-portrait smv2-portrait--{{ staff.portraitIndex|default(0) }}" role="img" aria-label="Portrait von {{ staff.name|e('html_attr') }}"></div>
+						<div class="smv2-card-identity">
+							<span class="smv2-role smv2-role--{{ staff.marketGroup }}"><i class="icon-user"></i> {{ roleLabel }}</span>
+							<h3 class="smv2-card-name">{{ staff.name }}</h3>
+							<p class="smv2-card-nationality">{% if staff.flagKey|default('') %}<img src="{{ skin.getImage('flags/players/' ~ staff.flagKey ~ '.png') }}" alt="" />{% endif %}{{ staff.nationality }}</p>
+							<small>Alter: <b>{{ staff.age|default('–') }}</b> Jahre</small>
+							<small>Persönlichkeit: <b>{{ staff.personalityLabel }}</b></small>
+							<small>Vertrag: <b>{{ staff.contract_seasons_remaining }} {% if staff.contract_seasons_remaining == 1 %}Saison{% else %}Saisons{% endif %}</b></small>
+						</div>
+					</div>
+					<div class="smv2-rating"><span>{% for star in 1..5 %}<i class="{% if star <= staff.qualityStars %}is-on{% endif %}">★</i>{% endfor %}</span><b>{{ staff.strength }}</b><small>{{ staff.qualityLabel|default('') }}</small></div>
+					<div class="smv2-attributes">
+					{% for attribute in staff.marketAttributes|default([]) %}
+						<div class="smv2-attribute" data-label="{{ attribute.label|e('html_attr') }}" data-value="{{ attribute.value }}"><span>{{ attribute.label }}</span><div><i style="width:{{ attribute.value }}%"></i></div><b>{{ attribute.value }}</b></div>
+					{% endfor %}
+					</div>
+					<div class="smv2-specialty"><small>Spezialgebiet</small><strong>{{ staff.specializationLabel }}</strong><span>{{ staff.regionLabel }} · {{ staff.languageCodes|join(' / ') }}</span></div>
+					<footer><div><small>Gehalt</small><strong>{{ staff.salary_season|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</strong><span>pro Saison</span></div><button class="smv2-details-btn" type="button">Details</button></footer>
+				</article>
+			{% else %}
+				<div class="smv2-empty">Aktuell sind keine Mitarbeiter auf dem Markt verfügbar.</div>
+			{% endfor %}
+			</div>
+
+			<div id="smv2-filter-empty" class="smv2-empty" hidden>Für diese Filter wurden keine Mitarbeiter gefunden.</div>
+			<div class="smv2-pagination"><span id="smv2-page-summary"></span><nav id="smv2-pages" aria-label="Seitennavigation"></nav></div>
+		</div>
+
+		<aside class="smv2-sidebar">
+			<section class="smv2-side-panel smv2-selected">
+				<h2>Ausgewählter Mitarbeiter</h2>
+				<div class="smv2-selected-head"><div id="smv2-detail-portrait" class="smv2-portrait smv2-portrait--0"></div><div><span id="smv2-detail-role" class="smv2-role">Mitarbeiter</span><h3 id="smv2-detail-name">Mitarbeiter auswählen</h3><p id="smv2-detail-nationality">–</p><small id="smv2-detail-meta">Details aus der Liste auswählen</small></div></div>
+				<div id="smv2-detail-rating" class="smv2-detail-rating"></div>
+				<div id="smv2-detail-attributes" class="smv2-attributes"></div>
+				<div class="smv2-detail-specialty"><small>Spezialgebiet</small><strong id="smv2-detail-specialty">–</strong></div>
+				<div class="smv2-detail-salary"><span><i class="icon-money"></i> Gehalt / Saison</span><strong id="smv2-detail-salary">–</strong></div>
+				<a id="smv2-detail-hire" class="smv2-hire is-disabled" aria-disabled="true"><i class="icon-hand-right"></i> Mitarbeiter verpflichten</a>
+				<button id="smv2-detail-favorite" class="smv2-watch" type="button"><i class="icon-star-empty"></i> Auf die Merkliste</button>
+				<p id="smv2-detail-blocked" class="smv2-blocked" hidden></p>
+			</section>
+
+			<section class="smv2-side-panel smv2-top-staff">
+				<h2><i class="icon-trophy"></i> Top Mitarbeiter</h2>
+				<ol>{% for staff in marketTopStaff|default([]) %}{% set posMsg = 'mitarbeiter_position_' ~ staff.position %}{% set roleLabel = i18n.hasMessage(posMsg) ? i18n.getMessage(posMsg) : positionLabels[staff.position]|default(positionLabelsFallback[staff.position]|default(staff.position)) %}<li data-select-staff="{{ staff.id }}"><b>{{ loop.index }}</b><span class="smv2-mini-portrait smv2-portrait--{{ staff.portraitIndex }}"></span><span><strong>{{ staff.name }}</strong><small>{{ roleLabel }}</small></span><em>{{ staff.strength }}</em><span class="smv2-top-salary">{{ staff.salary_season|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</span></li>{% endfor %}</ol>
+			</section>
+
+			<div class="smv2-tip"><i class="icon-info-sign"></i><p><strong>Tipp:</strong> Spezialisierung und Erfahrung bestimmen, wie effektiv ein Mitarbeiter in seiner Rolle arbeitet.</p></div>
+		</aside>
+	</div>
+
+	<footer class="smv2-info"><i class="icon-info-sign"></i><span>Das angezeigte Gehalt wird pro Saison belastet. Bei der Verpflichtung fällt keine zusätzliche Sofortgebühr an.</span></footer>
+</section>

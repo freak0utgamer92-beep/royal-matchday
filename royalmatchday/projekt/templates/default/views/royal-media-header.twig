@@ -1,0 +1,20 @@
+{% set active = media_section %}
+{% if media_article %}
+  {% set active = media_article.category == 'matches' ? 'reports' : (media_article.category == 'transfer' ? 'transfer-center' : (media_article.article_type in ['analysis','column','interview'] ? 'magazine' : 'articles')) %}
+{% elseif media_section in ['rumors','transfers','ticker'] %}{% set active = 'transfer-center' %}
+{% elseif media_section in ['analyses','columns','interviews','background'] %}{% set active = 'magazine' %}
+{% elseif media_section in ['journalists','statistics'] %}{% set active = 'newsrooms' %}
+{% elseif media_section == 'clubnews' %}{% set active = 'articles' %}
+{% elseif media_section in ['history','top'] %}{% set active = 'articles' %}
+{% endif %}
+<header class="rm-masthead">
+  <a href="{{ env.getInternalUrl('media-center') }}"><i class="icon-trophy" aria-hidden="true"></i> Royal <em>Media</em></a>
+  <span>Die Fußballmedienwelt von Royal Matchday</span>
+</header>
+<nav class="rm-nav" aria-label="Royal Media">
+  {% for section, label in {'overview':'Übersicht','articles':'News','transfer-center':'Transfers','leaguenews':'Wettbewerbe','reports':'Spielberichte','magazine':'Magazin','newsrooms':'Redaktionen','social':'Social Feed'} %}
+    <a href="{{ env.getInternalUrl('media-center','section=' ~ section) }}"{% if active == section %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% if active in ['overview','articles','transfer-center','reports','leaguenews','magazine','newsrooms','social'] %}<div class="rm-portal-left">{% include 'views/royal-media-context.twig' %}
+{% if media_competitions and active in ['overview','articles','transfer-center','reports','leaguenews','magazine'] %}{% include 'views/royal-media-competition-nav.twig' %}{% endif %}</div>{% endif %}

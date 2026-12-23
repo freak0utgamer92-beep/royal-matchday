@@ -1,0 +1,770 @@
+/* fmTV within the existing fmPad shell */
+.fmtv{--tv-base:#090f22;--tv-card:#131e38;--tv-edge:#233654;--tv-muted:#bcc9e0;--tv-red:#d71f49;color:#f5f7ff;background:var(--tv-base);border:1px solid var(--tv-edge);border-radius:20px;overflow:hidden;max-width:1050px;margin-inline:auto}
+.fmtv *{box-sizing:border-box}
+.fmtv [hidden]{display:none!important}
+.fmtv h3,.fmtv h4,.fmtv strong{color:#f5f7ff}
+.fmtv p,.fmtv small{color:var(--tv-muted)}
+.fmtv-top{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--tv-edge);font-size:12px;letter-spacing:.10em;color:var(--tv-muted)}
+.fmtv-brand{font-size:30px;font-weight:900;letter-spacing:-.09em;color:#fff}
+.fmtv-brand em{font-style:normal;color:#fb4268}
+.fmtv-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:11px 20px 0}
+.fmtv button,.fmtv select,.fmtv input:not([type=range]){border:1px solid #354a70;border-radius:9px;padding:8px 12px;background:#152441;color:#f7f9ff;font:inherit}
+.fmtv button{cursor:pointer}
+.fmtv button:disabled{opacity:.55}
+.fmtv button:hover,.fmtv button:focus-visible{border-color:#afcaff;background:#203659}
+#fmpad .fmtv-tabs button[aria-current],#fmpad .fmtv button.fmtv-primary{background:#bf1540;border-color:#e53b60;color:white}
+.fmtv-content{padding:18px 20px 24px}
+.fmtv-hero{position:relative;display:grid;align-content:end;min-height:clamp(270px,34vw,440px);border:1px solid var(--tv-edge);border-radius:16px;overflow:hidden;background:#090e22 url("../img/fmtv-studio.webp") center/cover no-repeat}
+.fmtv-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#080f20e6 0%,#090f2490 40%,transparent 75%),linear-gradient(0deg,#080e20 0%,transparent 55%)}
+.fmtv-hero-copy{position:relative;max-width:560px;padding:clamp(17px,4vw,38px)}
+.fmtv-kicker .fmtv-badge{display:inline-block;margin-inline-start:10px}
+.fmtv-kicker,.fmtv-studio-mark{font-size:.74rem;font-weight:750;letter-spacing:.20em;color:#e2ecff}
+#fmpad .fmtv-hero h3{font-size:clamp(24px,4vw,42px);line-height:1.05;margin:11px 0;letter-spacing:-.035em}
+.fmtv-hero p{margin:12px 0 18px;line-height:1.4}
+.fmtv-overview-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fmtv-overview-highlights .fmtv-hero{min-height:clamp(215px,27vw,330px)}
+.fmtv-overview-highlights .fmtv-hero-copy{padding:clamp(14px,2.4vw,27px)}
+.fmtv-hero-gala{background-image:url("../media/fmtv/awards/golden-cover.webp")}
+.fmtv-hero-league{background-image:url("../media/fmtv/awards/league-cover.webp")}
+.fmtv-overview-highlights .fmtv-hero p{margin:6px 0;overflow-wrap:anywhere}
+.fmtv-overview-highlights .fmtv-hero small{display:block;margin-bottom:8px}
+.fmtv-hero .fmtv-hero-archive{display:inline-block;margin:.6em 0 0;color:#ffe0a2;text-decoration:underline;text-underline-offset:.2em}
+.fmtv-hero button+.fmtv-hero-archive{margin-inline-start:.85em}
+@media(max-width:640px){.fmtv-overview-highlights{grid-template-columns:minmax(0,1fr)}}
+.fmtv-program{padding-top:10px}
+.fmtv-program h3{margin:16px 0 10px;font-size:1.13rem}
+.fmtv button.fmtv-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;width:100%;text-align:left;background:#111d36;border:1px solid #253961;padding:12px;margin:7px 0}
+.fmtv-row strong,.fmtv-row small{display:block;overflow-wrap:anywhere}
+.fmtv-row small{margin-top:4px}
+.fmtv-badge{font-size:.63rem;font-weight:800;letter-spacing:.09em;padding:4px 7px;border-radius:20px;background:#243554;color:#edf4ff;white-space:nowrap}
+.fmtv-badge.is-live,.fmtv-badge.is-test{background:#8f1a3a;color:#fff}
+.fmtv-arrow{color:#c2d2ee}
+.fmtv-team{display:inline-flex;align-items:center;gap:8px;min-width:0;overflow-wrap:anywhere}
+.fmtv-team img{width:31px;height:31px;object-fit:contain;flex:none}
+@keyframes fmtv-reveal{from{transform:translateY(12px) scale(.91);opacity:.2}to{transform:none;opacity:1}}
+.fmtv-test h3{margin:5px 0 12px}
+.fmtv-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fmtv-form label{display:grid;gap:5px}
+.fmtv-form label span{font-size:.84rem;color:#c6d5ec}
+.fmtv-form button,.fmtv-form .fmtv-error{grid-column:1/-1}
+.fmtv .fmtv-error{padding:7px 9px;border:1px solid #c84154;color:white;background:#62152a;border-radius:6px}
+.fp-app .fp-badge.fmtv-live-mark{font-size:.56rem;background:#a9173a;color:white}
+.fmtv-round-card{margin:12px 0 17px;padding:14px;border:1px solid #c4d5e9;border-radius:12px;background:#e7f0fa;color:#12223b;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fmtv-round-card strong{color:#141414}
+.fmtv-round-card a{background:#bc1740;color:#fff!important;text-decoration:none;border-radius:8px;padding:8px 12px}
+@media(max-width:540px){.fmtv-content{padding:12px 9px 15px}.fmtv-top{padding:13px 11px}.fmtv-tabs{padding:8px 8px 0}.fmtv-tabs button{padding:6px 7px;font-size:.79rem}.fmtv-hero{min-height:260px;background-position:60% center}}
+@media(prefers-reduced-motion:reduce){.fmtv *{animation:none!important;scroll-behavior:auto!important}}
+ 
+/* The fmPad supplies the height. Only each side list scrolls during a broadcast. */
+#fmpad .fp-tv-watch{overflow:hidden}
+#fmpad .fp-tv-watch .fp-appview,
+#fmpad .fp-tv-watch .fp-appcontent{height:100%;min-height:0}
+#fmpad .fp-tv-watch .fp-appcontent{padding:0}
+#fmpad .fp-tv-watch .fp-appcontent:has(.fmtv-watch) > .fp-empty:not(:last-child){display:none}
+#fmpad .fp-tv-watch .fp-appbar{display:none}
+#fmpad .fp-status .fp-brand{gap:7px;white-space:nowrap;font-size:clamp(11px,2.1vw,18px)}
+#fmpad .fp-status .fp-brand b{letter-spacing:.03em}
+.fmtv-watch{
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:7px;
+  height:100%;width:100%;max-width:none;margin:0;padding:7px;
+  border:0;border-radius:0;container-type:size;font-size:.82rem;line-height:1.25
+}
+.fmtv-watch:fullscreen{width:100%;height:100%;padding:clamp(8px,1.4vw,24px)}
+.fmtv-draw-header{display:flex;align-items:center;gap:clamp(4px,1.1cqw,14px);min-width:0;border-bottom:1px solid var(--tv-edge);padding:0 2px 5px}
+.fmtv-draw-header .fmtv-brand{font-size:clamp(17px,4.1cqw,30px);white-space:nowrap}
+.fmtv-comp-logo{
+  width:clamp(32px,6.2cqw,60px);aspect-ratio:1;display:grid;place-items:center;
+  background:#14223c;border-radius:8px;font-size:clamp(18px,4.2cqw,32px);flex:none
+}
+.fmtv-comp-logo img{width:88%;height:88%;object-fit:contain}
+.fmtv-draw-name{flex:1;min-width:0}
+#fmpad .fmtv-draw-name h3,.fmtv-draw-name h3{margin:0;font-size:clamp(.78rem,2.4cqw,1.23rem);line-height:1.12;overflow-wrap:anywhere}
+.fmtv-draw-name p{margin:2px 0 0;font-size:clamp(.6rem,1.6cqw,.82rem);line-height:1.1;overflow-wrap:anywhere}
+#fmpad .fmtv-watch button,.fmtv-watch button{padding:4px 7px;font-size:inherit;line-height:1.15}
+.fmtv-draw-header .fmtv-full{max-width:84px}
+#fmpad .fmtv-watch .fmtv-back,.fmtv-watch .fmtv-back{font-size:1.35rem;padding:0 8px;min-height:28px}
+.fmtv-watch .fmtv-badge{font-size:clamp(.5rem,1.45cqw,.63rem);padding:3px 5px}
+.fmtv-workspace{
+  display:grid;min-height:0;min-width:0;gap:7px;
+  grid-template-columns:minmax(0,22fr) minmax(0,56fr) minmax(0,22fr);
+  grid-template-areas:"participants stage results"
+}
+.fmtv-pane{
+  display:flex;flex-direction:column;min-height:0;min-width:0;background:#101c33;
+  border:1px solid var(--tv-edge);border-radius:9px;overflow:hidden
+}
+.fmtv-award-gala{
+  grid-template-columns:minmax(0,72fr) minmax(0,28fr);
+  grid-template-areas:"stage results"
+}
+.fmtv-award-gala .fmtv-league-reveal{max-width:min(90%,32rem);text-align:center;overflow-wrap:anywhere}
+.fmtv-award-gala .fmtv-duel a{color:#d9e8ff}
+.fmtv-participants{grid-area:participants}
+.fmtv-draw-results{grid-area:results}
+.fmtv-pane h4,.fmtv-remaining{margin:0;padding:7px 8px}
+.fmtv-pane h4{font-size:clamp(.72rem,1.6cqw,.96rem)}
+.fmtv-pane-list{
+  flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:#6884aa #111d33;padding:0 5px
+}
+.fmtv-pane-list:focus-visible{outline:2px solid #b1d4ff;outline-offset:-2px}
+.fmtv-remaining{border-top:1px solid var(--tv-edge);font-size:.7rem}
+.fmtv-pot-title{display:flex;gap:4px;justify-content:space-between;margin:4px 0 3px;padding:5px;background:#172743;color:#f5f7ff;font-size:.7rem}
+.fmtv-pot-club{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:4px 3px;min-height:26px;border-radius:4px}
+.fmtv-pot-club .fmtv-team,.fmtv-duel .fmtv-team{gap:4px;line-height:1.1}
+.fmtv-pot-club img,.fmtv-duel .fmtv-team img{width:20px;height:20px}
+.fmtv-pot-club.is-drawn:not(.is-current) strong{color:#9eafcb;text-decoration:line-through}
+.fmtv-pot-icon{color:#9eafcb}
+.fmtv-pot-club.is-drawn .fmtv-pot-icon{color:#7fe2ae}
+.fmtv-pot-club.is-current{background:#254575;outline:1px solid #608bd1;outline-offset:-1px}
+.fmtv-pot-club.is-current .fmtv-pot-icon{color:#fff}
+.fmtv-pane-empty{padding:0 4px}
+.fmtv-duel{padding:5px;margin-bottom:4px;border-radius:6px;background:#182743;border:1px solid var(--tv-edge)}
+.fmtv-duel>small{font-weight:700;font-size:.64rem}
+.fmtv-duel p{margin:2px 0 0;font-size:.72rem}
+.fmtv-duel-team{display:flex;justify-content:space-between;align-items:center;gap:3px;margin-top:3px}
+.fmtv-duel-team small{font-size:.62rem;text-align:right}
+.fmtv-duel-details summary{cursor:pointer}
+.fmtv-duel-details summary .fmtv-team{vertical-align:middle}
+.fmtv-duel-details .fmtv-opponents{grid-template-columns:minmax(0,1fr);margin-top:4px}
+.fmtv-panel-tabs{display:none;grid-area:tabs}
+.fmtv-stage{
+  grid-area:stage;min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto;
+  position:relative;isolation:isolate;overflow:hidden;border-radius:9px;border:1px solid #365076;
+  background:#121f3b
+}
+.fmtv-scene{position:relative;isolation:isolate;display:grid;place-items:center;min-height:0;overflow:hidden;padding:4px}
+.fmtv-scene::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:#111f44 url("../img/fmtv-draw.webp") center 57%/cover no-repeat;
+}
+.fmtv-scene[data-shot=ball]::before{animation:fmtv-camera 3s ease-out both}
+.fmtv-scene:is([data-shot=club],[data-shot=pair],[data-shot=team],[data-shot=finish])::before{filter:brightness(.48)}
+@keyframes fmtv-camera{from{transform:scale(1)}to{transform:scale(1.16) translateY(-2%)}}
+.fmtv-status{margin:0;padding:4px;text-align:center;background:#152744;color:#e1edff!important;font-size:.75rem}
+.fmtv-match{
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px;
+  text-align:center;background:#101a31;padding:5px 8px;color:#e1edff
+}
+.fmtv-match .fmtv-team{justify-content:center;gap:4px;line-height:1.1}
+.fmtv-match .fmtv-team img{width:23px;height:23px}
+.fmtv-slip{display:grid;place-items:center;gap:.4em;max-width:96%;filter:drop-shadow(0 6px 12px #070f24)}
+.fmtv-slip>.fmtv-team{
+  justify-content:center;background:#eef3fb;border-radius:4px;padding:.38em .65em;
+  font-size:clamp(.76rem,2.7cqw,1.48rem);line-height:1.2
+}
+.fmtv-slip strong{color:#09172f}
+.fmtv-slip .fmtv-team img{width:clamp(23px,5cqw,48px);height:clamp(23px,5cqw,48px)}
+.fmtv-capsule{width:clamp(39px,11cqh,92px);aspect-ratio:1;position:relative;animation:fmtv-reveal .4s both}
+.fmtv-capsule::before,.fmtv-capsule::after{
+  content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 19%,#fff,#d2deeb 28%,#7694b9 63%,#243d65 100%);
+  box-shadow:inset 0 0 5px #f4f7ff9c
+}
+.fmtv-capsule::before{clip-path:inset(0 0 50%);animation:fmtv-lid .6s .24s both}
+.fmtv-capsule::after{clip-path:inset(52% 0 0);animation:fmtv-base .6s .24s both}
+@keyframes fmtv-lid{to{transform:translate(-16%,-20%) rotate(-26deg)}}
+@keyframes fmtv-base{to{transform:translate(13%,10%) rotate(-14deg)}}
+.fmtv-league-reveal{
+  display:grid;gap:3px;width:min(98%,650px);max-height:100%;align-self:center;
+  font-size:clamp(.62rem,min(2.2cqw,2.5cqh),.96rem);animation:fmtv-reveal .42s ease-out both
+}
+.fmtv-league-reveal>.fmtv-team{justify-self:center;padding:3px 7px;background:#101c34eb;border-radius:6px}
+.fmtv-league-reveal>.fmtv-team img{height:clamp(16px,5cqh,42px);width:clamp(16px,5cqh,42px)}
+.fmtv-opponents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.fmtv-opponents section{border:1px solid #33496d;border-radius:5px;background:#101c34ef;padding:3px}
+.fmtv-opponents h4{font-size:inherit;margin:0 0 2px;padding:0}
+.fmtv-opponent{display:flex;align-items:center;gap:3px;padding:1px 0;line-height:1.08}
+.fmtv-opponent small{white-space:nowrap;font-size:.88em}
+.fmtv-opponent .fmtv-team{gap:3px}
+.fmtv-league-reveal .fmtv-opponents section{background:#edf3fa;border-color:#b4c8df}
+.fmtv-league-reveal .fmtv-opponents :is(strong,h4){color:#10233e}
+.fmtv-league-reveal .fmtv-opponents small{color:#344d6d}
+.fmtv-opponent img{width:clamp(12px,3cqh,22px);height:clamp(12px,3cqh,22px)}
+.fmtv-footer{display:grid;gap:4px;min-width:0}
+.fmtv-footer .fmtv-error{position:absolute;z-index:5;bottom:45px;inset-inline:10px;margin:0}
+.fmtv-progress-row{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;color:var(--tv-muted);font-size:.72rem}
+.fmtv-progress{min-width:10px;flex:1;height:9px;accent-color:var(--tv-red)}
+.fmtv-viewers:empty,.fmtv-show-controls:empty,.fmtv-show-controls:not(:has(>:not([hidden]))){display:none}
+.fmtv-controls{min-width:0;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.fmtv-controls input[type=range]{flex:1;min-width:50px;accent-color:var(--tv-red)}
+.fmtv-watch.is-tv .fmtv-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);grid-template-areas:"stage"}
+.fmtv-watch.is-tv .fmtv-pane,.fmtv-watch.is-tv .fmtv-panel-tabs{display:none}
+.fmtv-watch.is-tv .fmtv-match{position:absolute;bottom:8px;left:50%;width:min(90%,640px);transform:translateX(-50%);background:#091329e8;border-radius:8px}
+.fmtv-watch.is-tv .fmtv-stage:has(.fmtv-match:not([hidden])) .fmtv-status{padding-bottom:43px}
+.fmtv-watch.is-tv .fmtv-scene::before{background-size:contain}
+ 
+/* Native controls keep their intrinsic text box in the fmPad theme. */
+#fmpad .fmtv :is(select,input:not([type=range])){
+  box-sizing:border-box;display:block;width:100%;min-height:36px;height:auto;max-height:none;
+  padding:6px 10px;background:#10213e!important;color:#f7f9ff!important;border:1px solid #59769c!important;
+  border-radius:7px;font:inherit;line-height:1.25;color-scheme:dark
+}
+#fmpad .fmtv select option{background:#10213e;color:#f7f9ff}
+#fmpad .fmtv select option:disabled{color:#a3b2cd}
+#fmpad .fmtv input::placeholder{color:#b2c4de;opacity:1}
+#fmpad .fmtv-watch .fmtv-controls select{width:auto;min-height:24px;padding:2px 4px}
+#fmpad .fp-tv-test .fp-appbar{padding:4px 9px}
+#fmpad .fp-tv-test .fp-appcontent{padding:5px}
+.fp-tv-test .fmtv-top{display:none}
+.fp-tv-test .fmtv-tabs{padding:5px 7px 0}
+.fp-tv-test .fmtv-content{padding:6px 7px}
+.fp-tv-test .fmtv-test{padding:7px}
+.fp-tv-test .fmtv-test h3{margin:0 0 4px}
+.fp-tv-test .fmtv-test p{margin:0 0 6px}
+.fp-tv-test .fmtv-form{gap:6px}
+.fp-tv-test .fmtv-form label{gap:2px;min-width:0;align-content:end}
+ 
+@container (max-width: 620px){
+  .fmtv-workspace{
+    grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(min(150px,75%),64fr) auto minmax(0,36fr);
+    grid-template-areas:"stage" "tabs" "participants"
+  }
+  .fmtv-workspace.fmtv-award-gala{grid-template-areas:"stage" "tabs" "participants"}
+  .fmtv-panel-tabs{display:flex;gap:4px}
+  .fmtv-panel-tabs button{flex:1}
+  #fmpad .fmtv-panel-tabs button[aria-pressed=true]{background:#a81b3b;border-color:#db516f;color:white}
+  .fmtv-draw-results{grid-area:participants}
+  .fmtv-workspace[data-panel=participants] .fmtv-draw-results,.fmtv-workspace[data-panel=results] .fmtv-participants{display:none}
+  .fmtv-duel-details .fmtv-opponents{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width: 380px){
+  .fmtv-draw-header{gap:3px}
+  .fmtv-draw-header .fmtv-full,.fmtv-draw-header .fmtv-badge{white-space:normal;text-align:center}
+  .fmtv-draw-header .fmtv-full{max-width:61px}
+  .fmtv-watch .fmtv-viewers{display:none}
+  .fmtv-opponent .fmtv-team :is(img,.fmtv-crest-placeholder){display:none}
+  .fmtv-league-reveal .fmtv-opponent{padding:0}
+  .fmtv-league-reveal>.fmtv-team img,.fmtv-league-reveal>.fmtv-team .fmtv-crest-placeholder{width:16px;height:16px}
+}
+@media(max-width:420px){
+  #fmpad .fp-status .fp-date-label{display:none}
+  #fmpad .fp-tv-test .fmtv-form{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Stadium Experience information cards frame the dark broadcast. */
+.fmtv-pane{background:#edf3fa;border-color:#b4c8df;color:#142641}
+#fmpad .fmtv-pane :is(h4,h5,strong){color:#10233e}
+#fmpad .fmtv-pane :is(p,small){color:#344d6d}
+.fmtv-pot-title{background:#d9e7f5;border-radius:4px}
+.fmtv-pane-list{scrollbar-color:#7890ab #edf3fa}
+.fmtv-remaining{border-color:#b9cee4}
+#fmpad .fmtv-pot-club.is-drawn:not(.is-current) strong{color:#465e7d}
+.fmtv-pot-icon{color:#486181}
+.fmtv-pot-club.is-drawn .fmtv-pot-icon{color:#096841}
+.fmtv-pot-club.is-current{background:#cbdff7;outline-color:#6994cb}
+.fmtv-pot-club.is-current .fmtv-pot-icon{color:#19477d}
+.fmtv-duel,.fmtv-duel-details .fmtv-opponents section{background:#fff;border-color:#bfcee1}
+#fmpad .fmtv-show-controls button[aria-pressed=true]{background:#a81b3b;border-color:#db516f;color:#fff}
+.fmtv-sound-state{margin-inline-start:.4em;font-size:.8em}
+.fmtv-sound-status{margin:0;color:#e4edf8}
+
+.fmtv-watch[data-theme=blue]{--tv-light:#2166e9;--tv-glaze:#0060ef28}
+.fmtv-watch[data-theme=gold]{--tv-light:#bc8d31;--tv-glaze:#ad782d55}
+.fmtv-watch[data-theme=orange]{--tv-light:#db6234;--tv-glaze:#d4552477}
+.fmtv-watch[data-theme=green]{--tv-light:#20a974;--tv-glaze:#00a26a62}
+.fmtv-watch[data-theme=royal]{--tv-light:#e04772;--tv-glaze:#98234b42}
+.fmtv-watch .fmtv-stage{border-color:var(--fmtv-pack-accent,var(--tv-light,#365076))}
+.fmtv-film,.fmtv-graphics{position:absolute;inset:0}
+.fmtv-film{pointer-events:none}
+.fmtv-film::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(115deg,var(--tv-glaze,transparent),transparent 52%,var(--tv-glaze,transparent));
+  mix-blend-mode:screen;pointer-events:none
+}
+.fmtv-film[data-media=graphic]::after{display:none}
+.fmtv-film :is(video,img,canvas){display:none;width:100%;height:100%;object-fit:cover;object-position:center}
+.fmtv-film[data-media=video] video,.fmtv-film[data-media=gif] img,.fmtv-film[data-media=gif-frames] canvas{display:block}
+.fmtv-scene:has(.fmtv-film[data-clip=club]) .fmtv-film :is(video,img,canvas){object-position:50% 64%}
+.fmtv-graphics{display:grid;place-items:center;overflow:hidden;padding:4px;pointer-events:none}
+.fmtv-scene:has(.fmtv-graphics .fmtv-league-reveal) .fmtv-film{filter:brightness(.58)}
+.fmtv-slip[data-reveal=wall]>.fmtv-team{background:#102440f5;border:1px solid #6f9cd5;color:white;box-shadow:0 0 32px #3a78da55}
+.fmtv-slip[data-reveal=wall] strong{color:#fff}
+.fmtv-slip[data-reveal=ball]>.fmtv-team{border-radius:99px;background:#d7e4f5}
+.fmtv-slip[data-reveal=ball] .fmtv-capsule{display:none}
+.fmtv-film:is([data-media=video],[data-media=gif],[data-media=gif-frames])+.fmtv-graphics .fmtv-slip:is([data-reveal=paper],[data-reveal=combined]){
+  position:absolute;top:64%;left:52%;transform:translate(-50%,-50%);max-width:40%;filter:none
+}
+.fmtv-film:is([data-media=video],[data-media=gif],[data-media=gif-frames])+.fmtv-graphics .fmtv-slip:is([data-reveal=paper],[data-reveal=combined]) .fmtv-capsule{display:none}
+.fmtv-film:is([data-media=video],[data-media=gif],[data-media=gif-frames])+.fmtv-graphics .fmtv-slip:is([data-reveal=paper],[data-reveal=combined]) .fmtv-team {
+  background:transparent;padding:3px 7px;text-align:center;font-size:clamp(.62rem,2cqw,1.1rem)
+}
+.fmtv-televised-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;width:min(88%,580px);background:#0c1a30e8;border:1px solid #6686b5;border-radius:8px;padding:7px;text-align:center;animation:fmtv-reveal .45s both}
+.fmtv-televised-pair .fmtv-team{justify-content:center;gap:4px;line-height:1.15}
+.fmtv-status{overflow-wrap:anywhere}
+
+.fmtv-form .fmtv-test-media{display:flex;grid-column:1/-1;flex-wrap:wrap;gap:5px 12px;align-items:center}
+#fmpad .fmtv-test-media label:has(input){display:flex;align-items:center;gap:5px}
+#fmpad .fmtv :is(.fmtv-test-media,.fmtv-preview) input[type=checkbox]{width:15px;min-height:15px;accent-color:#bd1c43;padding:0}
+.fmtv-preview{border-top:1px solid var(--tv-edge);margin-top:9px;padding-top:6px}
+.fmtv-preview summary{cursor:pointer}
+.fmtv-preview .fmtv-controls{margin:5px 0}
+.fmtv-preview .fmtv-scene{min-height:170px;max-height:330px;aspect-ratio:16/9;border-radius:7px;background:#10213b}
+
+.fmtv-team .fmtv-crest-placeholder{
+  display:inline-grid;place-items:center;flex:none;width:20px;height:21px;
+  border-radius:5px 5px 8px 8px;background:#264a76;color:#fff;
+  font-size:.53rem;font-weight:800;letter-spacing:.02em;
+}
+.fmtv-slip .fmtv-crest-placeholder{width:clamp(19px,4cqw,38px);height:clamp(19px,4cqw,38px)}
+.fmtv-pane .fmtv-pot-club.is-drawn strong{text-decoration:line-through}
+.fmtv-latest-draw{
+  margin:0 5px 4px;padding:5px 6px;display:grid;gap:2px;
+  background:#dbeadf;border:1px solid #a5c6ab;border-radius:6px
+}
+.fmtv-latest-draw small{font-size:.66rem;font-weight:700}
+.fmtv-latest-draw .fmtv-team{gap:4px}
+.fmtv-latest-draw img{width:20px;height:20px}
+.fmtv-duel.is-in-progress{border-color:#7198c9;background:#e8f2ff}
+.fmtv-paper-back{display:none}
+.fmtv-film[data-media=graphic]+.fmtv-graphics .fmtv-paper-back{
+  display:block;width:clamp(54px,17cqw,150px);aspect-ratio:2.7;
+  background:linear-gradient(97deg,#e8ebf0 0%,#f9fafb 49%,#ced5e1 50%,#f0f3f7 55%);
+  clip-path:polygon(2% 9%,49% 0,100% 10%,98% 90%,50% 100%,0 90%);
+  transform:rotate(-4deg);
+}
+.fmtv-room{position:absolute;inset:0;display:none;pointer-events:none}
+.fmtv-scene[data-studio=gold]{--studio-room:url("../media/fmtv/studios-v1/gold.webp")}
+.fmtv-scene[data-studio=blue]{--studio-room:url("../media/fmtv/studios-v1/blue.webp")}
+.fmtv-scene[data-studio=orange]{--studio-room:url("../media/fmtv/studios-v1/orange.webp")}
+.fmtv-scene[data-studio=green]{--studio-room:url("../media/fmtv/studios-v1/green.webp")}
+.fmtv-scene[data-studio] .fmtv-room{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);align-items:center;
+  padding:clamp(8px,4cqw,40px);gap:10px;
+  background:linear-gradient(90deg,#09122640,#070f2387),var(--studio-room) center/cover #111f44
+}
+.fmtv-scene[data-studio]:not(.fmtv-room-wide) .fmtv-film:not([data-media=graphic]){
+  inset:0 6%;outline:1px solid #6785b780;overflow:hidden
+}
+.fmtv-scene[data-studio]:not(.fmtv-room-wide):has(.fmtv-film[data-media=graphic]) .fmtv-room{
+  background-image:linear-gradient(90deg,#09122635,#070f234f),var(--studio-room),url("../img/fmtv-draw.webp")
+}
+.fmtv-room-copy,.fmtv-room-trophy{visibility:hidden}
+.fmtv-room-wide .fmtv-room-copy,.fmtv-room-wide .fmtv-room-trophy{visibility:visible}
+.fmtv-room-copy{grid-column:2;display:grid;gap:5px;text-shadow:0 2px 9px #000}
+.fmtv-room-copy strong{font-size:clamp(.8rem,3cqw,1.7rem);line-height:1.1}
+.fmtv-room-copy small{font-size:clamp(.65rem,1.9cqw,1rem);color:#e9f2ff}
+.fmtv-room-trophy{
+  grid-column:1;grid-row:1;width:100%;max-height:min(32cqh,230px);
+  object-fit:contain;filter:drop-shadow(0 8px 12px #030815)
+}
+.fmtv-scene[data-studio]:has(.fmtv-televised-pair) .fmtv-room-copy{visibility:hidden}
+@container(max-width:620px){
+  .fmtv-latest-draw{display:flex;align-items:center;gap:6px}
+  .fmtv-scene[data-studio]:not(.fmtv-room-wide) .fmtv-film:not([data-media=graphic]){inset:0 3%}
+}
+
+/* The package layers share the same 16:9 coordinate system as its previews. */
+.fmtv-pack-room{display:none;position:absolute;inset:0;background:#071122;overflow:hidden}
+.fmtv-scene[data-pack]{container-type:size}
+.fmtv-scene[data-pack] .fmtv-pack-room{display:grid;place-items:center}
+.fmtv-scene[data-pack] .fmtv-room{display:none}
+.fmtv-pack-canvas{
+  width:min(100%,177.777cqh);aspect-ratio:16/9;position:relative;overflow:hidden;
+  color:#fff;background:#0b182e url("../img/fmtv-studio.webp") center/cover no-repeat
+}
+.fmtv-pack-layer{position:absolute;display:block;object-fit:contain}
+.fmtv-pack-studio{inset:0;width:100%;height:100%;object-fit:cover}
+.fmtv-pack-trophy,.fmtv-pack-moderator,.fmtv-pack-desk,.fmtv-pack-bowl{
+  transform:translate(-50%,-100%);object-position:50% 100%
+}
+.fmtv-scene[data-presenter=false] .fmtv-pack-moderator{display:none}
+.fmtv-pack-logo{
+  left:50.5%;top:var(--pack-logo-top,41%);width:var(--pack-logo-width,20%);height:var(--pack-logo-height,24%);
+  object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 6px #040b207a)
+}
+.fmtv-pack-logo.is-lit{
+  padding:1.1%;background:radial-gradient(ellipse,#fff9 15%,#e1e7ef77 44%,transparent 72%)
+}
+.fmtv-pack-upper{
+  position:absolute;top:0;inset-inline:0;height:8%;display:flex;align-items:center;gap:1.8%;
+  padding-inline:2%;background-size:100% 100%;font-size:clamp(.5rem,min(2.4cqw,4.3cqh),1.1rem);
+  line-height:1;font-weight:700
+}
+.fmtv-pack-upper img{position:static;height:83%;width:auto}
+.fmtv-pack-upper .fmtv-pack-live{display:none}
+.fmtv-scene[data-airing=true] .fmtv-pack-upper .fmtv-pack-live{display:block;height:76%}
+.fmtv-pack-banner{
+  position:absolute;bottom:2.5%;left:20%;width:62%;height:10%;display:grid;place-items:center;
+  background-size:100% 100%;font-size:clamp(.54rem,min(2.3cqw,4.4cqh),1.05rem);font-weight:700;
+  border-bottom:1px solid var(--pack-accent);border-radius:30px
+}
+.fmtv-pack-banner[data-match]{
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:2%;padding:0 3.5%;
+  font-size:clamp(.48rem,min(1.85cqw,3.3cqh),1rem);line-height:1.08
+}
+.fmtv-pack-banner .fmtv-team{gap:.35em;justify-content:center;text-align:center}
+.fmtv-pack-banner .fmtv-team :is(img,.fmtv-crest-placeholder){width:1.45em;height:1.45em;flex:none}
+.fmtv-pack-banner .fmtv-team strong{
+  display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2
+}
+.fmtv-pack-balls{position:absolute;left:44.75%;top:70%;width:12%;height:8%}
+.fmtv-pack-ball{width:33%;height:75%}
+.fmtv-pack-filter{position:absolute;pointer-events:none}
+.fmtv-scene[data-pack=dfb-pokal] .fmtv-pack-studio{filter:hue-rotate(78deg) saturate(.85)}
+.fmtv-scene[data-pack=dfb-pokal] .fmtv-pack-upper{border-bottom:1px solid var(--pack-accent)}
+.fmtv-pack-canvas :is(.fmtv-pack-ball,.fmtv-pack-drawn-ball,.fmtv-pack-lid,.fmtv-pack-bottom){
+  filter:var(--pack-ball-filter)
+}
+.fmtv-scene:is([data-pack-shot=mix],[data-pack-shot=mix-alt]) .fmtv-pack-ball{
+  animation:fmtv-pack-roll .72s ease-in-out calc(-.15s * var(--ball-index)) infinite alternate
+}
+@keyframes fmtv-pack-roll{to{transform:translate(25%,-20%) rotate(32deg)}}
+.fmtv-pack-opening,.fmtv-pack-drawn-ball{display:none}
+.fmtv-scene[data-pack-shot=draw] .fmtv-pack-drawn-ball{
+  display:block;left:46.5%;top:46%;width:8%;height:14%;
+  transform:translateY(calc(172% * (1 - var(--pack-motion,1)))) scale(calc(.52 + .48 * var(--pack-motion,1)))
+}
+.fmtv-scene[data-pack-shot=open] .fmtv-pack-opening{
+  display:block;position:absolute;left:36.5%;top:44%;width:28%;height:19%;opacity:var(--capsule-fade,1)
+}
+.fmtv-pack-opening .fmtv-pack-lid{
+  left:0;top:40%;width:26%;height:58%;
+  transform:translate(calc(141% * (1 - var(--pack-motion,1))),calc(-35% * (1 - var(--pack-motion,1)))) rotate(calc(-14deg * var(--pack-motion,1)))
+}
+.fmtv-pack-opening .fmtv-pack-bottom{
+  right:0;top:42%;width:26%;height:58%;
+  transform:translate(calc(-141% * (1 - var(--pack-motion,1))),calc(-10% * (1 - var(--pack-motion,1)))) rotate(calc(14deg * var(--pack-motion,1)))
+}
+.fmtv-scene[data-pack] .fmtv-graphics{z-index:1}
+.fmtv-pack-paper{
+  display:none;position:absolute;left:50.5%;top:52.5%;z-index:1;
+  width:18%;aspect-ratio:2165/575;transform:translate(-50%,-50%) scale(var(--paper-scale,1));
+  perspective:440px;filter:none
+}
+.fmtv-scene:is([data-pack-shot=open],[data-pack-shot=club]) .fmtv-pack-paper:not([hidden]){display:block}
+.fmtv-pack-paper :is(.fmtv-pack-paper-back,.fmtv-pack-paper-front){
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:var(--paper-texture) center/100% 100% no-repeat;backface-visibility:hidden
+}
+.fmtv-pack-paper-back{transform:rotateY(var(--paper-turn,0deg))}
+.fmtv-pack-paper-front{transform:rotateY(calc(180deg + var(--paper-turn,0deg)))}
+.fmtv-pack-paper-front .fmtv-team{
+  justify-content:center;text-align:center;gap:.33em;width:91%;line-height:1;
+  font-size:clamp(.43rem,min(1.48cqw,2.63cqh),1rem)
+}
+.fmtv-pack-paper-front .fmtv-team :is(img,.fmtv-crest-placeholder){width:1.32em;height:1.32em;flex:none}
+.fmtv-pack-paper-front strong{
+  display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2
+}
+
+.fmtv-editor-preview{max-width:1050px;margin:0;border-radius:10px}
+.fmtv-editor-preview .fmtv-scene{aspect-ratio:16/9}
+.fmtv-editor-fields{display:flex;flex-wrap:wrap;gap:1rem;margin:12px 0}
+.fmtv-editor-fields[hidden]{display:none!important}
+.fmtv-editor-fields input{width:6rem}
+.fmtv-editor-targets{display:flex;gap:.5rem}
+.fmtv-editor-outline{
+  position:absolute;z-index:5;transform:translate(-50%,-50%);
+  border:1px solid #fff;outline:1px solid #172236
+}
+.fmtv .fmtv-editor-outline button{
+  position:absolute;margin:0;padding:0;touch-action:none
+}
+.fmtv .fmtv-editor-drag{
+  inset:0;width:100%;height:100%;border:0;border-radius:0;background:transparent;cursor:move
+}
+.fmtv .fmtv-editor-drag:is(:hover,:focus-visible){background:#c6e5ff24;outline:2px solid #c4e3ff}
+.fmtv .fmtv-editor-resize{
+  right:-9px;bottom:-9px;width:19px;height:19px;border:2px solid #102443;
+  border-radius:3px;background:#fff;cursor:nwse-resize
+}
+.fmtv .fmtv-editor-resize:is(:hover,:focus-visible){background:#d3eaff;outline:2px solid #fff}
+
+.fmtv-ceremony .fmtv-scene{background:#1d170f url(../media/fmtv/awards/stage.webp) center/cover}
+.fmtv-ceremony .fmtv-film{opacity:1}
+.fmtv-golden-night .fmtv-league-reveal{background:#211b14e8;color:#fff4d1;border:1px solid #c9a350}
+.fmtv-golden-night .fmtv-league-reveal h3{color:#f4d791}
+.fmtv-lineup-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.22rem}
+.fmtv-lineup-row span{padding:.2rem .35rem;background:#204c3c;border-radius:.2rem}
+.fmtv-ceremony-names{list-style:none;padding:0;display:grid;gap:.12rem}
+@media (prefers-reduced-motion:reduce){.fmtv-ceremony-card{animation:none!important}}
+.fmtv-ceremony-opening{display:grid;place-items:center;gap:.45rem;padding:.65rem 1rem;background:#111014be;color:#ffefcd;border:1px solid #e3c37f;border-radius:.75rem;text-align:center}
+.fmtv-ceremony-opening img{width:min(36cqw,170px);height:auto}
+.fmtv-ceremony-photo{width:clamp(20px,7cqh,58px);height:clamp(20px,7cqh,58px);object-fit:contain;justify-self:center}
+.fmtv-ceremony-names li{display:flex;align-items:center;gap:.28rem}
+.fmtv-award-studio-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;color:#fff;background:#0b1730;padding:1rem}
+.fmtv-award-studio-form :is(h2,p,.fmtv-award-studio-cards,.fmtv-primary){grid-column:1/-1;margin:0}
+.fmtv-award-studio-form label{display:grid;gap:.25rem;color:inherit}
+.fmtv-award-studio-form :is(label,section)[hidden],.fmtv [hidden]{display:none!important}
+.fmtv-award-studio-form select,.fmtv-watch select[aria-label="Direkt zur Szene"]{width:100%;max-width:100%;min-width:0}
+.fmtv-award-studio-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+.fmtv-award-studio-cover{position:relative;isolation:isolate;display:flex;align-items:end;aspect-ratio:16/9;min-height:7rem;overflow:hidden;text-align:left;color:#fff;border:2px solid #71819d;border-radius:.75rem;padding:.75rem;background:#0b1730}
+.fmtv-award-studio-cover img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}
+.fmtv-award-studio-cover::after{content:"";position:absolute;inset:40% 0 0;z-index:-1;background:linear-gradient(transparent,#080e1a)}
+.fmtv-award-studio-cover strong{font-size:clamp(.75rem,2cqw,1.05rem)}
+.fmtv-award-roster-options{grid-column:1/-1;border:1px solid #365076;border-radius:.6rem;background:#111d34;color:#eef3ff}
+.fmtv-award-roster-options > summary{cursor:pointer;padding:.65rem}
+.fmtv-award-roster-info{color:#d8e6fc}
+.fmtv-award-studio-form .fmtv-award-roster{min-width:0;margin:0;padding:.65rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;border:0;border-top:1px solid #365076;border-radius:0;background:#111d34;color:#eef3ff}
+.fmtv-award-pick-group{display:grid;min-width:0;align-content:start;gap:.45rem}
+.fmtv-award-picks{display:flex;flex-wrap:wrap;gap:.3rem}
+.fmtv-award-roster > p{color:#d8e6fc;font-size:.83em}
+.fmtv-award-roster > p:empty,.fmtv-award-studio-form .fmtv-status:empty{display:none}
+.fmtv-award-inline{height:clamp(560px,85vh,860px)}
+.fmtv-award-watch .fmtv-stage:has(.fmtv-stage-ribbon){grid-template-rows:auto minmax(0,1fr) auto}
+.fmtv-stage-ribbon{display:flex;align-items:center;gap:.7em;padding:.35em .6em;background:#0a1326;color:#edf4ff;font-weight:650}
+.fmtv-stage-ribbon strong{color:#f9d881}
+.fmtv-award-watch .fmtv-award-chapter{display:flex;width:100%;gap:.55rem;align-items:baseline;text-align:left;margin-bottom:.3rem;overflow-wrap:anywhere}
+.fmtv-award-chapter small{flex:none;font-variant-numeric:tabular-nums}
+.fmtv-award-watch .fmtv-show-controls label{display:flex;gap:.35rem;align-items:center;min-width:0;flex:0 1 36rem}
+.fmtv-award-watch .fmtv-show-controls label span{flex:none}
+.fmtv-award-watch .fmtv-lineup-row span{display:inline-flex;align-items:center;gap:.2rem}
+.fmtv-award-watch .fmtv-lineup-row img{width:1.55em;height:1.55em}
+@media(max-width:600px){.fmtv-award-studio-form .fmtv-award-roster{grid-template-columns:minmax(0,1fr)}.fmtv-award-watch .fmtv-show-controls label{flex-basis:100%}}
+.fmtv-award-studio-cover[aria-pressed=true]{border-color:#ff6384}
+.fmtv-award-studio-cover[data-scope=global][aria-pressed=true]{border-color:#edc976}
+.fmtv-ceremony:not(.fmtv-golden-night) .fmtv-ceremony-opening{background:#0b1730ed;color:#fff;border-color:#c8102e}
+.fmtv-ceremony:not(.fmtv-golden-night) .fmtv-scene{background-image:linear-gradient(#172b4d55,#0b1730bb),url(../media/fmtv/awards/stage.webp)}
+.fmtv-ceremony:not(.fmtv-golden-night) .fmtv-film:not([data-clip=league-intro]) video{filter:hue-rotate(174deg) saturate(.72)}
+
+/* Gala graphics are sized against the stage rather than the browser window. */
+.fmtv-award-watch {
+  --gala-metal:#efcf85;
+  --gala-muted:#e4d3ad;
+  --gala-ink:#140e0b;
+}
+.fmtv-award-watch:not(.fmtv-golden-night){
+  --gala-metal:#bfd9ff;
+  --gala-muted:#d1dff6;
+  --gala-ink:#0b1528;
+}
+.fmtv-award-watch .fmtv-stage{border-color:color-mix(in srgb,var(--gala-metal),#0b1021 58%)}
+.fmtv-award-watch .fmtv-scene{padding:0;container-type:size}
+.fmtv-award-watch .fmtv-scene::before,
+.fmtv-award-watch.fmtv-golden-night .fmtv-scene::before{
+  background:#100c0a url(../media/fmtv/awards/gala-theatre.webp) center/cover no-repeat;
+  transform:scale(var(--gala-camera,1.035));
+  transform-origin:50% 66%;
+}
+.fmtv-award-watch:not(.fmtv-golden-night) .fmtv-scene::before{
+  filter:hue-rotate(174deg) saturate(.7)
+}
+.fmtv-award-watch .fmtv-graphics{
+  display:block;padding:0;color:#fffbef;isolation:isolate;
+}
+.fmtv-gala-lighting,.fmtv-gala-layer{position:absolute;inset:0}
+.fmtv-gala-lighting{
+  --gala-beam:color-mix(in srgb,var(--gala-metal),transparent 75%);
+  overflow:hidden;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 44%,transparent 35%,#05070b52 100%)
+}
+.fmtv-gala-lighting::before{
+  content:"";position:absolute;inset:-25% -15% -5%;opacity:var(--gala-shimmer,.5);
+  background:conic-gradient(from 147deg at 18% 0%,transparent 0deg,var(--gala-beam) 12deg,transparent 23deg),
+    conic-gradient(from 185deg at 82% 0%,transparent 0deg,var(--gala-beam) 12deg,transparent 23deg),
+    radial-gradient(ellipse at 50% 75%,var(--gala-beam),transparent 64%);
+  transform-origin:50% 8%;transform:translateX(var(--gala-sweep-x,0%)) rotate(var(--gala-light-angle,0deg));
+}
+.fmtv-gala-lighting::after{
+  content:"";position:absolute;inset:0;opacity:var(--gala-flash,0);
+  background:radial-gradient(ellipse at 50% 65%,var(--gala-metal),transparent 66%),
+    repeating-conic-gradient(from 12deg at 50% 78%,transparent 0deg 24deg,var(--gala-beam) 29deg,transparent 35deg 45deg);
+}
+.fmtv-gala-layer{z-index:2}
+.fmtv-gala-layer.is-outgoing .fmtv-gala-pager button{pointer-events:none}
+.fmtv-gala-display{
+  position:absolute;z-index:1;left:var(--gala-trophy-x,70%);top:var(--gala-trophy-y,48%);
+  width:clamp(72px,33cqw,320px);height:64cqh;display:grid;place-items:center;
+  transform:translate(-50%,-50%) scale(var(--gala-trophy-scale,1));pointer-events:none;
+}
+.fmtv-gala-display[hidden]{display:none}
+.fmtv-gala-display::before{
+  content:"";position:absolute;inset:15% -14% -4%;z-index:-1;
+  background:radial-gradient(ellipse at 50% 86%,color-mix(in srgb,var(--gala-metal),transparent 62%),transparent 34%),
+    radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--gala-metal),transparent 75%),transparent 66%);
+}
+.fmtv-gala-display .fmtv-gala-trophy{
+  width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 8px #000b) drop-shadow(0 0 15px #eeba5f46)
+}
+.fmtv-award-watch .fmtv-pane{
+  color:#f7ede0;background:linear-gradient(150deg,#1d2232,#101626);border-color:#494452
+}
+#fmpad .fmtv-award-watch .fmtv-pane :is(h4,h5,p,small,strong),
+.fmtv-award-watch .fmtv-pane :is(h4,h5,p,small,strong){color:inherit}
+.fmtv-award-watch .fmtv-pane-list{overflow:hidden}
+.fmtv-award-watch .fmtv-gala-programme{
+  display:grid;align-content:start;gap:4px;grid-auto-rows:max-content;
+  overflow:auto;scrollbar-width:none;overscroll-behavior:contain;padding-bottom:.25rem
+}
+#fmpad .fmtv-award-watch .fmtv-gala-programme .fmtv-award-chapter,
+.fmtv-award-watch .fmtv-gala-programme .fmtv-award-chapter{
+  display:grid;grid-template-columns:4.7ch minmax(0,1fr);align-items:start;min-height:0;margin:0;
+  padding:.32rem .36rem;border-radius:.28rem;
+  font-size:clamp(.65rem,1.24cqw,.83rem);line-height:1.24;gap:.45em
+}
+.fmtv-gala-programme .fmtv-award-chapter small{font-size:.85em;opacity:.76}
+.fmtv-gala-programme .fmtv-award-chapter span{overflow-wrap:anywhere;hyphens:auto}
+.fmtv-award-watch .fmtv-duel,
+#fmpad .fmtv-award-watch .fmtv-pane button,.fmtv-award-watch .fmtv-pane button{
+  background:#252b3e;color:#f7ede0;border-color:#494452
+}
+#fmpad .fmtv-award-watch .fmtv-pane button:hover,.fmtv-award-watch .fmtv-pane button:hover{background:#384158}
+#fmpad .fmtv-award-watch .fmtv-award-chapter[aria-current=step],.fmtv-award-watch .fmtv-award-chapter[aria-current=step]{
+  background:var(--gala-metal);color:#17131a;border-color:transparent
+}
+.fmtv-award-watch .fmtv-pane-list .fmtv-duel{min-height:0;margin-bottom:4px}
+.fmtv-gala-pager{
+  display:flex;align-items:center;justify-content:center;gap:.45rem;
+  padding:.25rem;color:var(--gala-muted);font-variant-numeric:tabular-nums
+}
+.fmtv-gala-pager[hidden]{display:none}
+.fmtv-gala-pager button{pointer-events:auto;min-width:2rem;color:#fcf1d8;background:#1a1920;border:1px solid #9a8058}
+.fmtv-gala-pager button:disabled{opacity:.42}
+:is(#fmpad,.fmtv) .fmtv-graphics :is(.fmtv-gala-title,.fmtv-gala-board,.fmtv-gala-winner,.fmtv-gala-lineup) :is(h3,p){
+  margin:0;color:inherit
+}
+.fmtv-gala-title{
+  display:grid;place-items:center;align-content:center;gap:2.3cqh;
+  width:100%;height:100%;padding:0 14cqw 10cqh;text-align:center;
+  text-shadow:0 2px 12px #080501
+}
+.fmtv-gala-title::after{
+  content:"";width:min(14cqw,7rem);height:1px;
+  background:linear-gradient(90deg,transparent,var(--gala-metal),transparent)
+}
+:is(#fmpad,.fmtv) .fmtv-gala-title h3{
+  max-width:100%;font:400 clamp(1.22rem,7.6cqw,4rem)/1.05 Georgia,serif;
+  letter-spacing:-.045em;text-wrap:balance;color:#fff2cf!important
+}
+.fmtv-gala-layer[data-scene=trophy] .fmtv-gala-title{
+  width:63%;padding-inline:7cqw 4cqw;padding-bottom:7cqh;
+}
+:is(#fmpad,.fmtv) .fmtv-gala-layer[data-scene=trophy] h3{
+  font-size:clamp(1rem,6.6cqw,3.7rem)
+}
+.fmtv-gala-signoff{font-size:clamp(.66rem,2cqw,1rem);color:var(--gala-muted)}
+:is(#fmpad,.fmtv) :is(.fmtv-gala-title,.fmtv-gala-board-head,.fmtv-gala-winner-title) p{
+  color:var(--gala-metal)!important;font-size:clamp(.57rem,2cqw,.82rem);
+  font-weight:800;letter-spacing:.13em;text-transform:uppercase
+}
+.fmtv-gala-board,.fmtv-gala-lineup{
+  display:grid;place-content:center;gap:2cqh;padding:3cqh 4cqw;width:100%;height:100%;min-width:0;
+  text-shadow:0 2px 7px #000
+}
+.fmtv-gala-board{
+  grid-template-columns:minmax(0,1fr);width:74%;padding-inline:6cqw 0;
+  background:linear-gradient(90deg,#100b1444,#100b141d 80%,transparent)
+}
+.fmtv-gala-board-head{display:flex;align-items:center;justify-content:center;gap:2.5cqw;text-align:center}
+:is(#fmpad,.fmtv) :is(.fmtv-gala-board-head,.fmtv-gala-lineup) h3{
+  font:600 clamp(.91rem,4.7cqw,2.4rem)/1.05 Georgia,serif;text-wrap:balance
+}
+.fmtv-gala-board-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6cqh 1.65cqw;
+  list-style:none;margin:0;padding:0;
+}
+.fmtv-gala-entry{
+  display:flex;min-width:0;align-items:center;gap:1.4cqw;padding:1.25cqh 1.3cqw;
+  border:1px solid #c8a5726b;border-radius:.32rem;background:#1a1719de
+}
+.fmtv-gala-headshot,.fmtv-gala-winner-portrait{
+  position:relative;display:grid;place-items:center;flex:none;overflow:hidden;
+  color:#fff1cf;background:radial-gradient(circle,#4b3b33,#18131b);border:1px solid var(--gala-metal)
+}
+.fmtv-gala-headshot{width:clamp(20px,7cqh,47px);height:clamp(20px,7cqh,47px);border-radius:.2rem;font-size:.57rem}
+.fmtv-graphics :is(.fmtv-gala-headshot,.fmtv-gala-winner-portrait) img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;justify-self:auto
+}
+.fmtv-gala-entry-name{
+  min-width:0;flex:1;display:grid;font-size:clamp(.61rem,2.25cqw,1rem);line-height:1.15;
+  overflow-wrap:anywhere;color:#fff9eb
+}
+:is(#fmpad,.fmtv) :is(.fmtv-gala-entry-name small,.fmtv-gala-jury-caption){
+  color:var(--gala-muted);font-size:clamp(.51rem,1.8cqw,.78rem)
+}
+.fmtv-gala-jury-caption{text-align:center}
+.fmtv-gala-place,.fmtv-gala-points,.fmtv-gala-votes{
+  flex:none;color:var(--gala-metal);font-size:clamp(.57rem,1.9cqw,.88rem);font-variant-numeric:tabular-nums
+}
+:is(#fmpad,.fmtv) .fmtv-gala-votes{color:var(--gala-metal);font-size:clamp(.5rem,1.55cqw,.75rem)}
+.fmtv-gala-board.is-featured .fmtv-gala-board-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fmtv-gala-board.is-featured .fmtv-gala-entry{
+  text-align:center;flex-direction:column;justify-content:end;gap:1cqh;padding:0 0 1.4cqh;
+  background:linear-gradient(150deg,#2c2025,#0e0b13);border-color:#b89a6499;overflow:hidden;
+}
+.fmtv-gala-board.is-featured .fmtv-gala-headshot{
+  border:none;border-radius:0;width:100%;height:clamp(40px,28cqh,145px);
+  mask-image:linear-gradient(#000 75%,transparent)
+}
+.fmtv-gala-board.is-featured .fmtv-gala-headshot img{object-position:center 25%}
+.fmtv-gala-board.is-featured .fmtv-gala-entry-name{padding:0 1cqw}
+.fmtv-gala-entry.is-chosen{box-shadow:0 0 22px 4px var(--gala-metal);border-color:var(--gala-metal)!important}
+.fmtv-gala-winner{
+  position:relative;width:100%;height:100%;display:grid;
+  grid-template-columns:minmax(0,55fr) minmax(0,45fr);grid-template-rows:minmax(0,1fr) auto;
+  place-items:center;gap:0;padding:3cqh 9cqw 9cqh;
+  background:linear-gradient(0deg,#09070ad6 0%,transparent 42%)
+}
+.fmtv-gala-winner-portrait{
+  grid-column:1;grid-row:1;align-self:end;width:min(40cqw,57cqh);height:100%;min-height:0;
+  border:0;border-radius:14% 14% 0 0;isolation:isolate;
+  font:600 clamp(1rem,8cqw,3rem) Georgia,serif;background:radial-gradient(ellipse,#906331 1%,#27161c 62%,transparent 76%)
+}
+.fmtv-graphics .fmtv-gala-winner-portrait img{
+  object-position:center 23%;
+  mask-image:radial-gradient(ellipse 66% 73% at 50% 36%,#000 55%,#0008 79%,transparent 100%)
+}
+.fmtv-gala-winner-portrait:has(img[src*="/club/"]) img{object-fit:contain;padding:9%;mask-image:none}
+.fmtv-gala-winner-title{
+  grid-column:1/-1;min-width:0;width:100%;display:grid;justify-items:center;gap:.65cqh;text-align:center;
+  padding:2.4cqh 2cqw 0;text-shadow:0 2px 9px #000;z-index:1;
+  background:linear-gradient(90deg,transparent,#140d0eea 21% 79%,transparent)
+}
+.fmtv-gala-winner-title::before{
+  content:"";width:64%;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gala-metal) 31% 69%,transparent)
+}
+:is(#fmpad,.fmtv) .fmtv-gala-winner-title h3{
+  font:600 clamp(1.22rem,7.4cqw,4.7rem)/.97 Georgia,serif;letter-spacing:-.04em;
+  color:#fff0c4;text-wrap:balance;overflow-wrap:anywhere
+}
+.fmtv-gala-winner-title>span{font-size:clamp(.6rem,2.15cqw,.96rem)}
+.fmtv-gala-winner-club,.fmtv-gala-winner-stats{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.22rem .5rem}
+.fmtv-gala-winner-club img{width:1.25em;height:1.25em;object-fit:contain}
+.fmtv-gala-winner-stats{font-size:clamp(.53rem,1.72cqw,.78rem);color:var(--gala-muted)}
+.fmtv-gala-winner-stats span+span::before{content:"·";padding-right:.5rem}
+.fmtv-gala-emblem{width:clamp(34px,13cqw,100px);height:18cqh;object-fit:contain;filter:drop-shadow(0 3px 8px #000)}
+.fmtv-gala-league-logo{width:clamp(27px,4.4cqw,58px);height:clamp(27px,4.4cqw,58px);object-fit:contain;flex:none}
+.fmtv-gala-lineup{place-content:stretch;grid-template-rows:auto minmax(0,1fr);padding:3cqh 8cqw 6cqh}
+.fmtv-gala-lineup header{display:flex;justify-content:space-between;align-items:center;gap:.3rem}
+.fmtv-gala-bench{position:absolute;inset:auto 8cqw 2cqh auto;z-index:2;padding:.25rem .55rem;border-radius:.35rem;background:#111b2c;color:#fff;font-size:clamp(.65rem,2cqw,.9rem)}
+.fmtv-gala-bench summary{cursor:pointer}
+.fmtv-gala-bench ul{padding-left:1rem;margin:.25rem 0 0;max-height:34cqh;overflow:auto}
+.fmtv-gala-pitch{
+  display:grid;grid-auto-rows:minmax(0,1fr);gap:1cqh;padding:1.6cqh 1.2cqw;min-height:0;
+  background:radial-gradient(circle at center,transparent 11%,#dbffdc65 11.2% 11.6%,transparent 11.8%),
+    linear-gradient(0deg,transparent 49.6%,#dbffdc65 49.6% 50.4%,transparent 50.4%),
+    repeating-linear-gradient(#146148 0 25%,#174b3b 25% 50%);border:1px solid #a9d8bd;border-radius:.42rem
+}
+.fmtv-gala-pitch .fmtv-lineup-row{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:1cqw;text-align:center}
+.fmtv-lineup-slot{
+  flex:0 1 19%;min-width:0;display:grid;justify-items:center;align-content:center;
+  font-size:clamp(.47rem,1.8cqw,.75rem);line-height:1.04;gap:1cqh;color:#fafff8;overflow-wrap:anywhere
+}
+.fmtv-lineup-slot small{font-size:.86em!important;color:#e3f9f0!important}
+.fmtv-lineup-slot strong{
+  max-width:100%;padding:.17rem .24rem;background:#0e202d;border-radius:.21rem;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+.fmtv-lineup-slot .fmtv-gala-headshot{width:clamp(15px,7cqh,42px);height:clamp(15px,7cqh,42px)}
+.fmtv-graphics .fmtv-lineup-slot img.fmtv-lineup-crest{
+  width:47%;height:47%;inset:auto 0 0 auto;object-fit:contain;background:#0b182c
+}
+@container(max-height:295px){.fmtv-lineup-minutes{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .fmtv-award-watch .fmtv-scene::before{transform:none}
+  .fmtv-gala-lighting::before,.fmtv-gala-lighting::after{display:none}
+}
+@container (max-width:370px){
+  .fmtv-gala-board-grid{grid-template-columns:minmax(0,1fr);gap:1.1cqh}
+  .fmtv-gala-entry{padding:1cqh 1.7cqw}
+  .fmtv-gala-board{padding-inline:3cqw 0;width:78%}
+  .fmtv-gala-board.is-featured .fmtv-gala-entry-name{font-size:.57rem}
+  .fmtv-gala-votes{font-size:.51rem}
+}
+
+@media(max-width:550px){.fmtv-award-studio-form{grid-template-columns:minmax(0,1fr);padding:.7rem}.fmtv-award-studio-cover{min-height:6rem}}
+
+.fmtv-world-review-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:12px 0}
+.fmtv-world-review-stats>div{padding:10px 12px;border:1px solid #58749d55;border-radius:8px;background:#1f365323}
+.fmtv-world-review-stats dt{font-size:.875rem}
+.fmtv-world-review-stats dd{margin:4px 0 0;font-size:1.55rem;font-weight:750}

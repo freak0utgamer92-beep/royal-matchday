@@ -1,0 +1,43 @@
+<div class="award-pitch-module" data-award-pitch><div class="award-pitch" aria-label="{{ pitchName|default('Elf der Saison') }}">
+    <div class="award-pitch-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+    {% for line in lineup.lineup %}
+        <div class="award-pitch-line">
+            {% for slot in line %}
+                {% set player = slot.player %}
+                <div>
+                    {% if player %}
+                        <button type="button" class="award-pitch-player" data-pitch-player aria-pressed="false" aria-label="Leistungsdaten von {{ player.name }}">
+                        <span class="award-pitch-face">
+                            {% if player.portrait_url|default('') %}<img src="{{ player.portrait_url }}" alt="" loading="lazy">
+                            {% elseif previewQuery and player.demo_portrait|default(false) %}{% include "blocks/award_demo_face.twig" with {demoFace:player.demo_portrait} %}
+                            {% else %}<i class="icon-user" aria-hidden="true"></i>{% endif %}
+                        </span>
+                        {% if player.crest_url|default('') %}<img class="award-pitch-crest" src="{{ player.crest_url }}" alt="" loading="lazy">{% endif %}
+                        <strong>{{ player.name }}</strong>
+                        <small>{% if player.flag_symbol|default('') %}<svg class="award-flag" aria-label="{{ player.nation }}" role="img" viewBox="0 0 4 3"><use href="{{ player.flag_symbol }}"></use></svg>{% endif %}
+                            {{ slot.position }}{% if player.grade|default(0) > 0 %} · Ø {{ player.grade|number_format(2,',','.') }}{% endif %}</small>
+                        </button>
+                        <template data-pitch-person>
+                            {% include 'blocks/award_identity.twig' with {person:player,large:true} %}
+                            <p>{{ slot.position }}{% if player.grade|default(0) > 0 %} · Ø {{ player.grade|number_format(2,',','.') }}{% endif %}</p>
+                            <div class="award-pitch-performance">
+                            {% if player.club|default('') %}<small>{{ player.club }}</small>{% endif %}
+                            {% if player.minutes is defined %}<small>{{ player.minutes|number_format(0,',','.') }} Min.</small>{% endif %}
+                            {% if player.games is defined %}<small>{{ player.games }} Spiele</small>{% endif %}
+                            {% if player.goals is defined and slot.position != 'TW' %}<small>{{ player.goals }} Tore</small>{% endif %}
+                            {% if player.saves is defined and player.saves is not null and slot.position == 'TW' %}<small>{{ player.saves }} Paraden</small>{% endif %}
+                            {% if player.position_minutes is defined %}<small>{{ player.position_minutes }} gewertete Positionsminuten</small>{% endif %}
+                            </div>
+                            {% if player.player_id|default(0) and not previewQuery %}<p><a href="{{ env.getInternalUrl('player','id=' ~ player.player_id) }}">Spielerprofil →</a></p>{% endif %}
+                        </template>
+                    {% else %}<strong>Unbesetzt</strong><small>{{ slot.position }}</small>{% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+</div>
+
+<section class="award-pitch-detail" data-pitch-detail hidden aria-live="polite">
+    <h3>Leistung auf dieser Position</h3><div data-pitch-selection></div>
+</section>
+</div>

@@ -1,0 +1,92 @@
+<?php
+if (PHP_SAPI!=='cli' || getenv('RMD_FORUM_QA_DISPOSABLE')!=='1' || !ctype_digit((string)getenv('RMD_INSTALL_QA_PORT'))) throw new RuntimeException('Run on a disposable local MariaDB copy only.');
+define('BASE_FOLDER',dirname(__DIR__,2));define('FOLDER_MODULES',BASE_FOLDER.'/modules');define('MODULE_CONFIG_FILENAME','module.xml');define('JOBS_CONFIG_FILE',BASE_FOLDER.'/admin/config/jobs.xml');define('TEMPLATES_FOLDER',BASE_FOLDER.'/templates');define('UPLOAD_FOLDER',BASE_FOLDER.'/uploads/');
+spl_autoload_register(static function($class){foreach(['','constants/','domain/','converters/','skins/','models/','validators/','actions/','services/','jobs/','loginmethods/','events/','plugins/'] as $dir){$file=BASE_FOLDER.'/classes/'.$dir.$class.'.class.php';if(is_file($file)){require_once $file;return;}}});
+require_once BASE_FOLDER.'/classes/WebSoccer.class.php';$conf=['projectname'=>'Royal Matchday','homepage'=>'http://localhost','context_root'=>'','date_format'=>'d.m.Y','time_offset'=>0,'timezone'=>'Europe/Berlin','skin'=>'default','messages_enabled'=>1,'playstyle_enabled'=>1];
+$db=DbConnection::getInstance();$db->connect('127.0.0.1:'.getenv('RMD_INSTALL_QA_PORT'),'root','','rmd_install_http');
+function check($value,$msg){if(!$value)throw new RuntimeException($msg);}
+$q=static fn($sql,$p=[])=>RmdSpotlightService::query($db,$sql,$p);
+$before=$q('SELECT COUNT(*) n FROM forum_thread')[0]['n'];$legacy=$q("SELECT id FROM forum_board WHERE slug='allgemeines'")[0]['id'];
+foreach(['202612200001','202612200002'] as $migration) { $result=DatabaseMigrationService::executeMigration($db,$migration,1);echo $migration.' '.json_encode(array_intersect_key($result,array_flip(['status','error','message'])))."\n"; }
+check(RmdMatchdayTask::ready($db),'task migration');
+$active=$q("SELECT id,name,land FROM liga WHERE visibility_mode='active' AND is_reserve=0 LIMIT 1")[0];$league=(int)$active['id'];
+$background=(int)$q("SELECT id FROM liga WHERE visibility_mode='background' LIMIT 1")[0]['id'];
+check(!RmdForumStructure::reportBoard($db,$background,'',false),'background not mapped');
+$q("UPDATE liga SET visibility_mode='active' WHERE id=?",[$background]);RmdForumStructure::synchronize($db);$board=RmdForumStructure::reportBoard($db,$background,'',false);check($board>0,'activated league mapped');
+$q("UPDATE liga SET visibility_mode='background' WHERE id=?",[$background]);RmdForumStructure::synchronize($db);check(!RmdForumStructure::reportBoard($db,$background,'',false)&&$q('SELECT archived FROM forum_board WHERE id=?',[$board])[0]['archived']==1,'archived stable board');
+$uid=(int)$q("SELECT id FROM user WHERE status='1' ORDER BY id LIMIT 1")[0]['id'];$other=(int)$q("SELECT id FROM user WHERE status='1' AND id<>? LIMIT 1",[$uid])[0]['id'];
+$q('UPDATE rmd_team_assignment SET revoked_at=? WHERE league_id=?',[time(),$league]);
+$clubs=$q('SELECT id FROM verein ORDER BY id LIMIT 2');$season=(int)$q('SELECT id FROM saison ORDER BY id LIMIT 1')[0]['id'];
+$ws=WebSoccer::getInstance();$now=time();
+function fixture($db,$q,$league,$season,$clubs,$md,$kick,$done,$completed=0){$q("INSERT INTO spiel(spieltyp,liga_id,saison_id,spieltag,datum,home_verein,gast_verein,home_tore,gast_tore,berechnet,rmd_report_completed_at) VALUES('Ligaspiel',?,?,?,?,?,?,2,1,?,?)",[$league,$season,$md,$kick,(int)$clubs[0]['id'],(int)$clubs[1]['id'],$done?'1':'0',$completed]);return (int)$db->getLastInsertedId();}
+$kick=$now+30*3600;$id=fixture($db,$q,$league,$season,$clubs,81,$kick,false);$fixtures=MatchdayReport::fixtures($db,$id);
+$cfg=['preview_reminder_hours'=>48,'review_editor_hours'=>12];$task=RmdMatchdayTask::prepare($ws,$db,$cfg,'league',$league,'',$season,'md:81','preview',$fixtures,$kick,$now,$active['name'].' | 81. Spieltag');
+check(!RmdMatchdayTask::due($task,$now)&&RmdMatchdayTask::due($task,$kick-86400),'no editor preview timing');
+$q("INSERT INTO rmd_team_assignment(user_id,team_role,league_id,country,starts_at,created_by) VALUES(?,'league_editor',?,?,?,?)",[$uid,$league,$active['land'],$now-1,$uid]);$assignment=(int)$db->getLastInsertedId();
+$task=RmdMatchdayTask::prepare($ws,$db,$cfg,'league',$league,'',$season,'md:81','preview',$fixtures,$kick,$now,$active['name'].' | 81. Spieltag');
+check((int)$task['editor_user_id']===$uid&&(int)$task['chat_message_id']>0&&(int)$task['task_id']>0,'editor task and chat');
+$message=(int)$task['chat_message_id'];check($q('SELECT user_id FROM community_chat_mention WHERE message_id=?',[$message])[0]['user_id']==$uid,'technical mention');
+check(RmdMatchdayTask::card($db,$message,$uid)['can_act']&&!RmdMatchdayTask::card($db,$message,$other)['can_act'],'card authorization');
+try {RmdMatchdayTask::action($ws,$db,$message,$other,'manual');throw new RuntimeException('unauthorized action');}catch(DomainException $e){}
+$open=RmdMatchdayTask::action($ws,$db,$message,$uid,'manual');$card=RmdMatchdayTask::card($db,$message,$uid);check($card['draft']>0&&$card['decision']==='manual','draft created');check($open===RmdMatchdayTask::action($ws,$db,$message,$uid,'open'),'same draft reused');
+RmdMatchdayTask::action($ws,$db,$message,$uid,'auto');check(RmdMatchdayTask::card($db,$message,$uid)['draft']===$card['draft'],'draft retained');
+$task=$q('SELECT * FROM competition_auto_news_log WHERE id=?',[(int)$task['id']])[0];check(RmdMatchdayTask::due($task,$now),'early automatic preview');
+$reviewId=fixture($db,$q,$league,$season,$clubs,82,$now-3600,true,$now-60);$fixtures=MatchdayReport::fixtures($db,$reviewId);$event=RmdMatchdayTask::completion($db,$fixtures,$now);check($event===$now-60,'actual completion timestamp');
+$review=RmdMatchdayTask::prepare($ws,$db,$cfg,'league',$league,'',$season,'md:82','review',$fixtures,$event,$now,$active['name'].' | 82. Spieltag');
+check((int)$review['deadline']===$event+43200&&!RmdMatchdayTask::due($review,$now)&&RmdMatchdayTask::due($review,$event+43200),'editor twelve hours');
+RmdMatchdayTask::action($ws,$db,(int)$review['chat_message_id'],$uid,'auto');$review=$q('SELECT * FROM competition_auto_news_log WHERE id=?',[(int)$review['id']])[0];check(!RmdMatchdayTask::due($review,$event+299)&&RmdMatchdayTask::due($review,$event+300),'early auto review five minutes');
+$q('UPDATE rmd_team_assignment SET revoked_at=? WHERE id=?',[$now,$assignment]);check(!RmdMatchdayTask::card($db,$message,$uid)['can_act'],'revoked action');
+$previewTask=$task;$q('UPDATE spiel SET rmd_report_completed_at=? WHERE id=?',[$now-600,$reviewId]);
+CompetitionAutoNewsService::processAutoGeneration($ws,$db);
+foreach([$previewTask,$review] as $entry){$after=$q('SELECT * FROM competition_auto_news_log WHERE id=?',[(int)$entry['id']])[0];check($after['news_ref']!==''&&(int)$after['forum_thread_id']>0,'job actually publishes '.$after['kind'].' '.$after['last_error']);}
+$count=$q('SELECT COUNT(*) n FROM forum_thread WHERE rmd_news_id IS NOT NULL')[0]['n'];CompetitionAutoNewsService::processAutoGeneration($ws,$db);check($count===$q('SELECT COUNT(*) n FROM forum_thread WHERE rmd_news_id IS NOT NULL')[0]['n'],'job rerun idempotent');
+echo "Matchday workflow checks passed\n";
+$q('UPDATE rmd_team_assignment SET revoked_at=0 WHERE id=?',[$assignment]);
+$kick=$now+30*3600;$manualId=fixture($db,$q,$league,$season,$clubs,83,$kick,false);$fixtures=MatchdayReport::fixtures($db,$manualId);
+$manual=RmdMatchdayTask::prepare($ws,$db,$cfg,'league',$league,'',$season,'md:83','preview',$fixtures,$kick,$now,$active['name'].' | 83. Spieltag');
+$manualMessage=(int)$manual['chat_message_id'];
+$ws->getUser()->id=$uid;$ws->getUser()->username='QA Editor';
+$chat=new CommunityChatService($db,$ws);$channel=$q('SELECT channel FROM home_shoutbox_message WHERE id=?',[$manualMessage])[0]['channel'];
+$action=$chat->mutate('report-task',['channel'=>$channel,'id'=>$manualMessage,'decision'=>'manual']);check(str_contains($action['url'],'newsid='),'chat opens existing editor');
+$card=RmdMatchdayTask::card($db,$manualMessage,$uid);$draft=$card['draft'];
+$news=LeagueNewsDataService::getNewsByIdIncludingUnpublished($db,$draft);$blocks=[];foreach(LeagueNewsDataService::getBlocksForNews($db,$draft) as $block)$blocks[]=['type'=>$block['block_type'],'content'=>json_decode($block['content_json'],true)];
+$_SERVER['REQUEST_METHOD']='POST';$_POST=['league_news_csrf'=>LeagueNewsDataService::editToken(),'ln_save_mode'=>'publish','blocks_json'=>json_encode($blocks)];
+$msg=['league_news_saved'=>'Gespeichert'];
+$controller=new SaveLeagueNewsController(I18n::getInstance('de'),$ws,$db);
+$controller->executeAction(['liga_id'=>$league,'news_id'=>$draft,'title'=>$news['title'],'category'=>$news['category'],'matchday_phase'=>'83. Spieltag']);
+$published=RmdMatchdayTask::card($db,$manualMessage,$uid);check($published['complete']&&$published['news']===$draft&&$published['origin']==='manual','manual editor publication linked');
+check(!RmdTeamCenter::completeTask($db,$uid,(int)$manual['task_id']),'report task cannot be manually marked');
+$q('UPDATE rmd_team_assignment SET revoked_at=? WHERE id=?',[time(),$assignment]);
+$reviewNo=fixture($db,$q,$league,$season,$clubs,84,$now-3600,true,$now-600);$fixtures=MatchdayReport::fixtures($db,$reviewNo);$event=RmdMatchdayTask::completion($db,$fixtures,$now);$task=RmdMatchdayTask::prepare($ws,$db,$cfg,'league',$league,'',$season,'md:84','review',$fixtures,$event,$now,'84. Spieltag');check((int)$task['deadline']===$event+300&&!RmdMatchdayTask::due($task,$event+299)&&RmdMatchdayTask::due($task,$event+300),'no editor review exactly five minutes');
+$interrupted=fixture($db,$q,$league,$season,$clubs,85,$now-3600,false);check(RmdMatchdayTask::completion($db,MatchdayReport::fixtures($db,$interrupted),$now)===0,'unfinished match cannot publish review');
+echo "Manual publication and chat entry point verified\n";
+$q('UPDATE rmd_team_assignment SET revoked_at=0 WHERE id=?',[$assignment]);
+$kick=$now+30*3600;$httpId=fixture($db,$q,$league,$season,$clubs,86,$kick,false);$fixtures=MatchdayReport::fixtures($db,$httpId);
+$httpTask=RmdMatchdayTask::prepare($ws,$db,$cfg,'league',$league,'',$season,'md:86','preview',$fixtures,$kick,$now,$active['name'].' | 86. Spieltag');
+check((int)$httpTask['chat_message_id']>0,'pending task available for HTTP test');
+$notice=$q("SELECT id FROM notification WHERE user_id=? AND eventtype='rmd-official' AND target_querystr LIKE ?",[$uid,'%chat-message='.$httpTask['chat_message_id']]);check((bool)$notice,'technical official notification');
+$substitute=$other;$q("INSERT INTO rmd_team_assignment(user_id,team_role,league_id,country,starts_at,ends_at,is_substitute,created_by) VALUES(?,'league_editor',?,?,?,?,1,?)",[$substitute,$league,$active['land'],$now-100,$now+3600,$uid]);$subId=(int)$db->getLastInsertedId();
+$eds=RmdMatchdayTask::editors($db,$league,$now);check((int)$eds[0]['user_id']===$uid,'primary assignment preferred');
+$q('UPDATE rmd_team_assignment SET revoked_at=? WHERE id=?',[$now,$assignment]);$updated=RmdMatchdayTask::prepare($ws,$db,$cfg,'league',$league,'',$season,'md:86','preview',$fixtures,$kick,$now,$active['name'].' | 86. Spieltag');check((int)$updated['editor_user_id']===$substitute&&(int)$updated['deadline']===(int)$httpTask['deadline'],'substitution without deadline extension');
+check(!RmdMatchdayTask::card($db,(int)$httpTask['chat_message_id'],$uid)['can_act']&&RmdMatchdayTask::card($db,(int)$httpTask['chat_message_id'],$substitute)['can_act'],'former editor blocked');
+$q('UPDATE rmd_team_assignment SET ends_at=? WHERE id=?',[$now-1,$subId]);check(!RmdMatchdayTask::editors($db,$league,$now),'expired substitution removed');
+$q('UPDATE rmd_team_assignment SET revoked_at=0 WHERE id=?',[$assignment]);
+$now2=$now+3600;$newKick=$kick+7200;$q('UPDATE spiel SET datum=? WHERE id=?',[$newKick,$httpId]);$fixtures=MatchdayReport::fixtures($db,$httpId);$rescheduled=RmdMatchdayTask::prepare($ws,$db,$cfg,'league',$league,'',$season,'md:86','preview',$fixtures,$newKick,$now2,$active['name'].' | 86. Spieltag');check((int)$rescheduled['deadline']===$newKick-86400&&(int)$rescheduled['chat_message_id']===(int)$httpTask['chat_message_id'],'rescheduled same task updated');
+$late=fixture($db,$q,$league,$season,$clubs,87,$now+23*3600,false);$lateReview=fixture($db,$q,$league,$season,$clubs,88,$now-14*3600,true,$now-13*3600);
+CompetitionAutoNewsService::processAutoGeneration($ws,$db);
+foreach(['md:87','md:88'] as $key){$row=$q('SELECT * FROM competition_auto_news_log WHERE scope_id=? AND round_key=?',[$league,$key])[0];check($row['news_ref']!==''&&$row['forum_thread_id']>0,'unanswered task auto fallback '.$key);}
+// Retry an already published report with a missing forum binding.
+$entry=$q("SELECT id,news_ref,forum_thread_id FROM competition_auto_news_log WHERE scope_id=? AND round_key='md:88'",[$league])[0];$thread=(int)$entry['forum_thread_id'];$q('UPDATE competition_auto_news_log SET forum_thread_id=0,last_error=? WHERE id=?',['QA partial publication',(int)$entry['id']]);CompetitionAutoNewsService::processAutoGeneration($ws,$db);check((int)$q('SELECT forum_thread_id FROM competition_auto_news_log WHERE id=?',[(int)$entry['id']])[0]['forum_thread_id']===$thread,'forum publication retry reuses native thread');
+echo "Reminders, substitution, schedule changes, deadline fallback and forum retry passed\n";
+$q('UPDATE rmd_team_assignment SET revoked_at=? WHERE id=?',[time(),$assignment]);
+$noPreview=fixture($db,$q,$league,$season,$clubs,89,$now+23*3600,false);$noReview=fixture($db,$q,$league,$season,$clubs,90,$now-3600,true,$now-600);
+$reviewBoard=RmdForumStructure::reportBoard($db,$league,'',true);$q('UPDATE forum_board SET active=0 WHERE id=?',[$reviewBoard]);
+CompetitionAutoNewsService::processAutoGeneration($ws,$db);
+$preview=$q("SELECT * FROM competition_auto_news_log WHERE scope_id=? AND round_key='md:89'",[$league])[0];check($preview['news_ref']!==''&&$preview['forum_thread_id']>0,'no editor automatic preview job');
+$partial=$q("SELECT * FROM competition_auto_news_log WHERE scope_id=? AND round_key='md:90'",[$league])[0];check($partial['news_ref']!==''&&!$partial['forum_thread_id']&&$partial['last_error']!=='','actual forum failure retains published news');
+$q('UPDATE forum_board SET active=1 WHERE id=?',[$reviewBoard]);CompetitionAutoNewsService::processAutoGeneration($ws,$db);
+$recovered=$q('SELECT * FROM competition_auto_news_log WHERE id=?',[(int)$partial['id']])[0];check($recovered['news_ref']===$partial['news_ref']&&$recovered['forum_thread_id']>0,'actual forum failure recovered without new news');
+$q('UPDATE rmd_team_assignment SET revoked_at=0 WHERE id=?',[$assignment]);
+echo "No-editor job and actual failed forum publication recovery passed\n";
+$fixtures=MatchdayReport::fixtures($db,$httpId);
+$httpTask=RmdMatchdayTask::prepare($ws,$db,$cfg,'league',$league,'',$season,'md:86','preview',$fixtures,$newKick,time(),$active['name'].' | 86. Spieltag');check((int)$httpTask['editor_user_id']===$uid,'pending browser task assigned');

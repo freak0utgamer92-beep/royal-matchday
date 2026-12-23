@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="entity_youthplayer">Youth Player</message>
+	<message id="entity_youthplayer_lastname">Last name</message>
+	<message id="entity_youthplayer_firstname">First name</message>
+	<message id="entity_youthplayer_team_id">Club</message>
+	<message id="entity_youthplayer_position">Position</message>
+	<message id="entity_youthplayer_position_main">Main position</message>
+	<message id="entity_youthplayer_position_second">Secondary position 1</message>
+	<message id="entity_youthplayer_position_third">Secondary position 2</message>
+	<message id="entity_youthplayer_age">Age</message>
+	<message id="entity_youthplayer_geburtstag">Date of birth</message>
+	<message id="entity_youthplayer_geburtstag_help">Use the date format from system settings (e.g. DD.MM.YYYY). Pre-filled from Transfermarkt when detected.</message>
+	<message id="entity_youthplayer_strength">Skill</message>
+	<message id="entity_youthplayer_strength_last_change">Change in strength since last match</message>
+	<message id="entity_youthplayer_nation">Nationality</message>
+	<message id="entity_youthplayer_nation_ehlp">Country name</message>
+	<message id="entity_youthplayer_groesse">Height (cm)</message>
+	<message id="entity_youthplayer_starker_fuss">Strong Foot</message>
+	<message id="option_links">Left</message>
+	<message id="option_rechts">Right</message>
+	<message id="option_beidfuessig">Both</message>
+	
+	<message id="entity_youthplayer_st_goals">Goals</message>
+	<message id="entity_youthplayer_st_matches">Matches</message>
+	<message id="youth_squad_seasons_remaining">Season(s)</message>
+	<message id="entity_youthplayer_st_assists">Assists</message>
+	<message id="entity_youthplayer_st_cards_yellow">Yellow cards</message>
+	<message id="entity_youthplayer_st_cards_yellow_red">Yellow-red cards</message>
+	<message id="entity_youthplayer_st_cards_red">Red cards</message>
+	<message id="entity_youthplayer_transfer_fee">Transfer fee</message>
+	<message id="entity_youthplayer_transfer_fee_help">If higher than 0, the player will be offered for this amount at the marketplace.</message>
+	<message id="entity_youthplayer_marktwert">Market value</message>
+	<message id="entity_youthplayer_potenzial">Potential</message>
+	<message id="entity_youthplayer_potenzial_help">1–99: internal target potential. Visible range: band min/max. 0 = derive automatically.</message>
+	<message id="entity_youthplayer_potenzial_band_min">Potential band (from %)</message>
+	<message id="entity_youthplayer_potenzial_band_max">Potential band (to %)</message>
+	<message id="entity_youthplayer_potenzial_trend">Potential trend</message>
+	<message id="entity_youthplayer_potenzial_trait">Potential trait (optional)</message>
+	<message id="entity_youthplayer_pa_1">Position attribute 1</message>
+	<message id="entity_youthplayer_pa_2">Position attribute 2</message>
+	<message id="entity_youthplayer_pa_3">Position attribute 3</message>
+	<message id="entity_youthplayer_pa_4">Position attribute 4</message>
+	<message id="entity_youthplayer_pa_5">Position attribute 5</message>
+	<message id="entity_youthplayer_pa_6">Position attribute 6</message>
+	<message id="entity_youthplayer_pa_7">Position attribute 7</message>
+	<message id="entity_youthplayer_pa_8">Position attribute 8</message>
+	<message id="entity_youthplayer_talent_factor">Talent factor</message>
+	<message id="entity_youthplayer_talent_factor_help">Development multiplier (about 0.85–1.15). 0 or empty = re-roll on next potential update.</message>
+	<message id="entity_youthplayer_form_rating">Form (-1 … +1)</message>
+	<message id="entity_youthplayer_form_rating_help">Internal form curve; updated by matches.</message>
+	<message id="entity_youthplayer_development_rate">Development rate (%)</message>
+	<message id="entity_youthplayer_development_rate_help">Individual development multiplier in percent (default 100).</message>
+
+	<message id="entity_youthscout">Talent Scout</message>
+	<message id="entity_youthscout_name">Name</message>
+	<message id="entity_youthscout_picture">Picture</message>
+	<message id="entity_youthscout_expertise">Expertise</message>
+	<message id="entity_youthscout_fee">Fee</message>
+	<message id="entity_youthscout_speciality">Speciality</message>
+	<message id="entity_youthscout_network">Network</message>
+	<message id="entity_youthscout_experience">Experience</message>
+	<message id="entity_youthscout_region">Region</message>
+	<message id="entity_youthscout_personality">Personality</message>
+	<message id="option_balanced">Balanced</message>
+	<message id="option_methodical">Methodical</message>
+	<message id="option_creative">Creative</message>
+	<message id="option_instinctive">Instinctive</message>
+	<message id="option_ambitious">Ambitious</message>
+	<message id="option_patient">Patient</message>
+	<message id="option_precise">Precise</message>
+	<message id="option_konservativ">Conservative</message>
+	<message id="option_risikofreudig">Risk-taking</message>
+	<message id="entity_youthscout_level">Level</message>
+	<message id="entity_youthscout_xp">XP</message>
+	<message id="entity_youthscout_missions_completed">Completed missions</message>
+	<message id="entity_youthscout_favorite_region">Favorite region</message>
+	
+	<message id="entity_youthmatch">Youth Match</message>
+	<message id="entity_youthmatch_matchdate">Date</message>
+	<message id="entity_youthmatch_home_team_id">Home Team</message>
+	<message id="entity_youthmatch_guest_team_id">Guest Team</message>
+	<message id="entity_youthmatch_simulated">Simulated</message>
+	<message id="entity_youthmatch_home_goals">Goals home</message>
+	<message id="entity_youthmatch_guest_goals">Goals guest</message>
+	<message id="entity_youthmatch_youth_league_match">League match (youth)</message>
+	<message id="entity_youthmatch_youth_league_id">Youth league</message>
+	<message id="entity_youthmatch_youth_saison_id">Season ID (youth league)</message>
+	<message id="entity_youthmatch_youth_spieltag">Matchday (youth league)</message>
+
+	<message id="entity_youth_league">Youth league</message>
+	<message id="entity_youth_league_land">Country</message>
+	<message id="entity_youth_league_name">Name</message>
+	<message id="entity_youth_league_level">Level</message>
+	<message id="entity_youth_league_level_help">Hierarchy within a country, e.g. 1 = top youth league, 2 = second tier. Display only; no automatic promotion/relegation.</message>
+	<message id="entity_youth_league_sort_order">Sort order</message>
+	<message id="entity_youth_league_sort_order_help">Order in lists (same country): lower number = higher in the list. Use 0 if you only have one league per country.</message>
+	<message id="entity_youth_league_relegate_down_count">Relegation (down)</message>
+	<message id="entity_youth_league_relegate_down_count_help">Number of clubs relegated from this league to the next lower level (pair with the league below). Empty = global default.</message>
+	<message id="entity_youth_league_promote_up_count">Promotion (up)</message>
+	<message id="entity_youth_league_promote_up_count_help">Number of clubs promoted from this league to the next higher level (pair with the league above). Empty = global default.</message>
+
+	<message id="entity_youth_league_membership">Youth league membership</message>
+	<message id="entity_youth_league_membership_league">League</message>
+	<message id="entity_youth_league_membership_club">Club</message>
+	<message id="entity_youth_league_membership_saison_id">Season ID</message>
+	<message id="entity_youth_league_membership_youth_league_id">Youth league</message>
+	<message id="entity_youth_league_membership_verein_id">Club</message>
+	<message id="entity_youthcamp">Youth Camp</message>
+	<message id="entity_youthcamp_name">Name</message>
+	<message id="entity_youthcamp_country">Country</message>
+	<message id="entity_youthcamp_region">Region</message>
+	<message id="entity_youthcamp_specialization">Specialization</message>
+	<message id="entity_youthcamp_position_group">Position tendency</message>
+	<message id="entity_youthcamp_quality">Quality</message>
+	<message id="entity_youthcamp_reputation">Reputation</message>
+	<message id="entity_youthcamp_generation_weight">Generation weighting</message>
+	<message id="entity_youthcamp_academy_level_required">Required academy level</message>
+	<message id="entity_youthcamp_image">Image</message>
+	<message id="entity_youthcamp_build_cost">Build Costs</message>
+	<message id="entity_youthcamp_daily_cost">Daily Costs</message>
+	<message id="entity_youthcamp_active">Active</message>
+</messages>

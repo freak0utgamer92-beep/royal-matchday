@@ -1,0 +1,25 @@
+<header class="award-portal-hero">
+    {% if awardCeremony.details.icon|default('') %}<img class="award-hero-trophy" src="{{ awardCeremony.details.icon }}" alt="">{% endif %}
+    <div><p>{{ awardCeremony.selected.title|default('RMD League Awards · The Golden Night') }}</p>
+    <h1>{{ awardCeremony.details.label|default('Elf der Saison / Weltelf') }}</h1>
+    {% if awardCeremony.details.result.formation|default('') %}<p>{{ awardCeremony.selected.season }} · Formation {{ awardCeremony.details.result.formation }}</p>{% endif %}</div>
+</header>
+<section class="award-portal-panel" data-lineup-filter>
+    <h2>Veröffentlichte Aufstellungen nach Saison und Liga</h2>
+    {% if lineupOptions %}
+    <div class="award-portal-filters">
+        {% for key,label in {scope:'Aufstellung',season:'Saison',country:'Land',league:'Liga'} %}
+            {% set values = key == 'scope' ? ['Elf der Saison','Weltelf'] : [] %}{% for row in lineupOptions if row[key]|default('') and row[key] not in values %}{% set values=values|merge([row[key]]) %}{% endfor %}
+            <label>{{ label }}<select data-lineup-select="{{ key }}"><option value="">Alle</option>{% for value in values|sort %}<option>{{ value }}</option>{% endfor %}</select></label>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <p data-lineup-empty hidden>Für diese Filter ist keine Aufstellung veröffentlicht.</p>
+    <ul class="award-programme-list">{% for row in lineupOptions %}
+        <li data-lineup-entry data-scope="{{ row.code == 'weltelf_v2' ? 'Weltelf' : 'Elf der Saison' }}" data-season="{{ row.season }}" data-country="{{ row.country|default('') }}" data-league="{{ row.league|default('') }}"><a href="{{ env.getInternalUrl('halloffame','section=lineups&ceremony=' ~ row.ceremony ~ '&award=' ~ row.code ~ previewQuery) }}#award-ergebnis">{{ row.label }}</a><small>{{ row.season }} · {{ row.league|default('') ?: 'Global' }}</small></li>
+    {% else %}<li>Die Aufstellungen erscheinen nach der jeweiligen Enthüllung.</li>{% endfor %}</ul>
+</section>
+{% set awards = awardCeremony %}
+{% if awards.details.result.lineup is defined %}
+    {% include 'blocks/award_portal_result.twig' %}
+{% endif %}

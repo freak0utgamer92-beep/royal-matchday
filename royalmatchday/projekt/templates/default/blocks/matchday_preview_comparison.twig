@@ -1,0 +1,23 @@
+{% import "macros/matchday_preview.twig" as ui %}
+<section class="rmd-md-card">
+ {{ ui.heading('Kader und Saisonleistung','icon-group') }}
+ <div class="rmd-md-body rmd-md-compare">
+  <div class="rmd-md-compare-head">
+   {% for team in sides %}<div>{{ ui.crest(team.logo,'rmd-md-sm') }}<strong>{{ team.name }}</strong>{% if team.manager %}<span>{{ team.manager }}</span>{% endif %}</div>{% endfor %}
+  </div>
+  <p class="rmd-md-muted">Kaderwerte beziehen sich auf die Mannschaft. Saisonpunkte und Tore beziehen sich auf die erfassten Spiele der ausgewählten Saison.</p>
+  {% for label, h in matchday.comparison.home %}
+   {% set g = matchday.comparison.guest[label] %}
+   {% if h is not null or g is not null %}
+   {% set maxValue = max(1,h|default(0),g|default(0)) %}
+   <div class="rmd-md-compare-row">
+    <strong>{{ h is not null ? h|number_format(label in ['Ø Note','Punkte pro Spiel','Durchschnittsalter','Ø Einsätze je Spieler']?2:0,',','.') ~ (label == 'Kaderwert'?' €':'') : '—' }}</strong>
+    <span>{{ label }}</span>
+    <strong>{{ g is not null ? g|number_format(label in ['Ø Note','Punkte pro Spiel','Durchschnittsalter','Ø Einsätze je Spieler']?2:0,',','.') ~ (label == 'Kaderwert'?' €':'') : '—' }}</strong>
+    <div class="rmd-md-compare-bar"><i style="width:{{ h is not null ? 100*h/maxValue : 0 }}%"></i></div><div class="rmd-md-compare-bar"><i style="width:{{ g is not null ? 100*g/maxValue : 0 }}%"></i></div>
+   </div>
+   {% endif %}
+  {% else %}<p class="rmd-md-empty">Für diesen Vergleich sind noch keine Daten verfügbar.</p>{% endfor %}
+ </div>
+</section>
+

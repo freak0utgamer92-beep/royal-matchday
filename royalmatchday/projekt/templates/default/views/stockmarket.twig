@@ -1,0 +1,224 @@
+{% extends "base.twig" %}
+{% import _self as sm %}
+{% macro amount(value, digits, unit) %}{% if value is not null %}{% set amount=value|number_format(digits, ',', '.') %}{% if unit %}<span class="sm-amount" style="--sm-length:{{ amount|length + unit|length + 1 }}">{{ amount }}&nbsp;{{ unit }}</span>{% else %}{{ amount }}{% endif %}{% else %}–{% endif %}{% endmacro %}
+{% macro number(value, digits, unit) %}{% if value is not null %}{{ value|number_format(digits, ',', '.') }}{% if unit %} {{ unit }}{% endif %}{% else %}–{% endif %}{% endmacro %}
+{% macro change(value) %}{% if value is null %}<span class="sm-muted">–</span>{% else %}<span class="{{ value > 0 ? 'sm-up' : (value < 0 ? 'sm-down' : 'sm-muted') }}">{% if value > 0 %}+{% endif %}{{ value|number_format(2, ',', '.') }} %</span>{% endif %}{% endmacro %}
+{% macro crest(root, logo, label) %}{% if logo %}<img class="sm-crest" data-stock-logo src="{{ root }}/uploads/club/{{ logo }}" alt="" loading="lazy">{% endif %}<span class="sm-crest sm-placeholder" aria-hidden="true"{% if logo %} hidden{% endif %}>{{ label|slice(0,2)|upper }}</span>{% endmacro %}
+{% macro line(label, value) %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endmacro %}
+{% block page_title %}Vereinsbörse{% endblock %}
+{% block page_content %}
+{% import _self as sm %}
+{% set root=env.getConfig('context_root') %}
+{% set cur=env.getConfig('game_currency','€') %}
+{% set suffix=publicClub|default(false) ? '&stock_club=' ~ clubId : '' %}
+{% set current=stockView|default(stockTab) %}
+{% set kinds={market:'Marktentwicklung',match:'Spielergebnisse',transfer:'Transfers',capital:'Kapitalmaßnahmen',investor:'Aktionäre',dividend:'Dividenden',admin:'Administration'} %}
+<link rel="stylesheet" href="{{ root }}/css/rmd-stockmarket.css?v=2.0.2">
+<script defer src="{{ root }}/js/rmd-stockmarket.js?v=2.0"></script>
+<div class="sm" data-stockmarket>
+  <header class="sm-hero">
+    {% if stadium|default('') %}<img class="sm-hero-photo" src="{{ root }}/uploads/stadium/{{ stadium }}" alt="">{% endif %}
+    <div class="sm-hero-content">
+      {% if clubName|default('') %}{{ sm.crest(root,clubLogo,clubName) }}{% endif %}
+      <div>
+        <h1>Vereinsbörse{% if current == 'market' %} <span>Börsenmarkt</span>{% endif %}</h1>
+        {% if clubName|default('') %}<p>{{ clubName }}{% if clubLeague %} · {{ clubLeague }}{% endif %}</p>
+        {% else %}<p>Internationale Vereinsbörse von Royal Matchday</p>{% endif %}
+      </div>
+    </div>
+    {% if lastQuote|default(null) %}<p>Kursstand <time datetime="{{ lastQuote|date('c') }}">{{ lastQuote|date('d.m.Y · H:i') }}</time>{% if stadiumName %}<br>{{ stadiumName }}{% endif %}</p>{% endif %}
+  </header>
+  {% if not stockFeatureEnabled %}<p class="sm-empty">Die Vereinsbörse ist derzeit deaktiviert.</p>{% else %}
+  <nav class="sm-tabs" aria-label="Vereinsbörse">
+    {% set icons={overview:'home',course:'signal',shareholders:'group',capital:'briefcase',market:'bar-chart',history:'time'} %}
+    {% for key,label in stockTabs if not publicClub|default(false) or key in ['overview','course','market','history'] %}
+      <a href="{{ env.getInternalUrl('stockmarket','stock_tab=' ~ key ~ (key == 'market' ? '' : suffix)) }}"{% if current==key %} aria-current="page"{% endif %}><i class="icon-{{ icons[key] }}" aria-hidden="true"></i> {{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if current == 'market' %}
+    {% include 'blocks/stockmarket_market.twig' %}
+  {% else %}
+    {% if current in ['overview','course','shareholders'] %}
+      <dl class="sm-kpis">
+        {{ sm.line('Aktienkurs',sm.amount(price,0,cur)) }}
+        {{ sm.line('Tagesveränderung',sm.change(analytics.change_24h)) }}
+        {{ sm.line('Marktkapitalisierung',sm.amount(analytics.market_cap,0,cur)) }}
+        {% if current == 'course' %}
+          {{ sm.line('7 Tage',sm.change(analytics.change_7d)) }}
+          {{ sm.line('30 Tage',sm.change(analytics.change_30d)) }}
+          {{ sm.line('Saisonentwicklung',sm.change(analytics.change_season)) }}
+        {% else %}
+          {{ sm.line('Fundamentalwert',sm.amount(analytics.fundamental_value,0,cur)) }}
+          {{ sm.line('Externe Anteile',sm.amount(ownership.external,2,'%')) }}
+          {% if not publicClub %}{{ sm.line('Vorstandsvertrauen',sm.amount(analytics.board_trust_pct,0,'%')) }}
+          {{ sm.line('Aktionärsdruck',analytics.pressure_label) }}{% endif %}
+        {% endif %}
+      </dl>
+    {% endif %}
+
+    {% if current in ['overview','course'] %}
+      <div class="sm-columns sm-wide">
+        <section class="sm-card">
+          <header class="sm-card-head"><h2><i class="icon-signal" aria-hidden="true"></i> Kursentwicklung</h2>
+            <div class="sm-segments" aria-label="Zeitraum">{% for key,range in ranges %}
+              <button type="button" disabled data-stock-range="{{ key }}" aria-pressed="{{ key == 'month' ? 'true' : 'false' }}">{{ range.label }}</button>
+            {% endfor %}</div>
+          </header>
+          <div class="sm-card-body">
+            <script type="application/json" data-stock-chart>{{ chartData|raw }}</script>
+            <div class="sm-chart" data-stock-plot><p class="sm-empty">Noch keine Kurshistorie vorhanden.</p></div>
+          </div>
+        </section>
+        {% if current=='overview' %}
+          <section class="sm-card">
+            <header class="sm-card-head"><h2>Marktbewertung</h2></header>
+            <dl class="sm-lines sm-card-body">
+              {{ sm.line('Fundamentalwert',sm.number(analytics.fundamental_value,0,cur)) }}
+              {{ sm.line('Börsenwert',sm.number(analytics.market_cap,0,cur)) }}
+              {{ sm.line('Bewertungsaufschlag',sm.change(analytics.valuation_premium_pct)) }}
+              {{ sm.line('Bewertung',analytics.valuation.label) }}
+              {% if demand %}{{ sm.line('Nachfrage',demand.label) }}{% endif %}
+            </dl>
+          </section>
+        {% else %}
+          <section class="sm-card">
+            <header class="sm-card-head"><h2>Kurseinflüsse</h2></header>
+            {% if effects %}<dl class="sm-card-body sm-lines">{% for factor,value in effects %}{{ sm.line(factor,sm.change(value)) }}{% endfor %}</dl>{% endif %}
+            <ul class="sm-feed sm-card-body">{% for row in recent if row.price is not null and row.cash is null %}
+              <li><div><strong>{{ row.label }}</strong><small>{{ row.time|date('d.m.Y H:i') }}{% if row.detail %} · {{ row.detail }}{% endif %}</small></div>{{ sm.change(row.change) }}</li>
+            {% else %}<li>Keine berechneten Kursänderungen vorhanden.</li>{% endfor %}</ul>
+          </section>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if current=='overview' %}
+      <div class="sm-columns sm-three">
+        <section class="sm-card">
+          <header class="sm-card-head"><h2>Investorensituation</h2></header>
+          <dl class="sm-lines sm-card-body">
+            {{ sm.line('Verein / nicht extern platziert',sm.number(ownership.internal,2,'%')) }}
+            {{ sm.line('Externe Anteile',sm.number(ownership.external,2,'%')) }}
+            {% if not publicClub %}
+              {{ sm.line('Erfasste externe Investoren',holdings|length) }}
+              {{ sm.line('Größter erfasster Investor',(holdings|first).company|default('–')) }}
+              {{ sm.line('Streubesitz / nicht einzeln erfasst',sm.number(ownership.float,2,'%')) }}
+            {% endif %}
+          </dl>
+        </section>
+        <section class="sm-card">
+          <header class="sm-card-head"><h2>Börsenmeldungen</h2></header>
+          <ul class="sm-feed sm-card-body">{% for row in recent|slice(0,4) %}
+            <li><div><strong>{{ row.label }}</strong><small>{{ row.time|date('d.m.Y · H:i') }}</small></div>{{ sm.change(row.change) }}</li>
+          {% else %}<li>Noch keine Börsenmeldungen.</li>{% endfor %}</ul>
+        </section>
+        {% if not publicClub %}
+          <section class="sm-card">
+            <header class="sm-card-head"><h2>Kapitalmaßnahmen</h2></header>
+            <div class="sm-card-body">
+              <dl class="sm-lines">
+                {% set latest={} %}
+                {% for record in operations if latest[record.kind] is not defined %}{% set latest=latest|merge({(record.kind):record}) %}{% endfor %}
+                {% for kind,label in {placement:'Letzte Platzierung',buyback:'Letzter Rückkauf',dividend:'Letzte Ausschüttung'} %}
+                  {{ sm.line(label,latest[kind] is defined ? latest[kind].created_ts|date('d.m.Y') : '–') }}
+                {% endfor %}
+              </dl>
+              <a class="sm-button" href="{{ env.getInternalUrl('stockmarket','stock_tab=capital') }}">Kapitalmaßnahmen öffnen →</a>
+              {% if nextMatch.match_id|default(0) %}<p><a href="{{ env.getInternalUrl('match','id=' ~ nextMatch.match_id) }}">Nächste Begegnung →</a></p>{% endif %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    {% elseif current=='course' %}
+      <div class="sm-columns">
+        <section class="sm-card">
+          <header class="sm-card-head"><h2>Kursstatistiken</h2></header>
+          <dl class="sm-lines sm-card-body">
+            {% for label,value in {'Tageshoch':dayStats.high,'Tagestief':dayStats.low,'52-Wochen-Hoch':yearStats.high,'52-Wochen-Tief':yearStats.low,'Allzeithoch':allStats.high,'Allzeittief':allStats.low} %}
+              {{ sm.line(label,sm.number(value,0,cur)) }}
+            {% endfor %}
+            {{ sm.line('Saisonvolatilität',sm.number((comparison|first).statistics.volatility|default(null),2,'%')) }}
+          </dl>
+        </section>
+        <section class="sm-card">
+          <header class="sm-card-head"><h2>Saisonvergleich</h2></header>
+          <div class="sm-scroll"><table><thead><tr><th>Saison</th><th>Stand</th><th>Kurs</th><th>Entwicklung</th></tr></thead><tbody>
+            {% for period in comparison %}<tr><th scope="row">{{ period.name }}</th><td>{{ period.as_of|date('d.m.Y') }}</td>
+              <td>{{ sm.number(period.statistics.last,0,cur) }}</td><td>{{ sm.change(period.statistics.change) }}</td></tr>
+            {% else %}<tr><td colspan="4">Noch keine Saisonvergleichsdaten.</td></tr>{% endfor %}
+          </tbody></table></div>
+        </section>
+      </div>
+    {% elseif current=='shareholders' %}
+      <div class="sm-columns">
+        <section class="sm-card">
+          <header class="sm-card-head"><h2>Eigentümerstruktur</h2></header>
+          <div class="sm-card-body sm-ownership">
+            <div class="sm-donut" style="--held:{{ ownership.internal }}%;--named:{{ ownership.internal+ownership.named }}%" aria-hidden="true"><span>{{ sm.number(analytics.shares_total,0,'') }}<small>Gesamtanteile</small></span></div>
+            <dl class="sm-lines">
+              {{ sm.line('Verein / nicht extern platziert',sm.number(ownership.internal,2,'%')) }}
+              {{ sm.line('Erfasste Investoren',sm.number(ownership.named,2,'%')) }}
+              {{ sm.line('Streubesitz / nicht einzeln erfasst',sm.number(ownership.float,2,'%')) }}
+            </dl>
+          </div>
+        </section>
+        <section class="sm-card">
+          <header class="sm-card-head"><h2>Vorstand und Erwartungen</h2></header>
+          <div class="sm-card-body">
+            <dl class="sm-lines">
+              {{ sm.line('Vorstandsvertrauen',sm.number(analytics.board_trust_pct,0,'%')) }}
+              {{ sm.line('Aktionärsdruck',analytics.pressure_label) }}
+            </dl>
+            {% if holdings %}<ul class="sm-feed">{% for investor in holdings %}<li><div><strong>{{ investor.company }}</strong><small>{{ investor.expectation }}</small></div></li>{% endfor %}</ul>
+            {% else %}<p class="sm-muted">Für diesen Verein sind keine einzelnen Investorenziele erfasst.</p>{% endif %}
+            <p>Über die Besetzung des Managerpostens entscheidet der Vorstand.</p>
+          </div>
+        </section>
+      </div>
+      <section class="sm-card">
+        <header class="sm-card-head"><h2>Investoren</h2></header>
+        <div class="sm-card-body sm-investors">
+          {% for investor in holdings %}
+            <details class="sm-investor">
+              <summary><img src="{{ root }}/uploads/investors/{{ investor.logo }}" data-stock-logo alt="" loading="lazy">
+                <span class="sm-placeholder" hidden>{{ investor.initials }}</span>
+                <span><strong>{{ investor.company }}</strong><small>{{ investor.flag }} {{ investor.country }} · {{ investor.type }}</small></span>
+                <b>{{ sm.number(investor.percent,2,'%') }}</b>
+              </summary>
+              <dl class="sm-lines">
+                {{ sm.line('Name',investor.name) }}
+                {{ sm.line('Aktien',sm.number(investor.shares,0,'')) }}
+                {{ sm.line('Beteiligungswert',price is not null ? sm.number(investor.shares*price,0,cur) : '–') }}
+                {{ sm.line('Beteiligt seit',investor.acquired_ts|date('d.m.Y')) }}
+                {{ sm.line('Erwartung',investor.expectation) }}
+              </dl>
+            </details>
+          {% else %}
+            <p>{{ ownership.external ? 'Die extern gehaltenen Altanteile sind nicht einzelnen Investoren zugeordnet.' : 'Derzeit gibt es keine externen Anteilseigner.' }}</p>
+            <a class="sm-button" href="{{ env.getInternalUrl('stockmarket','stock_tab=capital') }}">Kapitalmaßnahmen ansehen →</a>
+          {% endfor %}
+        </div>
+      </section>
+    {% elseif current=='capital' %}
+      {% include 'blocks/stockmarket_capital.twig' %}
+    {% elseif current=='history' %}
+      {% include 'blocks/stockmarket_history.twig' %}
+    {% endif %}
+  {% endif %}
+  <details class="sm-help">
+    <summary>Begriffe der Vereinsbörse</summary>
+    <dl class="sm-lines">
+      {{ sm.line('Aktienkurs','Preis eines Anteils in der Spielwelt.') }}
+      {{ sm.line('Marktkapitalisierung','Aktienkurs mal Gesamtanzahl der Vereinsanteile.') }}
+      {{ sm.line('Fundamentalwert','Bewertung aus Kader, Infrastruktur, Reputation, Fanbasis und anrechenbarer Liquidität.') }}
+      {{ sm.line('Streubesitz','Extern gehaltene Aktien ohne einzeln zugeordneten Investor.') }}
+      {{ sm.line('Über- und Unterbewertung','Abstand des Börsenwertes zum Fundamentalwert.') }}
+      {{ sm.line('Emission und Rückkauf','Der Verein verkauft Anteile oder erwirbt externe Anteile zurück. Gebühren fließen in die Berechnung ein.') }}
+      {{ sm.line('Dividende','Ausschüttung an externe Anteilseigner bei der Saisonabrechnung.') }}
+      {{ sm.line('Aktionärsdruck','Indikator für den Einfluss externer Anteile. Entscheidungen liegen beim Vorstand.') }}
+    </dl>
+  </details>
+  {% endif %}
+</div>
+{% endblock %}

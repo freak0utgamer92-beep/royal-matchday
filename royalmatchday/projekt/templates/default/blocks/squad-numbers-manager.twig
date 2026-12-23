@@ -1,0 +1,40 @@
+{% if not data.installed %}
+<div class="sn-migration-note"><strong>Rückennummern vorbereiten</strong><span>Bitte im AdminCenter zuerst die Migration 202608020002 ausführen. Bis dahin werden keine Nummern verändert.</span></div>
+{% else %}
+<div class="sn-toolbar">
+	<div><h2>Rückennummern</h2><p>Vergib und verwalte die Nummern getrennt für jeden tatsächlichen Kader.</p></div>
+	<nav class="sn-scopes">
+		<a class="{% if data.scope == 'pro' %}is-active{% endif %}" href="{{ env.getInternalUrl('myteam','tab=numbers&scope=pro') }}">Profis</a>
+		{% if data.reserve_available %}<a class="{% if data.scope == 'reserve' %}is-active{% endif %}" href="{{ env.getInternalUrl('myteam','tab=numbers&scope=reserve') }}">Reserve</a>{% endif %}
+		<a class="{% if data.scope == 'youth' %}is-active{% endif %}" href="{{ env.getInternalUrl('myteam','tab=numbers&scope=youth') }}">Jugend</a>
+	</nav>
+</div>
+<div class="sn-layout">
+	<section class="sn-main-card">
+		<div class="sn-table-head"><span>#</span><span>Spieler</span><span>Position</span><span>Alter</span><span>Status</span><span>Aktuelle Nummer</span><span>Prüfung</span></div>
+		{% for player in data.players %}
+		<div class="sn-player-row{% if data.selected_player_id == player.id %} is-selected{% endif %}" data-player-name="{{ player.name }}" data-current-number="{{ player.number }}" data-select-url="{{ env.getInternalUrl('myteam','tab=numbers&scope=' ~ data.scope ~ '&selected=' ~ player.id)|e('html_attr') }}" tabindex="0" role="button" aria-label="{{ player.name }} auswählen">
+			<div class="sn-shirt"><span>{{ player.number ?: '–' }}</span></div>
+			<div class="sn-player">
+				{% if player.picture %}<img src="{{ env.getConfig('context_root') }}/uploads/{{ player.upload_scope }}/{{ player.picture|e('html_attr') }}" alt="">{% else %}<span class="sn-initial">{{ player.name|slice(0,1) }}</span>{% endif %}
+				<a href="{{ env.getInternalUrl('myteam','tab=numbers&scope=' ~ data.scope ~ '&selected=' ~ player.id) }}">{{ player.name }}</a>
+			</div>
+			<strong>{{ player.position }}</strong><span>{{ player.age ?: '–' }}</span><span class="sn-role">{{ player.role }}</span>
+			<form method="post" action="{{ env.getInternalActionUrl('save-squad-number','tab=numbers&scope=' ~ data.scope ~ '&selected=' ~ player.id,'myteam') }}" class="sn-number-form">
+				<input type="hidden" name="player_id" value="{{ player.id }}"><input type="hidden" name="scope" value="{{ data.scope }}">
+				<select name="number" class="sn-number-select" aria-label="Rückennummer für {{ player.name }}">
+					{% for option in data.options %}<option value="{{ option.number }}" {% if option.number == player.number %}selected{% endif %} {% if option.occupied and option.number != player.number %}disabled{% endif %}>{{ option.number }}{% if option.occupied and option.number != player.number %} · {{ option.occupied }}{% endif %}</option>{% endfor %}
+				</select><button type="submit">Speichern</button>
+			</form>
+			<span class="sn-check" data-current-label="✓ Aktuell vergeben">{% if player.number %}✓ Aktuell vergeben{% else %}Nummer wählen{% endif %}</span>
+		</div>
+		{% else %}<div class="sn-empty">In diesem Kader befinden sich derzeit keine Spieler.</div>{% endfor %}
+	</section>
+	<aside class="sn-aside">
+		<section><h3>Vergebene Nummern</h3><div class="sn-assigned">{% for item in data.assigned %}<a class="{% if data.selected_player_id == item.player_id %}is-active{% endif %}" href="{{ env.getInternalUrl('myteam','tab=numbers&scope=' ~ data.scope ~ '&selected=' ~ item.player_id) }}"><b>{{ item.number }}</b><span>{{ item.name }}</span></a>{% endfor %}</div></section>
+		<section><h3>Freie beliebte Nummern</h3><div class="sn-popular">{% for number in data.popular_free %}<span>{{ number }}</span>{% endfor %}</div></section>
+		<section><h3>Nummern-Historie</h3>{% for item in data.history %}<div class="sn-history"><span>{{ item.season_label }}</span><b>#{{ item.shirt_number }}</b><small>{{ item.team_name|default(item.squad_scope|upper) }}</small></div>{% else %}<p>Noch keine historischen Wechsel gespeichert.</p>{% endfor %}</section>
+		<section><h3>Import-Hinweis</h3><p>Importierte Nummern werden bei der ersten Zuordnung übernommen, sofern sie frei sind. Spätere Änderungen werden nicht ungeprüft überschrieben.</p></section>
+	</aside>
+</div>
+{% endif %}

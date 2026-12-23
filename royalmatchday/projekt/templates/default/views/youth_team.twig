@@ -1,0 +1,170 @@
+{% extends "base.twig" %}
+{% import "macros/messagebox.twig" as messagebox %}
+{% import "macros/statisticelements.twig" as statisticelements %}
+
+{% block page_title %}
+{{ i18n.getMessage("youthteam_title") }}
+{% endblock %}
+
+{% block page_content %}
+
+{% if env.getConfig("youth_scouting_enabled", 0) %}
+<p><a href="{{ env.getInternalUrl("youth-scouting") }}" class="btn"><i class="icon-search"></i> {{ i18n.getMessage("youthteam_scout_button") }}</a></p>
+{% endif %}
+
+{% if players is defined and players|length > 0 %}
+
+	<ul class="nav nav-tabs" id="youthSquadLineTabs" style="margin-bottom:10px;">
+		<li class="active"><a href="#youth-pos-goaly" data-youth-pos="goaly">{{ i18n.getMessage("player_position_goaly") }}</a></li>
+		<li><a href="#youth-pos-defense" data-youth-pos="defense">{{ i18n.getMessage("player_position_defense") }}</a></li>
+		<li><a href="#youth-pos-midfield" data-youth-pos="midfield">{{ i18n.getMessage("player_position_midfield") }}</a></li>
+		<li><a href="#youth-pos-striker" data-youth-pos="striker">{{ i18n.getMessage("player_position_striker") }}</a></li>
+	</ul>
+
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th><abbr title="{{ i18n.getMessage("playertable_head_position") }}">{{ i18n.getMessage("playertable_head_position_abbr") }}</abbr></th>
+				<th>{{ i18n.getMessage("playertable_head_name") }}</th>
+				<th>{{ i18n.getMessage("playertable_head_age") }}</th>
+				<th>{{ i18n.getMessage("playertable_head_strength") }}</th>
+				<th>{{ i18n.getMessage("entity_player_vertrag_gehalt") }}</th>
+				<th>{{ i18n.getMessage("youth_squad_seasons_remaining") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+		
+		{% for player in players %}
+			
+			{% if player.position == "Torwart" %}
+				{% set positionId = "goaly" %}
+			{% elseif player.position == "Abwehr" %}
+				{% set positionId = "defense" %}
+			{% elseif player.position == "Mittelfeld" %}
+				{% set positionId = "midfield" %}
+			{% else %}
+				{% set positionId = "striker" %}
+			{% endif %}
+			
+			{% if i18n.hasMessage("option_" ~ player.nation) %}
+				{% set countryLabel = i18n.getMessage("option_" ~ player.nation) %}
+			{% else %}
+				{% set countryLabel = player.nation %}
+			{% endif %}
+		
+		
+			{% set playerOnMarket = (player.transfer_fee|default(0) > 0) or (player.loan_market_enabled|default('0') == '1') %}
+			<tr{% if playerOnMarket %} class="info"{% endif %} data-youth-pos="{{ positionId }}">
+				<td style="text-align: center">
+					<img src="{{ skin.getImage("icons/playertype_" ~ positionId ~ ".png") }}"
+					alt="{{ i18n.getMessage("player_position_" ~ positionId) }}" title="{{ i18n.getMessage("player_position_" ~ positionId) }}" />
+					<br>
+					<small>{{ i18n.getMessage("option_" ~ player.position) }}</small>
+				</td>
+				<td><p><a href="{{ env.getInternalUrl("youthplayer", "id=" ~ player.id) }}">{{ player.firstname }} {{ player.lastname }}</a>
+					{% if player.nation_flagfile|length > 0 %}
+						{% set nationImg = skin.getImage("flags/players/" ~ player.nation_flagfile ~ ".png") %}
+						{% if nationImg %}<img src="{{ nationImg }}" title="{{ countryLabel }}" alt="{{ countryLabel}}" />{% else %}({{ countryLabel }}){% endif %}
+					{% endif %}
+					{% if playerOnMarket %}
+						<a href="{{ env.getInternalActionUrl("remove-youthplayer-from-market", "id=" ~ player.id) }}"
+							title="{{ i18n.getMessage("youthteam_action_removefrommarket") }}"><i class="icon-share darkIcon"></i></a>
+					{% endif %}</p>
+					<div class="btn-group">
+						<a class="btn btn-mini dropdown-toggle" data-toggle="dropdown" href="#">{{ i18n.getMessage("myteam_action_button") }} <span class="caret"></span></a>
+						<ul class="dropdown-menu">
+							<li><a href="{{ env.getInternalUrl("youthplayer", "id=" ~ player.id) }}"><i class="icon-user"></i> {{ i18n.getMessage("youthteam_action_profile") }}</a></li>
+							<li class="divider"></li>
+						
+							{% set proMoveTs = player.professional_to_youth_ts|default(0) %}
+							{% if player.age >= env.getConfig("youth_min_age_professional", 0) %}
+								{% if proMoveTs > 0 and env.getNowAsTimestamp() < (proMoveTs + 7 * 24 * 3600) %}
+									<li><span class="muted"><i class="icon-briefcase"></i> {{ i18n.getMessage("youthteam_action_make_professional_locked", env.getFormattedDate(proMoveTs + 7 * 24 * 3600)) }}</span></li>
+									<li class="divider"></li>
+								{% else %}
+									<li><a href="{{ env.getInternalUrl("youthplayer-makeprofessional", "id=" ~ player.id) }}"><i class="icon-briefcase"></i> {{ i18n.getMessage("youthteam_action_make_professional") }}</a></li>
+									<li class="divider"></li>
+								{% endif %}
+							{% endif %}
+							
+							{% if not playerOnMarket %}
+								<li><a href="{{ env.getInternalUrl("youthplayer-sell", "id=" ~ player.id) }}"><i class="icon-share"></i> {{ i18n.getMessage("youthteam_action_sell") }}</a></li>
+								<li><a href="{{ env.getInternalUrl("youthplayer-sell", "id=" ~ player.id ~ "&mode=loan") }}"><i class="icon-share-alt"></i> {{ i18n.getMessage("youthteam_action_lend") }}</a></li>
+							{% else %}
+								<li><a href="{{ env.getInternalActionUrl("remove-youthplayer-from-market", "id=" ~ player.id) }}"><i class="icon-eye-close"></i> {{ i18n.getMessage("youthteam_action_removefrommarket_short") }}</a></li>
+							{% endif %}
+							
+							<li><a href="{{ env.getInternalUrl("youthplayer-fire", "id=" ~ player.id) }}"><i class="icon-remove-circle"></i> {{ i18n.getMessage("youthteam_action_fire") }}</a></li>
+						</ul>
+					</div>
+				</td>
+				<td>{{ player.age }}{% if player.age < env.getConfig("youth_min_age_professional", 0) %} *{% endif %}</td>
+				<td>{{ statisticelements.progressbar(player.strength, "noBottomMargin", true) }}
+					{% set changeLabel = player.strength_last_change|strength_delta %}
+					{% if player.strength_last_change|round(1) > 0 %}
+						{% set changeCssClass = "badge-success" %}
+					{% elseif player.strength_last_change|round(1) < 0 %}
+						{% set changeCssClass = "badge-important" %}
+					{% else %}
+						{% set changeCssClass = "" %}
+					{% endif %}
+					<span class="badge {{ changeCssClass }}" title="{{ i18n.getMessage("entity_youthplayer_strength_last_change") }}">{{ changeLabel }}</span>
+				</td>
+				<td>{{ (player.strength * env.getConfig("youth_salary_per_strength", 0))|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				<td>{{ player.youth_seasons_remaining|default(0) }} <a href="#statistics{{ player.id }}" data-toggle="collapse" title="{{ i18n.getMessage("youthteam_showstatistics_tooltip") }}"><i class="icon-zoom-in darkIcon"></i></a>
+					<div id="statistics{{ player.id }}" class="collapse">
+					<dl>
+						<dt>{{ i18n.getMessage("entity_youthplayer_st_goals") }}</dt>
+						<dd>{{ player.st_goals }}</dd>
+						
+						<dt>{{ i18n.getMessage("entity_youthplayer_st_assists") }}</dt>
+						<dd>{{ player.st_assists }}</dd>
+						
+						<dt>{{ i18n.getMessage("entity_youthplayer_st_cards_yellow") }}</dt>
+						<dd>{{ player.st_cards_yellow }}</dd>
+						
+						<dt>{{ i18n.getMessage("entity_youthplayer_st_cards_yellow_red") }}</dt>
+						<dd>{{ player.st_cards_yellow_red }}</dd>
+						
+						<dt>{{ i18n.getMessage("entity_youthplayer_st_cards_red") }}</dt>
+						<dd>{{ player.st_cards_red }}</dd>
+					</dl>
+					</div>
+				</td>
+			</tr>
+		{% endfor %}
+		
+		</tbody>
+	</table>
+	
+	<p>* <em>{{ i18n.getMessage("youthteam_min_age_info", env.getConfig("youth_min_age_professional", 0)) }}</em></p>
+
+	<script>
+	(function(){
+		var tabs = document.querySelectorAll('#youthSquadLineTabs a[data-youth-pos]');
+		var rows = document.querySelectorAll('tr[data-youth-pos]');
+		if (!tabs.length || !rows.length) return;
+		function applyFilter(pos) {
+			for (var i = 0; i < rows.length; i++) {
+				rows[i].style.display = (rows[i].getAttribute('data-youth-pos') === pos) ? '' : 'none';
+			}
+		}
+		for (var t = 0; t < tabs.length; t++) {
+			tabs[t].addEventListener('click', function(e){
+				e.preventDefault();
+				var pos = this.getAttribute('data-youth-pos') || 'goaly';
+				var liNodes = document.querySelectorAll('#youthSquadLineTabs li');
+				for (var l = 0; l < liNodes.length; l++) liNodes[l].classList.remove('active');
+				if (this.parentNode) this.parentNode.classList.add('active');
+				applyFilter(pos);
+			});
+		}
+		applyFilter('goaly');
+	})();
+	</script>
+
+{% else %}
+	{{ messagebox.box(i18n.getMessage("youthteam_no_players"), "", "info") }}
+{% endif %}
+
+{% endblock %}

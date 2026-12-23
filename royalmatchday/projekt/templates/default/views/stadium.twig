@@ -1,0 +1,179 @@
+{% extends 'base.twig' %}
+{% import _self as ui %}
+{% block page_title %}Stadionmanagement{% endblock %}
+{% block page_head_assets %}
+{{ parent() }}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/stadium-center.css?v=20261125">
+<script defer src="{{ env.getConfig('context_root') }}/js/stadium-center.js?v=20261125"></script>
+{% endblock %}
+
+{% macro number(value, suffix='', decimals=0) %}{% if value is not null %}{{ value|number_format(decimals,',','.') }}{{ suffix ? ' ' ~ suffix : '' }}{% else %}—{% endif %}{% endmacro %}
+{% macro row(label,value) %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endmacro %}
+{% macro token(s,operation) %}
+<input type="hidden" name="page" value="stadium"><input type="hidden" name="action" value="save-stadium-center">
+<input type="hidden" name="operation" value="{{ operation }}"><input type="hidden" name="revision" value="{{ s.layout.revision }}">
+<input type="hidden" name="stadium_token" value="{{ s.token }}">
+{% endmacro %}
+{% macro crest(root,src,name) %}
+<span class="sz-crest" aria-hidden="true">{{ name|slice(0,2)|upper }}{% if src %}<img src="{{ root }}/uploads/club/{{ src }}" alt="">{% endif %}</span>
+{% endmacro %}
+{% macro conditions(s) %}
+{% for key,facility in s.facility %}
+<div class="sz-condition-row"><span>{{ facility.label }}</span>
+{% if facility.condition is not null %}<progress class="{{ facility.condition < 35 ? 'sz-critical' : (facility.condition < 70 ? 'sz-warn' : '') }}" max="100" value="{{ facility.condition }}" aria-label="{{ facility.label }}"></progress>{% endif %}
+<b>{{ _self.number(facility.condition,'%') }}</b></div>
+{% endfor %}
+{% endmacro %}
+{% macro project(s,currency,compact=false) %}
+{% if s.project %}
+{% set p=s.project %}
+<div class="sz-project-title"><strong>{{ p.builder }}</strong><span class="sz-tag">Im Bau</span></div>
+<dl class="sz-list">
+{{ _self.row('Kapazitätsänderung', _self.number(p.additional)) }}
+{{ _self.row('Baufortschritt', _self.number(p.progress,'%')) }}
+</dl>
+<progress max="100" value="{{ p.progress }}" aria-label="Baufortschritt"></progress>
+<dl class="sz-list">
+{{ _self.row('Auftragssumme',_self.number(p.cost,currency)) }}
+{{ _self.row('Fertigstellung',p.deadline ? p.deadline|date('d.m.Y') : 'Zum Saisonwechsel') }}
+{% if not compact %}{{ _self.row('Baubeginn',p.started ? p.started|date('d.m.Y') : '—') }}{% endif %}
+{{ _self.row('Gesperrte Plätze',_self.number(s.installed-s.available)) }}
+{{ _self.row('Nach Fertigstellung',_self.number(s.installed+p.additional)) }}
+</dl>
+{% else %}<p>Aktuell läuft kein Stadionausbau.</p>{% endif %}
+{% endmacro %}
+
+{% block page_content %}
+{% set s=center %}
+{% set root = env.getConfig('context_root') %}
+{% set currency = env.getConfig('game_currency','€') == 'EUR' ? '€' : env.getConfig('game_currency','€') %}
+{% set image = s.imagePath ? root ~ '/uploads/stadium/' ~ s.imagePath : root ~ '/img/stadium-bg.webp' %}
+{% set seasonQuery = s.period ? '&stadium_season=' ~ s.period.id : '' %}
+{% set tabs={'home':'Übersicht','blocks':'Tribünen & Blöcke','build':'Ausbau & Bauprojekte','maintenance':'Infrastruktur & Wartung','sponsoring':'Sponsoring','finals':'Finalbewerbungen','economy':'Wirtschaftlichkeit','history':'Stadionhistorie'} %}
+{% set icons=['⌂','▥','⚒','⚙','◆','♜','▤','▧'] %}
+<div class="sz" data-stadium-center>
+{% if not s %}
+<div class="sz-panel"><h1>Stadionmanagement</h1><p>{{ stadiumSetupError ?: 'Für deinen Verein ist derzeit kein Stadion verfügbar.' }}</p></div>
+{% else %}
+<header class="sz-hero" style="--sz-venue:url('{{ image|e('html_attr') }}')">
+<div class="sz-identity">{{ ui.crest(root,s.identity.bild|url_encode,s.identity.name) }}
+<div><strong>{{ s.identity.name }}</strong><h1>Stadionmanagement</h1>
+<p>{{ stadium.name }} <span aria-hidden="true">·</span> Verwaltung, Ausbau und Infrastruktur</p></div></div>
+<span class="sz-level"><small>Stadion-Level</small><b>{{ s.level }}</b></span>
+</header>
+<div class="sz-kpis">
+{% set cards = [
+['Stadionkapazität',ui.number(s.available),s.available == s.installed ? 'Verfügbare Plätze' : ui.number(s.installed)|striptags ~ ' baulich vorhandene Plätze','▥'],
+['Ø Auslastung',ui.number(s.stats.occupancy,'%',1), 'Saison ' ~ s.period.name|default('—'),'♟'],
+['Ticketeinnahmen',ui.number(s.stats.ledger,currency),s.stats.done|length ~ ' absolvierte Heimspiele','▰'],
+['Saisonprognose',ui.number(s.forecast and not s.forecast.missing ? s.forecast.end.middle : null,currency),'Erwartete Ticketeinnahmen','▤'],
+['Infrastrukturpunkte',ui.number(s.infra)|striptags ~ ' / ' ~ ui.number(s.infraMax)|striptags,'Ausstattung','⚙'],
+['Stadionergebnis',ui.number(s.financial.net,currency),'Gebuchte Saisonwerte','◉']] %}
+{% for item in cards %}<section class="sz-kpi"><span aria-hidden="true">{{ item[3] }}</span><div><h2>{{ item[0] }}</h2><strong class="{{ loop.last ? (s.financial.net < 0 ? 'sz-negative' : 'sz-positive') : '' }}">{{ item[1] }}</strong>
+{% if loop.index == 5 %}<progress max="{{ s.infraMax }}" value="{{ s.infra }}" aria-label="Infrastrukturpunkte"></progress>{% else %}<small>{{ item[2] }}</small>{% endif %}</div></section>{% endfor %}
+</div>
+<nav class="sz-tabs" aria-label="Stadionbereiche">{% for key,label in tabs %}
+<a href="{{ env.getInternalUrl('stadium','stadium_tab=' ~ key ~ seasonQuery) }}" {% if key==s.tab %}aria-current="page"{% endif %}><span aria-hidden="true">{{ icons[loop.index0] }}</span>{{ label }}</a>
+{% endfor %}</nav>
+<main class="sz-content">
+{% if s.tab == 'home' %}
+<div class="sz-overview">
+<section class="sz-panel"><header class="sz-head"><h2>▥ Stadiondaten</h2></header><dl class="sz-list">
+{{ ui.row('Name',stadium.name) }}{{ ui.row('Standort',(s.identity.stadt and s.identity.land ? s.identity.stadt ~ ', ' ~ s.identity.land : (s.identity.stadt ?: (s.identity.land ?: '—')))) }}{{ ui.row('Baujahr',s.year ?: '—') }}
+{{ ui.row('Stadion-Level',s.level) }}{{ ui.row('Kapazität gesamt',ui.number(s.installed)) }}
+{{ ui.row('Verfügbar',ui.number(s.available)) }}
+{{ ui.row('Sitzplätze Heim',ui.number(s.pools.seats+s.pools.seats_grand)) }}
+{{ ui.row('Stehplätze Heim',ui.number(s.pools.stands+s.pools.stands_grand)) }}
+{{ ui.row('Gästeplätze',ui.number(s.pools.guest_seats+s.pools.guest_stands)) }}
+{{ ui.row('VIP-Logen',ui.number(s.pools.vip)) }}
+{{ ui.row('Internationale Eignung', s.internationalEligible ? 'Voraussetzungen erfüllt' : 'Siehe Finalbewerbungen') }}
+</dl></section>
+<section class="sz-photo" data-photo data-fallback="{{ root }}/img/stadium-bg.webp" data-labels="{{ s.layout.markers|json_encode|e('html_attr') }}" data-visible="{{ s.layout.show_labels ? '1' : '0' }}" data-blocks="{{ s.operatingBlocks|json_encode|e('html_attr') }}">
+<div class="sz-photo-frame" data-photo-frame><img src="{{ image }}" alt="Stadionansicht von {{ stadium.name }}"><div class="sz-pins" data-pins>
+{% if s.layout.show_labels %}{% for pin in s.layout.markers %}<span class="sz-pin" style="left:{{ pin.x }}%;top:{{ pin.y }}%"><b>{{ pin.text }}</b>
+{% if pin.block and s.operatingBlocks[pin.block] is defined %}<small>{{ ui.number(s.operatingBlocks[pin.block].total) }} Plätze</small>{% endif %}</span>{% endfor %}{% endif %}
+</div></div>
+<div class="sz-photo-tools"><button class="sz-button sz-dark" type="button" data-open="sz-upload">▧ Stadionbild ändern</button><button class="sz-button sz-dark" type="button" data-open="sz-labels">✎ Beschriftung bearbeiten</button><button class="sz-button sz-dark sz-fullscreen" type="button" data-fullscreen aria-label="Bild maximieren">⛶</button></div>
+</section>
+<section class="sz-panel"><header class="sz-head"><h2>♥ Stadionzustand</h2></header>
+<div class="sz-project-title"><strong>Gesamtzustand</strong><b class="sz-positive">{{ ui.number(s.condition,'%') }}</b></div>
+{% if s.condition is not null %}<progress max="100" value="{{ s.condition }}" aria-label="Gesamtzustand"></progress>{% endif %}
+<div class="sz-conditions">{{ ui.conditions(s) }}</div>
+<a class="sz-button sz-primary sz-wide" href="{{ env.getInternalUrl('stadium','stadium_tab=maintenance' ~ seasonQuery) }}">⚙ Wartung und Infrastruktur</a>
+</section>
+</div>
+<div class="sz-overview-bottom">
+<section class="sz-panel"><header class="sz-head"><h2>▦ Nächstes Heimspiel</h2></header>
+{% if s.next %}<div class="sz-next"><div><div class="sz-next-meta"><strong>{{ s.next.competition }}{{ s.next.spieltag ? ' · ' ~ s.next.spieltag ~ '. Spieltag' : '' }}</strong><br>{{ s.next.datum|date('d.m.Y · H:i') }} Uhr</div>
+<div class="sz-fixture"><span>{{ ui.crest(root,s.identity.bild|url_encode,s.identity.name) }}<strong>{{ s.identity.name }}</strong></span><b>– : –</b><span>{{ ui.crest(root,s.next.crest,s.next.opponent) }}<strong>{{ s.next.opponent }}</strong></span></div></div>
+<dl class="sz-list">{{ ui.row('Erwartete Auslastung',ui.number(s.quote.occupancy_pct,'%',1)) }}{{ ui.row('Erwartete Zuschauer',ui.number(s.quote.capacity ? s.quote.audience : null)) }}{{ ui.row('Erwartete Ticketeinnahmen',ui.number(s.quote.capacity ? s.quote.revenue : null,currency)) }}</dl></div>
+{% else %}<p>Für diese Saison ist kein weiteres Heimspiel angesetzt.</p>{% endif %}
+</section>
+<section class="sz-panel"><header class="sz-head"><h2>⚒ Laufende Bauprojekte</h2></header>{{ ui.project(s,currency,true) }}</section>
+<section class="sz-panel"><header class="sz-head"><h2>ϟ Schnellaktionen</h2></header><div class="sz-quick">
+<a href="{{ env.getInternalUrl('tickets','tab=prices') }}"><span aria-hidden="true">▰</span>Eintrittspreise verwalten</a>
+<a href="{{ env.getInternalUrl('tickets','tab=attendance') }}"><span aria-hidden="true">▤</span>Zuschaueranalyse</a>
+<a href="{{ env.getInternalUrl('stadium','stadium_tab=build') }}"><span aria-hidden="true">⚒</span>Ausbau planen</a></div></section>
+</div>
+<dialog id="sz-upload" class="sz-dialog"><div class="sz-dialog-head"><h2>Stadionbild ändern</h2><button type="button" data-close aria-label="Schließen">×</button></div>
+<form method="post" enctype="multipart/form-data" action="{{ env.getInternalUrl('stadium') }}">
+<input type="hidden" name="page" value="stadium"><input type="hidden" name="action" value="upload-stadium-picture"><input type="hidden" name="stadium_token" value="{{ s.token }}">
+<label>Stadionbild (JPG, PNG, GIF oder WebP)<input type="file" name="picture" accept="image/jpeg,image/png,image/gif,image/webp" required></label>
+<p>Maximal {{ env.getConfig('upload_stadium_picture_max_size',2048) }} KB.</p><button class="sz-button sz-primary">Bild speichern</button></form>
+{% if s.layout.image %}<form method="post" action="{{ env.getInternalUrl('stadium') }}">{{ ui.token(s,'clear-image') }}<button class="sz-button">Auf Standardbild zurücksetzen</button></form>{% endif %}</dialog>
+<dialog id="sz-labels" class="sz-dialog sz-dialog-large"><div class="sz-dialog-head"><h2>Stadionbeschriftungen</h2><button type="button" data-close aria-label="Schließen">×</button></div>
+<form method="post" action="{{ env.getInternalUrl('stadium') }}" data-label-form>{{ ui.token(s,'labels') }}
+<input type="hidden" name="markers" value="{{ s.layout.markers|json_encode|e('html_attr') }}">
+<label class="sz-check"><input type="checkbox" name="show_labels" value="1" {{ s.layout.show_labels ? 'checked' : '' }}> Stadionbeschriftungen anzeigen</label>
+<div class="sz-photo-frame" data-label-stage><img src="{{ image }}" alt=""><div class="sz-pins" data-edit-pins></div></div>
+<div data-marker-fields></div>
+<div class="sz-actions"><button type="button" class="sz-button" data-new-label>Beschriftung hinzufügen</button><button type="submit" class="sz-button sz-primary">Beschriftungen speichern</button></div>
+</form></dialog>
+{% elseif s.tab == 'blocks' %}
+{% include 'blocks/stadium_center_blocks.twig' %}
+{% elseif s.tab == 'build' %}
+{% set capacity = s.installed %}
+{% if s.project %}<section class="sz-panel"><header class="sz-head"><h2>Kapazität und Baufortschritt</h2></header>{{ ui.project(s,currency) }}</section>{% endif %}
+{% if s.buildQuote %}<section class="sz-panel"><header class="sz-head"><h2>Wirtschaftlichkeitsvorschau</h2></header>
+<dl class="sz-list">{{ ui.row('Budget nach Investition',ui.number(s.buildQuote.budgetMin,currency) ~ ' bis ' ~ ui.number(s.buildQuote.budgetMax,currency)) }}
+{{ ui.row('Frühestmögliche Fertigstellung',s.buildQuote.earliest|date('d.m.Y')) }}
+{{ ui.row('Angesetzte Heimspiele danach',s.buildQuote.games) }}
+{{ ui.row('Erwartete Änderung der Ticketeinnahmen',ui.number(s.buildQuote.games ? s.buildQuote.delta : null,currency)) }}</dl></section>{% endif %}
+{% include 'blocks/stadium_center_build.twig' %}
+{% elseif s.tab == 'maintenance' %}
+<section class="sz-panel"><header class="sz-head"><h2>Stadionentwicklung</h2></header>
+<div class="sz-project-title"><strong>Stadionlevel {{ s.level }}</strong><b>{{ ui.number(s.infra) }} / {{ ui.number(s.infraMax) }} Infrastrukturpunkte</b></div><progress max="{{ s.infraMax }}" value="{{ s.infra }}" aria-label="Infrastrukturpunkte"></progress>
+{% if s.passes.totals.sold|default(0) %}<p>{{ s.passes.totals.sold|number_format(0,',','.') }} verkaufte Dauerkarten · <a href="{{ env.getInternalUrl('tickets','tab=passes&season=' ~ s.passes.calendar.id) }}">Dauerkarten und Platzbindung →</a></p>{% endif %}
+<p>Gesamtzustand {{ ui.number(s.condition,'%') }} · <a href="{{ env.getInternalUrl('stadiumenvironment','ground_tab=stadium') }}">Weitere Stadionanlagen →</a></p></section>
+<div class="sz-cards">
+{% for key,f in s.facility %}
+<section class="sz-panel"><header class="sz-head"><h2>{{ f.label }}</h2></header><dl class="sz-list">{{ ui.row('Stufe',f.level ~ ' / 5') }}{{ ui.row('Zustand',ui.number(f.condition,'%')) }}</dl>
+{% if f.condition is not null %}<progress max="100" value="{{ f.condition }}" aria-label="{{ f.label }}"></progress>{% endif %}
+<div class="sz-actions">
+{% if f.maintenance > 0 %}<form method="post" action="{{ env.getInternalUrl('stadium','stadium_tab=maintenance') }}">{{ ui.token(s,'maintain') }}<input type="hidden" name="facility" value="{{ key }}"><button class="sz-button" type="submit" data-confirm="Diese Wartung beauftragen?">Warten · {{ ui.number(f.maintenance,currency) }}</button></form>{% endif %}
+{% if f.campus %}<a class="sz-button" href="{{ env.getInternalUrl('stadiumenvironment','ground_tab=stadium') }}#facility-videowall">Videowand verwalten →</a>
+{% elseif f.level < 5 and upgradeCosts[key] > 0 %}<form method="post" action="{{ env.getInternalUrl('stadium','stadium_tab=maintenance') }}"><input type="hidden" name="action" value="upgrade-stadium"><input type="hidden" name="stadium_token" value="{{ s.token }}"><input type="hidden" name="type" value="{{ key }}"><button class="sz-button sz-primary" type="submit" data-confirm="Diese Aufwertung beauftragen?">Aufwerten · {{ ui.number(upgradeCosts[key],currency) }}</button></form>{% endif %}
+</div></section>
+{% endfor %}
+</div>
+{% elseif s.tab == 'sponsoring' %}
+{% if stadiumSponsoring.enabled %}{% include 'blocks/stadium_center_sponsoring.twig' %}{% else %}<section class="sz-panel"><header class="sz-head"><h2>Stadion-Sponsoring</h2></header><p>Stadion-Sponsoring ist für diesen Verein derzeit nicht verfügbar.</p></section>{% endif %}
+{% elseif s.tab == 'finals' %}
+<div class="sz-cards">{% for entry in finalHosting.rows %}
+<section class="sz-panel"><header class="sz-head"><h2>♜ {{ entry.label }}</h2></header>
+<p>Mögliche Gastgebervergütung <strong class="sz-positive">{{ ui.number(entry.prize,currency) }}</strong></p>
+<dl class="sz-list">{{ ui.row('Mindestkapazität',ui.number(finalHosting.overview.capacity) ~ ' / ' ~ ui.number(entry.capacity_min)) }}
+{{ ui.row('Infrastrukturstufe',ui.number(finalHosting.overview.infra) ~ ' / ' ~ ui.number(entry.infra_min)) }}
+{{ ui.row('Bewerbungsgebühr',ui.number(entry.fee,currency)) }}</dl>
+{% if entry.capacity_min > 0 %}<progress max="{{ entry.capacity_min }}" value="{{ (finalHosting.overview.capacity < entry.capacity_min ? finalHosting.overview.capacity : entry.capacity_min) }}" aria-label="Anforderung Stadionkapazität"></progress>{% endif %}
+{% if entry.applied %}<p class="sz-tag">Bewerbung eingereicht{% if entry.status %} · {{ {'pending':'Offen','accepted':'Zusage','rejected':'Absage','won':'Zusage','lost':'Absage'}[entry.status]|default(entry.status) }}{% endif %}</p>
+{% elseif finalHosting.enabled and entry.eligible %}<form method="post" action="{{ env.getInternalUrl('stadium','stadium_tab=finals') }}"><input type="hidden" name="action" value="apply-stadium-final-bid"><input type="hidden" name="stadium_token" value="{{ s.token }}"><input type="hidden" name="competition" value="{{ entry.code }}"><button class="sz-button sz-primary" data-confirm="Bewerbung mit der angezeigten Gebühr einreichen?">Für das Finale bewerben</button></form>
+{% else %}<p>{{ i18n.getMessage(entry.reason|default('stadium_final_status_blocked')) }}</p>{% endif %}</section>
+{% else %}<section class="sz-panel"><p>Aktuell sind keine Wettbewerbe für Finalbewerbungen verfügbar.</p></section>{% endfor %}</div>
+{% elseif s.tab in ['economy','history'] %}
+{% include 'blocks/stadium_center_analysis.twig' %}
+{% endif %}
+</main>
+{% endif %}
+</div>
+{% endblock %}

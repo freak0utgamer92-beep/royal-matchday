@@ -1,0 +1,54 @@
+{% set ctx = env.getConfig("context_root") %}
+	<section class="hd-card hd-main-grid__item">
+		<header class="hd-card__head">
+			<h3 class="hd-card__title">{{ i18n.getMessage("home_dashboard_admin_news_title") }}</h3>
+            <a class="stadium-news-more" href="{{ env.getInternalUrl('news') }}" aria-label="Alle Neuigkeiten">›</a>
+		</header>
+		<div class="hd-card__body hd-news-list stadium-news-list">
+			{% if topnews is defined and topnews|length > 0 %}
+				{% for article in topnews|slice(0,3) %}
+                <a class="stadium-news-tile" href="{{ env.getInternalUrl('news-details', 'id=' ~ article.id) }}">
+                    <span class="stadium-news-art"><span class="hd-badge hd-badge--{{ article.badge|default('info') }}">{{ i18n.getMessage("home_dashboard_badge_" ~ article.badge|default('info')) }}</span></span>
+                    <strong>{{ article.title|e }}</strong>
+                    <time><i class="icon-calendar" aria-hidden="true"></i> {{ article.date|e }}</time>
+                </a>
+				{% endfor %}
+			{% else %}
+			<p class="hd-empty">{{ i18n.getMessage("news_no_items") }}</p>
+			{% endif %}
+		</div>
+		<footer class="hd-card__foot">
+			<a class="btn btn-small" href="{{ env.getInternalUrl("news") }}">Alle Neuigkeiten anzeigen</a>
+		</footer>
+	</section>
+
+	<section class="hd-card hd-main-grid__item">
+		<header class="hd-card__head">
+			<h3 class="hd-card__title">{{ i18n.getMessage("home_dashboard_league_news_title")|raw }}</h3>
+            <a class="stadium-news-more" href="{{ env.getInternalUrl('league-news') }}">Alle →</a>
+		</header>
+		<div class="hd-card__body hd-news-list">
+			{% if leagueNewsHomeItems|default([])|length > 0 %}
+				{% for item in leagueNewsHomeItems|slice(0,5) %}
+				<div class="hd-news-item">
+					<div class="hd-news-item__logo">
+						{% if item.logo_url|default('')|length > 0 %}
+						<img src="{{ item.logo_url|e }}" alt="" />
+						{% else %}
+						<span>{{ item.league_kurz|default('L')|slice(0,2)|upper|e }}</span>
+						{% endif %}
+					</div>
+					<div class="hd-news-item__text">
+						<div class="hd-news-item__meta">{{ item.meta_date|e }} <span class="hd-league-news-type hd-league-news-type--{{ item.type_key|default('info')|e('html_attr') }}">{{ item.type_label|default('Liga-Info')|e }}</span></div>
+						<div class="hd-news-item__title"><a href="{{ env.getInternalUrl("league-news-details", "id=" ~ item.id) }}">{{ item.title|e }}</a></div>
+					</div>
+				</div>
+				{% endfor %}
+			{% else %}
+			<p class="hd-empty">{{ i18n.getMessage("league_news_list_empty") }}</p>
+			{% endif %}
+		</div>
+		<footer class="hd-card__foot">
+			<a class="btn btn-small" href="{{ env.getInternalUrl('league-news') }}">Alle Liga-News anzeigen</a>
+		</footer>
+	</section>

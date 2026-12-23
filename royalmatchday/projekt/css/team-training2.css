@@ -1,0 +1,664 @@
+body.page-training > .container,
+body:has(.training2) > .container {
+  width: calc(100vw - 28px) !important;
+  max-width: none !important;
+  margin-left: 14px !important;
+  margin-right: 14px !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+}
+
+body.page-training > .container > .row,
+body:has(.training2) > .container > .row,
+body.page-training #contentArea,
+body:has(.training2) #contentArea,
+body.page-training #contentArea > .box,
+body:has(.training2) #contentArea > .box {
+  width: 100% !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  float: none !important;
+  box-sizing: border-box;
+}
+
+body.page-training #contentArea > .box,
+body:has(.training2) #contentArea > .box {
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.page-training #contentArea > .box > .breadcrumb,
+body.page-training #contentArea > .box > .page-header,
+body:has(.training2) #contentArea > .box > .breadcrumb,
+body:has(.training2) #contentArea > .box > .page-header {
+  display: none !important;
+}
+
+.training2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px;
+  color: #e9f1ff;
+  margin-top: 6px;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.training2-main {
+  min-width: 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.training2 * { box-sizing: border-box; }
+
+.training2-breadcrumb {
+  color: #8ea4c3;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  margin-bottom: 8px;
+}
+
+.training2-titlebar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+.training2-titlebar h1 {
+  margin: 0;
+  color: #f5f8ff;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: .02em;
+}
+
+.training2-titlebar p {
+  margin: 5px 0 0;
+  color: #b7c4d9;
+}
+
+.training2-weekjump {
+  min-width: 170px;
+  display: grid;
+  gap: 5px;
+}
+
+.training2-weekjump label {
+  margin: 0;
+  color: #e9bd35;
+  font-size: 12px;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.training2 select {
+  background: #071424;
+  border: 1px solid rgba(94, 132, 183, .55);
+  color: #eef5ff;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 7px 10px;
+}
+
+.training2-dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  border: 1px solid rgba(53, 97, 152, .48);
+  background: linear-gradient(135deg, rgba(8, 24, 43, .98), rgba(4, 15, 28, .95));
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.training2-kpi {
+  min-height: 100px;
+  padding: 15px 13px;
+  border-right: 1px solid rgba(90, 124, 168, .25);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.training2-kpi:last-child { border-right: 0; }
+.training2-kpi span {
+  color: #e9bd35;
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.training2-kpi strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 7px;
+  font-size: 20px;
+  color: #f8fbff;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.training2-kpi small {
+  color: #9eb0ca;
+  margin-top: 3px;
+  line-height: 1.35;
+}
+
+.training2-matchline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.training2-matchline img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.training2-icon.red { color: #f15858; }
+.training2-icon.gold { color: #e9bd35; }
+.training2-icon.cyan { color: #42d6d6; }
+.training2-icon.orange { color: #f3a43a; }
+
+.training2-responsibility,
+.training2-effects,
+.training2-info {
+  border: 1px solid rgba(53, 97, 152, .52);
+  background: rgba(7, 22, 39, .94);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.training2-section-title {
+  color: #e9bd35;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  margin-bottom: 12px;
+}
+
+.training2-responsibility-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.training2-responsibility-card,
+.training2-staff-mini {
+  min-height: 86px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid rgba(87, 125, 177, .52);
+  background: rgba(3, 16, 30, .78);
+  border-radius: 7px;
+  padding: 13px;
+  margin: 0;
+}
+
+.training2-responsibility-card.active {
+  border-color: #2f75ff;
+  background: linear-gradient(135deg, rgba(19, 58, 137, .75), rgba(6, 22, 43, .8));
+}
+
+.training2-responsibility-card span,
+.training2-staff-mini small {
+  display: block;
+  color: #aebdd2;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.training2-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(34, 79, 153, .55);
+  font-size: 22px;
+  flex: 0 0 auto;
+}
+
+.training2-card-icon.muted { background: rgba(255, 255, 255, .08); }
+
+.training2-clickable {
+  cursor: pointer;
+  position: relative;
+}
+
+.training2-clickable button,
+.training2-small-action {
+  margin-left: auto;
+  background: #0d3fb5;
+  color: #fff;
+  border: 1px solid #4f7eed;
+  border-radius: 5px;
+  padding: 8px 12px;
+  font-weight: 800;
+}
+
+.training2-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 4px 0 auto;
+  color: #e9bd35;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.training2-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.training2-staff-mini {
+  display: block;
+}
+
+.training2-staff-mini span {
+  color: #e9bd35;
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.training2-staff-mini strong {
+  display: block;
+  font-size: 18px;
+  margin: 6px 0 2px;
+}
+
+.training2-plan-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 10px;
+}
+
+.training2-plan-head h2 {
+  margin: 0;
+  color: #f4f7ff;
+  font-size: 18px;
+  text-transform: uppercase;
+}
+
+.training2-presetbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.training2-presetbar form { margin: 0; }
+.training2-presetbar button {
+  border: 1px solid rgba(96, 139, 196, .55);
+  color: #cfe0fb;
+  background: rgba(7, 24, 43, .9);
+  border-radius: 6px;
+  padding: 7px 11px;
+}
+
+.training2-weekgrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(145px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+  min-width: 1085px;
+}
+
+.training2-day {
+  min-width: 0;
+  border: 1px solid rgba(56, 94, 144, .54);
+  background: rgba(5, 18, 33, .92);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.training2-day.matchday {
+  border-color: rgba(233, 189, 53, .62);
+  box-shadow: 0 0 0 1px rgba(233, 189, 53, .12) inset;
+}
+
+.training2-day-head {
+  text-align: center;
+  padding: 12px 10px 9px;
+  background: linear-gradient(180deg, rgba(15, 36, 61, .95), rgba(7, 18, 33, .9));
+  border-bottom: 1px solid rgba(75, 113, 160, .35);
+}
+
+.training2-day-head strong {
+  display: block;
+  color: #f5f8ff;
+  font-size: 13px;
+}
+
+.training2-day-head span {
+  color: #a4b3c8;
+  font-size: 12px;
+}
+
+.training2-day-head em {
+  display: inline-block;
+  margin-top: 5px;
+  background: rgba(233, 189, 53, .16);
+  color: #e9bd35;
+  border: 1px solid rgba(233, 189, 53, .38);
+  border-radius: 99px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.training2-matchday-info {
+  margin: 8px;
+  padding: 9px;
+  border-radius: 6px;
+  background: rgba(233, 189, 53, .08);
+  border: 1px solid rgba(233, 189, 53, .2);
+  color: #f5e2a3;
+}
+
+.training2-matchday-info strong,
+.training2-matchday-info small {
+  display: block;
+}
+
+.training2-matchday-info small {
+  color: #c2b37b;
+  margin-top: 2px;
+}
+
+.training2-unit {
+  position: relative;
+  margin: 8px;
+  min-height: 126px;
+  border: 1px solid rgba(71, 109, 156, .48);
+  background: rgba(7, 24, 43, .9);
+  border-radius: 7px;
+  padding: 10px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.training2-unit:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: url('../img/training-bg/mental.jpg');
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
+  opacity: .62;
+  filter: saturate(1.2) contrast(1.12) brightness(1.08);
+}
+
+.training2-unit:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(4, 14, 27, .76) 0%, rgba(4, 14, 27, .58) 56%, rgba(4, 14, 27, .24) 100%);
+}
+
+.training2-unit-time {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #a9b7ca;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.training2-unit-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 27px;
+}
+
+.training2-unit-title strong {
+  font-size: 13px;
+  color: #f6f9ff;
+  line-height: 1.15;
+}
+
+.training2-unit-body small {
+  display: block;
+  color: #9facbf;
+  font-size: 11px;
+  min-height: 30px;
+  line-height: 1.35;
+  margin-top: 3px;
+}
+
+.training2-dots {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.training2-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #415166;
+}
+
+.training2-dots span.on { background: #e9bd35; }
+
+.training2-unit-form select {
+  width: 100%;
+  min-height: 30px;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+
+.training2-type-offense { border-color: rgba(241, 88, 88, .55); }
+.training2-type-defense { border-color: rgba(70, 136, 255, .55); }
+.training2-type-pressing,
+.training2-type-transition { border-color: rgba(163, 92, 255, .55); }
+.training2-type-possession,
+.training2-type-tactics { border-color: rgba(67, 154, 255, .55); }
+.training2-type-fitness { border-color: rgba(241, 137, 48, .55); }
+.training2-type-regeneration { border-color: rgba(68, 196, 255, .55); }
+.training2-type-standards { border-color: rgba(233, 189, 53, .65); }
+.training2-type-teamchemistry { border-color: rgba(57, 205, 203, .65); }
+.training2-type-pause { opacity: .78; }
+
+.training2-type-offense:before,
+.training2-type-prep_offhi:before,
+.training2-type-prep_offlo:before { background-image: url('../img/training-bg/offense.jpg'); }
+.training2-type-defense:before { background-image: url('../img/training-bg/defense.jpg'); }
+.training2-type-possession:before { background-image: url('../img/training-bg/possession.jpg'); }
+.training2-type-fitness:before { background-image: url('../img/training-bg/fitness.jpg'); }
+.training2-type-standards:before,
+.training2-type-prep_plan:before { background-image: url('../img/training-bg/standards.jpg'); }
+.training2-type-tactics:before,
+.training2-type-prep_tbreef:before,
+.training2-type-prep_focus:before { background-image: url('../img/training-bg/tactics.jpg'); }
+.training2-type-goalkeeper:before { background-image: url('../img/training-bg/goalkeeper.jpg'); }
+.training2-type-teamchemistry:before,
+.training2-type-free:before { background-image: url('../img/training-bg/teamchemistry.jpg'); }
+.training2-type-regeneration:before,
+.training2-type-prep_warm:before { background-image: url('../img/training-bg/regeneration.jpg'); }
+.training2-type-prep_scout:before,
+.training2-type-prep_match:before { background-image: url('../img/training-bg/analysis.jpg'); }
+.training2-type-pressing:before { background-image: url('../img/training-bg/speed.jpg'); }
+.training2-type-transition:before { background-image: url('../img/training-bg/transition.jpg'); }
+.training2-type-prep_talk:before,
+.training2-type-prep_moti:before,
+.training2-type-pause:before { background-image: url('../img/training-bg/mental.jpg'); }
+
+.training2-effects {
+  margin-bottom: 0;
+}
+
+.training2-effect-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 9px;
+}
+
+.training2-effect-row div {
+  min-height: 74px;
+  border: 1px solid rgba(71, 109, 156, .45);
+  background: rgba(4, 16, 29, .85);
+  border-radius: 7px;
+  padding: 11px;
+}
+
+.training2-effect-row span {
+  display: block;
+  color: #aebbd0;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.training2-effect-row strong {
+  display: block;
+  margin-top: 7px;
+  font-size: 22px;
+}
+
+.green { color: #5fe37e !important; }
+.red { color: #ff6565 !important; }
+.purple { color: #bd8cff !important; }
+.gold { color: #e9bd35 !important; }
+.cyan { color: #49d8d6 !important; }
+
+.training2-effects p,
+.training2-info {
+  color: #b8c5d7;
+  line-height: 1.45;
+}
+
+.training2-sidebar {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-content: start;
+}
+
+.training2-sidecard {
+  border: 1px solid rgba(53, 97, 152, .55);
+  background: rgba(7, 22, 39, .95);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.training2-sidecard h3 {
+  margin: 0 0 13px;
+  color: #e9bd35;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+
+.training2-sidecard p {
+  color: #aebbd0;
+  margin: 0;
+  line-height: 1.45;
+  font-size: 13px;
+}
+
+.training2-side-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid rgba(94, 132, 183, .2);
+  padding: 8px 0;
+  color: #aebbd0;
+}
+
+.training2-side-row strong { color: #eff6ff; }
+
+.training2-meter {
+  height: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(123, 150, 190, .18);
+  margin: 3px 0 8px;
+}
+
+.training2-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3b6cff, #7ee2ff);
+}
+
+.training2-spark {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  height: 62px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.training2-spark span {
+  display: block;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #e9bd35, #2c66ff);
+}
+
+.training2-spark span:nth-child(1) { height: 35px; }
+.training2-spark span:nth-child(2) { height: 52px; }
+.training2-spark span:nth-child(3) { height: 42px; }
+.training2-spark span:nth-child(4) { height: 58px; }
+
+@media (max-width: 1180px) {
+  body.page-training > .container,
+  body:has(.training2) > .container {
+    width: calc(100vw - 24px) !important;
+    margin-left: 12px !important;
+    margin-right: 12px !important;
+  }
+  .training2 {
+    grid-template-columns: 1fr;
+  }
+  .training2-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .training2-dashboard {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .training2-effect-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .training2-responsibility-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .training2-titlebar {
+    display: block;
+  }
+  .training2-weekjump {
+    margin-top: 12px;
+  }
+  .training2-dashboard,
+  .training2-sidebar,
+  .training2-effect-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,244 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("scouting-regions_title") }}
+{% endblock %}
+
+{% block page_content %}
+<div class="scouting-page scouting-regions-page">
+	<div class="scouting-titlebar">
+		<h2>SCOUTING</h2>
+		<span class="scouting-title-caret"><i class="icon-chevron-down"></i></span>
+	</div>
+
+	{% include "views/scouting-navigation.twig" %}
+	<p><a href="{{ env.getInternalUrl('youth-international') }}">UEFA Youth League · Nachwuchskoeffizienten</a></p>
+
+	<section class="scout-kpis scout-kpis--regions">
+		{% for kpi in scouting_regions_kpis %}
+		<article class="scout-kpi scout-kpi--{{ kpi.tone }}">
+			<span class="scout-kpi-icon"><i class="{{ kpi.icon }}"></i></span>
+			<div>
+				<span class="scout-kpi-label">{{ kpi.label }}</span>
+				<strong>{{ kpi.value }}</strong>
+				<small>{{ kpi.hint }}</small>
+			</div>
+		</article>
+		{% endfor %}
+	</section>
+
+	<div class="scout-regions-grid">
+		<section class="scout-region-panel scout-region-table-card">
+			<header>
+				<h3>Regionen Übersicht</h3>
+				<span>Wissen, Talente und Scout-Präsenz</span>
+			</header>
+			<div class="scout-region-table">
+				<div class="scout-region-row scout-region-row--head">
+					<span>Region</span>
+					<span>Abdeckung</span>
+					<span>Talente</span>
+					<span>Vereine</span>
+					<span>Top-Talent</span>
+					<span>Scouts</span>
+				</div>
+				{% for region in scouting_regions %}
+				<a class="scout-region-row{% if region.key == scouting_region_detail.region.key %} active{% endif %}" href="{{ env.getInternalUrl("scouting-regions", "region=" ~ region.key) }}">
+					<span class="scout-region-name"><b>{{ region.abbr }}</b>{{ region.name }}</span>
+					<span>
+						<strong>{{ region.coverage }}%</strong>
+						<em class="scout-region-bar scout-region-bar--{{ region.tone }}"><i style="width: {{ region.coverage }}%;"></i></em>
+					</span>
+					<span>{{ region.talents }}</span>
+					<span>{{ region.clubs }}</span>
+					<span class="scout-stars">{% for i in 1..5 %}<i class="{% if i <= region.top_talent %}filled{% endif %}">★</i>{% endfor %}</span>
+					<span>{{ region.scouts }}</span>
+				</a>
+				{% endfor %}
+			</div>
+			<a class="scout-region-soft-action" href="{{ env.getInternalUrl("scouting-pool") }}">Alle Regionen anzeigen</a>
+		</section>
+
+		<section class="scout-region-panel scout-region-detail-card">
+			<header class="scout-region-detail-head">
+				<div>
+					<span class="scout-region-eyebrow">Region Details</span>
+					<h3><b class="scout-region-title-code">{{ scouting_region_detail.region.abbr }}</b> {{ scouting_region_detail.region.name }}</h3>
+				</div>
+				<strong class="scout-region-badge scout-region-badge--{{ scouting_region_detail.region.tone }}">{{ scouting_region_detail.region.coverage }}%</strong>
+			</header>
+
+			<div class="scout-region-meta">
+				<div><span>Abdeckung</span><strong>{{ scouting_region_detail.region.coverage }}%</strong></div>
+				<div><span>Vereine</span><strong>{{ scouting_region_detail.region.clubs }}</strong></div>
+				<div><span>Jugendvereine</span><strong>{{ (scouting_region_detail.region.clubs * 0.48)|round }}</strong></div>
+				<div><span>Spieler im Pool</span><strong>{{ scouting_region_detail.region.talents }}</strong></div>
+				<div><span>Neu diese Woche</span><strong>{{ scouting_region_detail.new_week }}</strong></div>
+			</div>
+
+			<nav class="scout-region-tabs">
+				<a class="{% if scouting_region_tab == 'overview' %}active{% endif %}" href="{{ env.getInternalUrl("scouting-regions", "region=" ~ scouting_region_detail.region.key ~ "&tab=overview") }}">Übersicht</a>
+				<a class="{% if scouting_region_tab == 'talents' %}active{% endif %}" href="{{ env.getInternalUrl("scouting-regions", "region=" ~ scouting_region_detail.region.key ~ "&tab=talents") }}">Talente</a>
+				<a class="{% if scouting_region_tab == 'clubs' %}active{% endif %}" href="{{ env.getInternalUrl("scouting-regions", "region=" ~ scouting_region_detail.region.key ~ "&tab=clubs") }}">Vereine</a>
+				<a class="{% if scouting_region_tab == 'youth' %}active{% endif %}" href="{{ env.getInternalUrl("scouting-regions", "region=" ~ scouting_region_detail.region.key ~ "&tab=youth") }}">Jugend</a>
+				<a class="{% if scouting_region_tab == 'scouts' %}active{% endif %}" href="{{ env.getInternalUrl("scouting-regions", "region=" ~ scouting_region_detail.region.key ~ "&tab=scouts") }}">Scouts</a>
+				<a class="{% if scouting_region_tab == 'history' %}active{% endif %}" href="{{ env.getInternalUrl("scouting-regions", "region=" ~ scouting_region_detail.region.key ~ "&tab=history") }}">Historie</a>
+			</nav>
+
+			<div class="scout-region-detail-grid">
+				{% if scouting_region_tab == 'overview' %}
+				<article class="scout-region-box">
+					<h4>Abdeckung nach Bereiche</h4>
+					<div class="scout-region-metric"><span>Vereinskenntnis</span><em><i style="width: {{ scouting_region_detail.club_knowledge }}%;"></i></em><b>{{ scouting_region_detail.club_knowledge }}%</b></div>
+					<div class="scout-region-metric"><span>Spielerkenntnis</span><em><i style="width: {{ scouting_region_detail.player_knowledge }}%;"></i></em><b>{{ scouting_region_detail.player_knowledge }}%</b></div>
+					<div class="scout-region-metric"><span>Jugendkenntnis</span><em><i style="width: {{ scouting_region_detail.youth_knowledge }}%;"></i></em><b>{{ scouting_region_detail.youth_knowledge }}%</b></div>
+				</article>
+
+				<article class="scout-region-box">
+					<h4>Top-Talente</h4>
+					{% for talent in scouting_region_detail.top_talents %}
+					<div class="scout-region-talent">
+						<div><strong><a href="{{ env.getInternalUrl("scouting-pool", talent.link_query) }}">{{ talent.name }}</a></strong><span>{{ talent.position }} | {{ talent.age }} Jahre</span></div>
+						<span>Potential</span>
+						<b>{{ talent.potential|strength }}</b>
+					</div>
+					{% endfor %}
+					<a href="{{ env.getInternalUrl("scouting-pool") }}">Alle Talente anzeigen</a>
+				</article>
+
+				<article class="scout-region-box scout-region-clubs">
+					<h4>Top Vereine</h4>
+					{% for club in scouting_region_detail.clubs %}
+					<p><a href="{{ env.getInternalUrl("scouting-pool", club.link_query) }}">{{ club.name }}</a></p>
+					{% endfor %}
+				</article>
+
+				<article class="scout-region-box">
+					<h4>Aktive Scouts</h4>
+					{% for scout in scouting_region_detail.scouts|slice(0, 3) %}
+					<div class="scout-region-scout">
+						<div class="scout-staff-avatar">{{ scout.initials|default('SC') }}</div>
+						<div><strong>{{ scout.name|default('Scout') }}</strong><span>Erfahrung: {{ scout.experience|default(0) }}</span></div>
+						<b>+{{ (scout.network|default(0) / 5)|round }}%</b>
+					</div>
+					{% endfor %}
+					<a href="{{ env.getInternalUrl("scouting-scouts") }}">Alle Scouts anzeigen</a>
+				</article>
+
+				<article class="scout-region-box scout-region-upgrade">
+					<h4>{{ scouting_region_detail.region.name }} Netzwerk</h4>
+					<div class="scout-region-upgrade-line"><span>Aktuell</span><strong>{{ scouting_region_detail.region.coverage }}%</strong></div>
+					<div class="scout-region-bar scout-region-bar--{{ scouting_region_detail.region.tone }}"><i style="width: {{ scouting_region_detail.region.coverage }}%;"></i></div>
+					{% if scouting_region_detail.region.boost|default(0) > 0 %}
+					<div class="scout-region-upgrade-line scout-region-upgrade-boost"><span>Ausbau-Bonus</span><strong>+{{ scouting_region_detail.region.boost }}%</strong></div>
+					{% endif %}
+					<div class="scout-region-upgrade-line"><span>Nächste Stufe</span><strong>{{ scouting_region_detail.next_level }}%</strong></div>
+					<div class="scout-region-upgrade-line"><span>Kosten</span><strong>{{ scouting_region_detail.upgrade_cost }}</strong></div>
+					<form method="post" action="{{ env.getInternalActionUrl("upgrade-scouting-region-network", "", "scouting-regions") }}">
+						<input type="hidden" name="region_key" value="{{ scouting_region_detail.region.key }}" />
+						<input type="hidden" name="region_name" value="{{ scouting_region_detail.region.name }}" />
+						<button type="submit">Netzwerk ausbauen</button>
+					</form>
+				</article>
+				{% elseif scouting_region_tab == 'talents' %}
+				<article class="scout-region-box scout-region-box--wide">
+					<h4>Top-Talente</h4>
+					{% for talent in scouting_region_detail.top_talents %}
+					<div class="scout-region-talent scout-region-talent--large">
+						<div><strong><a href="{{ env.getInternalUrl("scouting-pool", talent.link_query) }}">{{ talent.name }}</a></strong><span>{{ talent.position }} | {{ talent.age }} Jahre</span></div>
+						<span>Potential</span>
+						<b>{{ talent.potential|strength }}</b>
+					</div>
+					{% endfor %}
+					<div class="scout-region-secret">
+						<strong>Versteckte Talente</strong>
+						<span>Chance aktiv ab 80% Abdeckung. Aktuell {{ scouting_region_detail.region.coverage }}%.</span>
+					</div>
+				</article>
+				{% elseif scouting_region_tab == 'clubs' %}
+				<article class="scout-region-box scout-region-box--wide scout-region-clubs">
+					<h4>Vereine in {{ scouting_region_detail.region.name }}</h4>
+					{% for club in scouting_region_detail.clubs %}
+					<p><a href="{{ env.getInternalUrl("scouting-pool", club.link_query) }}">{{ club.name }}</a></p>
+					{% endfor %}
+				</article>
+				{% elseif scouting_region_tab == 'youth' %}
+				<article class="scout-region-box scout-region-box--wide">
+					<h4>Jugendnetzwerk</h4>
+					<div class="scout-region-metric"><span>Jugendakademien</span><em><i style="width: {{ scouting_region_detail.youth_knowledge }}%;"></i></em><b>{{ (scouting_region_detail.region.clubs * 0.48)|round }}</b></div>
+					<div class="scout-region-metric"><span>Jugendkenntnis</span><em><i style="width: {{ scouting_region_detail.youth_knowledge }}%;"></i></em><b>{{ scouting_region_detail.youth_knowledge }}%</b></div>
+					<div class="scout-region-metric"><span>Neue U19-Spieler</span><em><i style="width: {{ scouting_region_detail.new_week * 10 }}%;"></i></em><b>{{ scouting_region_detail.new_week }}</b></div>
+				</article>
+				{% elseif scouting_region_tab == 'scouts' %}
+				<article class="scout-region-box scout-region-box--wide">
+					<h4>Aktive Scouts in {{ scouting_region_detail.region.name }}</h4>
+					{% for scout in scouting_region_detail.scouts %}
+					<div class="scout-region-scout scout-region-scout--full">
+						<div class="scout-staff-avatar">{{ scout.initials|default('SC') }}</div>
+						<div class="scout-region-scout-main"><strong>{{ scout.name|default('Scout') }}</strong><span>{{ scout.specialization|default('Regionenscout') }} | Erfahrung {{ scout.experience|default(0) }}</span></div>
+						<b>+{{ (scout.network|default(0) / 5)|round }}%</b>
+					</div>
+					{% endfor %}
+				</article>
+				{% elseif scouting_region_tab == 'history' %}
+				<article class="scout-region-box scout-region-box--wide">
+					<h4>Historie {{ scouting_region_detail.region.name }}</h4>
+					<div class="scout-region-history scout-region-history--inline">
+						{% for point in scouting_region_detail.history %}
+						<div>
+							<span style="height: {{ point.value }}%;"></span>
+							<b>{{ point.value }}%</b>
+							<small>{{ point.label }}</small>
+						</div>
+						{% endfor %}
+					</div>
+				</article>
+				{% endif %}
+			</div>
+		</section>
+
+		<aside class="scout-region-side">
+			<section class="scout-region-panel scout-world-card">
+				<header><h3>Weltkarte</h3></header>
+				<div class="scout-continent-map" aria-hidden="true">
+					<img src="{{ env.getConfig("context_root") }}/img/assets/scouting/scouting_world_map_clean.webp" alt="" />
+					{% for coverage in scouting_continent_coverage %}
+					<span class="scout-map-area scout-map-area--{{ coverage.map_key }} scout-map-area--{{ coverage.tone }}"><b>{{ coverage.region }}</b><em>{{ coverage.value }}%</em></span>
+					{% endfor %}
+				</div>
+				<div class="scout-map-legend">
+					<span><i class="green"></i>81-100%</span>
+					<span><i class="blue"></i>51-80%</span>
+					<span><i class="orange"></i>21-50%</span>
+					<span><i class="red"></i>0-20%</span>
+				</div>
+			</section>
+
+			<section class="scout-region-panel">
+				<header><h3>Konkurrenz Analyse</h3><span>Diese Saison</span></header>
+				{% for row in scouting_competition_regions %}
+				<div class="scout-competition-row">
+					<b>{{ row.rank }}</b>
+					<span>{{ row.name }}</span>
+					<em><i style="width: {{ row.value }}%;"></i></em>
+					<strong>{{ row.clubs }} Vereine</strong>
+				</div>
+				{% endfor %}
+			</section>
+
+			<section class="scout-region-panel">
+				<header><h3>Historie {{ scouting_region_detail.region.name }}</h3></header>
+				<div class="scout-region-history">
+					{% for point in scouting_region_detail.history %}
+					<div>
+						<span style="height: {{ point.value }}%;"></span>
+						<b>{{ point.value }}%</b>
+						<small>{{ point.label }}</small>
+					</div>
+					{% endfor %}
+				</div>
+			</section>
+		</aside>
+	</div>
+</div>
+{% endblock %}

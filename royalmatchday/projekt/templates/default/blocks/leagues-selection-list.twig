@@ -1,0 +1,9 @@
+
+{% if leagues is defined %}
+<ul>
+{% for league in leagues %}
+<li><a href="{{ env.getInternalUrl("leagues", "id=" ~ league.id ~ "&tab=overview") }}#lc-table-block">{{ league.name }}</a></li>
+{% endfor %}
+</ul>
+{% endif %}
+

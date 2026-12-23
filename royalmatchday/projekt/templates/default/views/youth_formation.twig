@@ -1,0 +1,341 @@
+{% import "macros/formelements.twig" as formelements %}
+{% extends "views/formation.twig" %}
+
+{% block formation_setup %}
+	<form method="post" class="form-inline cm-top-match-form">
+		<input type="hidden" name="page" value="youth-formation" />
+		<select class="input-xxlarge" name="matchid">
+			{% for nextMatch in nextMatches %}
+				<option value="{{ nextMatch.match_id }}"{% if env.getRequestParameter("matchid") == nextMatch.match_id %} selected{% endif %}>{% if nextMatch.lineup_set_for_match|default(false) %}🟢{% else %}🔴{% endif %} ({{ env.getFormattedDatetime(nextMatch.match_date) }}) {{ nextMatch.match_home_name }} - {{ nextMatch.match_guest_name }}</option>
+			{% endfor %}
+		</select>
+		<button type="submit" class="btn btn-primary">{{ i18n.getMessage("button_choose") }}</button>
+	</form>
+
+	<div class="row cm-next-match-grid">
+		<div class="span4">
+			<div class="cm-nextmatch-card">
+				<div class="cm-nextmatch-top">
+					<em>{{ env.getFormattedDatetime(next_match.matchdate) }} | {{ i18n.getMessage("entity_youthmatch") }}</em>
+					<span class="cm-lineup-status {% if next_match.lineup_set_for_match|default(false) %}is-set{% else %}is-missing{% endif %}">
+						{% if next_match.lineup_set_for_match|default(false) %}
+							{% if next_match.lineup_auto_for_match|default(false) %}Aufgestellt: Auto{% else %}Aufgestellt: Ja{% endif %}
+						{% else %}
+							Aufgestellt: Nein
+						{% endif %}
+					</span>
+				</div>
+				<div class="cm-nextmatch-teams">
+					<div class="cm-nextmatch-team">
+						{% if next_match.match_home_logo|default('')|length > 0 %}
+							<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ next_match.match_home_logo|e }}" alt="{{ next_match.home_team_name|e }}" />
+						{% endif %}
+						<a href="{{ env.getInternalUrl("team", "id=" ~ next_match.home_team_id) }}">{{ next_match.home_team_name }}</a>
+					</div>
+					<div class="cm-nextmatch-vs">vs</div>
+					<div class="cm-nextmatch-team">
+						{% if next_match.match_guest_logo|default('')|length > 0 %}
+							<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ next_match.match_guest_logo|e }}" alt="{{ next_match.guest_team_name|e }}" />
+						{% endif %}
+						<a href="{{ env.getInternalUrl("team", "id=" ~ next_match.guest_team_id) }}">{{ next_match.guest_team_name }}</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div style="margin-top:6px; margin-bottom:10px">
+		<label class="checkbox" style="margin-bottom:4px;">
+			<input type="checkbox" id="trainer_control_toggle" value="1"
+				{% if formation.trainer_control|default(0) == 1 %}checked="checked"{% endif %}
+				{% if not youthTrainerAvailable %}disabled="disabled"{% endif %}/>
+			<strong>{{ i18n.getMessage("formation_trainer_control_label") }}</strong>
+		</label>
+		{% if not youthTrainerAvailable %}
+			<div class="text-warning">{{ i18n.getMessage("formation_trainer_control_no_staff") }}</div>
+		{% endif %}
+	</div>
+	<script>
+	document.addEventListener('DOMContentLoaded', function () {
+		var cb = document.getElementById('trainer_control_toggle');
+		var form = document.getElementById('formationForm');
+		var hidden = document.getElementById('trainer_control_hidden');
+		if (!cb || !form) return;
+		// Always keep hidden field in sync (also when checkbox is pre-checked on initial render).
+		if (hidden) {
+			hidden.value = cb.checked ? '1' : '0';
+		}
+		cb.addEventListener('change', function() {
+			if (hidden) {
+				hidden.value = cb.checked ? '1' : '0';
+			}
+			if (cb.checked && !cb.disabled) {
+				var saveBtn = form.querySelector('button[type="submit"].btn-primary');
+				if (saveBtn) {
+					saveBtn.click();
+				} else {
+					form.submit();
+				}
+			}
+		});
+		form.addEventListener('submit', function() {
+			if (hidden) {
+				hidden.value = cb.checked ? '1' : '0';
+			}
+		});
+	});
+	</script>
+
+	<form id="formationSetupForm" method="post" class="form-inline cm-formation-strip">
+		<input type="hidden" name="page" value="youth-formation" />
+		<input type="hidden" id="preselect" name="preselect" value="" />
+		<input type="hidden" name="matchid" value="{{ next_match.id|default(env.getRequestParameter("matchid")) }}" />
+		{% set formationSetupStr = setup.defense ~ '-' ~ setup.dm ~ '-' ~ setup.midfield ~ '-' ~ setup.om ~ '-' ~ setup.striker ~ '-' ~ setup.outsideforward %}
+		<div class="form-inline cm-formation-select-inline ftg-formation-picker-launch" style="margin-bottom:0">
+			<div class="ftg-formation-current"><small>Gewählte Formation</small><strong data-formation-picker-label>–</strong><span data-formation-picker-structure>–</span></div>
+			<button type="button" class="btn ftg-formation-picker-open" data-formation-picker-open><i class="icon-refresh"></i> Formation ändern</button>
+			<label for="formationPresetSelect" class="control-label ftg-sr-only">{{ i18n.getMessage("formation_preset_drop_label") }}</label>
+			<select id="formationPresetSelect" class="input-xxlarge">
+				<option value="" data-setup="{{ formationSetupStr }}"{% if formation.formation_preset|default('')|length == 0 %} selected{% endif %}>{{ i18n.getMessage("formation_preset_none") }}</option>
+				{% for p in tacticalPresets %}
+				<option value="{{ p.id }}" data-setup="{{ p.setup }}" data-slots="{{ p.slots }}"{% if formation.formation_preset|default('') == p.id %} selected{% endif %}>{{ i18n.getMessage("formation_preset_" ~ p.id ~ "_label") }} - {{ i18n.getMessage("formation_preset_" ~ p.id ~ "_struct") }}</option>
+				{% endfor %}
+			</select>
+		</div>
+		<input type="hidden" class="js-formation-setup" name="setup" value="{{ formationSetupStr }}"/>
+		<input type="hidden" class="js-formation-preset" name="formation_preset" value="{{ formation.formation_preset|default('') }}"/>
+		<div class="btn-group cm-formation-actions" style="margin-top:0">
+			<button type="submit" class="btn btn-primary" name="buttonSetupChange" value="1">{{ i18n.getMessage("formation_setup_button") }}</button>
+			{% if env.getConfig("hide_strength_attributes", 0) != "1" %}
+			<button class="btn btn-primary dropdown-toggle" data-toggle="dropdown">
+				<span class="caret"></span>
+			</button>
+			<ul class="dropdown-menu">
+				<li><a href="#" class="formationSetupSubmit" data-preselect="strongest"><i class="icon-rocket"></i> {{ i18n.getMessage("formation_setup_strongest") }}</a></li>
+				<li><a href="#" class="formationSetupSubmit" data-preselect="freshest"><i class="icon-heart"></i> {{ i18n.getMessage("formation_setup_freshest") }}</a></li>
+				<li><a href="#" class="formationSetupSubmit" data-preselect="motivated"><i class="icon-smile"></i> {{ i18n.getMessage("formation_setup_motivated") }}</a></li>
+			</ul>
+			{% endif %}
+		</div>
+		{% if env.getConfig("formation_max_templates") > 0 %}
+		<a class="btn btn-primary ajaxLink" href="#templatesModal" role="button" data-toggle="modal"
+			data-ajaxblock="formation_templates" data-ajaxtarget="formation-templates-content"
+			data-ajaxquerystr="matchid={{ next_match.id|default(env.getRequestParameter('matchid')) }}&page=youth-formation"><i class="icon-folder-open-alt"></i> {{ i18n.getMessage("formation_load_from_template") }}</a>
+		{% endif %}
+		<a class="btn btn-primary clearAllBtn" href="#"><i class="icon-trash"></i> {{ i18n.getMessage("formation_clearall") }}</a>
+	</form>
+	<div id="templatesModal" class="modal hide fade" tabindex="-1" role="dialog"
+		aria-labelledby="templatesModalLabel" aria-hidden="true">
+	  <div class="modal-header">
+	    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+	    <h3 id="templatesModalLabel">{{ i18n.getMessage("formation_load_from_template") }}</h3>
+	  </div>
+	  <div class="modal-body">
+		<div id="formation-templates-content">...</div>
+	  </div>
+	  <div class="modal-footer">
+	    <a href="#" class="btn btn-primary" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage("button_close") }}</a>
+	  </div>
+	</div>
+{% endblock %}
+
+{% block form_footer %}
+<div class="cm-config-tabs">
+	<div class="cm-config-tabbar">
+		<button type="button" class="cm-config-tab is-active" data-cm-config-tab="aufstellung">Aufstellung</button>
+		<button type="button" class="cm-config-tab" data-cm-config-tab="taktik">Taktik</button>
+		<button type="button" class="cm-config-tab" data-cm-config-tab="standards">Standards</button>
+		<button type="button" class="cm-config-tab" data-cm-config-tab="spielinfos">Spielinfos</button>
+	</div>
+	<div class="cm-config-actions">
+		<button type="submit" class="btn btn-primary">{{ i18n.getMessage('button_save') }}</button>
+		<a href="{{ env.getInternalUrl(env.getPageId(), "matchid=" ~ env.getRequestParameter("matchid")) }}" class="btn">{{ i18n.getMessage('button_reset') }}</a>
+		<a href="{{ env.getInternalUrl("youth-matches") }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a>
+		{% if env.getConfig("formation_max_templates") > 0 %}
+			<input type="text" id="formation-template-name"
+				name="templatename"
+				class="input-medium"
+				placeholder="{{ i18n.getMessage('formation_templatename_field') }}"
+				value="{{ env.getRequestParameter('templatename') }}"
+				style="margin-left:10px; height: 28px; line-height: 28px;" />
+		{% endif %}
+	</div>
+
+	<div class="cm-config-pane" data-cm-config-pane="standards">
+		<h4>{{ i18n.getMessage("formation_setpiece_assignments") }}</h4>
+		<div class="form-horizontal" style="margin-top:8px">
+			<div class="control-group">
+				<label class="control-label" for="corner_left_player">{{ i18n.getMessage("formation_corner_left_player") }}</label>
+				<div class="controls"><select name="corner_left_player" id="corner_left_player" class="span4" data-preselect="{{ formation.corner_left_player }}"><option value=""></option></select></div>
+			</div>
+			<div class="control-group">
+				<label class="control-label" for="corner_right_player">{{ i18n.getMessage("formation_corner_right_player") }}</label>
+				<div class="controls"><select name="corner_right_player" id="corner_right_player" class="span4" data-preselect="{{ formation.corner_right_player }}"><option value=""></option></select></div>
+			</div>
+			<div class="control-group">
+				<label class="control-label" for="freekick_left_player">{{ i18n.getMessage("formation_freekick_left_player") }}</label>
+				<div class="controls"><select name="freekick_left_player" id="freekick_left_player" class="span4" data-preselect="{{ formation.freekick_left_player }}"><option value=""></option></select></div>
+			</div>
+			<div class="control-group">
+				<label class="control-label" for="freekick_right_player">{{ i18n.getMessage("formation_freekick_right_player") }}</label>
+				<div class="controls"><select name="freekick_right_player" id="freekick_right_player" class="span4" data-preselect="{{ formation.freekick_right_player }}"><option value=""></option></select></div>
+			</div>
+			<div class="control-group">
+				<label class="control-label" for="penalty_player">{{ i18n.getMessage("formation_penalty_player") }}</label>
+				<div class="controls"><select name="penalty_player" id="penalty_player" class="span4" data-preselect="{{ formation.penalty_player }}"><option value=""></option></select></div>
+			</div>
+		</div>
+	</div>
+
+	<div class="cm-config-pane" data-cm-config-pane="taktik">
+		<div class="form-horizontal" style="margin-top:4px">
+			<div class="control-group">
+				<label class="control-label" for="offensive">{{ i18n.getMessage("formation_offensive_title") }}</label>
+				<div class="controls">
+					<input type="number" name="offensive" id="offensive" min="1" max="100" step="1" class="input-mini" value="{{ formation.offensive|default(50) }}" />
+					<span class="help-inline">%</span>
+				</div>
+			</div>
+		</div>
+
+		<h4 style="margin-top:18px">{{ i18n.getMessage("formation_line_tactics_title") }}</h4>
+		<p class="muted small">{{ i18n.getMessage("formation_line_tactics_hint") }}</p>
+		<div class="form-horizontal" style="margin-top: 10px">
+			<div class="control-group">
+				<label class="control-label" for="tactic_def">{{ i18n.getMessage("formation_tactic_line_def") }}</label>
+				<div class="controls">
+					<select name="tactic_def" id="tactic_def" class="span4">
+						{% for key in tacticDefKeys %}
+						<option value="{{ key }}"{% if formation.tactic_def|default('deep_line') == key %} selected{% endif %}>{{ i18n.getMessage("formation_tactic_def_" ~ key) }}</option>
+						{% endfor %}
+					</select>
+				</div>
+			</div>
+			<div class="control-group">
+				<label class="control-label" for="tactic_mid">{{ i18n.getMessage("formation_tactic_line_mid") }}</label>
+				<div class="controls">
+					<select name="tactic_mid" id="tactic_mid" class="span4">
+						{% for key in tacticMidKeys %}
+						<option value="{{ key }}"{% if formation.tactic_mid|default('short_passing') == key %} selected{% endif %}>{{ i18n.getMessage("formation_tactic_mid_" ~ key) }}</option>
+						{% endfor %}
+					</select>
+				</div>
+			</div>
+			<div class="control-group">
+				<label class="control-label" for="tactic_att">{{ i18n.getMessage("formation_tactic_line_att") }}</label>
+				<div class="controls">
+					<select name="tactic_att" id="tactic_att" class="span4">
+						{% for key in tacticAttKeys %}
+						<option value="{{ key }}"{% if formation.tactic_att|default('wings') == key %} selected{% endif %}>{{ i18n.getMessage("formation_tactic_att_" ~ key) }}</option>
+						{% endfor %}
+					</select>
+				</div>
+			</div>
+			<h4 style="margin-top:14px">{{ i18n.getMessage("formation_pressing_title") }}</h4>
+			<div class="control-group">
+				<label class="control-label" for="press_def">{{ i18n.getMessage("formation_press_line_def") }}</label>
+				<div class="controls">
+					<select name="press_def" id="press_def" class="span3">
+						<option value="0"{% if formation.press_def|default(1) == 0 %} selected{% endif %}>{{ i18n.getMessage("formation_press_0") }}</option>
+						<option value="1"{% if formation.press_def|default(1) == 1 %} selected{% endif %}>{{ i18n.getMessage("formation_press_1") }}</option>
+						<option value="2"{% if formation.press_def|default(1) == 2 %} selected{% endif %}>{{ i18n.getMessage("formation_press_2") }}</option>
+					</select>
+				</div>
+			</div>
+			<div class="control-group">
+				<label class="control-label" for="press_mid">{{ i18n.getMessage("formation_press_line_mid") }}</label>
+				<div class="controls">
+					<select name="press_mid" id="press_mid" class="span3">
+						<option value="0"{% if formation.press_mid|default(1) == 0 %} selected{% endif %}>{{ i18n.getMessage("formation_press_0") }}</option>
+						<option value="1"{% if formation.press_mid|default(1) == 1 %} selected{% endif %}>{{ i18n.getMessage("formation_press_1") }}</option>
+						<option value="2"{% if formation.press_mid|default(1) == 2 %} selected{% endif %}>{{ i18n.getMessage("formation_press_2") }}</option>
+					</select>
+				</div>
+			</div>
+			<div class="control-group">
+				<label class="control-label" for="press_att">{{ i18n.getMessage("formation_press_line_att") }}</label>
+				<div class="controls">
+					<select name="press_att" id="press_att" class="span3">
+						<option value="0"{% if formation.press_att|default(1) == 0 %} selected{% endif %}>{{ i18n.getMessage("formation_press_0") }}</option>
+						<option value="1"{% if formation.press_att|default(1) == 1 %} selected{% endif %}>{{ i18n.getMessage("formation_press_1") }}</option>
+						<option value="2"{% if formation.press_att|default(1) == 2 %} selected{% endif %}>{{ i18n.getMessage("formation_press_2") }}</option>
+					</select>
+				</div>
+			</div>
+			<p class="muted small">{{ i18n.getMessage("formation_legacy_derived_hint") }}</p>
+		</div>
+
+		<h4 style="margin-top:18px">{{ i18n.getMessage("formation_analysis_title") }}</h4>
+		<div id="tacticAnalysisBox" class="well" style="padding:12px;">
+			<div class="row-fluid">
+				<div class="span6">
+					<p><strong>{{ i18n.getMessage("formation_analysis_strengths") }}</strong></p>
+					<ul id="tacticStrengths" class="unstyled" style="margin-left: 0;"></ul>
+				</div>
+				<div class="span6">
+					<p><strong>{{ i18n.getMessage("formation_analysis_weaknesses") }}</strong></p>
+					<ul id="tacticWeaknesses" class="unstyled" style="margin-left: 0;"></ul>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="cm-config-pane cm-spielinfos-pane" data-cm-config-pane="spielinfos">
+		<div class="cm-spielinfos-host"></div>
+	</div>
+</div>
+
+<input type="hidden" name="freekickplayer" id="freekickplayer" value="{{ formation.freekickplayer }}" />
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+	var form = document.getElementById('formationForm');
+	if (!form) return;
+	form.addEventListener('submit', function () {
+		var penalty = document.getElementById('penalty_player');
+		var freekickLeft = document.getElementById('freekick_left_player');
+		var legacy = document.getElementById('freekickplayer');
+		if (legacy) {
+			legacy.value = (penalty && penalty.value) ? penalty.value : ((freekickLeft && freekickLeft.value) ? freekickLeft.value : '');
+		}
+	});
+});
+</script>
+
+<script>
+	window.cmSquadStatusTexts = {
+		injured: "{{ i18n.getMessage('formation_team_blocked_injured')|e('js') }}",
+		blocked: "{{ i18n.getMessage('formation_team_blocked_cards')|e('js') }}"
+	};
+	window.tacticAnalysisTexts = {
+		sStrongCenter: "{{ i18n.getMessage('formation_analysis_s_strong_center')|e('js') }}",
+		sBallPossession: "{{ i18n.getMessage('formation_analysis_s_ball_possession')|e('js') }}",
+		sDefStructure: "{{ i18n.getMessage('formation_analysis_s_def_structure')|e('js') }}",
+		sBackThree: "{{ i18n.getMessage('formation_analysis_s_back_three')|e('js') }}",
+		sPressing: "{{ i18n.getMessage('formation_analysis_s_pressing')|e('js') }}",
+		sWings: "{{ i18n.getMessage('formation_analysis_s_wings')|e('js') }}",
+		sGoalThreat: "{{ i18n.getMessage('formation_analysis_s_goal_threat')|e('js') }}",
+		sCoverage: "{{ i18n.getMessage('formation_analysis_s_coverage')|e('js') }}",
+		sOffenseStrong: "{{ i18n.getMessage('formation_analysis_s_offense_strong')|e('js') }}",
+		wCounter: "{{ i18n.getMessage('formation_analysis_w_counter')|e('js') }}",
+		wWingDef: "{{ i18n.getMessage('formation_analysis_w_wing_def')|e('js') }}",
+		wCreativity: "{{ i18n.getMessage('formation_analysis_w_creativity')|e('js') }}",
+		wChances: "{{ i18n.getMessage('formation_analysis_w_chances')|e('js') }}",
+		wCenter: "{{ i18n.getMessage('formation_analysis_w_center')|e('js') }}",
+		wPressing: "{{ i18n.getMessage('formation_analysis_w_pressing')|e('js') }}",
+		wPredictable: "{{ i18n.getMessage('formation_analysis_w_predictable')|e('js') }}",
+		wDefWeak: "{{ i18n.getMessage('formation_analysis_w_def_weak')|e('js') }}",
+		wBackThreeOpen: "{{ i18n.getMessage('formation_analysis_w_back_three_open')|e('js') }}",
+		defaultS: "{{ i18n.getMessage('formation_analysis_default_s')|e('js') }}",
+		defaultW: "{{ i18n.getMessage('formation_analysis_default_w')|e('js') }}"
+	};
+</script>
+
+<input type="hidden" class="js-formation-setup" name="setup" value="{{ setup.defense }}-{{ setup.dm }}-{{ setup.midfield }}-{{ setup.om }}-{{ setup.striker }}-{{ setup.outsideforward }}"/>
+<input type="hidden" class="js-formation-preset" name="formation_preset" value="{{ formation.formation_preset|default('') }}"/>
+<input type="hidden" name="page" value="youth-formation"/>
+<input type="hidden" name="action" value="save-youth-formation"/>
+<input type="hidden" name="matchid" value="{{ env.getRequestParameter("matchid") }}"/>
+<script>
+	window.cmPositionAdjustUrlPattern = "{{ env.getInternalActionUrl('adjust-youth-player-position', 'id=__ID__&dir=__DIR__&return=youth-formation')|e('js') }}";
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+<div class="award-trophy-grid">
+    {% for card in trophyCards %}
+        {% set current = card.code == selectedCode|default('') %}
+        <article class="award-trophy-card{% if current %} is-current{% endif %}" data-award-code="{{ card.code }}">
+            <div class="award-trophy-visual">
+                {% if card.trophy|default('') %}<img class="award-trophy-image" src="{{ assets }}/{{ card.trophy }}" alt="" loading="lazy">{% endif %}
+                {% if card.league_logo|default('') %}<img class="award-trophy-league" src="{{ assets }}/{{ card.league_logo }}" alt="" loading="lazy">{% endif %}
+            </div>
+            <div class="award-trophy-content">
+                <h3>{{ card.label }}</h3>
+                {% if card.season|default('') %}<small>{{ card.season }}</small>{% endif %}
+                {% if card.nominee_count|default(null) is not null %}<small>{{ card.nominee_count }} Nominierte</small>{% endif %}
+                {% if card.winner|default(null) %}{% include 'blocks/award_identity.twig' with {person:card.winner} %}{% endif %}
+                <span class="award-trophy-status{% if card.positive|default(false) %} is-positive{% endif %}">{{ card.status }}</span>
+                {% if card.deadline|default(0) %}<small>{{ card.deadline|date('d.m.Y · H:i') }}</small>{% endif %}
+                {% if card.url|default('') %}<a class="award-trophy-action{% if card.prominent|default(false) %} is-prominent{% endif %}" href="{{ card.url }}"{% if current %} aria-current="page"{% endif %}>{{ card.action }}</a>{% endif %}
+            </div>
+        </article>
+    {% endfor %}
+</div>

@@ -1,0 +1,99 @@
+body:has(#rmd-help) > .container {width:100% !important;max-width:none !important;margin-inline:0 !important;padding-inline:clamp(8px,1vw,20px);box-sizing:border-box}
+body:has(#rmd-help) .ws-sidebar-layout,
+body:has(#rmd-help) #contentArea {width:100% !important;max-width:none !important;margin-inline:0 !important;min-width:0}
+body:has(.hc) #contentArea > .box {background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+body:has(.hc) #contentArea > .box > .page-header {display:none}
+.hc {--navy:#0b1730;--midnight:#172b4d;--red:#c8102e;--ice:#eaf3fc;--line:#c8d7e9;--muted:#4b617c;
+ margin:10px auto 24px;padding:14px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;background:#f2f7fc;color:#152541;font:14px/1.5 Inter,system-ui,sans-serif}
+.hc * {box-sizing:border-box}
+.hc [hidden] {display:none !important}
+.hc :is(h1,h2,h3,p,dl,form) {margin:0}
+.hc :is(h1,h2,h3) {line-height:1.2}
+.hc a {color:#174a88}
+.hc :is(a,button,input,textarea,select,summary):focus-visible {outline:2px solid #2869d8;outline-offset:3px}
+.hc-banner {display:flex;align-items:center;gap:18px;border-radius:12px;padding:clamp(16px,3vw,34px);color:white;background:linear-gradient(95deg,#0b1730 10%,#0b1730e8 45%,#172b4d74),url('../img/assets/stadium/match-munich-night.webp') center 53%/cover}
+.hc-banner h1 {color:white;font-size:clamp(23px,3.8vw,42px);margin-bottom:5px}
+.hc-banner-icon {display:grid;place-items:center;background:var(--red);border-radius:12px;width:58px;height:58px;font-size:27px;flex:none}
+.hc-banner .hc-button {margin-left:auto;white-space:nowrap}
+.hc-nav {display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 16px;padding:5px;border:1px solid var(--line);border-radius:12px;background:#e6eff9}
+.hc-nav a {flex:1;padding:9px 10px;border-radius:8px;color:var(--navy);font-weight:700;text-decoration:none;text-align:center;white-space:nowrap}
+.hc-nav a:hover,.hc-chip-list a:hover {background:#d7e6f5}
+.hc-nav a[aria-current] {background:var(--red);color:white}
+.hc-tiles,.hc-metrics,.hc-columns,.hc-contact-grid,.hc-detail-grid,.hc-pair {display:grid;gap:12px;align-items:start}
+.hc-tiles {grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.hc-columns {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.hc-contact-grid {grid-template-columns:minmax(0,1fr) minmax(0,2.55fr)}
+.hc-detail-grid {grid-template-columns:minmax(0,2.55fr) minmax(0,1fr)}
+.hc-pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.hc-metrics {grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
+.hc-tile,.hc-metric,.hc-card {min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 2px 6px #1027460b}
+.hc .hc-tile {display:flex;align-items:center;gap:15px;padding:17px;color:var(--navy);text-decoration:none}
+.hc .hc-tile:hover,.hc .hc-row:hover {background:var(--ice)}
+.hc-tile strong,.hc-row strong {display:block;font-size:16px}
+.hc-tile small,.hc-row small {display:block;color:var(--muted);font-size:13px}
+.hc-tile > i:first-child,.hc-metric i {flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:#f9e9ee;color:#a60c28;font-size:20px}
+.hc-tile > i:last-child {margin-left:auto}
+.hc-metric {display:flex;align-items:center;gap:12px;padding:14px;color:var(--navy)}
+.hc-metric strong {display:block;font-size:25px;line-height:1.15}
+.hc-card {overflow:hidden;margin-bottom:12px}
+.hc-tiles+.hc-columns,.hc-tiles+.hc-notice {margin-top:16px}
+.hc-card>h2 {background:linear-gradient(100deg,var(--navy),var(--midnight));color:white;padding:11px 15px;font-size:17px;overflow-wrap:anywhere}
+.hc-body {padding:14px}
+.hc-body > p+p {margin-top:8px}
+.hc-button {display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:8px 14px;border:1px solid transparent;border-radius:8px;background:var(--red);color:white!important;font:inherit;font-weight:750;text-decoration:none!important;cursor:pointer}
+.hc-button:hover {background:#a70d28}
+.hc-button.hc-secondary {background:var(--ice);border-color:var(--line);color:#183755!important}
+.hc-form label,.hc-search label {display:block;font-weight:700;margin-bottom:10px}
+.hc label small {display:block;color:var(--muted);font-weight:400}
+.hc :is(input:not([type=hidden]):not([type=checkbox]),textarea,select) {display:block;width:100%;min-width:0;max-width:100%;height:auto;min-height:38px;padding:7px 10px;margin:3px 0 0;background:#f8fbff;color:#152541;border:1px solid #b6c8dd;border-radius:8px;font:inherit}
+.hc textarea {resize:vertical}
+.hc .hc-check {display:flex;align-items:flex-start;gap:8px;font-weight:500}
+.hc .hc-upload {padding:9px;border:1px dashed #a7bdd6;border-radius:8px;background:var(--ice)}
+.hc .hc-honeypot {position:absolute!important;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.hc-search {display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.hc-search label {flex:1 1 155px;margin-bottom:0}
+.hc-search+.hc-row,.hc-search+.hc-chip-list {margin-top:12px}
+.hc-notice {padding:12px 14px;border-radius:10px;border:1px solid #dfc79e;background:#fff6e8;margin-bottom:12px}
+.hc-notice ul {margin:3px 0 4px 18px}
+.hc-muted,.hc time {color:var(--muted)}
+.hc .hc-row {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--navy);min-width:0;overflow-wrap:anywhere}
+.hc-row:last-child {border-bottom:0}
+.hc-row.unread {border-left:3px solid var(--red);background:#fff5f7}
+.hc-tag {display:inline-block;border-radius:20px;background:#e6effa;padding:3px 9px;color:#234877;font-weight:700;text-align:center}
+.hc-tag.in_bearbeitung,.hc-tag.degraded,.hc-tag.monitoring {background:#fff0d6;color:#783f0c}
+.hc-tag.geschlossen,.hc-tag.beantwortet,.hc-tag.operational,.hc-tag.resolved {background:#e2f5eb;color:#12643d}
+.hc-tag.outage,.hc-tag.rueckfrage,.hc-tag.abgelehnt {background:#fce5eb;color:#9b1232}
+.hc-message,.hc-article {padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}
+.hc-message.hc-staff {background:var(--ice)}
+.hc-message header {display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.hc-message p,.hc-article p {white-space:pre-wrap}
+.hc-article p,.hc-article form {margin-top:6px}
+.hc-article summary {font-weight:750;cursor:pointer}
+.hc-file {display:inline-flex;align-items:center;gap:6px;margin:7px 8px 0 0;padding:5px;background:#f6f9fc;border-radius:7px;vertical-align:middle}
+.hc-file img {display:block;max-width:125px;max-height:70px;object-fit:contain}
+.hc-chip-list,.hc-actions {display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.hc-chip-list a {padding:4px 8px;border-radius:12px;background:var(--ice);text-decoration:none}
+.hc-chip-list a[aria-current] {background:#c9dcf4}
+.hc-progress {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;margin:0 0 12px;list-style:none;background:var(--ice);border-radius:10px}
+.hc-progress li {text-align:center;padding:8px;overflow-wrap:anywhere}
+.hc-progress i {display:block;color:#6b7c98}
+.hc-progress .done i {color:#136b45}
+.hc-progress [aria-current] {font-weight:800}
+.hc-progress [aria-current] i {color:var(--red)}
+.hc-facts div {display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.hc-facts dd {margin:0;text-align:right}
+@media(max-width:850px) {.hc-tiles {grid-template-columns:repeat(2,minmax(0,1fr))}.hc-detail-grid,.hc-contact-grid {grid-template-columns:1fr}}
+@media(max-width:565px) {.hc {padding:8px}.hc-tiles,.hc-columns,.hc-pair {grid-template-columns:1fr}.hc-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hc-banner {flex-wrap:wrap;gap:10px}.hc-banner-icon {width:38px;height:38px;font-size:20px}.hc-banner .hc-button {margin-left:0}.hc-nav a {flex:1 0 42%;white-space:normal}}
+
+
+.hc-table-wrap {overflow:auto;margin:12px 0}
+.hc-table {width:100%;border-collapse:collapse;min-width:630px}
+.hc-table th,.hc-table td {text-align:left;padding:9px;vertical-align:middle;border-bottom:1px solid var(--line)}
+.hc-table th {background:var(--midnight);color:white}
+.hc-table td:first-child {overflow-wrap:anywhere;min-width:155px}
+.hc-table tr:nth-child(even) td {background:#f3f8fd}
+
+.hc .supportbot-header {background:var(--navy)}
+.hc .supportbot-toggle,.hc .supportbot-toggle:hover {background:var(--red);border-color:#fff}
+.hc .supportbot-input-area input:not([type=hidden]) {margin:0}

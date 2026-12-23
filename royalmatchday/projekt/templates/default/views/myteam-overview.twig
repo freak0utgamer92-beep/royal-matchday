@@ -1,0 +1,48 @@
+
+{% extends "base.twig" %}
+
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% block page_head_assets %}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/myteam-squad.css?v=20260911-loans" media="all" type="text/css" />
+{% endblock %}
+
+{% block page_title %}
+{{ squad_page|default('myteam') == 'reserve-squad' ? 'Reservekader' : i18n.getMessage("myteam_title") }}
+{% endblock %}
+
+{% block page_columns %}
+<div class="row msq-fullwidth-row">
+	<div class="span12" id="contentArea">
+		<div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+		<div class="msq-page-heading"><h1>{{ squad_heading|default('Meine Spieler') }}</h1><span>{{ squad_heading_subtitle|default('Football-To-Glory · Kaderübersicht und Einsatzrollen') }}</span></div>
+		{{ block("page_content") }}
+	</div>
+</div>
+{% endblock %}
+
+{% block page_content %}
+
+<nav class="msq-primary-tabs" aria-label="Kaderbereiche">
+	<a class="{% if squad_page|default('myteam') == 'myteam' and squad_active_tab != 'numbers' %}is-active{% endif %}" href="{{ env.getInternalUrl('myteam') }}">Übersicht</a>
+	<a href="{{ env.getInternalUrl('myteam') }}">Profis</a>
+	<a class="{% if squad_page|default('myteam') == 'reserve-squad' %}is-active{% endif %}" href="{{ env.getInternalUrl('reserve-squad') }}">Reserve</a>
+	<a href="{{ env.getInternalUrl('youth-team') }}">Jugend</a>
+	<a href="{{ env.getInternalUrl('injury-list', 'it=pro') }}">Verletzungen</a>
+	<a class="{% if squad_active_tab == 'numbers' %}is-active{% endif %}" href="{{ env.getInternalUrl('myteam', 'tab=numbers&scope=pro') }}">Rückennummern</a>
+</nav>
+
+{% if squad_page|default('myteam') == 'reserve-squad' and reserve_available|default(0) == 0 %}
+<section class="pp2-card" style="max-width:760px; margin:22px auto; text-align:center; padding:34px;"><h2>Reservekader anmelden</h2><p>{% if reserve_existing_empty|default(0) %}Für deinen Verein ist bereits eine II. Mannschaft angelegt, aber noch ohne Spieler. Melde die Befüllung des Reservekaders an; das AdminCenter erhält dafür eine Aufgabe im Vereinsgenerator.{% else %}Für deinen Verein ist noch keine II. Mannschaft angelegt. Melde deinen Reservekader hier an; das AdminCenter erhält dafür eine Aufgabe im Vereinsgenerator.{% endif %}</p>{% if reserve_application|default(null) and reserve_application.status|default('') == 'pending' %}<p><strong>Deine Anmeldung wartet auf die Bearbeitung im AdminCenter.</strong></p>{% elseif reserve_application|default(null) and reserve_application.status|default('') == 'rejected' %}<p><strong>Die letzte Anmeldung wurde abgelehnt.</strong>{% if reserve_application.admin_note|default('') %}<br>{{ reserve_application.admin_note }}{% endif %}</p><a class="btn btn-primary" href="{{ env.getInternalActionUrl('apply-reserve-squad') }}">Erneut anmelden</a>{% else %}<a class="btn btn-primary" href="{{ env.getInternalActionUrl('apply-reserve-squad') }}">Reservekader anmelden</a>{% endif %}</section>
+{% elseif squad_active_tab == 'numbers' %}
+	{% include "blocks/squad-numbers-manager.twig" with {'data': squad_number_data} %}
+{% elseif players_total|default(0) > 0 %}
+{% include "blocks/myteam-roster-table.twig" %}
+{% if outgoing_loans|default([])|length > 0 %}
+{% include "blocks/myteam-outgoing-loans.twig" %}
+{% endif %}
+{% else %}
+	<p>{{ i18n.getMessage("no_players_found") }}</p>
+{% endif %}
+
+{% endblock %}

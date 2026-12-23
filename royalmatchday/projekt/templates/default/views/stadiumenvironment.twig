@@ -1,0 +1,111 @@
+{% extends 'base.twig' %}
+{% import _self as ui %}
+{% block page_title %}Vereinsgelände{% endblock %}
+{% block page_head_assets %}
+{{ parent() }}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/campus-center.css?v=4">
+<script defer src="{{ env.getConfig('context_root') }}/js/campus-center.js?v=4"></script>
+{% endblock %}
+{% macro money(value,currency) %}{{ value|number_format(0,',','.') }} {{ currency }}{% endmacro %}
+{% macro asset(root,site,preview) %}{{ root }}{{ site.cover_id ? '/campus-image.php?id=' ~ site.cover_id ~ (preview ? '&thumb=1' : '') : '/' ~ (site.admin_image ?: (site.type == 'stadium' ? 'img/stadium-bg.webp' : (site.type == 'youth' ? 'img/campus-center/youth.webp' : 'img/club-grounds/training.png'))) }}{% endmacro %}
+{% macro row(label,value) %}<div class="cc-row"><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endmacro %}
+{% macro form(token,operation) %}<input type="hidden" name="action" value="manage-campus-center"><input type="hidden" name="campus_token" value="{{ token }}"><input type="hidden" name="operation" value="{{ operation }}">{% endmacro %}
+{% macro project(p,root,full,currency) %}
+<article class="cc-project"><img src="{{ root }}/img/campus-center/construction.webp" alt="" loading="lazy"><div>
+<strong>{{ p.label }}</strong><p>Stufe {{ p.level }} · {{ p.waiting ? 'Geplant' : (p.days == 1 ? 'Noch 1 Tag' : 'Noch ' ~ p.days ~ ' Tage') }}</p>
+<div class="cc-meter"><progress max="100" value="{{ p.progress }}" aria-label="Baufortschritt"></progress><b>{{ p.progress }} %</b></div>
+{% if full %}<dl>{{ _self.row('Baubeginn',p.start|date('d.m.Y')) }}{{ _self.row('Fertigstellung',p.end|date('d.m.Y')) }}{{ _self.row('Investition',_self.money(p.cost,currency)) }}</dl>{% endif %}
+</div></article>
+{% endmacro %}
+{% block page_content %}
+{% set c=campusCenter %}
+{% set root=env.getConfig('context_root') %}
+{% set currency=env.getConfig('game_currency','€') %}
+{% set q='ground_tab=' %}
+{% set page='stadiumenvironment' %}
+<div class="cc" data-campus-center>
+{% if c.missing or c.pending %}
+<section class="cc-panel"><h1>Vereinsgelände</h1><p>{{ c.pending ? 'Das Vereinsgelände wird nach der Datenbankmigration 202611250004 freigeschaltet.' : 'Für diesen Verein ist kein Vereinsgelände verfügbar.' }}</p></section>
+{% else %}
+<header class="cc-hero">
+<img class="cc-hero-photo" src="{{ ui.asset(root,c.main,false) }}" alt="" style="object-position:{{ c.main.crop_x|default(50) }}% {{ c.main.crop_y|default(50) }}%">
+<div class="cc-hero-inner">
+<div class="cc-crest">{% if c.team.bild %}<img src="{{ root }}/uploads/club/{{ c.team.bild }}" alt="" data-campus-crest>{% endif %}<span>{{ c.team.name|slice(0,2)|upper }}</span></div>
+<div><span class="cc-club">{{ c.team.name }}</span><h1>Vereinsgelände</h1><p>{{ c.main.name }}{% if c.main.place %} · {{ c.main.place }}{% endif %}</p></div>
+</div>
+{% if not c.public %}<a class="cc-btn cc-hero-button" href="{{ env.getInternalUrl(page,q ~ 'gallery') }}"><i class="fa fa-camera" aria-hidden="true"></i> Bilder verwalten</a>{% endif %}
+</header>
+{% if not c.public %}
+<nav class="cc-tabs" aria-label="Vereinsgelände">
+{% for key,label in c.tabs %}
+<a href="{{ env.getInternalUrl(page,q ~ key) }}"{% if c.tab == key %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>
+{% endif %}
+<main class="cc-main">
+{% if c.public %}
+<div class="cc-quickstats">
+<div class="cc-panel"><span>Einrichtungen</span><strong>{{ c.cards|length }}</strong></div><div class="cc-panel"><span>Standorte</span><strong>{{ c.sites|length }}</strong></div><div class="cc-panel"><span>Geländestufe</span><strong>{{ c.level.level }}</strong></div><div class="cc-panel"><span>Infrastruktur</span><strong>{{ c.points|number_format(0,',','.') }}</strong></div>
+</div>
+{% include 'blocks/campus-center-sites.twig' %}
+<section class="cc-panel"><h2>Vereinseinrichtungen</h2><dl>{% for card in c.cards %}{{ ui.row(card.label,'Stufe ' ~ card.current) }}{% else %}<p>Keine öffentlich sichtbaren Einrichtungen.</p>{% endfor %}</dl></section>
+{% include 'blocks/campus-center-gallery.twig' %}
+{% elseif c.tab == 'home' %}
+<div class="cc-dashboard">
+<div class="cc-primary">
+<div class="cc-scores">
+<section class="cc-panel cc-overall"><h2><i class="fa fa-building-o" aria-hidden="true"></i> Vereinsgelände <small>– Gesamtausbau</small></h2>
+<div class="cc-progress-wrap"><div class="cc-level"><strong>Stufe {{ c.level.level }}</strong><span>von {{ c.level.maximum }}</span></div><div class="cc-level-progress"><div class="cc-meter"><progress max="100" value="{{ c.level.percent }}" aria-label="Fortschritt zur nächsten Geländestufe"></progress><b>{{ c.level.percent }} %</b></div>
+<div class="cc-progress-detail"><b>{{ c.points|number_format(0,',','.') }} Infrastrukturpunkte</b><span>{{ c.level.next is not null ? 'Noch ' ~ (c.level.next - c.points)|number_format(0,',','.') ~ ' bis Stufe ' ~ (c.level.level+1) : 'Höchste Stufe erreicht' }}</span></div></div></div>
+</section>
+<div class="cc-metrics">
+{% for key,icon in {'prestige':'trophy','infra':'cubes','business':'bar-chart','youth':'users','fan':'heart-o','sustainability':'leaf'} %}
+<div class="cc-panel cc-metric"><i class="fa fa-{{ icon }}" aria-hidden="true"></i><span>{{ c.axes[key] }}</span><strong>{{ c.profile[key] }}</strong>
+<small>von 100</small></div>
+{% endfor %}
+</div></div>
+<section class="cc-panel cc-area-panel"><h2><i class="fa fa-th-large" aria-hidden="true"></i> Bereiche des Vereinsgeländes</h2>
+<div class="cc-areas">
+{% for key,label in c.categories %}
+{% set pic={'stadium':'img/stadium-bg.webp','traffic':'img/campus-center/parking.webp','sport':'img/campus-center/sport.webp','fans':'img/campus-center/fans.webp','youth':'img/campus-center/youth.webp','club':'img/campus-center/club.webp','special':'img/campus-center/special.webp'}[key]|default('img/club-grounds/neutral.png') %}
+<a class="cc-area" href="{{ env.getInternalUrl(page,q ~ 'buildings&category=' ~ key|url_encode) }}"><div><img src="{{ root }}/{{ pic }}" alt=""><strong>{{ label }}</strong></div><span><b>{{ c.counts[key].built|default(0) }} / {{ c.counts[key].total|default(0) }} Gebäude</b><i class="fa fa-angle-right" aria-hidden="true"></i></span><progress max="{{ c.counts[key].total|default(1) }}" value="{{ c.counts[key].built|default(0) }}" aria-label="{{ label }}"></progress></a>
+{% endfor %}
+</div></section>
+<div class="cc-bottom">
+<section class="cc-panel"><h2><i class="fa fa-bolt" aria-hidden="true"></i> Schnellaktionen</h2>
+<div class="cc-shortcuts"><a href="{{ env.getInternalUrl(page,q ~ 'buildings') }}"><i class="fa fa-building-o"></i><span><b>Gebäude bauen</b><small>Einrichtungen auswählen</small></span></a><a href="{{ env.getInternalUrl(page,q ~ 'build') }}"><i class="fa fa-cubes"></i><span><b>Ausbau planen</b><small>Bis zur Zielstufe planen</small></span></a><a href="{{ env.getInternalUrl('stadium') }}"><i class="fa fa-futbol-o"></i><span><b>Stadionzentrale</b><small>{{ c.team.stadium_name|default('Stadion verwalten') }}</small></span></a></div>
+</section>
+<section class="cc-panel"><h2><i class="fa fa-picture-o" aria-hidden="true"></i> Vereinsgelände – Bilder <a href="{{ env.getInternalUrl(page,q ~ 'gallery') }}">Alle Bilder →</a></h2>
+<div class="cc-preview-gallery">{% for photo in c.gallery|slice(0,3) %}<a href="{{ env.getInternalUrl(page,q ~ 'gallery&edit_image=' ~ photo.id) }}"><img src="{{ root }}/campus-image.php?id={{ photo.id }}&amp;thumb=1" alt="{{ photo.title }}"></a>{% endfor %}<a class="cc-placeholder" href="{{ env.getInternalUrl(page,q ~ 'gallery') }}#cc-images"><i class="fa fa-plus-circle"></i> Bild hochladen</a></div>
+</section></div>
+{% include 'blocks/campus-center-sites.twig' %}
+</div>
+<aside class="cc-side">
+<section class="cc-panel"><h2><i class="fa fa-wrench" aria-hidden="true"></i> Aktuelle Bauprojekte <a href="{{ env.getInternalUrl(page,q ~ 'build') }}">Alle anzeigen →</a></h2>
+{% for p in c.projects if not p.waiting %}{{ ui.project(p,root,false,currency) }}{% else %}<p>Kein Projekt im Bau.</p>{% endfor %}
+</section>
+{% if c.extended %}
+<section class="cc-panel"><h2>Wartung</h2><form method="post" action="{{ env.getInternalUrl(page,q ~ 'home') }}">
+{{ ui.form(c.token,'facility-settings') }}<input type="hidden" name="building_type" value="_club">
+<label><input type="checkbox" name="auto_maintenance" {{ c.preferences._club.auto_maintenance|default(false) ? 'checked' : '' }}> Bei unter 75 % Zustand automatisch warten</label>
+<button class="cc-btn">Speichern</button></form></section>
+{% endif %}
+<section class="cc-panel"><h2><i class="fa fa-lock" aria-hidden="true"></i> Nächste Freischaltungen</h2>
+<div class="cc-unlocks">{% for entry in c.unlocks|slice(0,3) %}<div><b>Stufe {{ entry.level }}</b><span>{{ entry.label }}</span></div>{% else %}<p>Alle Einrichtungen sind freigeschaltet.</p>{% endfor %}</div>
+</section>
+<div class="cc-quickstats cc-side-stats"><div class="cc-panel"><span>Einrichtungen</span><strong>{{ c.built }} / {{ c.total }}</strong></div><div class="cc-panel"><span>Vereinsbudget</span><strong>{{ ui.money(c.team.finanz_budget,currency) }}</strong></div></div>
+</aside>
+</div>
+{% elseif c.tab in ['buildings','stadium','build'] %}
+{% include 'blocks/campus-center-buildings.twig' %}
+{% elseif c.tab == 'gallery' %}
+{% include 'blocks/campus-center-sites.twig' %}
+{% include 'blocks/campus-center-gallery.twig' %}
+{% else %}
+{% include 'blocks/campus-center-analysis.twig' %}
+{% endif %}
+</main>
+{% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="5.1.2">
+
+    <dependencies>
+        <dependency module="clubs" version="1.0.0"/>
+    </dependencies>
+    
+    <admin>
+        <adminpage id="player-profile-settings" permissionrole="r_admin" navcategory="settings" filename="player-profile-settings" />
+        <adminpage
+            id="player"
+            entity="player"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="spieler AS PlayerTab" >
+
+                <overview delete="true" edit="true" logging="true" loggingcolumns="vorname,nachname,kunstname,verein_id,position">
+
+                    <column
+                        id="entity_player_nachname"
+                        field="PlayerTab.nachname"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_player_vorname"
+                        field="PlayerTab.vorname"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_player_kunstname"
+                        field="PlayerTab.kunstname"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+
+                    <column
+                        id="entity_player_verein_id"
+                        field="ClubTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_player_position"
+                        field="PlayerTab.position"
+                        type="text"
+                        sort="true" />
+                    
+                     <column
+                        id="entity_player_position_main"
+                        field="PlayerTab.position_main"
+                        type="text"
+                        sort="true" />
+                     
+                     <column
+                        id="entity_player_position_second"
+                        field="PlayerTab.position_second"
+                        type="text"
+                        sort="true" />
+                     
+                     <column
+                        id="entity_player_lending_owner_id"
+                        field="LenderTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_player_status"
+                        field="PlayerTab.status"
+                        type="boolean" />
+                    
+                	<join type="LEFT" jointable="verein AS ClubTab" joincondition="PlayerTab.verein_id = ClubTab.id" />
+                	<join type="LEFT" jointable="verein AS LenderTab" joincondition="PlayerTab.lending_owner_id = LenderTab.id" />
+                </overview>
+
+                <editform>
+                    <field id="vorname" type="text" />
+					<field id="nachname" type="text" />
+					<field id="kunstname" type="text" />
+					<field id="verein_id" type="foreign_key" entity="club" jointable="verein" cascade="delete" labelcolumns="name" />
+					<field id="geburtstag" type="date"  />
+					<field id="age" type="number"  />
+					<field id="position" type="select" selection="Torwart,Abwehr,Mittelfeld,Sturm" required="true"  />
+					<field id="position_main" type="select" selection="T,LV,IV,RV,LM,ZM,DM,OM,RM,LS,MS,RS" required="false"  />
+					<field id="position_second" type="select" selection="T,LV,IV,RV,LM,ZM,DM,OM,RM,LS,MS,RS" required="false"  />
+					<field id="position_third" type="select" selection="T,LV,IV,RV,LM,ZM,DM,OM,RM,LS,MS,RS" required="false"  />
+					<field id="nation" type="text" required="true"  />
+					<field id="groesse" type="number" required="false"  />
+					<field id="starker_fuss" type="select" selection="links,rechts,beidfuessig" required="false"  />
+					
+					<field id="picture" type="file"  />
+					<field id="verletzt" type="number" default="0" />
+					<field id="gesperrt" type="number" default="0"  />
+					<field id="gesperrt_cups" type="number" default="0"  />
+					<field id="gesperrt_nationalteam" type="number" default="0"  />
+					
+					<field id="w_staerke" type="percent" required="true" roles="r_staerken" />
+					<field id="w_technik" type="percent" required="true" roles="r_staerken" />
+					<field id="w_kondition" type="percent" required="true" roles="r_staerken" />
+					<field id="w_frische" type="percent" required="true" roles="r_staerken" />
+					<field id="w_zufriedenheit" type="percent" required="true" roles="r_staerken" />
+					<field id="w_selbstvertrauen" type="percent" required="false" roles="r_staerken" />
+					<field id="pa_1" type="percent" required="false" roles="r_staerken" />
+					<field id="pa_2" type="percent" required="false" roles="r_staerken" />
+					<field id="pa_3" type="percent" required="false" roles="r_staerken" />
+					<field id="pa_4" type="percent" required="false" roles="r_staerken" />
+					<field id="pa_5" type="percent" required="false" roles="r_staerken" />
+					<field id="pa_6" type="percent" required="false" roles="r_staerken" />
+					<field id="pa_7" type="percent" required="false" roles="r_staerken" />
+					<field id="pa_8" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_antritt" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_schnelligkeit" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_beschleunigung" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_reaktionsgeschwindigkeit" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_tempowechsel" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_dribbling" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_technik" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_ballkontrolle" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_ballannahme" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_beweglichkeit" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_eins_gegen_eins_offensiv" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_abschluss" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_schusskraft" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_kopfballspiel" type="percent" required="false" roles="r_staerken" readonly="true" />
+					<field id="ga_positionierung" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_kaltschnaeuzigkeit" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_abschluss_distanz" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_abschluss_unter_druck" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_chancenverwertung" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_offensivlaufwege" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_zweikampf" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_tackling" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_stellungsspiel" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_antizipation" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_defensivverhalten" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_konzentration" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_balleroberung" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_abfangverhalten" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_defensives_stellungsspiel" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_pressingresistenz" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_defensivlaufwege" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_strafraumbeherrschung" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_elfmeter_halten" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_passspiel_kurz" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_passspiel_lang" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_passgenauigkeit" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_uebersicht" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_steilpaesse" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_kreativitaet" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_spielintelligenz" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_entscheidungsverhalten" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_ballverteilung" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_flankenpraezision" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_kommunikation" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_abschlaege" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_ausdauer" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_robustheit" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_sprungkraft" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_koerperbalance" type="percent" required="false" roles="r_staerken" />
+					<field id="ga_belastbarkeit" type="percent" required="false" roles="r_staerken" />
+					
+					<field id="transfermarkt" type="boolean" />
+					<field id="transfer_start" type="timestamp" />
+					<field id="transfer_ende" type="timestamp" />
+					<field id="transfer_mindestgebot" type="number" />
+					
+					<field id="vertrag_gehalt" type="number" />
+					<field id="vertrag_spiele" type="number" min="0" max="6" />
+					<field id="vertrag_torpraemie" type="number" />
+					<field id="vertrag_einsatzpraemie" type="number" />
+					<field id="vertrag_vorlagenpraemie" type="number" />
+					<field id="vertrag_titelpraemie" type="number" />
+					<field id="vertrag_zu_null_praemie" type="number" />
+					<field id="vertrag_ausstiegsklausel" type="number" />
+					
+					<field id="lending_owner_id" type="foreign_key" entity="club" jointable="verein" labelcolumns="name" />
+					<field id="lending_fee" type="number" />
+					<field id="lending_matches" type="number" />
+					
+					<field id="marktwert" type="number" />
+					<field id="potenzial" type="percent" required="false" />
+					<field id="potenzial_band_min" type="number" required="false" />
+					<field id="potenzial_band_max" type="number" required="false" />
+					<field id="potenzial_trend" type="number" required="false" />
+					<field id="potenzial_trait" type="text" required="false" />
+					<field id="talent_factor" type="number" required="false" />
+					<field id="talent" type="percent" required="false" />
+					<field id="form_rating" type="number" required="false" />
+					<field id="development_rate" type="number" required="false" min="1" max="200" />
+					<field id="pro_readiness" type="percent" required="false" />
+					<field id="fminside_player_id" type="text" required="false" />
+					<field id="fminside_player_url" type="url" required="false" />
+					<field id="fminside_rating" type="percent" required="false" />
+					<field id="fminside_potential" type="percent" required="false" />
+					
+					<field id="sa_tore" type="number" />
+					<field id="sa_assists" type="number" />
+					<field id="sa_spiele" type="number" />
+					<field id="sa_karten_gelb" type="number" />
+					<field id="sa_karten_gelb_rot" type="number" />
+					<field id="sa_karten_rot" type="number" />
+					
+					<field id="st_tore" type="number" />
+					<field id="st_assists" type="number" />
+					<field id="st_spiele" type="number" />
+					<field id="st_karten_gelb" type="number" />
+					<field id="st_karten_gelb_rot" type="number" />
+					<field id="st_karten_rot" type="number" />
+					
+					<field id="history" type="textarea" />
+
+					<!-- Language skills (manual admin override) -->
+					<field id="language_mother" type="select" selection="de,en,fr,es,it,pt,nl,tr,ja,ar,ru,pl,sv,da,no,fi,cs,sk,hu,ro,bg,sr,hr,sl,el,uk,zh,ko,sq,ca,bs,et,lv,lt,lb,mt,mk,is,cnr,am,rn,ti,ss,sw,swb,st,mg,rw,crs,so,zu,prs,hy,az,bn,dz,ms,ka,hi,id,fa,he,km,kk,ky,lo,dv,mn,my,ne,ur,fil,si,tg,th,tet,tk,uz,vi,ht,na,tpi,sm,to,bi" />
+					<field id="language_foreign1" type="select" selection="de,en,fr,es,it,pt,nl,tr,ja,ar,ru,pl,sv,da,no,fi,cs,sk,hu,ro,bg,sr,hr,sl,el,uk,zh,ko,sq,ca,bs,et,lv,lt,lb,mt,mk,is,cnr,am,rn,ti,ss,sw,swb,st,mg,rw,crs,so,zu,prs,hy,az,bn,dz,ms,ka,hi,id,fa,he,km,kk,ky,lo,dv,mn,my,ne,ur,fil,si,tg,th,tet,tk,uz,vi,ht,na,tpi,sm,to,bi" />
+					<field id="language_foreign1_level" type="select" selection="0,1,2,3" />
+					<field id="language_foreign2" type="select" selection="de,en,fr,es,it,pt,nl,tr,ja,ar,ru,pl,sv,da,no,fi,cs,sk,hu,ro,bg,sr,hr,sl,el,uk,zh,ko,sq,ca,bs,et,lv,lt,lb,mt,mk,is,cnr,am,rn,ti,ss,sw,swb,st,mg,rw,crs,so,zu,prs,hy,az,bn,dz,ms,ka,hi,id,fa,he,km,kk,ky,lo,dv,mn,my,ne,ur,fil,si,tg,th,tet,tk,uz,vi,ht,na,tpi,sm,to,bi" />
+					<field id="language_foreign2_level" type="select" selection="0,1,2,3" />
+					<field id="language_foreign3" type="select" selection="de,en,fr,es,it,pt,nl,tr,ja,ar,ru,pl,sv,da,no,fi,cs,sk,hu,ro,bg,sr,hr,sl,el,uk,zh,ko,sq,ca,bs,et,lv,lt,lb,mt,mk,is,cnr,am,rn,ti,ss,sw,swb,st,mg,rw,crs,so,zu,prs,hy,az,bn,dz,ms,ka,hi,id,fa,he,km,kk,ky,lo,dv,mn,my,ne,ur,fil,si,tg,th,tet,tk,uz,vi,ht,na,tpi,sm,to,bi" />
+					<field id="language_foreign3_level" type="select" selection="0,1,2,3" />
+					<field id="language_foreign4" type="select" selection="de,en,fr,es,it,pt,nl,tr,ja,ar,ru,pl,sv,da,no,fi,cs,sk,hu,ro,bg,sr,hr,sl,el,uk,zh,ko,sq,ca,bs,et,lv,lt,lb,mt,mk,is,cnr,am,rn,ti,ss,sw,swb,st,mg,rw,crs,so,zu,prs,hy,az,bn,dz,ms,ka,hi,id,fa,he,km,kk,ky,lo,dv,mn,my,ne,ur,fil,si,tg,th,tet,tk,uz,vi,ht,na,tpi,sm,to,bi" />
+					<field id="language_foreign4_level" type="select" selection="0,1,2,3" />
+					<field id="language_foreign5" type="select" selection="de,en,fr,es,it,pt,nl,tr,ja,ar,ru,pl,sv,da,no,fi,cs,sk,hu,ro,bg,sr,hr,sl,el,uk,zh,ko,sq,ca,bs,et,lv,lt,lb,mt,mk,is,cnr,am,rn,ti,ss,sw,swb,st,mg,rw,crs,so,zu,prs,hy,az,bn,dz,ms,ka,hi,id,fa,he,km,kk,ky,lo,dv,mn,my,ne,ur,fil,si,tg,th,tet,tk,uz,vi,ht,na,tpi,sm,to,bi" />
+					<field id="language_foreign5_level" type="select" selection="0,1,2,3" />
+					
+					<field id="unsellable" type="boolean" />
+					<field id="status" type="boolean" default="1" />
+                </editform>
+            </entity>
+        </adminpage>
+		<adminpage
+			id="player-attributes-tools"
+			permissionrole="r_admin"
+			navcategory="settings"
+			filename="player-attributes-tools" />
+		<adminpage
+			id="player-strength-audit"
+			permissionrole="r_admin"
+			navcategory="settings"
+			filename="player-strength-audit" />
+		<adminpage
+			id="player-development-log"
+			permissionrole="r_admin"
+			navcategory="settings"
+			filename="player-development-log" />
+    </admin>
+    
+  <settings>
+      <setting id="hide_strength_attributes" category="game" type="boolean" default="0" />
+      <setting id="playstyle_enabled" category="game" type="boolean" default="1" />
+      <setting id="playstyle_sim_bonus_cap_pct" category="game" type="number" default="10" />
+      <setting id="playstyle_sim_malus_cap_pct" category="game" type="number" default="5" />
+      <setting id="playstyle_behavior_attempt_cap_pct" category="game" type="number" default="14" />
+      <setting id="playstyle_risk_cap_pct" category="game" type="number" default="8" />
+      <setting id="playstyle_ticker_chance_pct" category="game" type="number" default="30" />
+      <setting id="player_global_variance_min" category="game" type="number" default="-10" />
+      <setting id="player_global_variance_max" category="game" type="number" default="10" />
+      <setting id="player_global_role_bias_scale" category="game" type="number" default="130" />
+      <setting id="player_global_split_category_pct" category="game" type="number" default="45" />
+      <setting id="player_global_split_attribute_pct" category="game" type="number" default="55" />
+      <setting id="player_global_profile_spread" category="game" type="number" default="34" />
+      <setting id="player_global_pos_weight_main" category="game" type="number" default="75" />
+      <setting id="player_global_pos_weight_second" category="game" type="number" default="18" />
+      <setting id="player_global_pos_weight_third" category="game" type="number" default="7" />
+      <setting id="player_archetype_enabled" category="game" type="boolean" default="1" />
+      <setting id="player_archetype_strength_pct" category="game" type="number" default="130" />
+      <setting id="player_style_modifier_strength_pct" category="game" type="number" default="125" />
+      <setting id="player_profile_show_form_talent" category="game" type="boolean" default="0" />
+  </settings>
+  
+    <actions>
+        <action id="upload-missing-player-picture" controller="UploadMissingPlayerPictureController" role="user" log="true" />
+    </actions>
+
+    <pages>
+        <page
+            id="player"
+            template="player-details"
+            model="PlayerDetailsWithDependenciesModel"
+            role="user,guest"
+            parentItem="team">
+            <script file="flot/jquery.flot.min.js" />
+            <script file="charts.js" />
+        </page>
+        
+        <page
+            id="topstrikers"
+            template="strikers"
+            model="TopStrikersModel"
+            role="user,guest"
+            navitem="true"
+            navweight="3"
+            parentItem="leagues" />
+        
+        <page
+            id="topscorers"
+            template="scorers"
+            model="TopScorersModel"
+            role="user,guest"
+            navitem="true"
+            navweight="4"
+            parentItem="leagues" />
+
+    </pages> 
+    
+    <blocks>
+
+        <block
+            id="playerstatistics"
+            template="playerstatistics"
+            model="PlayerStatisticsModel"
+            includepages="none"
+            area="custom"
+            role="user,guest" />
+        
+    </blocks>
+    
+</module>

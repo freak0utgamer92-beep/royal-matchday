@@ -1,0 +1,759 @@
+{% extends "layoutwithoutsidebar.twig" %}
+
+{% block page_title %}
+{{ cn_article.title|e }}
+{% endblock %}
+
+{% block page_container_class %}{{ " rmd-media-container rmd-cn-container" }}{% endblock %}
+{% block page_head_assets %}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-club-news.css?v=2"><link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/royal-media.css?v=5">{% endblock %}
+{% block page_content %}
+<div class="royal-media royal-media--embedded">
+{% include 'views/royal-media-header.twig' with {media_section:'clubnews', media_discover:false} %}
+<div class="rm-embedded-content">
+
+
+
+<style>
+/* ===== VEREINSNEWS LESE-SEITE ===== */
+.cn-page { color: #e8d5b0; }
+
+/* --- Vereinsheader --- */
+.cn-club-header {
+    position: relative; overflow: hidden;
+    border-radius: 6px 6px 0 0; min-height: 90px;
+    background: #0d1b2a; margin-bottom: 0;
+}
+.cn-club-header-banner {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center 30%;
+    filter: brightness(0.38);
+}
+.cn-club-header-overlay {
+    position: relative;
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px;
+    background: linear-gradient(90deg, rgba(8,16,28,0.94) 55%, transparent 100%);
+}
+.cn-club-logo {
+    width: 56px; height: 56px; object-fit: contain;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7));
+    flex-shrink: 0;
+}
+.cn-club-logo-placeholder {
+    width: 56px; height: 56px; border-radius: 4px;
+    background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+}
+.cn-club-name {
+    font-size: 17px; font-weight: 800; color: #fff;
+    letter-spacing: 0.8px; text-transform: uppercase; line-height: 1.1;
+    text-shadow: 0 2px 5px rgba(0,0,0,0.8);
+}
+.cn-club-subtitle {
+    font-size: 10px; font-weight: 600; letter-spacing: 2px;
+    color: #d4af37; text-transform: uppercase; margin-top: 3px;
+}
+
+/* --- News Meta --- */
+.cn-news-meta-wrap {
+    background: #111d2b;
+    border: 1px solid rgba(212,175,55,0.15); border-top: none;
+    padding: 14px 18px 12px; position: relative;
+}
+.cn-meta-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.cn-meta-left { flex: 1; }
+.cn-cat-badge {
+    display: inline-block; background: #7a0f0f; color: #f5d97a;
+    font-size: 10px; font-weight: 700; letter-spacing: 1.2px;
+    padding: 2px 9px; border-radius: 2px;
+    text-transform: uppercase; margin-bottom: 8px;
+}
+.cn-article-title {
+    font-size: 19px; font-weight: 800; color: #fff;
+    line-height: 1.25; margin: 0 0 9px 0;
+}
+.cn-meta-info {
+    font-size: 12px; color: #7a9ab8;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+}
+.cn-meta-icon { color: #d4af37; }
+.cn-tags { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+.cn-tag {
+    background: rgba(212,175,55,0.09); color: #d4af37;
+    border: 1px solid rgba(212,175,55,0.22);
+    font-size: 10px; padding: 1px 7px; border-radius: 3px; font-weight: 600;
+}
+.cn-edit-btn-wrap { flex-shrink: 0; display: flex; gap: 5px; }
+.cn-edit-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(255,255,255,0.06); color: #9ab8d0;
+    border: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px; padding: 4px 10px; border-radius: 3px;
+    text-decoration: none; transition: all 0.2s; white-space: nowrap;
+}
+.cn-edit-btn:hover { background: rgba(212,175,55,0.12); color: #d4af37; border-color: rgba(212,175,55,0.28); text-decoration: none; }
+.cn-delete-btn {
+    display: inline-flex; align-items: center;
+    background: rgba(180,30,30,0.1); color: #d07070;
+    border: 1px solid rgba(180,30,30,0.2);
+    font-size: 11px; padding: 4px 9px; border-radius: 3px;
+    cursor: pointer; transition: all 0.2s;
+}
+.cn-delete-btn:hover { background: rgba(180,30,30,0.25); }
+
+/* --- Hero Image --- */
+.cn-hero-wrap {
+    position: relative; overflow: hidden;
+    border-left: 1px solid rgba(212,175,55,0.15);
+    border-right: 1px solid rgba(212,175,55,0.15);
+}
+.cn-hero-img {
+    width: 100%; max-height: 300px; object-fit: cover; display: block;
+}
+
+/* --- Content Area --- */
+.cn-content-body {
+    background: #111d2b;
+    border: 1px solid rgba(212,175,55,0.15); border-top: none;
+    padding: 18px 20px;
+}
+
+/* --- Lead Text --- */
+.cn-lead-text {
+    font-size: 14px; font-weight: 600; color: #b8d0e8; line-height: 1.7;
+    margin-bottom: 18px; border-left: 3px solid #d4af37; padding-left: 14px;
+}
+
+/* --- Normal Blocks --- */
+.cn-block { margin-bottom: 16px; }
+.cn-block p { font-size: 13px; line-height: 1.8; color: #a8c2d8; margin: 0; }
+
+/* --- Inline Image --- */
+.cn-img-block { text-align: center; }
+.cn-img-block img { max-width: 100%; border-radius: 3px; border: 1px solid rgba(255,255,255,0.07); }
+.cn-img-block figcaption { margin-top: 6px; font-size: 11px; color: #607080; font-style: italic; }
+
+/* --- Divider --- */
+.cn-divider { border: none; border-top: 1px solid rgba(212,175,55,0.2); margin: 20px 0; }
+
+/* --- List --- */
+.cn-list { padding-left: 18px; }
+.cn-list li { font-size: 13px; color: #a8c2d8; line-height: 1.7; margin-bottom: 3px; }
+
+/* --- Quote Block --- */
+.cn-quote-block {
+    border-radius: 5px; padding: 13px 15px; margin-bottom: 16px;
+    display: flex; gap: 12px; align-items: flex-start;
+}
+.cn-quote-block.type-trainer   { background: rgba(122,15,15,0.2);  border-left: 3px solid #c0392b; }
+.cn-quote-block.type-player    { background: rgba(20,60,120,0.2);  border-left: 3px solid #2980b9; }
+.cn-quote-block.type-goalkeeper{ background: rgba(15,100,50,0.2);  border-left: 3px solid #27ae60; }
+.cn-quote-block.type-board     { background: rgba(120,100,10,0.2); border-left: 3px solid #d4af37; }
+.cn-quote-block.type-default   { background: rgba(40,60,90,0.25);  border-left: 3px solid #5580a8; }
+.cn-quote-avatar {
+    width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
+    flex-shrink: 0; border: 2px solid rgba(255,255,255,0.12);
+}
+.cn-quote-avatar-ph {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px; font-weight: 800; color: rgba(255,255,255,0.8);
+}
+.cn-quote-block.type-trainer   .cn-quote-avatar-ph { background: rgba(192,57,43,0.4); }
+.cn-quote-block.type-player    .cn-quote-avatar-ph { background: rgba(41,128,185,0.4); }
+.cn-quote-block.type-goalkeeper .cn-quote-avatar-ph { background: rgba(39,174,96,0.4); }
+.cn-quote-block.type-board     .cn-quote-avatar-ph { background: rgba(212,175,55,0.35); }
+.cn-quote-block.type-default   .cn-quote-avatar-ph { background: rgba(85,128,168,0.35); }
+.cn-quote-body { flex: 1; }
+.cn-quote-role {
+    font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: #d4af37; margin-bottom: 2px;
+}
+.cn-quote-name { font-size: 12px; font-weight: 700; color: #e0cfa8; margin-bottom: 6px; }
+.cn-quote-text { font-size: 13px; color: #b8cfe0; line-height: 1.6; font-style: italic; }
+.cn-quote-text::before { content: '\201E'; }
+.cn-quote-text::after  { content: '\201C'; }
+
+/* --- Player Cards --- */
+.cn-player-cards-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.cn-player-card {
+    flex: 1; min-width: 200px; max-width: 320px;
+    background: linear-gradient(135deg, #0f1e30 0%, #162840 100%);
+    border: 1px solid rgba(212,175,55,0.22); border-radius: 7px; overflow: hidden;
+}
+.cn-player-card--in { border-color: rgba(39,174,96,0.45); }
+.cn-player-card--out { border-color: rgba(149,165,166,0.35); opacity: 0.95; }
+.cn-player-card-top {
+    background: linear-gradient(135deg, #8b0000 0%, #5a0000 100%);
+    padding: 10px 13px; display: flex; align-items: flex-end; gap: 10px;
+    min-height: 82px; position: relative;
+}
+.cn-player-card--in .cn-player-card-top {
+    background: linear-gradient(135deg, #0d5c32 0%, #083d22 100%);
+}
+.cn-player-card--out .cn-player-card-top {
+    background: linear-gradient(135deg, #4a4a4a 0%, #2a2a2a 100%);
+}
+.cn-player-card-number {
+    font-size: 38px; font-weight: 900; color: rgba(255,255,255,0.13);
+    line-height: 1; position: absolute; top: 6px; left: 8px; font-style: italic;
+}
+.cn-player-card-img {
+    width: 65px; height: 72px; object-fit: cover; border-radius: 3px;
+    position: relative; z-index: 1; border: 2px solid rgba(212,175,55,0.45);
+}
+.cn-player-card-img-placeholder {
+    width: 65px; height: 72px; border-radius: 3px;
+    background: rgba(255,255,255,0.07);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; color: rgba(255,255,255,0.18); position: relative; z-index: 1;
+}
+.cn-player-card-name-wrap { position: relative; z-index: 1; }
+.cn-player-card-label {
+    font-size: 8px; font-weight: 700; letter-spacing: 1.5px;
+    background: #d4af37; color: #000; padding: 2px 5px; border-radius: 2px;
+    text-transform: uppercase; display: inline-block; margin-bottom: 3px;
+}
+.cn-player-card--in .cn-player-card-label { background: #2ecc71; color: #042410; }
+.cn-player-card--out .cn-player-card-label { background: #95a5a6; color: #1a1a1a; }
+.cn-player-card-name {
+    font-size: 13px; font-weight: 800; color: #fff;
+    text-transform: uppercase; line-height: 1.15;
+}
+.cn-player-card-body { padding: 10px 13px; }
+.cn-player-card-nationality {
+    font-size: 11px; color: #7a9ab8; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 5px;
+}
+.cn-player-card-flag { height: 12px; vertical-align: middle; }
+.cn-player-card-stats { display: flex; flex-direction: column; gap: 4px; }
+.cn-player-stat-row {
+    display: flex; justify-content: space-between;
+    font-size: 11px; border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 3px;
+}
+.cn-player-stat-label { color: #5a7a94; }
+.cn-player-stat-value { color: #d8c89a; font-weight: 600; }
+.cn-player-strength-badge {
+    display: inline-block;
+    background: rgba(212,175,55,0.18); color: #d4af37;
+    border: 1px solid rgba(212,175,55,0.35);
+    font-size: 12px; font-weight: 800; padding: 1px 7px; border-radius: 3px;
+}
+
+/* --- Gallery --- */
+.cn-gallery { margin-bottom: 18px; }
+.cn-gallery-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    color: #5a7a94; text-transform: uppercase; margin-bottom: 9px;
+}
+.cn-gallery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.cn-gallery-item {
+    position: relative; aspect-ratio: 4/3; overflow: hidden;
+    border-radius: 3px; cursor: pointer;
+}
+.cn-gallery-item img {
+    width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s;
+    border: 1px solid rgba(255,255,255,0.07);
+}
+.cn-gallery-item:hover img { transform: scale(1.06); }
+.cn-gallery-more-overlay {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.62);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #fff;
+}
+
+/* --- Match Block --- */
+.cn-match-block {
+    background: #0c1826; border: 1px solid rgba(212,175,55,0.18);
+    border-radius: 6px; padding: 13px 16px; margin-bottom: 18px;
+}
+.cn-match-league-info {
+    font-size: 11px; color: #5a7a94; text-align: center; margin-bottom: 10px; letter-spacing: 0.4px;
+}
+.cn-match-teams-row {
+    display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 10px;
+}
+.cn-match-team { flex: 1; text-align: center; }
+.cn-match-team-logo { max-height: 40px; margin: 0 auto 5px; display: block; }
+.cn-match-team-name { font-size: 12px; font-weight: 700; color: #d8c89a; }
+.cn-match-score {
+    font-size: 24px; font-weight: 900; color: #fff;
+    background: #7a0f0f; padding: 5px 14px; border-radius: 3px;
+    letter-spacing: 2px; white-space: nowrap;
+}
+.cn-match-score-vs { font-size: 18px; font-weight: 700; color: #5a7a94; }
+.cn-match-meta { font-size: 11px; color: #5a7a94; text-align: center; margin-bottom: 8px; }
+/* Scorer section */
+.cn-scorers-section { margin-top: 10px; }
+.cn-scorers-label {
+    font-size: 10px; color: #5a7a94; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 7px; text-align: center;
+}
+.cn-scorers-cols { display: flex; gap: 0; }
+.cn-scorers-col { flex: 1; padding: 0 8px; }
+.cn-scorers-col:first-child { border-right: 1px solid rgba(255,255,255,0.06); }
+.cn-scorers-col-name {
+    font-size: 10px; font-weight: 700; color: #7a9ab8; letter-spacing: 0.5px;
+    text-transform: uppercase; margin-bottom: 5px;
+}
+.cn-scorer-entry {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: #a8c2d8; padding: 2px 0;
+}
+.cn-scorer-min {
+    background: rgba(212,175,55,0.2); color: #d4af37;
+    font-size: 10px; font-weight: 700; padding: 1px 5px;
+    border-radius: 2px; white-space: nowrap; min-width: 28px; text-align: center;
+}
+.cn-red-card {
+    display: inline-block; width: 7px; height: 10px; background: #c0392b;
+    border-radius: 1px; vertical-align: middle;
+}
+.cn-scorer-score {
+    margin-left: auto; font-size: 10px; color: #5a7a94;
+    font-weight: 700;
+}
+
+/* --- Further News --- */
+.cn-further-news { margin-top: 26px; }
+.cn-further-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: #d4af37;
+    border-bottom: 1px solid rgba(212,175,55,0.18); padding-bottom: 8px; margin-bottom: 12px;
+}
+.cn-further-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.cn-further-card {
+    background: #0c1826; border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 5px; overflow: hidden; transition: border-color 0.2s;
+}
+.cn-further-card:hover { border-color: rgba(212,175,55,0.25); }
+.cn-further-card-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+.cn-further-card-img-ph {
+    width: 100%; aspect-ratio: 16/9;
+    background: rgba(255,255,255,0.03);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: rgba(255,255,255,0.08);
+}
+.cn-further-card-body { padding: 8px 10px; position: relative; }
+.cn-further-card-cat { font-size: 9px; font-weight: 700; letter-spacing: 1px; color: #d4af37; text-transform: uppercase; margin-bottom: 3px; }
+.cn-further-card-title { font-size: 12px; font-weight: 700; color: #d8c89a; line-height: 1.3; margin-bottom: 4px; }
+.cn-further-card-date { font-size: 10px; color: #5a7a94; }
+.cn-further-card-edit {
+    position: absolute; bottom: 7px; right: 9px;
+    font-size: 10px; color: #5a7a94; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 2px; padding: 1px 6px;
+    text-decoration: none;
+}
+.cn-further-card-edit:hover { color: #d4af37; text-decoration: none; }
+.cn-further-card a { text-decoration: none; }
+
+/* Back link */
+.cn-back-link { display: inline-block; margin-top: 16px; font-size: 12px; color: #5a7a94; }
+.cn-back-link:hover { color: #d4af37; text-decoration: none; }
+
+/* --- Lightbox --- */
+.cn-lightbox-overlay {
+    display: none; position: fixed; inset: 0; z-index: 9999;
+    background: rgba(0,0,0,0.93); align-items: center; justify-content: center;
+}
+.cn-lightbox-overlay.active { display: flex; }
+.cn-lightbox-img { max-width: 90vw; max-height: 88vh; border-radius: 3px; }
+.cn-lightbox-close {
+    position: absolute; top: 18px; right: 22px; color: #fff; font-size: 26px;
+    cursor: pointer; background: rgba(255,255,255,0.1); border: none;
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+.cn-lightbox-nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(255,255,255,0.1); border: none; color: #fff;
+    font-size: 22px; width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.2s;
+}
+.cn-lightbox-nav:hover { background: rgba(255,255,255,0.2); }
+.cn-lightbox-prev { left: 18px; }
+.cn-lightbox-next { right: 18px; }
+.cn-lightbox-counter { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); color: #888; font-size: 12px; }
+
+@media (max-width: 768px) {
+    .cn-article-title { font-size: 16px; }
+    .cn-gallery-grid { grid-template-columns: repeat(2, 1fr); }
+    .cn-further-grid { grid-template-columns: repeat(2, 1fr); }
+    .cn-player-cards-row { flex-direction: column; }
+    .cn-player-card { max-width: 100%; }
+    .cn-scorers-cols { flex-direction: column; }
+    .cn-scorers-col:first-child { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 8px; margin-bottom: 8px; }
+}
+</style>
+
+{% set cn_hero_done = false %}
+
+<div class="cn-page">
+
+{# ===== VEREINSHEADER ===== #}
+<div class="cn-club-header">
+    {% if cn_club.banner_url|default("")|length > 0 %}
+    <div class="cn-club-header-banner" style="background-image:url('{{ cn_club.banner_url|e }}');"></div>
+    {% elseif cn_club.stadium_image|default("")|length > 0 %}
+    <div class="cn-club-header-banner" style="background-image:url('{{ cn_club.stadium_image|e }}');"></div>
+    {% else %}
+    <div class="cn-club-header-banner" style="background:linear-gradient(135deg,#0d1b2a 0%,#1a2d45 100%);"></div>
+    {% endif %}
+    <div class="cn-club-header-overlay">
+        {# Logo: team_logo wird in PHP zu logo_url aufgelöst #}
+        {% set cn_logo = cn_club.logo_url|default("") %}
+        {% if cn_logo|length < 1 and cn_club.team_logo|default("")|length > 0 %}
+            {% set cn_logo = env.getConfig("context_root") ~ "/uploads/club/" ~ cn_club.team_logo %}
+        {% endif %}
+        {% if cn_logo|length > 0 %}
+            <img src="{{ cn_logo|e }}" alt="{{ cn_club.team_name|default("")|e }}" class="cn-club-logo" />
+        {% else %}
+            <div class="cn-club-logo-placeholder">🛡</div>
+        {% endif %}
+        <div>
+            <div class="cn-club-name">{{ cn_club.team_name|default("Vereinsnews")|e }}</div>
+            <div class="cn-club-subtitle">Offizielle Vereinsnews</div>
+        </div>
+    </div>
+</div>
+
+{# ===== NEWS META ===== #}
+<div class="cn-news-meta-wrap">
+    <div class="cn-meta-top-row">
+        <div class="cn-meta-left">
+            <div class="cn-cat-badge">{{ i18n.getMessage("club_news_cat_" ~ cn_article.category) }}</div>
+            <h1 class="cn-article-title">{{ cn_article.title|e }}</h1>
+            <div class="cn-meta-info">
+                <span><span class="cn-meta-icon">📅</span> {{ cn_article_datetime_formatted|e }}</span>
+                {% if cn_article.publish_time|default("")|length > 0 %}
+                <span><span class="cn-meta-icon">🕐</span> {{ cn_article.publish_time|e }} Uhr</span>
+                {% endif %}
+                <span><span class="cn-meta-icon">✍</span> von {{ cn_author_nick|e }}</span>
+            </div>
+            {% if cn_article.tags|default("")|length > 0 %}
+            <div class="cn-tags">
+                {% for tag in cn_article.tags|split(',') %}
+                    {% if tag|trim|length > 0 %}<span class="cn-tag">#{{ tag|trim|e }}</span>{% endif %}
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% if cn_can_edit is defined and cn_can_edit %}
+        <div class="cn-edit-btn-wrap">
+            <a class="cn-edit-btn" href="{{ env.getInternalUrl("club-news-edit", "newsid=" ~ cn_article.id ~ "&team=" ~ cn_article.verein_id) }}">✏ {{ i18n.getMessage("club_news_edit_action") }}</a>
+            <form method="post" style="display:inline;" onsubmit="return confirm({{ i18n.getMessage("club_news_delete_confirm")|json_encode|raw }});">
+                <input type="hidden" name="page" value="club-news-details" />
+                <input type="hidden" name="id" value="{{ cn_article.id|e }}" />
+                <input type="hidden" name="action" value="delete-club-news" />
+                <input type="hidden" name="club_news_csrf" value="{{ cn_csrf }}">
+                <input type="hidden" name="news_id" value="{{ cn_article.id|e }}" />
+                <button type="submit" class="cn-delete-btn">🗑</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{# ===== TITELBILD; bei älteren Beiträgen bleibt das erste Inhaltsbild der Fallback ===== #}
+{% if cn_hero_image|default("")|length > 0 %}
+    <div class="cn-hero-wrap"><img class="cn-hero-img" src="{{ cn_hero_image|e }}" alt="{{ cn_article.title|e }}" /></div>
+    {% set cn_hero_done = true %}
+{% else %}
+{% for b in cn_blocks %}
+    {% if not cn_hero_done and b.type == 'image' and b.content.url|default("")|length > 0 %}
+        <div class="cn-hero-wrap">
+            <img class="cn-hero-img" src="{{ b.content.url|e }}" alt="{{ b.content.caption|default("")|e }}" />
+            {% if b.content.caption|default("")|length > 0 %}
+            <div style="background:rgba(0,0,0,0.5);color:#bbb;font-size:11px;padding:5px 14px;text-align:center;">{{ b.content.caption|e }}</div>
+            {% endif %}
+        </div>
+        {% set cn_hero_done = true %}
+    {% endif %}
+{% endfor %}
+{% endif %}
+
+{# ===== CONTENT BODY ===== #}
+<div class="cn-content-body">
+
+{% set cn_hero_skip = false %}
+{% set cn_lead_skip = false %}
+
+{% for b in cn_blocks %}
+
+    {# 1. Bild: Hero überspringen #}
+    {% if cn_hero_image|default("")|length == 0 and b.type == 'image' and not cn_hero_skip and b.content.url|default("")|length > 0 %}
+        {% set cn_hero_skip = true %}
+
+    {# 1. Text: Lead-Text #}
+    {% elseif b.type == 'text' and not cn_lead_skip %}
+        {% set cn_lead_skip = true %}
+        <div class="cn-lead-text">{% if b.content.studio_html|default('') %}{{ b.content.studio_html|raw }}{% else %}{{ b.content.body|e|nl2br }}{% endif %}</div>
+
+    {# Überschrift #}
+    {% elseif b.type == 'heading' %}
+        <div class="cn-block">
+            {% if b.content.level|default(3) == 2 %}
+                <h2 style="font-size:17px;font-weight:800;color:#1c2b45;margin:0 0 7px;border-bottom:1px solid #cfdaea;padding-bottom:5px;">{{ b.content.text|default("")|e }}</h2>
+            {% else %}
+                <h3 style="font-size:14px;font-weight:700;color:#1c2b45;margin:0 0 6px;">{{ b.content.text|default("")|e }}</h3>
+            {% endif %}
+        </div>
+
+    {# Weiterer Text #}
+    {% elseif b.type == 'text' %}
+        <div class="cn-block">{% if b.content.studio_html|default('') %}{{ b.content.studio_html|raw }}{% else %}<p>{{ b.content.body|e|nl2br }}</p>{% endif %}</div>
+
+    {# Bild (nicht Hero) #}
+    {% elseif b.type == 'image' and b.content.url|default("")|length > 0 %}
+        <div class="cn-block cn-img-block">
+            <img src="{{ b.content.url|e }}" alt="{{ b.content.caption|default("")|e }}" />
+            {% if b.content.caption|default("")|length > 0 %}<figcaption>{{ b.content.caption|e }}</figcaption>{% endif %}
+        </div>
+
+    {# Galerie #}
+    {% elseif b.type == 'gallery' and b.content.images|default([])|length > 0 %}
+        {% set gimgs = b.content.images %}
+        <div class="cn-gallery">
+            <div class="cn-gallery-title">Bildergalerie</div>
+            <div class="cn-gallery-grid">
+                {% for gi in gimgs %}
+                    {% if loop.index <= 4 %}
+                    <div class="cn-gallery-item" onclick="cnLbOpen({{ loop.index0 }}, {{ gimgs|json_encode|raw }})">
+                        <img src="{{ gi.url|e }}" alt="{{ gi.caption|default("")|e }}" loading="lazy" />
+                        {% if loop.index == 4 and gimgs|length > 4 %}
+                        <div class="cn-gallery-more-overlay">+{{ gimgs|length - 4 }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+    {# Zitat #}
+    {% elseif b.type == 'quote' %}
+        {% set qt = b.content.person_type|default("default") %}
+        {# Person-Bild: versuche mehrere Feldnamen #}
+        {% set q_img = b.content.person_image|default(b.content.person_picture|default(b.content.person_bild|default(""))) %}
+        {# Initialbuchstabe als Fallback-Avatar #}
+        {% set q_initial = (b.content.person_name|default(b.content.attribution|default("?")))|slice(0,1)|upper %}
+        <div class="cn-quote-block type-{{ qt|e }}">
+            {% if q_img|length > 0 %}
+                <img class="cn-quote-avatar" src="{{ q_img|e }}" alt="{{ b.content.person_name|default("")|e }}" />
+            {% else %}
+                <div class="cn-quote-avatar-ph">{{ q_initial }}</div>
+            {% endif %}
+            <div class="cn-quote-body">
+                {% set q_role = b.content.role|default(b.content.attribution|default("")) %}
+                {% if q_role|length > 0 %}<div class="cn-quote-role">{{ q_role|e }}</div>{% endif %}
+                {% if b.content.person_name|default("")|length > 0 %}<div class="cn-quote-name">{{ b.content.person_name|e }}</div>{% endif %}
+                <div class="cn-quote-text">{{ b.content.body|default(b.content.text|default(""))|e }}</div>
+            </div>
+        </div>
+
+    {# Spielerkarte #}
+    {% elseif b.type == 'studio_legacy' %}
+        {% include 'views/club-news-retained-content.twig' with { content:b.content } only %}
+    {% elseif b.type == 'player_card' %}
+        <div class="cn-player-cards-row">
+        {% set plist = b.content.players|default([b.content]) %}
+        {% for pl in plist %}
+        {% if pl.name|default("")|length > 0 %}
+        {% if pl.transfer_card %}{% include 'blocks/royal-media-transfer-card.twig' with {transfer:pl.transfer_card} %}{% else %}
+        {% set pl_dir = pl.transfer_direction|default("") %}
+        <div class="cn-player-card{% if pl_dir == 'in' %} cn-player-card--in{% elseif pl_dir == 'out' %} cn-player-card--out{% endif %}">
+            <div class="cn-player-card-top">
+                <span class="cn-player-card-number">{{ pl.number|default("")|e }}</span>
+                {% if pl.image_url|default("")|length > 0 %}
+                    <img class="cn-player-card-img" src="{{ pl.image_url|e }}" alt="{{ pl.name|e }}" />
+                {% else %}
+                    <div class="cn-player-card-img-placeholder">👤</div>
+                {% endif %}
+                <div class="cn-player-card-name-wrap">
+                    {% if pl.label|default("")|length > 0 %}<div class="cn-player-card-label">{{ pl.label|e }}</div>{% endif %}
+                    <div class="cn-player-card-name">{% if pl.player_id|default(0) %}<a href="{{ env.getInternalUrl('player','id=' ~ pl.player_id) }}">{{ pl.name|e }}</a>{% else %}{{ pl.name|e }}{% endif %}</div>
+                </div>
+            </div>
+            <div class="cn-player-card-body">
+                {% if pl.club_name %}<div class="cn-player-card-nationality">{% if pl.club_logo %}<img class="cn-player-card-flag" src="{{ pl.club_logo }}" alt="">{% endif %}<a href="{{ env.getInternalUrl('team','id=' ~ pl.club_id) }}">{{ pl.club_name }}</a></div>{% endif %}
+                <div class="cn-player-card-nationality">
+                    {% if pl.flag_url|default("")|length > 0 %}<img class="cn-player-card-flag" src="{{ pl.flag_url|e }}" alt="" />{% endif %}
+                    {{ pl.nationality|default("")|e }}
+                </div>
+                <div class="cn-player-card-stats">
+                    {% if pl.position|default("")|length > 0 %}
+                    <div class="cn-player-stat-row"><span class="cn-player-stat-label">Position</span><span class="cn-player-stat-value">{{ pl.position|e }}</span></div>
+                    {% endif %}
+                    {% if pl.age|default("")|length > 0 %}
+                    <div class="cn-player-stat-row"><span class="cn-player-stat-label">Alter</span><span class="cn-player-stat-value">{{ pl.age|e }} Jahre</span></div>
+                    {% endif %}
+                    {% if pl.prev_club|default("")|length > 0 %}
+                    <div class="cn-player-stat-row"><span class="cn-player-stat-label">{% if pl_dir == 'out' %}Neuer Verein{% else %}Vorheriger Verein{% endif %}</span><span class="cn-player-stat-value">{{ pl.prev_club|default(pl.other_club|default(""))|e }}</span></div>
+                    {% elseif pl.other_club|default("")|length > 0 and pl_dir == 'out' %}
+                    <div class="cn-player-stat-row"><span class="cn-player-stat-label">Neuer Verein</span><span class="cn-player-stat-value">{{ pl.other_club|e }}</span></div>
+                    {% endif %}
+                    {% if pl.transfer_date|default(0) %}<div class="cn-player-stat-row"><span class="cn-player-stat-label">Transferdatum</span><span class="cn-player-stat-value">{{ pl.transfer_date|date('d.m.Y') }}</span></div>{% endif %}
+                    {% if pl.market_value|default("")|length > 0 %}
+                    <div class="cn-player-stat-row"><span class="cn-player-stat-label">Marktwert</span><span class="cn-player-stat-value">{{ pl.market_value|e }}</span></div>
+                    {% endif %}
+                    {% if pl.strength|default("")|length > 0 %}
+                    <div class="cn-player-stat-row"><span class="cn-player-stat-label">Stärke</span><span class="cn-player-stat-value"><span class="cn-player-strength-badge">{{ pl.strength|strength }}</span></span></div>
+                    {% endif %}
+                    {% if pl.contract_end|default("")|length > 0 %}
+                    <div class="cn-player-stat-row"><span class="cn-player-stat-label">Vertrag bis</span><span class="cn-player-stat-value">{{ pl.contract_end|e }}</span></div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        {% endif %}
+        {% endfor %}
+        </div>
+
+    {# Spielkarte (Match) #}
+    {% elseif b.type == 'match' %}
+        <div class="cn-match-block">
+            {% if b.content.unavailable|default(false) %}
+                <p style="color:#5a7a94;font-size:13px;">{{ i18n.getMessage("club_news_match_unavailable") }}</p>
+            {% else %}
+                {% if b.content.league_name|default("")|length > 0 or b.content.date_label|default("")|length > 0 %}
+                <div class="cn-match-league-info">{{ b.content.league_name|default("")|e }}{% if b.content.league_name|default("")|length > 0 and b.content.date_label|default("")|length > 0 %} · {% endif %}{{ b.content.date_label|default("")|e }}</div>
+                {% endif %}
+                <div class="cn-match-teams-row">
+                    <div class="cn-match-team">
+                        {% if b.content.home_logo_url|default("")|length > 0 %}
+                        <img class="cn-match-team-logo" src="{{ b.content.home_logo_url|e }}" alt="" />
+                        {% endif %}
+                        <div class="cn-match-team-name">{{ b.content.home_name|default("")|e }}</div>
+                    </div>
+                    {% if b.content.score|default("")|length > 0 %}
+                    <div class="cn-match-score">{{ b.content.score|e }}</div>
+                    {% else %}
+                    <div class="cn-match-score-vs">vs</div>
+                    {% endif %}
+                    <div class="cn-match-team">
+                        {% if b.content.guest_logo_url|default("")|length > 0 %}
+                        <img class="cn-match-team-logo" src="{{ b.content.guest_logo_url|e }}" alt="" />
+                        {% endif %}
+                        <div class="cn-match-team-name">{{ b.content.guest_name|default("")|e }}</div>
+                    </div>
+                </div>
+                {% if b.content.venue|default("")|length > 0 %}
+                <div class="cn-match-meta">🏟 {{ b.content.venue|e }}</div>
+                {% endif %}
+                {# ---- Torschützen ---- #}
+                {% include 'blocks/royal-media-match-events.twig' with {match:b.content} %}
+                {% set sh = b.content.goal_events ? [] : b.content.scorers_home|default([]) %}
+                {% set sg = b.content.goal_events ? [] : b.content.scorers_guest|default([]) %}
+                {% if sh|length > 0 or sg|length > 0 %}
+                <div class="cn-scorers-section">
+                    <div class="cn-scorers-label">Torschützen</div>
+                    <div class="cn-scorers-cols">
+                        <div class="cn-scorers-col">
+                            <div class="cn-scorers-col-name">{{ b.content.home_name|default("")|e }}</div>
+                            {% for sc in sh %}
+                            <div class="cn-scorer-entry">
+                                {% if sc.minute is defined and sc.minute|default("") != "" %}
+                                    <span class="cn-scorer-min">{{ sc.minute }}'</span>
+                                {% elseif sc is iterable == false %}
+                                    {# nur String — kein Minuten-Badge #}
+                                {% endif %}
+                                {% if sc.red_card|default(false) %}<span class="cn-red-card"></span>{% endif %}
+                                <span>{{ sc.name|default(sc)|e }}</span>
+                                {% if sc.score_at_time|default("") != "" %}
+                                    <span class="cn-scorer-score">{{ sc.score_at_time|e }}</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="cn-scorers-col">
+                            <div class="cn-scorers-col-name">{{ b.content.guest_name|default("")|e }}</div>
+                            {% for sc in sg %}
+                            <div class="cn-scorer-entry">
+                                {% if sc.minute is defined and sc.minute|default("") != "" %}
+                                    <span class="cn-scorer-min">{{ sc.minute }}'</span>
+                                {% endif %}
+                                {% if sc.red_card|default(false) %}<span class="cn-red-card"></span>{% endif %}
+                                <span>{{ sc.name|default(sc)|e }}</span>
+                                {% if sc.score_at_time|default("") != "" %}
+                                    <span class="cn-scorer-score">{{ sc.score_at_time|e }}</span>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+
+    {# Liste #}
+    {% elseif b.type == 'list' %}
+        <div class="cn-block"><ul class="cn-list">
+            {% for it in b.content.items %}
+                <li>{{ it|e }}</li>
+            {% endfor %}
+        </ul></div>
+
+    {# Trenner #}
+    {% elseif b.type == 'divider' %}
+        <hr class="cn-divider" />
+
+    {% endif %}
+{% endfor %}
+
+{# ===== WEITERE VEREINSNEWS ===== #}
+{% if cn_further_news|default([])|length > 0 %}
+<div class="cn-further-news">
+    <div class="cn-further-title">{{ i18n.getMessage("club_news_further_news", cn_club.team_name|default("dem Verein")) }}</div>
+    <div class="cn-further-grid">
+        {% for fn in cn_further_news %}
+        <div class="cn-further-card">
+            {% if fn.hero_image|default("")|length > 0 %}
+            <a href="{{ env.getInternalUrl("club-news-details", "id=" ~ fn.id ~ "&team=" ~ fn.verein_id) }}">
+                <img class="cn-further-card-img" src="{{ fn.hero_image|e }}" alt="{{ fn.title|e }}" loading="lazy" />
+            </a>
+            {% else %}
+            <div class="cn-further-card-img-ph">📰</div>
+            {% endif %}
+            <div class="cn-further-card-body">
+                <div class="cn-further-card-cat">{{ i18n.getMessage("club_news_cat_" ~ fn.category) }}</div>
+                <a href="{{ env.getInternalUrl("club-news-details", "id=" ~ fn.id ~ "&team=" ~ fn.verein_id) }}">
+                    <div class="cn-further-card-title">{{ fn.title|e }}</div>
+                </a>
+                <div class="cn-further-card-date">{{ fn.date_formatted|default("")|e }}</div>
+                {% if cn_can_edit is defined and cn_can_edit %}
+                <a class="cn-further-card-edit" href="{{ env.getInternalUrl("club-news-edit", "newsid=" ~ fn.id ~ "&team=" ~ fn.verein_id) }}">✏</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<a href="{{ env.getInternalUrl("team", "id=" ~ cn_article.verein_id) }}" class="cn-back-link">← {{ i18n.getMessage("club_news_back_team") }}</a>
+
+</div>{# /cn-content-body #}
+</div>{# /cn-page #}
+
+{# ===== LIGHTBOX ===== #}
+<div class="cn-lightbox-overlay" id="cnLightbox" onclick="if(event.target===this)cnLbClose()">
+    <button class="cn-lightbox-close" onclick="cnLbClose()">✕</button>
+    <button class="cn-lightbox-nav cn-lightbox-prev" onclick="cnLbNav(-1)">‹</button>
+    <img class="cn-lightbox-img" id="cnLbImg" src="" alt="" />
+    <button class="cn-lightbox-nav cn-lightbox-next" onclick="cnLbNav(1)">›</button>
+    <div class="cn-lightbox-counter" id="cnLbCnt"></div>
+</div>
+<script>
+var _lbI=[],_lbN=0;
+function cnLbOpen(i,imgs){_lbI=imgs;_lbN=i;cnLbShow();document.getElementById('cnLightbox').classList.add('active');}
+function cnLbClose(){document.getElementById('cnLightbox').classList.remove('active');}
+function cnLbNav(d){_lbN=(_lbN+d+_lbI.length)%_lbI.length;cnLbShow();}
+function cnLbShow(){var img=_lbI[_lbN];document.getElementById('cnLbImg').src=img.url||img;document.getElementById('cnLbCnt').textContent=(_lbN+1)+' / '+_lbI.length;}
+document.addEventListener('keydown',function(e){if(!document.getElementById('cnLightbox').classList.contains('active'))return;if(e.key==='ArrowLeft')cnLbNav(-1);if(e.key==='ArrowRight')cnLbNav(1);if(e.key==='Escape')cnLbClose();});
+</script>
+
+</div></div>
+{% endblock %}

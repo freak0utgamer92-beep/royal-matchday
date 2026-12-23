@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="projectstatistics_title">Statistik</message>
+    <message id="projectstatistics_onlineusers"><strong>%d Manager sind jetzt online</strong></message>
+    <message id="projectstatistics_onlineusers_single"><strong>Ein Manager ist jetzt online</strong></message>
+    <message id="projectstatistics_totalusers">Insgesamt sind <strong>%d</strong> Benutzer registriert</message>
+    
+    <message id="projectstatistics_leagues">Wir spielen in <strong>%d</strong> Ligen</message>
+    <message id="projectstatistics_clubteams">Aktive Vereins-Teams (ohne Reserve): <strong>%d</strong></message>
+    <message id="projectstatistics_nationalteams">Nationalmannschaften: <strong>%d</strong></message>
+    <message id="projectstatistics_freeteams"><strong>%d</strong> Vereine sind im Moment zu haben</message>
+    <message id="homepoll_title">Umfrage</message>
+    <message id="homepoll_vote_button">Abstimmen</message>
+    <message id="homepoll_discussion_title">Diskussion</message>
+    <message id="homepoll_comment_button">Kommentar senden</message>
+    <message id="homepoll_login_required">Bitte einloggen, um abzustimmen und zu kommentieren.</message>
+    <message id="homepoll_comment_edit">Kommentar bearbeiten</message>
+    <message id="homepoll_comment_save">Änderung speichern</message>
+    <message id="homepoll_comment_delete">Kommentar löschen (Admin)</message>
+    <message id="homepoll_comment_edited">Bearbeitet am</message>
+    <message id="homepoll_comments_show_all">Alle Kommentare anzeigen</message>
+    <message id="homepoll_comments_show_less">Nur letzte Kommentare anzeigen</message>
+</messages>

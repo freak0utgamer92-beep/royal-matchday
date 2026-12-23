@@ -1,0 +1,222 @@
+{% macro team(match, side, env, redCards) %}
+	{% set name = attribute(match, 'match_' ~ side ~ '_name') %}
+	{% set picture = attribute(match, 'match_' ~ side ~ '_picture')|default(attribute(match, 'match_' ~ side ~ '_logo')|default('')) %}
+	{% set teamId = attribute(match, 'match_' ~ side ~ '_id') %}
+	<a class="se-hero-team se-hero-team--{{ side }}{% if match.match_simulated and ((side == 'home' and match.match_goals_home > match.match_goals_guest) or (side == 'guest' and match.match_goals_guest > match.match_goals_home)) %} is-winner{% endif %}" href="{{ env.getInternalUrl('team', 'id=' ~ teamId) }}">
+		{% if picture %}
+			<img class="se-crest" src="{{ env.getConfig('context_root') }}/uploads/club/{{ picture|url_encode }}" alt="" />
+		{% else %}
+			<span class="se-crest se-crest--placeholder" aria-hidden="true">{{ name|slice(0,3)|upper|e }}</span>
+		{% endif %}
+		<span class="se-team-name">
+			<strong>{{ name|e }}</strong>
+			<span data-se-red-cards="{{ side }}"{% if not redCards %} hidden{% endif %} class="se-red-count" aria-label="{{ redCards }} Platzverweise"><i aria-hidden="true"></i><span>{{ redCards }}</span></span>
+		</span>
+	</a>
+{% endmacro %}
+
+{% macro match_info(info) %}
+	<section class="se-card se-match-info" aria-labelledby="se-info-title">
+		<h2 class="se-card-title" id="se-info-title">Spieldaten</h2>
+		<dl class="se-information">
+			{% set rows = {'competition': ['Wettbewerb','icon-trophy'], 'matchday': ['Spieltag','icon-calendar'], 'stadium': ['Stadion','icon-map-marker'], 'audience': ['Zuschauer','icon-group'], 'occupancy': ['Auslastung','icon-bar-chart'], 'weather': ['Wetter','icon-cloud']} %}
+			{% for key, row in rows %}
+				{% set value = attribute(info, key)|default('') %}
+				{% if value and value != '–' %}
+					<div><dt><i class="{{ row[1] }}" aria-hidden="true"></i>{{ row[0] }}</dt><dd>{{ value|e }}{% if key == 'occupancy' and info.sold_out %} · Ausverkauft{% endif %}</dd></div>
+				{% endif %}
+			{% endfor %}
+		</dl>
+	</section>
+{% endmacro %}
+
+{% macro player_link(player, env, on_bench = false) %}
+	{% set positionNames = {'T':'Torwart','LV':'Linksverteidiger','IV':'Innenverteidiger','RV':'Rechtsverteidiger',
+		'DM':'Defensives Mittelfeld','LM':'Linkes Mittelfeld','ZM':'Zentrales Mittelfeld','RM':'Rechtes Mittelfeld',
+		'OM':'Offensives Mittelfeld','LS':'Linker Flügel','MS':'Mittelstürmer','RS':'Rechter Flügel'} %}
+	{% set position = attribute(positionNames, player.position|default(''))|default(player.position|default('')) %}
+	{% set name = player.name|default('') %}
+	href="{{ env.getInternalUrl('player', 'id=' ~ player.id) }}"
+	data-se-player="{{ player.id }}" data-player-name="{{ name|e('html_attr') }}"
+	data-player-position="{{ position|e('html_attr') }}" data-player-number="{{ player.shirt_number|default(0) }}"
+	data-player-grade="{{ player.grade|default(0) > 0 ? player.grade|number_format(1, ',', '') : '' }}"
+	data-player-stats="{{ player.player_stats|default({})|json_encode|e('html_attr') }}"
+	data-player-status="{{ (on_bench ? 'Ersatzbank' : player.subbed|default(''))|e('html_attr') }}"
+	aria-label="Spielerdetails zu {{ name|e('html_attr') }}" aria-haspopup="dialog"
+{% endmacro %}
+
+{% macro pitch(points, side, env) %}
+	{% import _self as ui %}
+	{% if points|length %}
+		<div class="se-pitch se-pitch--{{ side }}">
+			<div class="se-pitch-lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+			{% for point in points %}
+				{% set playerTitle = point.name|default('') ~ ' · ' ~ point.position|default('') %}
+				{% if point.grade|default(0) > 0 %}{% set playerTitle = playerTitle ~ ' · Note ' ~ point.grade|number_format(1, ',', '') %}{% endif %}
+				{% if point.goals|default(0) > 0 %}{% set playerTitle = playerTitle ~ ' · Tore ' ~ point.goals %}{% endif %}
+				{% if point.assists|default(0) > 0 %}{% set playerTitle = playerTitle ~ ' · Vorlagen ' ~ point.assists %}{% endif %}
+				{% set attrs %}class="se-player{% if point.line|default('') == 'goalkeeper' %} is-keeper{% endif %}" style="--x:{{ point.x|default(50)|round(2) }}%;--y:{{ point.y|default(50)|round(2) }}%" title="{{ playerTitle|e('html_attr') }}"{% endset %}
+				{% if point.id|default(0) > 0 %}<a {{ attrs|raw }} {{ ui.player_link(point, env) }}>{% else %}<span {{ attrs|raw }}>{% endif %}
+					<span class="se-shirt"><b>{{ point.shirt_number|default(0) > 0 ? point.shirt_number : '·' }}</b></span>
+					<span class="se-player-name">{{ point.short_name|default(point.name|default(''))|e }}</span>
+					{% if point.red|default(false) %}<i class="se-player-badge is-red" title="Platzverweis"></i>{% elseif point.yellow|default(false) %}<i class="se-player-badge" title="Gelbe Karte"></i>{% endif %}
+					{% if point.subbed|default(false) %}<i class="se-player-sub" title="{{ point.subbed|e('html_attr') }}">{{ point.subbed == 'Eingewechselt' ? '↑' : '↓' }}</i>{% endif %}
+				{% if point.id|default(0) > 0 %}</a>{% else %}</span>{% endif %}
+			{% endfor %}
+		</div>
+	{% else %}
+		<p class="se-empty">Für diesen Spielstand liegt keine Aufstellung vor.</p>
+	{% endif %}
+{% endmacro %}
+
+{% macro lineup(team, side, env, full) %}
+	{% import _self as ui %}
+	<div class="se-lineup-view" data-se-lineup-view>
+		{% if team.start_layout|default([])|length %}
+			<div class="se-lineup-options" role="group" aria-label="Aufstellungsstand">
+				<button type="button" data-se-lineup-mode="current" aria-pressed="true">Aktuell</button>
+				<button type="button" data-se-lineup-mode="start" aria-pressed="false">Startelf</button>
+			</div>
+		{% endif %}
+		<div data-se-lineup-stage="current">
+			{% if full and team.formation|default('') %}<p class="se-formation">{{ team.formation|e }}</p>{% endif %}
+			{{ ui.pitch(team.layout|default([]), side, env) }}
+		</div>
+		{% if team.start_layout|default([])|length %}
+			<div data-se-lineup-stage="start" hidden>
+				{% if full and team.start_formation|default('') %}<p class="se-formation">{{ team.start_formation|e }}</p>{% endif %}
+				{{ ui.pitch(team.start_layout, side, env) }}
+			</div>
+		{% endif %}
+		{% if full and team.bench|default([])|length %}
+			<div class="se-bench">
+				<h3>Ersatzbank</h3>
+				<ul>
+					{% for reserve in team.bench %}
+						<li><a {{ ui.player_link(reserve, env, true) }}><span class="se-bench-number">{{ reserve.shirt_number|default(0) > 0 ? reserve.shirt_number : '–' }}</span><span class="se-bench-name">{{ reserve.name|e }}</span><span class="se-bench-open" aria-hidden="true">›</span></a></li>
+					{% endfor %}
+				</ul>
+			</div>
+		{% endif %}
+	</div>
+{% endmacro %}
+
+{% macro lineup_changes(events, side) %}
+	{% set changes = [] %}
+	{% for event in events %}
+		{% if (event.active_home ? 'home' : 'guest') == side and event.mc_kind|default('') in ['sub', 'card'] %}
+			{% set changes = changes|merge([event]) %}
+		{% endif %}
+	{% endfor %}
+	{% if changes|length %}
+		<section class="se-lineup-changes">
+			<h3>Wechsel und Karten</h3>
+			<ul>
+				{% for event in changes %}
+					<li>
+						<b>{{ event.mc_clock.label|default(event.minute)|e }}'</b>
+						{% if event.mc_kind == 'sub' %}
+							<span><strong>↑</strong> {{ event.mc_sub_in|default('')|e }}</span>
+							<span><strong>↓</strong> {{ event.mc_sub_out|default('')|e }}</span>
+						{% else %}
+							<span>{{ event.mc_stadium_title|default('Karte')|e }}{% if event.mc_player|default('') %} · {{ event.mc_player|e }}{% endif %}</span>
+						{% endif %}
+					</li>
+				{% endfor %}
+			</ul>
+		</section>
+	{% endif %}
+{% endmacro %}
+
+{% macro stats(qs, compact) %}
+	{% set rows = {'possession':'Ballbesitz','shots':'Schüsse','shots_on_target':'Schüsse aufs Tor','corners':'Ecken','fouls':'Fouls','yellow_cards':'Gelbe Karten','red_cards':'Rote Karten'} %}
+	{% if not compact %}
+		{% set rows = rows|merge({'shots_off_target':'Schüsse daneben','blocks':'Schussblocks','chances':'Großchancen','free_kicks':'Freistöße','offsides':'Abseits','passes':'Passquote','pass_completed':'Angekommene Pässe','pass_attempts':'Passversuche','duels':'Gewonnene Zweikämpfe','sprint_duels':'Laufduelle gewonnen','dribbles':'Erfolgreiche Dribblings','saves':'Paraden','crosses':'Flanken','throw_ins':'Einwürfe','counterattacks':'Konter','attacks':'Angriffsszenen','xg':'Expected Goals (xG)'}) %}
+	{% endif %}
+	<section class="se-card {{ compact ? 'se-compact-stats' : 'se-detailed-stats' }}">
+		<h2 class="se-card-title">Spielstatistiken</h2>
+		<div class="se-stat-body">
+			{% set shown = false %}
+			{% for key, label in rows %}
+				{% set home = attribute(qs, key ~ '_home')|default(null) %}
+				{% set guest = attribute(qs, key ~ '_guest')|default(null) %}
+				{% if home is not null and guest is not null and (home ~ '') != '' and (guest ~ '') != '' %}
+					{% set shown = true %}
+					{% set h = (home ~ '')|replace({',':'.'}) %}
+					{% set g = (guest ~ '')|replace({',':'.'}) %}
+					{% set sum = h + g %}
+					{% set percent = key in ['possession', 'passes'] ? ' %' : '' %}
+					<div class="se-stat-row" data-se-stat="{{ key }}">
+						<div><b>{{ home }}{{ percent }}</b><span>{{ label }}</span><b>{{ guest }}{{ percent }}</b></div>
+						<div class="se-stat-bar{% if sum == 0 %} is-empty{% endif %}" style="--share:{{ sum > 0 ? (h / sum * 100)|round(2) : 0 }}%" aria-hidden="true"><i></i></div>
+					</div>
+				{% endif %}
+			{% endfor %}
+			{% if not shown %}<p class="se-empty">Für dieses Spiel liegen keine Statistiken vor.</p>{% endif %}
+		</div>
+	</section>
+{% endmacro %}
+
+{% macro momentum(momentum, events, teams) %}
+	<section class="se-card se-momentum">
+		<div class="se-card-title">
+			<h2><i class="icon-signal" aria-hidden="true"></i> Spielverlauf</h2>
+			<span class="se-chart-legend"><span>{{ teams.home|default('Heim')|e }}</span><span>{{ teams.guest|default('Gast')|e }}</span></span>
+		</div>
+		{% if momentum.values|default([])|length %}
+			<div class="se-chart">
+				<div class="se-chart-field" data-se-graph>
+					<canvas data-se-momentum="{{ momentum.values|join(',')|e('html_attr') }}" role="img" aria-label="Angriffsdruck aus den erfassten Spielaktionen, Heim oberhalb und Gast unterhalb der Mittellinie"></canvas>
+					{% for event in events %}
+						{% if (event.mc_is_goal|default(false) or event.mc_card_variant|default('') in ['red','second_yellow'] or event.mc_kind|default('') == 'penalty') and not event.ticker_is_shootout_type|default(false) %}
+							{% set x = event.mc_chart_minute|default(event.minute) / momentum.duration * 100 %}
+							<span tabindex="0" class="se-chart-marker {{ event.mc_is_goal|default(false) ? 'is-goal' : (event.mc_kind|default('') == 'penalty' ? 'is-penalty' : 'is-red') }}" style="--x:{{ x > 100 ? 100 : x }}%" title="{{ event.mc_clock.label|default(event.minute)|e }}' {{ event.mc_stadium_title|default('')|e }} {{ event.mc_player|default('')|e }}">{{ event.mc_is_goal|default(false) ? '⚽' : '■' }}</span>
+						{% endif %}
+					{% endfor %}
+				</div>
+				<div class="se-chart-axis" aria-hidden="true">{% for minute in momentum.axis %}<span style="--x:{{ minute / momentum.duration * 100 }}%">{{ minute == 45 ? 'HT' : minute ~ "'" }}</span>{% endfor %}</div>
+			</div>
+		{% else %}
+			<p class="se-empty">Noch keine Spielaktionen für den Spielverlauf.</p>
+		{% endif %}
+	</section>
+{% endmacro %}
+
+{% macro highlights(events, env, compact) %}
+	<section class="se-card {{ compact ? 'se-highlight-preview' : 'se-highlight-gallery' }}">
+		<h2 class="se-card-title">{% if compact %}<i class="icon-film" aria-hidden="true"></i> {% endif %}Highlights</h2>
+		{% if not compact %}
+			<div class="se-highlight-filters" role="group" aria-label="Highlights filtern">
+				{% for key, label in {'all':'Alle', 'goal':'Tore', 'chance':'Großchancen', 'card':'Karten', 'var':'VAR', 'penalty':'Elfmeter', 'other':'Sonstige'} %}
+					<button type="button" data-se-highlight-filter="{{ key }}" aria-pressed="{{ key == 'all' ? 'true' : 'false' }}">{{ label }}</button>
+				{% endfor %}
+			</div>
+		{% endif %}
+		<div class="se-highlight-items">
+			{% set count = 0 %}
+			{% set ordered = events|reverse %}
+			{% if compact %}
+				{% set goals = [] %}
+				{% for event in events %}{% if event.mc_is_goal|default(false) %}{% set goals = goals|merge([event]) %}{% endif %}{% endfor %}
+				{% set ordered = goals|length ? goals : events %}
+			{% endif %}
+			{% for event in ordered %}
+				{% if event.mc_stadium_highlight|default(false) and (not compact or count < 1) %}
+					{% set count = count + 1 %}
+					{% set minute = event.mc_clock.label|default(event.minute) %}
+					{% set title = event.mc_stadium_title|default('Spielszene') %}
+					{% set heading = event.mc_is_goal|default(false) and event.mc_score|default('') and event.mc_player|default('') ? event.mc_score ~ ' – ' ~ event.mc_player : title %}
+					{% set text = event.mc_stadium_text|default('') %}
+					{% set player = event.mc_player|default('') %}
+					{% set reportId = event.mc_event_id|default(0) > 0 ? event.mc_event_id : event.report_id|default(0) %}
+					<button class="se-highlight-item" type="button" data-se-highlight="{{ event.mc_stadium_categories|default('other')|e('html_attr') }}" data-se-scene-open data-scene-title="{{ title|e('html_attr') }} ({{ minute|e('html_attr') }}')" data-scene-text="{{ (text ? text : player)|e('html_attr') }}" data-scene-event="{{ reportId }}">
+						<span class="se-highlight-picture">{% if event.mc_player_picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ event.mc_player_picture|url_encode }}" alt="" loading="lazy" />{% endif %}<i class="icon-file-alt" aria-hidden="true"></i></span>
+						<span class="se-highlight-copy"><strong>{{ heading|e }} ({{ minute|e }}')</strong><small>{{ (text ? text : player)|e }}</small></span>
+						<span class="se-open-scene" aria-hidden="true"><i class="icon-chevron-right"></i></span>
+					</button>
+				{% endif %}
+			{% endfor %}
+			<p class="se-empty" data-se-highlight-empty{% if count %} hidden{% endif %}>Keine passenden Highlights.</p>
+		</div>
+	</section>
+{% endmacro %}

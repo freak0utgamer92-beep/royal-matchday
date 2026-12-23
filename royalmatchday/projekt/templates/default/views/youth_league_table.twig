@@ -1,0 +1,402 @@
+{% extends "base.twig" %}
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% block page_title %}
+{% if league %}
+{{ i18n.getMessage("youth_league_table_title") }}: {{ league.league_display_name|default(league.name) }}
+{% else %}
+{{ i18n.getMessage("youth_league_table_title") }}
+{% endif %}
+{% endblock %}
+
+{% block page_content %}
+
+<p class="yltb-back"><a href="{{ env.getInternalUrl("youth-leagues") }}">&laquo; {{ i18n.getMessage("youth_leagues_back") }}</a></p>
+
+{% if not league %}
+
+	{{ messagebox.box("", i18n.getMessage("youth_league_table_notfound"), "info") }}
+
+{% else %}
+
+{% set yltbLang = i18n.getCurrentLanguage() %}
+{% set spot = tableSpotlights|default({}) %}
+{% set totals = leagueSquadTotals|default({}) %}
+{% set tp = spot.top_player|default(null) %}
+{% set ts = spot.top_scorer|default(null) %}
+{% set boff = spot.best_offense_row|default(null) %}
+{% set bdef = spot.best_defense_row|default(null) %}
+{% set bform = spot.best_form_row|default(null) %}
+
+<div class="yltb">
+
+	{# HEADER-CARD #}
+	<section class="yltb-hero" aria-labelledby="yltb-hero-title">
+		<div class="yltb-hero__left">
+			{% if league.land_flag_url|default('')|length > 0 %}
+			<img class="yltb-hero__flag" src="{{ league.land_flag_url }}" width="44" height="33" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+			{% endif %}
+			<div class="yltb-hero__meta">
+				<span class="yltb-pill">{{ league.land }}</span>
+				<span class="yltb-pill yltb-pill--accent">{{ i18n.getMessage("entity_youth_league_level") }} {{ league.level }}</span>
+			</div>
+		</div>
+		<div class="yltb-hero__center">
+			<h1 id="yltb-hero-title" class="yltb-hero__title">{{ league.league_display_name|default(league.name) }}</h1>
+			<div class="yltb-hero__stats">
+				<div class="yltb-stat"><span class="yltb-stat__k">{{ i18n.getMessage("youth_league_hub_header_season") }}</span><span class="yltb-stat__v">{{ seasonLabel|default(seasonId) }}</span></div>
+				<div class="yltb-stat"><span class="yltb-stat__k">{{ i18n.getMessage("youth_league_table_matchday") }}</span><span class="yltb-stat__v">{{ leagueProgress.last_matchday|default(0) }} / {{ maxMatchday|default(0) }}</span></div>
+				<div class="yltb-stat"><span class="yltb-stat__k">{{ i18n.getMessage("youth_league_hub_header_teams") }}</span><span class="yltb-stat__v">{{ leagueTeamCount|default(0) }}</span></div>
+				<div class="yltb-stat"><span class="yltb-stat__k">{{ i18n.getMessage("youth_league_table_avg_strength") }}</span><span class="yltb-stat__v">{{ totals.avg_strength|default('—')|strength }}</span></div>
+				<div class="yltb-stat"><span class="yltb-stat__k">{{ i18n.getMessage("youth_league_table_total_mv") }}</span><span class="yltb-stat__v">{{ totals.total_mv_fmt|default('—') }}</span></div>
+			</div>
+		</div>
+		<div class="yltb-hero__right">
+			{% if leaderRow %}
+			<div class="yltb-mini">
+				<div class="yltb-mini__label">{{ i18n.getMessage("youth_league_table_leader") }}</div>
+				<div class="yltb-mini__row">
+					{% if leaderRow.club_picture|default('')|length %}
+					<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ leaderRow.club_picture }}" alt="" class="yltb-mini__logo" />
+					{% endif %}
+					<a href="{{ env.getInternalUrl("team", "id=" ~ leaderRow.verein_id) }}">{{ leaderRow.club_name }}</a>
+				</div>
+			</div>
+			{% endif %}
+			{% if tp %}
+			<div class="yltb-mini">
+				<div class="yltb-mini__label">{{ i18n.getMessage("youth_league_table_top_talent_short") }}</div>
+				<div class="yltb-mini__row">
+					<a href="{{ env.getInternalUrl("youthplayer", "id=" ~ tp.id) }}">{{ tp.firstname }} {{ tp.lastname }}</a>
+					<span class="yltb-mini__sub">{{ tp.strength|strength }}/{{ tp.potenzial|strength }}</span>
+				</div>
+			</div>
+			{% endif %}
+			{% if ts and ts.tg|default(0) > 0 %}
+			<div class="yltb-mini">
+				<div class="yltb-mini__label">{{ i18n.getMessage("youth_league_table_top_scorer_short") }}</div>
+				<div class="yltb-mini__row">
+					<a href="{{ env.getInternalUrl("youthplayer", "id=" ~ ts.player_id) }}">{{ ts.firstname }} {{ ts.lastname }}</a>
+					<span class="yltb-mini__sub">{{ ts.tg }} {{ i18n.getMessage("youth_league_table_goals_abbr") }}</span>
+				</div>
+			</div>
+			{% endif %}
+		</div>
+	</section>
+
+	<nav class="yl-hub-tabs yltb-tabs" aria-label="Jugendliga">
+		<span class="yl-hub-tab is-disabled" title="{{ i18n.getMessage("youth_league_hub_tab_soon") }}">{{ i18n.getMessage("youth_league_hub_tab_overview") }}</span>
+		<span class="yl-hub-tab is-active">{{ i18n.getMessage("youth_league_hub_tab_table") }}</span>
+		<span class="yl-hub-tab is-disabled" title="{{ i18n.getMessage("youth_league_hub_tab_soon") }}">{{ i18n.getMessage("youth_league_hub_tab_schedule") }}</span>
+		<span class="yl-hub-tab is-disabled" title="{{ i18n.getMessage("youth_league_hub_tab_soon") }}">{{ i18n.getMessage("youth_league_hub_tab_stats") }}</span>
+		<span class="yl-hub-tab is-disabled" title="{{ i18n.getMessage("youth_league_hub_tab_soon") }}">{{ i18n.getMessage("youth_league_hub_tab_talents") }}</span>
+		<span class="yl-hub-tab is-disabled" title="{{ i18n.getMessage("youth_league_hub_tab_soon") }}">{{ i18n.getMessage("youth_league_hub_tab_history") }}</span>
+		<span class="yl-hub-tab is-disabled" title="{{ i18n.getMessage("youth_league_hub_tab_soon") }}">{{ i18n.getMessage("youth_league_hub_tab_records") }}</span>
+	</nav>
+
+	{% if standingsRows is defined and standingsRows|length > 0 %}
+
+	{# Spotlight-Karten #}
+	<div class="yltb-spotlights">
+		<div class="yltb-card yltb-card--talent">
+			<h3 class="yltb-card__title">{{ i18n.getMessage("youth_league_spotlight_top_talent") }}</h3>
+			{% if tp %}
+			<div class="yltb-spot-player">
+				<div class="yltb-spot-player__avatar" aria-hidden="true">{{ (tp.firstname|default('')|slice(0,1)) ~ (tp.lastname|default('')|slice(0,1)) }}</div>
+				<div class="yltb-spot-player__text">
+					<a class="yltb-spot-player__name" href="{{ env.getInternalUrl("youthplayer", "id=" ~ tp.id) }}">{{ tp.firstname }} {{ tp.lastname }}</a>
+					<div class="yltb-spot-player__club">{{ tp.club_name|default('') }}</div>
+					<div class="yltb-badges">
+						<span class="yltb-badge yltb-badge--str">{{ i18n.getMessage("youth_league_badge_strength") }} {{ tp.strength|default('—')|strength }}</span>
+						<span class="yltb-badge yltb-badge--pot">{{ i18n.getMessage("youth_league_badge_potential") }} {{ tp.potenzial|default('—')|strength }}</span>
+					</div>
+				</div>
+			</div>
+			{% else %}
+			<p class="muted">{{ i18n.getMessage("youth_league_spotlight_empty") }}</p>
+			{% endif %}
+		</div>
+		<div class="yltb-card">
+			<h3 class="yltb-card__title">{{ i18n.getMessage("youth_league_spotlight_form_team") }}</h3>
+			{% if bform %}
+			<div class="yltb-spot-formteam">
+				{% if bform.club_picture|default('')|length %}
+				<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ bform.club_picture }}" alt="" class="yltb-spot-formteam__logo" />
+				{% endif %}
+				<div>
+					<a href="{{ env.getInternalUrl("team", "id=" ~ bform.verein_id) }}">{{ bform.club_name }}</a>
+					<div class="yltb-formdots" aria-label="Form">
+						{% for L in bform.form_letters|default([]) %}
+						<span class="yltb-formdot {% if L == 'W' %}is-w{% elseif L == 'D' %}is-d{% else %}is-l{% endif %}">{% if yltbLang == 'de' %}{% if L == 'W' %}S{% elseif L == 'D' %}U{% elseif L == 'L' %}N{% else %}{{ L }}{% endif %}{% else %}{{ L }}{% endif %}</span>
+						{% endfor %}
+					</div>
+				</div>
+			</div>
+			{% else %}
+			<p class="muted">{{ i18n.getMessage("youth_league_spotlight_empty") }}</p>
+			{% endif %}
+		</div>
+		<div class="yltb-card">
+			<h3 class="yltb-card__title">{{ i18n.getMessage("youth_league_spotlight_best_offense") }}</h3>
+			{% if boff %}
+			<div class="yltb-spot-simple">
+				{% if boff.club_picture|default('')|length %}
+				<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ boff.club_picture }}" alt="" class="yltb-spot-simple__logo" />
+				{% endif %}
+				<div>
+					<strong>{{ boff.club_name }}</strong>
+					<div class="yltb-spot-simple__num">{{ boff.goals_for }} {{ i18n.getMessage("youth_league_table_goals_label") }}</div>
+				</div>
+			</div>
+			{% else %}
+			<p class="muted">{{ i18n.getMessage("youth_league_spotlight_empty") }}</p>
+			{% endif %}
+		</div>
+		<div class="yltb-card">
+			<h3 class="yltb-card__title">{{ i18n.getMessage("youth_league_spotlight_best_defense") }}</h3>
+			{% if bdef %}
+			<div class="yltb-spot-simple">
+				{% if bdef.club_picture|default('')|length %}
+				<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ bdef.club_picture }}" alt="" class="yltb-spot-simple__logo" />
+				{% endif %}
+				<div>
+					<strong>{{ bdef.club_name }}</strong>
+					<div class="yltb-spot-simple__num">{{ i18n.getMessage("youth_league_spotlight_conceded", [bdef.goals_against|default(0)]) }}</div>
+				</div>
+			</div>
+			{% else %}
+			<p class="muted">{{ i18n.getMessage("youth_league_spotlight_empty") }}</p>
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="yltb-tablewrap">
+		<table class="table yltb-table">
+			<thead>
+				<tr>
+					<th class="yltb-th-rank">#</th>
+					<th>{{ i18n.getMessage("youth_league_table_col_team") }}</th>
+					<th>{{ i18n.getMessage("youth_league_table_col_form") }}</th>
+					<th>{{ i18n.getMessage("youth_league_table_col_played") }}</th>
+					<th>{{ i18n.getMessage("youth_league_table_col_goals") }}</th>
+					<th>{{ i18n.getMessage("youth_league_table_col_diff") }}</th>
+					<th>{{ i18n.getMessage("youth_league_table_col_points") }}</th>
+					<th>{{ i18n.getMessage("youth_league_table_col_talents") }}</th>
+				</tr>
+			</thead>
+			<tbody>
+			{% for r in standingsRows %}
+				{% set markerColor = "" %}
+				{% set markerLabel = "" %}
+				{% for m in tableMarkers|default([]) %}
+					{% if markerColor == "" and r.rank >= (m.platz_von|default(9999)) and r.rank <= (m.platz_bis|default(0)) %}
+						{% set markerColor = m.farbe|default("") %}
+						{% set markerLabel = m.bezeichnung|default("") %}
+					{% endif %}
+				{% endfor %}
+				{% set z = r.row_zone|default('') %}
+				<tr class="yltb-tr {{ z }} {% if r.rank <= 3 %}yltb-tr--top{{ r.rank }}{% endif %}"{% if markerColor|length %} style="border-left:6px solid {{ markerColor }}"{% endif %}>
+					<td class="yltb-td-rank" title="{{ r.marker_label|default('')|e }}"><span class="yltb-rankbadge">{{ r.rank }}{% if r.marker_tag|default('')|length %}<small class="yltb-marker-tag">{{ r.marker_tag|e }}</small>{% endif %}</span></td>
+					<td class="yltb-td-team">
+						{% set topP = r.top_youth_player|default(null) %}
+						<div class="yltb-team"{% if topP %} tabindex="0"{% endif %}>
+							<div class="yltb-team__main">
+								{% if r.club_picture|length %}
+								<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ r.club_picture }}" alt="" class="yltb-team__logo"/>
+								{% endif %}
+								<div class="yltb-team__text">
+									<a class="yltb-team__name" href="{{ env.getInternalUrl("team", "id=" ~ r.verein_id) }}">{{ r.club_name }}{{ i18n.getMessage("youth_league_table_team_suffix") }}</a>
+									{% if r.trainer_nick|default('')|length %}
+									<div class="yltb-team__coach">{{ r.trainer_nick }}</div>
+									{% endif %}
+									{% if markerLabel|length %}
+									<div class="yltb-team__marker">{{ markerLabel }}</div>
+									{% endif %}
+								</div>
+							</div>
+							{% if topP %}
+							<div class="yltb-teamcard">
+								<div class="yltb-teamcard__inner">
+									<div class="yltb-teamcard__t">{{ i18n.getMessage("youth_league_hover_top_player") }}</div>
+									<a href="{{ env.getInternalUrl("youthplayer", "id=" ~ topP.id) }}">{{ topP.firstname }} {{ topP.lastname }}</a>
+									<div class="muted small">{{ topP.strength|strength }}/{{ topP.potenzial|strength }}</div>
+								</div>
+							</div>
+							{% endif %}
+						</div>
+					</td>
+					<td class="yltb-td-form">
+						<div class="yltb-formhover" tabindex="0">
+							<div class="yltb-formdots">
+								{% set letters = r.form_letters|default([]) %}
+								{% for L in letters %}
+								<span class="yltb-formdot {% if L == 'W' %}is-w{% elseif L == 'D' %}is-d{% else %}is-l{% endif %}">{% if yltbLang == 'de' %}{% if L == 'W' %}S{% elseif L == 'D' %}U{% elseif L == 'L' %}N{% else %}{{ L }}{% endif %}{% else %}{{ L }}{% endif %}</span>
+								{% endfor %}
+								{% if letters|length == 0 %}<span class="muted">—</span>{% endif %}
+							</div>
+							{% if r.form_entries|default([])|length > 0 %}
+							<div class="yltb-formtip">
+								{% for fe in r.form_entries %}
+								<div class="yltb-formtip__line">
+									<span class="yltb-formdot {% if fe.letter == 'W' %}is-w{% elseif fe.letter == 'D' %}is-d{% else %}is-l{% endif %}">{% if yltbLang == 'de' %}{% if fe.letter == 'W' %}S{% elseif fe.letter == 'D' %}U{% elseif fe.letter == 'L' %}N{% else %}{{ fe.letter }}{% endif %}{% else %}{{ fe.letter }}{% endif %}</span>
+									{{ i18n.getMessage("youth_league_form_vs", [fe.opponent, fe.for ~ ':' ~ fe.against]) }}
+								</div>
+								{% endfor %}
+							</div>
+							{% endif %}
+						</div>
+					</td>
+					<td>{{ r.played }}</td>
+					<td class="yltb-td-goals">
+						<span class="yltb-goalpair" title="{{ i18n.getMessage("youth_league_goals_tooltip") }}"><span class="yltb-ico atk" aria-hidden="true">⚽</span>{{ r.goals_for }} : {{ r.goals_against }}<span class="yltb-ico def" aria-hidden="true">🛡</span></span>
+					</td>
+					<td class="yltb-td-diff {% if r.goal_diff > 0 %}is-pos{% elseif r.goal_diff < 0 %}is-neg{% endif %}">{% if r.goal_diff > 0 %}+{% endif %}{{ r.goal_diff }}</td>
+					<td class="yltb-td-pts"><strong>{{ r.points }}</strong></td>
+					<td class="yltb-td-talents">
+						<div class="yltb-talents">
+							<button type="button" class="yltb-talents-btn" aria-expanded="false" title="{{ i18n.getMessage("youth_league_talents_summary_title") }}">⭐ {{ r.talent_highlight|default(0) }}</button>
+							<div class="yltb-talents-pop">
+								<div class="yltb-talents-pop__head muted small">{{ i18n.getMessage("youth_league_talents_pop_breakdown", [r.talent_wonder|default(0), r.talent_prospect|default(0)]) }}</div>
+								{% if r.talent_list|default([])|length > 0 %}
+								<ul class="yltb-talents-pop__list">
+									{% for pl in r.talent_list %}
+									<li><a href="{{ env.getInternalUrl("youthplayer", "id=" ~ pl.id) }}">{{ pl.firstname }} {{ pl.lastname }}</a> <span class="muted">({{ pl.strength|default('—')|strength }}/{{ pl.potenzial|default('—')|strength }})</span></li>
+									{% endfor %}
+								</ul>
+								{% else %}
+								<p class="muted small yltb-talents-pop__empty">{{ i18n.getMessage("youth_league_talents_pop_empty") }}</p>
+								{% endif %}
+							</div>
+						</div>
+					</td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table>
+	</div>
+
+	{% set legendRows = tableLegendEntries|default([]) %}
+	{% if legendRows|length > 0 %}
+	<div class="yltb-legend">
+		<strong>{{ i18n.getMessage("youth_league_table_legend_title") }}:</strong>
+		{% for leg in legendRows %}
+		<span class="yltb-legitem"><span class="yltb-sample" style="background-color:{{ leg.farbe|e('html_attr') }}"></span> {{ leg.bezeichnung|e }}</span>
+		{% endfor %}
+	</div>
+	{% endif %}
+
+	{% else %}
+
+		{{ messagebox.box("", i18n.getMessage("youth_league_table_no_members"), "info") }}
+
+	{% endif %}
+
+	<p class="muted"><small>{{ i18n.getMessage("youth_leagues_season_hint") }}</small></p>
+
+<script>
+(function () {
+	function yltbHideHoverFloats() {
+		document.querySelectorAll('.yltb-teamcard.is-float-open, .yltb-formtip.is-float-open').forEach(function (el) {
+			el.classList.remove('is-float-open');
+			el.style.display = '';
+			el.style.position = '';
+			el.style.left = '';
+			el.style.top = '';
+			el.style.zIndex = '';
+		});
+	}
+	function yltbPlaceFloat(el, anchor) {
+		el.classList.add('is-float-open');
+		el.style.display = 'block';
+		el.style.position = 'fixed';
+		el.style.zIndex = '4000';
+		el.style.left = '-9999px';
+		el.style.top = '0';
+		var w = el.offsetWidth || 260;
+		var h = el.offsetHeight || 72;
+		var r = anchor.getBoundingClientRect();
+		var pad = 8;
+		var left = Math.min(Math.max(pad, r.left), Math.max(pad, window.innerWidth - w - pad));
+		var top = r.bottom + 6;
+		if (top + h > window.innerHeight - pad) {
+			top = Math.max(pad, r.top - h - 6);
+		}
+		el.style.left = left + 'px';
+		el.style.top = top + 'px';
+	}
+	function yltbBindFloat(anchor, floatEl) {
+		if (!anchor || !floatEl) return;
+		var t = null;
+		function hide() {
+			t = setTimeout(yltbHideHoverFloats, 160);
+		}
+		function show() {
+			clearTimeout(t);
+			yltbHideHoverFloats();
+			yltbPlaceFloat(floatEl, anchor);
+		}
+		anchor.addEventListener('mouseenter', show);
+		anchor.addEventListener('mouseleave', hide);
+		floatEl.addEventListener('mouseenter', function () { clearTimeout(t); });
+		floatEl.addEventListener('mouseleave', hide);
+		anchor.addEventListener('focusin', show);
+		anchor.addEventListener('focusout', hide);
+	}
+	function yltbInitFloats(root) {
+		if (!root || root.getAttribute('data-yltb-float') === '1') return;
+		root.setAttribute('data-yltb-float', '1');
+		root.querySelectorAll('.yltb-team').forEach(function (team) {
+			yltbBindFloat(team, team.querySelector('.yltb-teamcard'));
+		});
+		root.querySelectorAll('.yltb-formhover').forEach(function (fh) {
+			yltbBindFloat(fh, fh.querySelector('.yltb-formtip'));
+		});
+		window.addEventListener('scroll', yltbHideHoverFloats, true);
+		window.addEventListener('resize', yltbHideHoverFloats);
+	}
+	function yltbBoot() {
+		var root = document.querySelector('.yltb');
+		if (root) yltbInitFloats(root);
+	}
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', yltbBoot);
+	} else {
+		yltbBoot();
+	}
+
+	document.addEventListener('click', function (ev) {
+		var btn = ev.target.closest('.yltb-talents-btn');
+		if (btn) {
+			ev.preventDefault();
+			yltbHideHoverFloats();
+			var wrap = btn.closest('.yltb-talents');
+			var pop = wrap && wrap.querySelector('.yltb-talents-pop');
+			if (!pop) return;
+			var willOpen = !pop.classList.contains('is-open');
+			var root = document.querySelector('.yltb');
+			if (root) {
+				root.querySelectorAll('.yltb-talents-pop.is-open').forEach(function (p) { p.classList.remove('is-open'); });
+				root.querySelectorAll('.yltb-talents-btn').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+			}
+			if (willOpen) {
+				pop.classList.add('is-open');
+				btn.setAttribute('aria-expanded', 'true');
+			}
+			return;
+		}
+		if (!ev.target.closest('.yltb-talents')) {
+			var r2 = document.querySelector('.yltb');
+			if (r2) {
+				r2.querySelectorAll('.yltb-talents-pop.is-open').forEach(function (p) { p.classList.remove('is-open'); });
+				r2.querySelectorAll('.yltb-talents-btn').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+			}
+		}
+	});
+})();
+</script>
+
+</div>
+
+{% endif %}
+
+{% endblock %}

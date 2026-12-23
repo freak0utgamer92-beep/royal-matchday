@@ -1,0 +1,384 @@
+{% extends "layoutwithoutsidebar.twig" %}
+{% block page_container_class %}{{ " rmd-media-container" }}{% endblock %}
+
+{% block page_title %}{{ i18n.getMessage("social_feed_navlabel") }}{% endblock %}
+{% block page_head_assets %}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/royal-media.css?v=5">{% endblock %}
+
+{% block page_content %}
+<div class="royal-media royal-media--embedded">
+{% include 'views/royal-media-header.twig' with {media_section:'social', media_discover:true} %}
+<div class="rm-embedded-content">
+
+<style>
+.sf-wrap { max-width: 720px; }
+.sf-toolbar { background: rgba(20, 8, 8, 0.82); border: 1px solid rgba(255, 170, 90, 0.22); border-radius: 4px; padding: 12px; margin-bottom: 14px; }
+.sf-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.sf-tab { display: inline-block; padding: 8px 14px; border-radius: 4px; background: rgba(24, 10, 10, 0.75); border: 1px solid rgba(255, 170, 90, 0.22); color: #ead8c3; font-weight: 600; text-decoration: none; }
+.sf-tab:hover { border-color: rgba(255, 190, 120, 0.4); color: #ffce9a; text-decoration: none; }
+.sf-tab.is-on { background: #7a0f0f; border-color: #7a0f0f; color: #fff; }
+.sf-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sf-search input[type="text"] { min-width: 180px; padding: 8px 10px; border: 1px solid rgba(255, 170, 90, 0.24); border-radius: 3px; background: rgba(255,255,255,.06); color: #f2dfcc; }
+.sf-search button, .sf-btn { padding: 8px 14px; border-radius: 4px; border: 1px solid #7a0f0f; background: #7a0f0f; color: #fff; font-weight: 600; cursor: pointer; }
+.sf-search button:hover, .sf-btn:hover { background: #3b0606; border-color: #3b0606; color: #fff; }
+.sf-composer { background: rgba(20, 8, 8, 0.82); border: 1px solid rgba(255, 170, 90, 0.22); border-radius: 4px; padding: 12px; margin-bottom: 16px; }
+.sf-composer textarea { width: 100%; min-height: 72px; box-sizing: border-box; border: 1px solid rgba(255, 170, 90, 0.24); border-radius: 3px; padding: 8px; font-size: 14px; background: rgba(255,255,255,.06); color: #f2dfcc; }
+.sf-composer .sf-hint { font-size: 11px; color: #c9b49f; margin-top: 6px; }
+.sf-composer .sf-link-row { margin-top: 10px; }
+.sf-composer .sf-link-row label { display: block; font-size: 12px; font-weight: 600; color: #ead8c3; margin-bottom: 4px; }
+.sf-composer .sf-link-row input { width: 100%; max-width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid rgba(255, 170, 90, 0.24); border-radius: 3px; font-size: 13px; background: rgba(255,255,255,.06); color: #f2dfcc; }
+.sf-post { background: rgba(20, 8, 8, 0.82); border: 1px solid rgba(255, 170, 90, 0.22); border-radius: 4px; padding: 12px 12px 10px; margin-bottom: 12px; }
+.sf-post-hd { display: table; width: 100%; margin-bottom: 8px; }
+.sf-ava { display: table-cell; width: 48px; vertical-align: top; }
+.sf-ava img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
+.sf-ava .sf-ava-fb { display: block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 50%; background: #7a0f0f; color: #d4af37; font-weight: 700; font-size: 12px; }
+.sf-headtxt { display: table-cell; vertical-align: top; padding-left: 4px; }
+.sf-club { font-weight: 700; color: #7a0f0f; font-size: 15px; }
+.sf-club--journalist { color: #7a0f0f; }
+.sf-j-badge { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:700; background:#eef3ff; color:#2a4d9b; border:1px solid #c9d7ff; vertical-align:middle; }
+.sf-f-badge { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; font-size:10px; font-weight:700; background:#fff4df; color:#7a4f00; border:1px solid #f0d28d; vertical-align:middle; }
+.sf-meta { font-size: 12px; color: #c9b49f; margin-top: 2px; }
+.sf-meta .sf-handle { color: #c9b49f; }
+.sf-body { margin-left: 48px; color: #f2dfcc; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+.sf-press-link { margin: 8px 0 0 48px; font-size: 14px; line-height: 1.35; }
+.sf-press-link a { color: #3b0606; font-weight: 600; text-decoration: underline; }
+.sf-press-link a:hover { color: #7a0f0f; }
+.sf-thread-comments { border-top: 1px solid rgba(255,255,255,.08); margin-top: 12px; padding: 12px 0 0 48px; }
+.sf-thread-comments > h4 { margin: 0 0 10px 0; color: #3b0606; font-size: 15px; font-weight: 700; }
+.sf-thread-comments .sf-composer { margin-bottom: 12px; }
+.sf-actions { margin-left: 48px; margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.sf-actions form { display: inline; margin: 0; }
+.sf-ic { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: #3b0606; }
+.sf-ic button { background: none; border: none; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+.sf-ic .sf-num { color: #c9b49f; }
+.sf-heart-on { color: #7a0f0f; }
+.sf-link { color: #3b0606; font-weight: 600; font-size: 13px; }
+.sf-link:hover { color: #7a0f0f; }
+.sf-back { margin-bottom: 12px; }
+.sf-comment { border-top: 1px solid rgba(255,255,255,.08); padding: 10px 0 6px; margin-top: 8px; }
+.sf-comment-user { font-weight: 700; color: #f2dfcc; font-size: 13px; }
+.sf-comment-meta { font-size: 11px; color: #c9b49f; }
+.sf-comment-body { margin-top: 4px; font-size: 13px; white-space: pre-wrap; word-break: break-word; color: #f2dfcc; }
+.sf-reply { margin: 8px 0 0 28px; padding: 8px 10px; background: #f9f7f0; border-left: 3px solid #d4af37; border-radius: 0 4px 4px 0; }
+.sf-reply-hd { font-size: 12px; font-weight: 700; color: #7a0f0f; }
+.sf-official-badge { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; padding: 2px 10px; border-radius: 999px; background: #fff; border: 1px solid #2e7d32; color: #1b5e20; font-size: 11px; font-weight: 700; vertical-align: middle; box-shadow: 0 1px 0 rgba(0,0,0,.06); }
+.sf-official-badge .sf-check { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: #2e7d32; color: #fff; font-size: 10px; line-height: 1; }
+.sf-emoji-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.sf-emoji-bar button { font-size: 18px; line-height: 1; padding: 4px 8px; border: 1px solid rgba(255, 170, 90, 0.24); border-radius: 4px; background: rgba(255,255,255,.06); cursor: pointer; }
+.sf-emoji-bar button:hover { border-color: #d4af37; background: rgba(255,255,255,.12); }
+.sf-thread-form textarea { width: 100%; min-height: 56px; box-sizing: border-box; }
+.sf-row-del { margin-top: 6px; }
+.sf-fab-post { display: none; }
+@media (max-width: 767px) {
+	.sf-body, .sf-actions, .sf-press-link { margin-left: 0; }
+	.sf-thread-comments { padding-left: 0; }
+	.sf-fab-post { display: block; position: fixed; right: 16px; bottom: 16px; z-index: 100; padding: 14px 18px; border-radius: 999px; background: #7a0f0f; color: #fff; font-weight: 700; border: none; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+}
+</style>
+
+<div class="sf-wrap">
+{% if sf_view == 'list' %}
+	<div class="sf-toolbar">
+		{% include 'views/royal-media-filter.twig' with {media_section:'social', media_discover:true} %}
+	</div>
+
+	{% if sf_can_post %}
+	<div class="sf-composer" id="sf-composer">
+		<form method="post" action="{{ env.getInternalActionUrl("social-feed-post", "", "social-feed") }}">
+			<input type="hidden" name="page" value="social-feed" />
+			<input type="hidden" name="action" value="social-feed-post" />
+			{% if sf_actor_options is defined and sf_actor_options|length > 1 %}
+			<div class="sf-link-row">
+				<label for="sf-actor">{{ i18n.getMessage("social_feed_post_as") }}</label>
+				<select id="sf-actor" name="actor_verein_id" style="width:100%;max-width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid rgba(255,170,90,.24);border-radius:3px;background:rgba(255,255,255,.06);color:#f2dfcc;">
+					{% for a in sf_actor_options %}
+					<option value="{{ a.id|e }}">{{ a.label|e }}{% if a.name|default('')|length > 0 %}: {{ a.name|e }}{% endif %}</option>
+					{% endfor %}
+				</select>
+			</div>
+			{% endif %}
+			<label class="hide" for="sf-newpost">{{ i18n.getMessage("social_feed_composer_label") }}</label>
+			<textarea name="text" id="sf-newpost" maxlength="500" placeholder="{{ i18n.getMessage("social_feed_composer_ph") }}"></textarea>
+			<div class="sf-link-row">
+				<label for="sf-link-url">{{ i18n.getMessage("social_feed_link_url_label") }}</label>
+				<input type="text" name="link_url" id="sf-link-url" maxlength="512" placeholder="{{ i18n.getMessage("social_feed_link_url_ph") }}" autocomplete="off" />
+			</div>
+			<div class="sf-link-row">
+				<label for="sf-link-lbl">{{ i18n.getMessage("social_feed_link_label_optional") }}</label>
+				<input type="text" name="link_label" id="sf-link-lbl" maxlength="120" autocomplete="off" />
+			</div>
+			{% if sf_club_news_articles is defined and sf_club_news_articles|length > 0 %}
+			<div class="sf-link-row">
+				<label for="sf-cn-pick">{{ i18n.getMessage("club_news_feed_link_hint") }}</label>
+				<select id="sf-cn-pick" style="width:100%;max-width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid rgba(255,170,90,.24);border-radius:3px;background:rgba(255,255,255,.06);color:#f2dfcc;">
+					<option value="">{{ i18n.getMessage("club_news_feed_link_select") }}</option>
+					{% for a in sf_club_news_articles %}
+					<option value="{{ env.getInternalUrl("club-news-details", "id=" ~ a.id) }}">{{ a.title|e }}</option>
+					{% endfor %}
+				</select>
+			</div>
+			{% endif %}
+			<div class="sf-emoji-bar" aria-label="Emoji">
+				<button type="button" onclick="sfInsertEmoji('sf-newpost','⚽');return false;">⚽</button>
+				<button type="button" onclick="sfInsertEmoji('sf-newpost','🔥');return false;">🔥</button>
+				<button type="button" onclick="sfInsertEmoji('sf-newpost','📢');return false;">📢</button>
+				<button type="button" onclick="sfInsertEmoji('sf-newpost','✅');return false;">✅</button>
+				<button type="button" onclick="sfInsertEmoji('sf-newpost','❤️');return false;">❤️</button>
+				<button type="button" onclick="sfInsertEmoji('sf-newpost','👏');return false;">👏</button>
+				<button type="button" onclick="sfInsertEmoji('sf-newpost','🎉');return false;">🎉</button>
+				<button type="button" onclick="sfInsertEmoji('sf-newpost','💬');return false;">💬</button>
+			</div>
+			<div class="sf-hint">{{ i18n.getMessage("social_feed_max_chars") }}</div>
+			<button type="submit" class="sf-btn" style="margin-top:8px;">{{ i18n.getMessage("social_feed_post_btn") }}</button>
+		</form>
+	</div>
+	{% endif %}
+	{% if sf_posts|length < 1 %}
+		<p style="color:#888;font-style:italic;">{{ i18n.getMessage("social_feed_empty") }}</p>
+	{% else %}
+		{% for p in sf_posts %}
+		<div class="sf-post">
+			<div class="sf-post-hd">
+				<div class="sf-ava">
+					{% if p.logo_url|length > 0 %}
+						<img src="{{ p.logo_url|e }}" alt="" />
+					{% else %}
+						<span class="sf-ava-fb">{{ p.initials|e }}</span>
+					{% endif %}
+				</div>
+				<div class="sf-headtxt">
+					<div class="sf-club{% if p.author_type == 'journalist' %} sf-club--journalist{% endif %}">{{ p.verein_name|e }} <span class="sf-handle">@{{ p.handle|e }}</span>{% if p.author_type == 'journalist' %}<span class="sf-j-badge">Journalist</span>{% elseif p.author_type == 'federation' %}<span class="sf-f-badge">Verband</span>{% endif %}</div>
+					<div class="sf-meta">· {{ p.time_rel|e }}</div>
+				</div>
+			</div>
+			{% set post = p %}{% include 'views/royal-media-post-facts.twig' %}
+			<div class="sf-body">{% if p.id > 0 %}<a href="{{ env.getInternalUrl("social-feed", "post=" ~ p.id) }}" class="sf-link" style="color:inherit;text-decoration:none;font-weight:inherit;">{{ p.text|e|nl2br }}</a>{% else %}{{ p.text|e|nl2br }}{% endif %}</div>
+			{% if p.link_url|length > 0 %}
+			<div class="sf-press-link"><a href="{{ p.link_url|e('html_attr') }}">{% if p.link_label|length > 0 %}{{ p.link_label|e }}{% else %}{{ i18n.getMessage("social_feed_press_link_default") }}{% endif %}</a></div>
+			{% endif %}
+			<div class="sf-actions">
+				{% if p.id > 0 %}
+				<a class="sf-link" href="{{ env.getInternalUrl("social-feed", "post=" ~ p.id) }}">💬 <span class="sf-num">{{ p.comment_count }}</span></a>
+				{% endif %}
+				{% if sf_user_id > 0 and p.id > 0 %}
+				<form method="post" action="{{ env.getInternalActionUrl("social-feed-like-toggle", "post_id=" ~ p.id, "social-feed") }}">
+					<input type="hidden" name="page" value="social-feed" />
+					<input type="hidden" name="action" value="social-feed-like-toggle" />
+					<input type="hidden" name="post_id" value="{{ p.id|e }}" />
+					<span class="sf-ic{% if p.liked_by_me %} sf-heart-on{% endif %}">
+						<button type="submit" title="Like">❤</button>
+						<span class="sf-num">{{ p.like_count }}</span>
+					</span>
+				</form>
+				{% if p.author_type == 'club' %}
+				<form method="post" action="{{ env.getInternalActionUrl("social-feed-follow-toggle", "verein_id=" ~ p.verein_id, "social-feed") }}">
+					<input type="hidden" name="page" value="social-feed" />
+					<input type="hidden" name="action" value="social-feed-follow-toggle" />
+					<input type="hidden" name="verein_id" value="{{ p.verein_id|e }}" />
+					<button type="submit" class="sf-link" style="border:none;background:none;padding:0;cursor:pointer;">{% if p.followed_by_me %}{{ i18n.getMessage("social_feed_unfollow") }}{% else %}{{ i18n.getMessage("social_feed_follow") }}{% endif %}</button>
+				</form>
+				{% endif %}
+				{% elseif p.id > 0 %}
+				<span class="sf-ic">❤ <span class="sf-num">{{ p.like_count }}</span></span>
+				{% endif %}
+				{% if p.id > 0 and (sf_is_admin or (sf_can_post and sf_club_id == p.verein_id)) %}
+				<form method="post" action="{{ env.getInternalActionUrl("social-feed-delete-post", "post_id=" ~ p.id, "social-feed") }}" onsubmit="return confirm({{ i18n.getMessage("social_feed_delete_confirm_post")|json_encode|raw }});">
+					<input type="hidden" name="page" value="social-feed" />
+					<input type="hidden" name="action" value="social-feed-delete-post" />
+					<input type="hidden" name="post_id" value="{{ p.id|e }}" />
+					<button type="submit" class="sf-link" style="color:#999;border:none;background:none;cursor:pointer;">{{ i18n.getMessage("social_feed_delete") }}</button>
+				</form>
+				{% endif %}
+			</div>
+		</div>
+		{% endfor %}
+	{% endif %}
+
+	{% if sf_can_post %}
+	<button type="button" class="sf-fab-post" onclick="document.getElementById('sf-composer').scrollIntoView({behavior:'smooth'});">{{ i18n.getMessage("social_feed_post_btn") }}</button>
+	{% endif %}
+
+{% else %}
+	{# thread #}
+	<div class="sf-toolbar">
+		<div class="sf-back"><a href="{{ env.getInternalUrl("social-feed") }}" class="sf-link">← {{ i18n.getMessage("social_feed_back_list") }}</a></div>
+	</div>
+	<div class="sf-post">
+		<div class="sf-post-hd">
+			<div class="sf-ava">
+				{% if sf_post.logo_url|length > 0 %}
+					<img src="{{ sf_post.logo_url|e }}" alt="" />
+				{% else %}
+					<span class="sf-ava-fb">{{ sf_post.initials|e }}</span>
+				{% endif %}
+			</div>
+			<div class="sf-headtxt">
+				<div class="sf-club{% if sf_post.author_type == 'journalist' %} sf-club--journalist{% endif %}">{{ sf_post.verein_name|e }} <span class="sf-handle">@{{ sf_post.handle|e }}</span>{% if sf_post.author_type == 'journalist' %}<span class="sf-j-badge">Journalist</span>{% endif %}</div>
+				<div class="sf-meta">· {{ sf_post.time_rel|e }}</div>
+			</div>
+		</div>
+		{% set post = sf_post %}{% include 'views/royal-media-post-facts.twig' %}
+		<div class="sf-body">{{ sf_post.text|e|nl2br }}</div>
+		{% if sf_post.link_url|length > 0 %}
+		<div class="sf-press-link"><a href="{{ sf_post.link_url|e('html_attr') }}">{% if sf_post.link_label|length > 0 %}{{ sf_post.link_label|e }}{% else %}{{ i18n.getMessage("social_feed_press_link_default") }}{% endif %}</a></div>
+		{% endif %}
+		<div class="sf-actions">
+			{% if sf_user_id > 0 %}
+			<form method="post" action="{{ env.getInternalActionUrl("social-feed-like-toggle", "post_id=" ~ sf_post.id, "social-feed") }}">
+				<input type="hidden" name="page" value="social-feed" />
+				<input type="hidden" name="action" value="social-feed-like-toggle" />
+				<input type="hidden" name="post_id" value="{{ sf_post.id|e }}" />
+				<input type="hidden" name="post" value="{{ sf_post.id|e }}" />
+				<span class="sf-ic{% if sf_post.liked_by_me %} sf-heart-on{% endif %}">
+					<button type="submit" title="Like">❤</button>
+					<span class="sf-num">{{ sf_post.like_count }}</span>
+				</span>
+			</form>
+			{% if sf_post.author_type != 'journalist' %}
+			<form method="post" action="{{ env.getInternalActionUrl("social-feed-follow-toggle", "verein_id=" ~ sf_post.verein_id, "social-feed") }}">
+				<input type="hidden" name="page" value="social-feed" />
+				<input type="hidden" name="action" value="social-feed-follow-toggle" />
+				<input type="hidden" name="verein_id" value="{{ sf_post.verein_id|e }}" />
+				<input type="hidden" name="post" value="{{ sf_post.id|e }}" />
+				<button type="submit" class="sf-link" style="border:none;background:none;padding:0;cursor:pointer;">{% if sf_post.followed_by_me %}{{ i18n.getMessage("social_feed_unfollow") }}{% else %}{{ i18n.getMessage("social_feed_follow") }}{% endif %}</button>
+			</form>
+			{% endif %}
+			{% else %}
+			<span class="sf-ic">❤ <span class="sf-num">{{ sf_post.like_count }}</span></span>
+			{% endif %}
+			{% if sf_is_admin or sf_club_owns_post %}
+			<form method="post" action="{{ env.getInternalActionUrl("social-feed-delete-post", "post_id=" ~ sf_post.id, "social-feed") }}" onsubmit="return confirm({{ i18n.getMessage("social_feed_delete_confirm_post")|json_encode|raw }});">
+				<input type="hidden" name="page" value="social-feed" />
+				<input type="hidden" name="action" value="social-feed-delete-post" />
+				<input type="hidden" name="post_id" value="{{ sf_post.id|e }}" />
+				<button type="submit" class="sf-link" style="color:#999;border:none;background:none;cursor:pointer;">{{ i18n.getMessage("social_feed_delete") }}</button>
+			</form>
+			{% endif %}
+		</div>
+
+		<div class="sf-thread-comments">
+	<h4>{{ i18n.getMessage("social_feed_comments_title") }}</h4>
+
+	{% if sf_user_id > 0 and not sf_comment_banned %}
+	<form method="post" action="{{ env.getInternalActionUrl("social-feed-comment", "", "social-feed") }}" class="sf-composer sf-thread-form">
+		<input type="hidden" name="page" value="social-feed" />
+		<input type="hidden" name="action" value="social-feed-comment" />
+		<input type="hidden" name="post_id" value="{{ sf_post.id|e }}" />
+		<input type="hidden" name="post" value="{{ sf_post.id|e }}" />
+		<label class="hide" for="sf-cmt">{{ i18n.getMessage("social_feed_your_comment") }}</label>
+		<textarea name="text" id="sf-cmt" maxlength="500" placeholder="{{ i18n.getMessage("social_feed_comment_ph") }}"></textarea>
+		<div class="sf-emoji-bar" aria-label="Emoji">
+			<button type="button" onclick="sfInsertEmoji('sf-cmt','⚽');return false;">⚽</button>
+			<button type="button" onclick="sfInsertEmoji('sf-cmt','🔥');return false;">🔥</button>
+			<button type="button" onclick="sfInsertEmoji('sf-cmt','👍');return false;">👍</button>
+			<button type="button" onclick="sfInsertEmoji('sf-cmt','❤️');return false;">❤️</button>
+			<button type="button" onclick="sfInsertEmoji('sf-cmt','😀');return false;">😀</button>
+		</div>
+		<button type="submit" class="sf-btn" style="margin-top:6px;">{{ i18n.getMessage("social_feed_comment_btn") }}</button>
+	</form>
+	{% elseif sf_comment_banned %}
+		<p style="color:#a94442;">{{ i18n.getMessage("social_feed_err_banned") }}</p>
+	{% else %}
+		<p style="color:#888;">{{ i18n.getMessage("social_feed_login_comment") }}</p>
+	{% endif %}
+
+	{% for c in sf_comments %}
+	<div class="sf-comment">
+		<div class="sf-comment-user">{{ c.user_nick|e }} <span class="sf-comment-meta">· {{ c.time_rel|e }}</span></div>
+		<div class="sf-comment-body">{{ c.text|e|nl2br }}</div>
+		{% if c.reply %}
+		<div class="sf-reply">
+			<div class="sf-reply-hd">
+				{% if c.reply.logo_url|length > 0 %}
+					<img src="{{ c.reply.logo_url|e }}" alt="" style="width:22px;height:22px;border-radius:50%;vertical-align:middle;margin-right:6px;" />
+				{% endif %}
+				{{ c.reply.verein_name|e }}
+				<span class="sf-official-badge" title="{{ i18n.getMessage("social_feed_official_badge") }}"><span class="sf-check">✓</span> {{ i18n.getMessage("social_feed_official_badge") }}</span>
+				<span class="sf-comment-meta"> · {{ c.reply.time_rel|e }}</span>
+			</div>
+			<div class="sf-comment-body">{{ c.reply.text|e|nl2br }}</div>
+		</div>
+		{% elseif sf_club_owns_post %}
+		<form method="post" action="{{ env.getInternalActionUrl("social-feed-club-reply", "", "social-feed") }}" style="margin-top:8px;">
+			<input type="hidden" name="page" value="social-feed" />
+			<input type="hidden" name="action" value="social-feed-club-reply" />
+			<input type="hidden" name="comment_id" value="{{ c.id|e }}" />
+			<input type="hidden" name="post" value="{{ sf_post.id|e }}" />
+			<label class="hide" for="sf-rep-{{ c.id }}">{{ i18n.getMessage("social_feed_official_reply") }}</label>
+			<textarea name="text" id="sf-rep-{{ c.id }}" maxlength="500" style="width:100%;min-height:48px;box-sizing:border-box;" placeholder="{{ i18n.getMessage("social_feed_reply_ph") }}"></textarea>
+			<div class="sf-emoji-bar" aria-label="Emoji">
+				<button type="button" onclick="sfInsertEmoji('sf-rep-{{ c.id }}','✅');return false;">✅</button>
+				<button type="button" onclick="sfInsertEmoji('sf-rep-{{ c.id }}','📢');return false;">📢</button>
+				<button type="button" onclick="sfInsertEmoji('sf-rep-{{ c.id }}','⚽');return false;">⚽</button>
+				<button type="button" onclick="sfInsertEmoji('sf-rep-{{ c.id }}','🤝');return false;">🤝</button>
+			</div>
+			<button type="submit" class="sf-btn" style="margin-top:4px;">{{ i18n.getMessage("social_feed_reply_btn") }}</button>
+		</form>
+		{% endif %}
+		{% if sf_user_id > 0 and sf_user_id != c.user_id %}
+		<form method="post" action="{{ env.getInternalActionUrl("social-feed-report-comment", "comment_id=" ~ c.id, "social-feed") }}" style="margin-top:6px;" onsubmit="return confirm({{ i18n.getMessage("social_feed_report_confirm")|json_encode|raw }});">
+			<input type="hidden" name="page" value="social-feed" />
+			<input type="hidden" name="action" value="social-feed-report-comment" />
+			<input type="hidden" name="comment_id" value="{{ c.id|e }}" />
+			<input type="hidden" name="post" value="{{ sf_post.id|e }}" />
+			<button type="submit" class="sf-link" style="font-size:12px;border:none;background:none;cursor:pointer;color:#555;">🚩 {{ i18n.getMessage("social_feed_report") }}</button>
+		</form>
+		{% endif %}
+		{% if sf_is_admin %}
+		<div class="sf-row-del">
+			<form method="post" action="{{ env.getInternalActionUrl("social-feed-delete-comment", "comment_id=" ~ c.id, "social-feed") }}" onsubmit="return confirm({{ i18n.getMessage("social_feed_delete_confirm_cmt")|json_encode|raw }});" style="display:inline;">
+				<input type="hidden" name="page" value="social-feed" />
+				<input type="hidden" name="action" value="social-feed-delete-comment" />
+				<input type="hidden" name="comment_id" value="{{ c.id|e }}" />
+				<input type="hidden" name="post" value="{{ sf_post.id|e }}" />
+				<button type="submit" class="sf-link" style="color:#999;font-size:12px;border:none;background:none;cursor:pointer;">{{ i18n.getMessage("social_feed_delete_comment") }}</button>
+			</form>
+			<form method="post" action="{{ env.getInternalActionUrl("social-feed-admin-ban-user", "user_id=" ~ c.user_id, "social-feed") }}" style="display:inline;margin-left:8px;">
+				<input type="hidden" name="page" value="social-feed" />
+				<input type="hidden" name="action" value="social-feed-admin-ban-user" />
+				<input type="hidden" name="user_id" value="{{ c.user_id|e }}" />
+				<input type="hidden" name="post" value="{{ sf_post.id|e }}" />
+				<button type="submit" class="sf-link" style="color:#c00;font-size:12px;border:none;background:none;cursor:pointer;">{{ i18n.getMessage("social_feed_admin_ban") }}</button>
+			</form>
+		</div>
+		{% endif %}
+		{% if (not sf_is_admin) and (sf_user_id > 0) and (sf_user_id == c.user_id) %}
+		<div class="sf-row-del">
+			<form method="post" action="{{ env.getInternalActionUrl("social-feed-delete-comment", "comment_id=" ~ c.id, "social-feed") }}" onsubmit="return confirm({{ i18n.getMessage("social_feed_delete_confirm_cmt")|json_encode|raw }});" style="display:inline;">
+				<input type="hidden" name="page" value="social-feed" />
+				<input type="hidden" name="action" value="social-feed-delete-comment" />
+				<input type="hidden" name="comment_id" value="{{ c.id|e }}" />
+				<input type="hidden" name="post" value="{{ sf_post.id|e }}" />
+				<button type="submit" class="sf-link" style="color:#999;font-size:12px;border:none;background:none;cursor:pointer;">{{ i18n.getMessage("social_feed_delete_comment") }}</button>
+			</form>
+		</div>
+		{% endif %}
+	</div>
+	{% endfor %}
+		</div>
+	</div>
+{% endif %}
+</div>
+<script>
+function sfInsertEmoji(taId, ch) {
+	var el = document.getElementById(taId);
+	if (!el) return;
+	var s = el.selectionStart, e = el.selectionEnd, v = el.value;
+	el.value = v.substring(0, s) + ch + v.substring(e);
+	el.focus();
+	var p = s + ch.length;
+	if (el.setSelectionRange) el.setSelectionRange(p, p);
+}
+(function () {
+	var sel = document.getElementById('sf-cn-pick');
+	if (!sel) return;
+	sel.addEventListener('change', function () {
+		var u = this.value;
+		if (!u) return;
+		var inp = document.getElementById('sf-link-url');
+		if (inp) inp.value = u;
+		this.selectedIndex = 0;
+	});
+})();
+</script>
+</div></div>
+{% endblock %}

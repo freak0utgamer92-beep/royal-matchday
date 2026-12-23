@@ -1,0 +1,94 @@
+{% extends "box.twig" %}
+
+{% block box_title %}
+{{ i18n.getMessage('projectstatistics_title') }}
+{% endblock %}
+
+{% block box_content %}
+{% if activeHomePolls is defined and activeHomePolls|length > 0 %}
+<h4 style="margin:0 0 8px;">{{ i18n.getMessage("homepoll_title") }}</h4>
+{% for p in activeHomePolls %}
+<div style="border:1px solid rgba(255,255,255,.12);padding:8px;border-radius:6px;margin:0 0 10px;">
+	<p style="margin:0 0 6px;"><strong>{{ p.question|e }}</strong></p>
+	{% if p.description|default('')|length > 0 %}
+	<p class="muted" style="margin:0 0 10px;">{{ p.description|e }}</p>
+	{% endif %}
+
+	{% if homePollUserId|default(0) > 0 %}
+		{% if p.user_vote_option_id|default(0) > 0 %}
+			{% for opt in p.options %}
+				<div style="margin:0 0 6px;">
+					<div style="display:flex;justify-content:space-between;gap:10px;">
+						<div>
+							{% if opt.id == p.user_vote_option_id %}
+								<strong>{{ opt.text|e }}</strong>
+							{% else %}
+								{{ opt.text|e }}
+							{% endif %}
+						</div>
+						<div class="muted">{{ opt.percent|default(0) }}% ({{ opt.votes|default(0) }})</div>
+					</div>
+					<div style="height:6px;background:rgba(255,255,255,.10);border-radius:3px;overflow:hidden;">
+						<div style="height:6px;width:{{ opt.percent|default(0) }}%;background:rgba(212,175,55,.9);"></div>
+					</div>
+				</div>
+			{% endfor %}
+			<p class="muted" style="margin:8px 0 0;">{{ p.total_votes|default(0) }} Stimmen</p>
+		{% else %}
+			<form method="post" style="margin:0;">
+				<input type="hidden" name="action" value="homepoll-vote">
+				<input type="hidden" name="poll_id" value="{{ p.id }}">
+				{% for opt in p.options %}
+					<label class="radio" style="margin:0 0 6px;">
+						<input type="radio" name="option_id" value="{{ opt.id }}" {% if loop.first %}checked{% endif %}>
+						{{ opt.text|e }}
+					</label>
+				{% endfor %}
+				<button type="submit" class="btn btn-small" style="margin-top:6px;">{{ i18n.getMessage("homepoll_vote_button") }}</button>
+			</form>
+		{% endif %}
+	{% else %}
+		<p class="muted" style="margin:0;">{{ i18n.getMessage("homepoll_login_required") }}</p>
+	{% endif %}
+
+	<div style="margin-top:10px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.14);">
+		<strong style="display:block;margin:0 0 6px;">{{ i18n.getMessage("homepoll_discussion_title") }}</strong>
+		{% if p.comments|default([])|length > 0 %}
+			{% for c in p.comments %}
+				<div style="margin:0 0 6px;padding:6px 8px;background:rgba(255,255,255,.03);border-radius:4px;">
+					<div style="font-size:11px;opacity:.8;margin-bottom:2px;">
+						{{ c.user_name|default('User')|e }}
+					</div>
+					<div>{{ c.comment|default('')|e }}</div>
+				</div>
+			{% endfor %}
+			{% if p.comments_count|default(0) > 5 %}
+				<div class="muted" style="font-size:11px;margin-top:4px;">
+					{{ i18n.getMessage("homepoll_comments_show_all") }} ({{ p.comments_count }})
+				</div>
+			{% endif %}
+		{% else %}
+			<div class="muted" style="font-size:12px;">Noch keine Kommentare.</div>
+		{% endif %}
+
+		{% if homePollUserId|default(0) > 0 %}
+			<form method="post" style="margin-top:8px;">
+				<input type="hidden" name="action" value="homepoll-comment">
+				<input type="hidden" name="poll_id" value="{{ p.id }}">
+				<textarea name="comment" rows="2" maxlength="1000" style="width:100%;box-sizing:border-box;" placeholder="Kommentar..."></textarea>
+				<button type="submit" class="btn btn-small" style="margin-top:6px;">{{ i18n.getMessage("homepoll_comment_button") }}</button>
+			</form>
+		{% endif %}
+	</div>
+</div>
+{% endfor %}
+<hr>
+{% endif %}
+
+<p><a href="{{ env.getInternalUrl("who-is-online") }}" title="{{ i18n.getMessage("who-is-online_navlabel") }}">{% if usersOnline == 1 %}{{ i18n.getMessage("projectstatistics_onlineusers_single")|raw }}{% else %}{{ i18n.getMessage("projectstatistics_onlineusers", usersOnline)|raw }}{% endif %}.</a> {{ i18n.getMessage("projectstatistics_totalusers", usersTotal)|raw }}.</p>
+
+<p>{{ i18n.getMessage("projectstatistics_leagues", numberOfLeagues)|raw }}. <br>
+{{ i18n.getMessage("projectstatistics_clubteams", numberOfClubTeams)|raw }}. <br>
+{{ i18n.getMessage("projectstatistics_nationalteams", numberOfNationalTeams)|raw }}. <br>
+<a href="{{ env.getInternalUrl("freeclubs") }}">{{ i18n.getMessage("projectstatistics_freeteams", numberOfFreeTeams)|raw }}.</a></p>
+{% endblock %}

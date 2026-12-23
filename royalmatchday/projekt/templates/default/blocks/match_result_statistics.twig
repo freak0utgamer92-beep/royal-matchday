@@ -1,0 +1,31 @@
+<div class="matchstats-modern mc-unified-statistics">
+	{% if matchStatisticsAggregateIncomplete|default(false) %}
+	<p class="alert alert-warning" style="margin-bottom:12px">{{ i18n.getMessage('match_statistics_aggregate_incomplete') }}</p>
+	{% endif %}
+	{% set sectionOrder = ['Top-Statistiken', 'Schüsse', 'Angriff', 'Pässe', 'Verteidigung', 'Torhüter'] %}
+	{% for sectionName in sectionOrder %}
+		<div class="ms-section">{{ sectionName }}</div>
+		{% set shown = 0 %}
+		{% for row in statisticsRows %}
+			{% if row.section|default('Top-Statistiken') == sectionName %}
+				{% set shown = shown + 1 %}
+				<div class="ms-row{% if sectionName == 'Top-Statistiken' %} ms-row--top{% endif %}">
+					<div class="ms-left-value">{{ row.homeText }}</div>
+					<div class="ms-mid">
+						<div class="ms-vs">{{ row.label }}</div>
+						<div class="ms-dual">
+							<div class="ms-fill-home" style="width: {{ row.homeBar }}%"></div>
+							<div class="ms-fill-guest" style="width: {{ row.guestBar }}%"></div>
+						</div>
+					</div>
+					<div class="ms-right-value">{{ row.guestText }}</div>
+				</div>
+			{% endif %}
+		{% endfor %}
+		{% if shown == 0 %}
+			<div class="ms-row">
+				<div></div><div class="ms-vs">-</div><div></div>
+			</div>
+		{% endif %}
+	{% endfor %}
+</div>

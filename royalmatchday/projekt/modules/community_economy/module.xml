@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.1.1">
+  <dependencies>
+    <dependency module="users" version="1.0.0" />
+    <dependency module="clubs" version="1.0.0" />
+    <dependency module="matches" version="1.0.0" />
+  </dependencies>
+  <settings>
+    <setting id="community_economy_enabled" category="game" type="boolean" default="1" />
+    <setting id="community_private_start_balance" category="game" type="number" default="10000" />
+    <setting id="community_reward_login" category="game" type="number" default="100" />
+    <setting id="community_reward_match_win" category="game" type="number" default="250" />
+    <setting id="community_reward_match_draw" category="game" type="number" default="100" />
+    <setting id="community_reward_tip_exact" category="game" type="number" default="500" />
+    <setting id="community_reward_tip_tendency" category="game" type="number" default="200" />
+	<setting id="community_reward_championship" category="game" type="number" default="500" />
+	<setting id="community_reward_cup_title" category="game" type="number" default="500" />
+	<setting id="community_reward_international_title" category="game" type="number" default="750" />
+	<setting id="community_reward_manager_month" category="game" type="number" default="250" />
+	<setting id="community_reward_manager_year" category="game" type="number" default="1000" />
+    <setting id="community_stock_fee_percent" category="game" type="text" default="1.5" />
+    <setting id="advent_calendar_enabled" category="game" type="boolean" default="1" />
+    <setting id="advent_calendar_timezone" category="game" type="text" default="Europe/Berlin" />
+    <setting id="advent_calendar_allow_catchup" category="game" type="boolean" default="1" />
+  </settings>
+  <admin>
+	<adminpage id="advent-calendar-admin" navcategory="website" permissionrole="r_admin" filename="advent-calendar" />
+  </admin>
+  <pages>
+    <page id="community" model="CommunityEconomyModel" template="community_economy" parentItem="nav_community" navitem="true" navweight="1" role="user" navitemOnlyForConfigEnabled="community_economy_enabled"><css file="community-economy.css?v=3" /></page>
+    <page id="community-predictions" model="CommunityEconomyModel" template="community_economy" parentItem="nav_community" navitem="true" navweight="2" role="user" navitemOnlyForConfigEnabled="community_economy_enabled"><param id="view" type="text" required="false" max="20" /><css file="community-economy.css?v=3" /></page>
+    <page id="community-exchange" model="CommunityEconomyModel" template="community_economy" parentItem="nav_community" navitem="true" navweight="3" role="user" navitemOnlyForConfigEnabled="community_economy_enabled"><param id="view" type="text" required="false" max="20" /><param id="stock" type="number" required="false" min="0" /><css file="community-economy.css?v=3" /></page>
+    <page id="community-wealth" model="CommunityEconomyModel" template="community_economy" parentItem="nav_community" navitem="true" navweight="4" role="user" navitemOnlyForConfigEnabled="community_economy_enabled"><css file="community-economy.css?v=3" /></page>
+    <page id="community-rankings" model="CommunityEconomyModel" template="community_economy" parentItem="nav_community" navitem="true" navweight="5" role="user" navitemOnlyForConfigEnabled="community_economy_enabled"><param id="view" type="text" required="false" max="20" /><css file="community-economy.css?v=3" /></page>
+    <page id="advent-calendar" model="AdventCalendarModel" template="advent-calendar" parentItem="nav_community" navitem="true" navweight="6" role="user" navitemOnlyForConfigEnabled="advent_calendar_enabled"><param id="door" type="number" required="false" min="1" max="24" /><css file="advent-calendar.css?v=1" /></page>
+  </pages>
+  <actions>
+    <action id="community-save-tip" controller="CommunitySaveTipController" role="user">
+      <param id="match_id" type="number" required="true" min="1" />
+      <param id="home_goals" type="number" required="true" min="0" max="20" />
+      <param id="away_goals" type="number" required="true" min="0" max="20" />
+    </action>
+    <action id="manager-stock-trade" controller="ManagerStockTradeController" role="user">
+      <param id="team_id" type="number" required="true" min="1" />
+      <param id="trade_type" type="text" required="true" max="8" />
+      <param id="shares" type="number" required="true" min="1" max="100000" />
+    </action>
+    <action id="community-redeem-bonus" controller="CommunityRedeemBonusController" role="user">
+      <param id="bonus" type="text" required="true" max="32" />
+    </action>
+    <action id="advent-calendar-claim" controller="AdventCalendarClaimController" role="user">
+      <param id="day" type="number" required="true" min="1" max="24" />
+    </action>
+  </actions>
+  <plugins>
+    <eventlistener event="MatchCompletedEvent" class="ManagerEconomyPlugin" method="onMatchCompleted" />
+  </plugins>
+</module>

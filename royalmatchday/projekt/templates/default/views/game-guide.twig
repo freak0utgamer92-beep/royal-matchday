@@ -1,0 +1,31 @@
+{% extends "layoutwithoutsidebar.twig" %}
+{% block page_title %}Spielanleitung{% endblock %}
+{% block page_content %}
+{% set ctx=env.getConfig('context_root') %}<div class="gg" data-guide-root="{{ env.getInternalUrl('game-guide') }}">
+ <aside class="gg-left"><section class="gg-panel"><h2>SPIELANLEITUNG</h2><a class="{{ guide_topic ? '' : 'active' }}" href="{{ env.getInternalUrl('game-guide') }}">Übersicht</a>{% for ch in guide_chapters %}<details {% if not guide_topic or guide_topic.chapter==ch.id %}open{% endif %}><summary>{{ loop.index }}. {{ ch.title }}</summary>{% for t in ch.topics %}<a class="{{ guide_topic and guide_topic.id==t.id ? 'active' : '' }}" data-guide-search="{{ t.search|lower|e('html_attr') }}" href="{{ env.getInternalUrl('game-guide','topic=' ~ t.id) }}">{{ t.title }}</a>{% endfor %}</details>{% endfor %}<a href="{{ env.getInternalUrl('game-guide','topic=faq') }}">Häufige Fragen</a></section>
+  <section class="gg-panel gg-side-search"><h2>SUCHE</h2><input type="search" class="gg-search" placeholder="Thema suchen..."><div class="gg-search-results"></div></section>
+  {% if guide_topic %}<button class="gg-favorite" data-guide-favorite="{{ guide_topic.id }}">☆ ALS FAVORIT MARKIEREN</button>{% endif %}
+ </aside>
+ <main class="gg-main">
+ {% if not guide_topic %}
+  <header class="gg-heading"><h1>SPIELANLEITUNG</h1><p>Alles, was du über Football-To-Glory wissen musst.</p></header>
+  <section class="gg-hero"><div><h2>Willkommen in der Spielanleitung</h2><p>Hier findest du alle Informationen, Schritte, Tipps und Warnungen zu den Spielsystemen von Football-To-Glory – vom ersten Spieltag bis zur langfristigen Vereinsentwicklung.</p><form class="gg-hero-search"><input type="search" class="gg-search" placeholder="Suche nach Aufstellung, Jugend, Training..."><button>SUCHEN</button></form><div class="gg-search-results"></div></div></section>
+  <h2 class="gg-title">KAPITELÜBERSICHT</h2><div class="gg-chapter-grid">{% for ch in guide_chapters %}<a href="{{ env.getInternalUrl('game-guide','topic=' ~ ch.topics[0].id) }}" style="--gg-cover:url('{{ ctx }}/{{ ch.cover|e('html_attr') }}')"><div><h3>{{ loop.index }}. {{ ch.title }}</h3><p>{{ ch.description }}</p><b>{{ ch.count }} Themen</b></div></a>{% endfor %}</div>
+ {% else %}
+  <nav class="gg-breadcrumb"><a href="{{ env.getInternalUrl('game-guide') }}">Spielanleitung</a><span>›</span><b>{{ guide_chapter.title }}</b></nav>
+  <article class="gg-article" data-guide-topic="{{ guide_topic.id }}"><header><span>{{ guide_chapter.title }}</span><h1>{{ guide_topic.title }}</h1><p>{{ guide_topic.summary }}</p><div>MENÜPFAD: <b>{{ guide_topic.path }}</b></div><small>Stand: {{ guide_updated_label }} · Funktionszuordnung automatisch geprüft. Angezeigte Werte im Spiel haben Vorrang, wenn der Administrator Einstellungen geändert hat.</small></header>
+   {% if guide_topic.image %}<figure><img src="{{ ctx }}/{{ guide_topic.image }}" alt="{{ guide_topic.title|e('html_attr') }}"><figcaption>{{ guide_topic.title }} – die relevante Spielfunktion im Überblick.</figcaption></figure>{% endif %}
+   {% for s in guide_topic.sections %}<section><h2>{{ s.title }}</h2>{% if s.format is defined and s.format == 'markdown' %}<div class="gg-markdown">{{ s.html|raw }}</div>{% else %}<p>{{ s.text }}</p>{% if s.steps|length %}<ol>{% for step in s.steps %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}{% if s.example %}<div class="gg-example"><b>BEISPIEL</b><p>{{ s.example }}</p></div>{% endif %}{% endif %}</section>{% endfor %}
+   {% if guide_topic.tip %}<aside class="gg-callout tip"><b>💡 TIPP</b><p>{{ guide_topic.tip }}</p></aside>{% endif %}{% if guide_topic.notice %}<aside class="gg-callout info"><b>ℹ HINWEIS</b><p>{{ guide_topic.notice }}</p></aside>{% endif %}{% if guide_topic.warning %}<aside class="gg-callout warning"><b>⚠ ACHTUNG</b><p>{{ guide_topic.warning }}</p></aside>{% endif %}
+   {% if guide_topic.faq|length %}<section class="gg-faq"><h2>Häufige Fragen</h2>{% for f in guide_topic.faq %}<details><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details>{% endfor %}</section>{% endif %}
+   {% if guide_related|length %}<section class="gg-related"><h2>Verwandte Themen</h2><div>{% for r in guide_related %}<a href="{{ env.getInternalUrl('game-guide','topic=' ~ r.id) }}"><b>{{ r.title }}</b><span>{{ r.summary }}</span></a>{% endfor %}</div></section>{% endif %}
+   <footer><button onclick="window.print()">🖨 ANLEITUNG DRUCKEN</button><a href="#top">↑ NACH OBEN</a></footer>
+  </article>
+ {% endif %}
+ </main>
+ <aside class="gg-right"><section class="gg-panel gg-how"><h2>SO FUNKTIONIERT DIE ANLEITUNG</h2><p><i>⌕</i><span><b>Wähle ein Kapitel</b>Stöbere links oder nutze die Suche.</span></p><p><i>▤</i><span><b>Lies und lerne</b>Jede Seite enthält Erklärungen, Beispiele und Tipps.</span></p><p><i>✓</i><span><b>Werde besser</b>Wende dein Wissen direkt im Spiel an.</span></p><p><i>◷</i><span><b>Bleibt aktuell</b>Die Anleitung ist auf die neuen Spielsysteme abgestimmt.</span></p></section>
+  <section class="gg-panel gg-ranking"><h2>MEISTGELESEN</h2>{% for t in guide_popular %}<a href="{{ env.getInternalUrl('game-guide','topic=' ~ t.id) }}"><b>{{ loop.index }}</b><span>{{ t.title }}</span></a>{% endfor %}</section>
+  <section class="gg-panel gg-new"><h2>NEU IN DER ANLEITUNG</h2>{% for t in guide_new %}<a href="{{ env.getInternalUrl('game-guide','topic=' ~ t.id) }}"><span>{{ t.title }}<small>{{ t.summary }}</small></span><b>NEU</b></a>{% endfor %}</section>
+ </aside>
+</div>
+{% endblock %}

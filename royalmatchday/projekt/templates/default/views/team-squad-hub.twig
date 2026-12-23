@@ -1,0 +1,95 @@
+{% import "macros/messagebox.twig" as messagebox %}
+{% set kpi = squad_kpi|default({}) %}
+{% set hub = team_hub|default({}) %}
+{% set line = squad_line|default('') %}
+{% set ajaxBase = squad_ajax_base|default('teamid=' ~ team_id|default(0)) %}
+{% set squad_profile_page = 'player' %}
+{% set squad_can_manage = squad_can_manage|default(false) %}
+{% set marketOnly = squad_market_only|default(false) %}
+
+<div class="thub-squad thub-squad--compact">
+	<div class="msq-kpi-row thub-squad-kpi thub-squad-kpi--compact">
+		<div class="msq-kpi"><span class="msq-kpi-v">{{ kpi.count|default(0) }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_squad_size") }}</span></div>
+		<div class="msq-kpi"><span class="msq-kpi-v">{{ kpi.avg_strength|default(0)|strength }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_avg_strength") }}</span></div>
+		<div class="msq-kpi"><span class="msq-kpi-v">{{ kpi.avg_age|default(0) }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_avg_age") }}</span></div>
+		<div class="msq-kpi msq-kpi--wide"><span class="msq-kpi-v">{{ format_market_value(kpi.sum_market_value|default(hub.sum_market_value|default(0)), env.getConfig("game_currency", "€")) }}</span><span class="msq-kpi-l">{{ i18n.getMessage("entity_player_marktwert") }}</span></div>
+	</div>
+
+	<div class="msq-toolbar thub-squad-toolbar thub-squad-toolbar--compact">
+		<div class="msq-chips thub-line-chips msq-chips--inline">
+			<a class="msq-chip ajaxLink{% if line == '' and not marketOnly %} msq-chip--active{% endif %}" href="#players"
+				data-ajaxtarget="playerslist" data-ajaxblock="teamplayers" data-ajaxquerystr="{{ ajaxBase }}">{{ i18n.getMessage("myteam_squad_chip_all") }}</a>
+			<a class="msq-chip ajaxLink{% if line == 'goaly' %} msq-chip--active{% endif %}" href="#players"
+				data-ajaxtarget="playerslist" data-ajaxblock="teamplayers" data-ajaxquerystr="{{ ajaxBase }}&line=goaly">{{ i18n.getMessage("player_position_goaly") }}</a>
+			<a class="msq-chip ajaxLink{% if line == 'defense' %} msq-chip--active{% endif %}" href="#players"
+				data-ajaxtarget="playerslist" data-ajaxblock="teamplayers" data-ajaxquerystr="{{ ajaxBase }}&line=defense">{{ i18n.getMessage("player_position_defense") }}</a>
+			<a class="msq-chip ajaxLink{% if line == 'midfield' %} msq-chip--active{% endif %}" href="#players"
+				data-ajaxtarget="playerslist" data-ajaxblock="teamplayers" data-ajaxquerystr="{{ ajaxBase }}&line=midfield">{{ i18n.getMessage("player_position_midfield") }}</a>
+			<a class="msq-chip ajaxLink{% if line == 'striker' %} msq-chip--active{% endif %}" href="#players"
+				data-ajaxtarget="playerslist" data-ajaxblock="teamplayers" data-ajaxquerystr="{{ ajaxBase }}&line=striker">{{ i18n.getMessage("player_position_striker") }}</a>
+			{% if squad_can_manage and squad_transfer_list_count|default(0) > 0 %}
+			<a class="msq-chip ajaxLink{% if marketOnly %} msq-chip--active{% endif %}" href="#players"
+				data-ajaxtarget="playerslist" data-ajaxblock="teamplayers" data-ajaxquerystr="{{ ajaxBase }}&market=1">Transferliste ({{ squad_transfer_list_count }})</a>
+			{% endif %}
+		</div>
+		<form class="msq-search form-inline thub-squad-search" method="get" action="{{ env.getInternalUrl('team', 'id=' ~ team_id|default(0)) }}">
+			<input type="hidden" name="page" value="team" />
+			<input type="hidden" name="id" value="{{ team_id|default(0) }}" />
+			{% if line|length %}<input type="hidden" name="line" value="{{ line|e('html_attr') }}" />{% endif %}
+			{% if marketOnly %}<input type="hidden" name="market" value="1" />{% endif %}
+			<input type="search" name="sq" class="input-medium" placeholder="{{ i18n.getMessage('myteam_squad_search_placeholder') }}" value="{{ env.getRequestParameter("sq")|default("")|e('html_attr') }}" />
+			<button type="submit" class="btn btn-small">{{ i18n.getMessage("myteam_squad_search_submit") }}</button>
+		</form>
+	</div>
+
+	<p class="msq-count muted">
+		{{ i18n.getMessage("myteam_squad_filtered_count", [players_filtered_count|default(0), players_total|default(0)]) }}
+	</p>
+
+	{% if players is defined and players|length > 0 %}
+	<div class="tm-card-list msq-card-list thub-card-list thub-card-list--compact">
+		{% for player in players %}
+			{% include "blocks/team-profile-player-row.twig" with { squad_profile_page: squad_profile_page, squad_can_manage: squad_can_manage } %}
+		{% endfor %}
+	</div>
+	{% else %}
+		{{ messagebox.box(i18n.getMessage("no_players_found"), "", "info") }}
+	{% endif %}
+
+	{% set xs = team_extended_stats|default({}) %}
+	{% if xs|length > 0 %}
+	<div class="thub-team-stats">
+		<h4 class="thub-team-stats-title">{{ i18n.getMessage("team_details_tab_statistic") }}</h4>
+		<div class="thub-stats-grid">
+			{% if xs.goals_for is defined %}
+			<div class="thub-stat-card"><span class="thub-stat-v">{{ xs.goals_for }}:{{ xs.goals_against|default(0) }}</span><span class="thub-stat-l">{{ i18n.getMessage("entity_club_sa_tore") }} / {{ i18n.getMessage("entity_club_sa_gegentore") }}</span></div>
+			{% endif %}
+			{% if xs.points is defined and xs.matches|default(0) > 0 %}
+			<div class="thub-stat-card"><span class="thub-stat-v">{{ xs.points }}</span><span class="thub-stat-l">{{ i18n.getMessage("leaguetable_head_score")|default("Punkte") }}</span></div>
+			{% endif %}
+			{% if xs.wins is defined and xs.matches|default(0) > 0 %}
+			<div class="thub-stat-card"><span class="thub-stat-v">{{ xs.wins }}-{{ xs.draws|default(0) }}-{{ xs.losses|default(0) }}</span><span class="thub-stat-l">S-U-N</span></div>
+			{% endif %}
+			{% if xs.nationalities|default(0) > 0 %}
+			<div class="thub-stat-card"><span class="thub-stat-v">{{ xs.nationalities }}</span><span class="thub-stat-l">{% if i18n.hasMessage("team_hub_stat_nationalities") %}{{ i18n.getMessage("team_hub_stat_nationalities") }}{% else %}Nationalitäten im Team{% endif %}</span></div>
+			{% endif %}
+			{% if xs.injured|default(0) > 0 %}
+			<div class="thub-stat-card"><span class="thub-stat-v">{{ xs.injured }}</span><span class="thub-stat-l">{{ i18n.getMessage("myteam_squad_sidebar_injuries") }}</span></div>
+			{% endif %}
+			{% if xs.contract_ending|default(0) > 0 %}
+			<div class="thub-stat-card"><span class="thub-stat-v">{{ xs.contract_ending }}</span><span class="thub-stat-l">{{ i18n.getMessage("myteam_squad_sidebar_contracts") }}</span></div>
+			{% endif %}
+			{% if (xs.form_w|default(0) + xs.form_d|default(0) + xs.form_l|default(0)) > 0 %}
+			<div class="thub-stat-card thub-stat-card--form">
+				<span class="thub-stat-l">{{ i18n.getMessage("leaguetable_head_form")|default("Form") }}</span>
+				<span class="thub-form-dots thub-form-dots--inline">
+					{% if xs.form_w|default(0) > 0 %}<span class="thub-form-mini thub-form-mini--w">{{ xs.form_w }}W</span>{% endif %}
+					{% if xs.form_d|default(0) > 0 %}<span class="thub-form-mini thub-form-mini--d">{{ xs.form_d }}U</span>{% endif %}
+					{% if xs.form_l|default(0) > 0 %}<span class="thub-form-mini thub-form-mini--l">{{ xs.form_l }}N</span>{% endif %}
+				</span>
+			</div>
+			{% endif %}
+		</div>
+	</div>
+	{% endif %}
+</div>

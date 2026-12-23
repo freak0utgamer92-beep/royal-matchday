@@ -1,0 +1,271 @@
+{#
+  Titel & Erfolge – Vereinsprofil (Variable: titles von TeamTitlesService)
+#}
+{% if titles is defined and titles.has_any %}
+<style>
+.td-titles-wrap { margin: 8px 0 20px; color: #f5f0e6; }
+.td-titles-summary {
+	display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center;
+	padding: 12px 14px; margin-bottom: 18px;
+	background: linear-gradient(135deg, rgba(60,20,25,.55), rgba(30,12,14,.75));
+	border: 1px solid rgba(212,175,55,.35); border-radius: 8px;
+}
+.td-titles-sumitem { display: flex; align-items: center; gap: 8px; min-width: 72px; }
+.td-titles-sumitem img, .td-titles-sumitem .td-titles-sumfallback {
+	width: 40px; height: 40px; object-fit: contain; flex-shrink: 0;
+}
+.td-titles-sumfallback { font-size: 28px; line-height: 40px; text-align: center; opacity: .9; }
+.td-titles-sumlabel { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.55); }
+.td-titles-sumval { font-weight: 700; font-size: 18px; color: #e8c547; }
+.td-titles-sec-title {
+	font-size: 15px; font-weight: 700; color: #d4af37; margin: 20px 0 10px;
+	padding-bottom: 6px; border-bottom: 1px solid rgba(212,175,55,.25);
+}
+.td-titles-subsec { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.75); margin: 14px 0 8px; }
+.td-titles-row {
+	display: flex; align-items: stretch; gap: 10px;
+	padding: 10px 12px; margin-bottom: 8px;
+	background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.08); border-radius: 6px;
+}
+.td-titles-toggle {
+	flex: 0 0 36px; border: 0; background: rgba(212,175,55,.12); color: #e8c547;
+	border-radius: 4px; cursor: pointer; align-self: stretch; min-height: 48px;
+}
+.td-titles-toggle:hover { background: rgba(212,175,55,.22); }
+.td-titles-toggle .chev { display: inline-block; transition: transform .15s; }
+.td-titles-toggle:not(.collapsed) .chev { transform: rotate(90deg); }
+.td-titles-icon {
+	flex: 0 0 56px; display: flex; align-items: center; justify-content: center;
+}
+.td-titles-icon img { max-width: 52px; max-height: 52px; object-fit: contain; }
+.td-titles-main { flex: 1; min-width: 0; }
+.td-titles-name { font-weight: 700; font-size: 15px; color: #fff; }
+.td-titles-years { font-size: 12px; color: rgba(255,255,255,.55); margin-top: 4px; line-height: 1.4; }
+.td-titles-count {
+	flex: 0 0 auto; text-align: right; align-self: center; padding-left: 8px;
+	font-size: 13px; font-weight: 600; color: #d4af37; white-space: nowrap;
+}
+.td-titles-detail {
+	padding: 8px 12px 12px 56px; margin: -4px 0 10px;
+	background: rgba(0,0,0,.25); border-radius: 0 0 6px 6px;
+	border: 1px solid rgba(255,255,255,.06); border-top: 0;
+}
+.td-titles-detail table { width: 100%; font-size: 12px; margin: 0; color: rgba(255,255,255,.9); }
+.td-titles-detail th, .td-titles-detail td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,.08); text-align: left; vertical-align: top; }
+.td-titles-detail th { color: #d4af37; font-weight: 700; }
+.td-titles-detail tr:last-child td { border-bottom: 0; }
+</style>
+
+<div class="td-titles-wrap">
+	<div class="td-titles-summary">
+		{% if not titles.is_national_team %}
+			{% set sumitems = [
+				{ 'k': 'league', 'label': 'team_titles_sum_league', 'icon': titles.summary_icons.league|default('') },
+				{ 'k': 'pokal', 'label': 'team_titles_sum_pokal', 'icon': titles.summary_icons.pokal|default('') },
+				{ 'k': 'cl', 'label': 'team_titles_sum_cl', 'icon': titles.summary_icons.cl|default('') },
+				{ 'k': 'el', 'label': 'team_titles_sum_el', 'icon': titles.summary_icons.el|default('') },
+				{ 'k': 'sc', 'label': 'team_titles_sum_sc', 'icon': titles.summary_icons.sc|default('') }
+			] %}
+		{% else %}
+			{% set sumitems = [
+				{ 'k': 'wm', 'label': 'team_titles_sum_wm', 'icon': titles.summary_icons.wm|default('') },
+				{ 'k': 'em', 'label': 'team_titles_sum_em', 'icon': titles.summary_icons.em|default('') }
+			] %}
+		{% endif %}
+		{% for si in sumitems %}
+			{% set cnt = attribute(titles.summary, si.k) %}
+			<div class="td-titles-sumitem">
+				{% if si.icon|length > 0 %}
+					<img src="{{ si.icon|e('html_attr') }}" alt="" loading="lazy" />
+				{% else %}
+					<span class="td-titles-sumfallback" aria-hidden="true">&#127942;</span>
+				{% endif %}
+				<div>
+					<div class="td-titles-sumlabel">{{ i18n.getMessage(si.label) }}</div>
+					<div class="td-titles-sumval">{{ cnt }}</div>
+				</div>
+			</div>
+		{% endfor %}
+	</div>
+
+	{% if not titles.is_national_team %}
+		{% set natShown = false %}
+		{% for row in titles.national_rows %}
+			{% if row.count > 0 %}{% set natShown = true %}{% endif %}
+		{% endfor %}
+		{% if natShown %}
+			<div class="td-titles-sec-title">{{ i18n.getMessage('team_titles_section_national') }}</div>
+			{% for row in titles.national_rows %}
+				{% if row.count > 0 %}
+					{% set rid = 'tdt-nat-' ~ row.key %}
+					<div class="td-titles-row">
+						<button type="button" class="td-titles-toggle collapsed" data-toggle="collapse" data-target="#{{ rid }}" aria-expanded="false" aria-controls="{{ rid }}"><span class="chev" aria-hidden="true">&#8250;</span></button>
+						<div class="td-titles-icon">
+							{% if row.icon_url|default('')|length > 0 %}
+								<img src="{{ row.icon_url|e('html_attr') }}" alt="" loading="lazy" />
+							{% else %}
+								<span class="td-titles-sumfallback" style="font-size:36px">&#127942;</span>
+							{% endif %}
+						</div>
+						<div class="td-titles-main">
+							<div class="td-titles-name">{{ i18n.getMessage(row.title_key) }}</div>
+							<div class="td-titles-years">{{ row.years|join(' · ') }}</div>
+						</div>
+						<div class="td-titles-count">{{ row.count }} {{ i18n.getMessage('team_titles_word_titel') }}</div>
+					</div>
+					<div id="{{ rid }}" class="collapse td-titles-detail">
+						<table>
+							<thead>
+								<tr>
+									<th>{{ i18n.getMessage('entity_season') }}</th>
+									<th>{{ i18n.getMessage('team_titles_col_detail') }}</th>
+									<th>{{ i18n.getMessage('entity_users') }}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for d in row.details %}
+								<tr>
+									<td>{{ d.season_name|default('')|e }}</td>
+									<td>{% if row.key == 'meister' %}{{ d.league_name|default('')|e }}{% else %}{{ d.pokalname|default('')|e }}{% endif %}</td>
+									<td>{% if d.user_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('user', 'id=' ~ d.user_id) }}">{{ d.user_name|default('')|e }}</a>{% else %}—{% endif %}</td>
+								</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+				{% endif %}
+			{% endfor %}
+		{% endif %}
+	{% endif %}
+
+	{% set intlShown = titles.international_rows|length > 0 or titles.hof_global_groups|default([])|length > 0 or titles.hof_team_groups|length > 0 %}
+	{% if intlShown %}
+		<div class="td-titles-sec-title">{{ i18n.getMessage('team_titles_section_international') }}</div>
+		{% for row in titles.international_rows %}
+			{% set rid = 'tdt-intl-' ~ row.key %}
+			<div class="td-titles-row">
+				<button type="button" class="td-titles-toggle collapsed" data-toggle="collapse" data-target="#{{ rid }}" aria-expanded="false" aria-controls="{{ rid }}"><span class="chev" aria-hidden="true">&#8250;</span></button>
+				<div class="td-titles-icon">
+					{% if row.icon_url|default('')|length > 0 %}
+						<img src="{{ row.icon_url|e('html_attr') }}" alt="" loading="lazy" />
+					{% else %}
+						<span class="td-titles-sumfallback" style="font-size:36px">&#127942;</span>
+					{% endif %}
+				</div>
+				<div class="td-titles-main">
+					<div class="td-titles-name">{{ i18n.getMessage(row.title_key) }}</div>
+					<div class="td-titles-years">{{ row.years|join(' · ') }}</div>
+				</div>
+				<div class="td-titles-count">{{ row.count }} {{ i18n.getMessage('team_titles_word_titel') }}</div>
+			</div>
+			<div id="{{ rid }}" class="collapse td-titles-detail">
+				<table>
+					<thead>
+						<tr>
+							<th>{{ i18n.getMessage('entity_season') }}</th>
+							<th>{{ i18n.getMessage('entity_cup') }}</th>
+							<th>{{ i18n.getMessage('team_titles_col_final') }}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for d in row.details %}
+						<tr>
+							<td>{{ d.season_name|default('')|e }}</td>
+							<td>{{ d.pokalname|default('')|e }}</td>
+							<td>
+								{% if d.opponent_name|default('')|length %}
+									{{ d.opponent_name|e }} · {{ d.score_label|default('')|e }}
+								{% else %}—{% endif %}
+							</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		{% endfor %}
+
+		{% if titles.hof_global_groups|default([])|length > 0 %}
+			<div class="td-titles-subsec">{{ i18n.getMessage('team_titles_subsection_hof_global') }}</div>
+			{% for g in titles.hof_global_groups %}
+				{% set rid = 'tdt-hofg-' ~ loop.index %}
+				<div class="td-titles-row">
+					<button type="button" class="td-titles-toggle collapsed" data-toggle="collapse" data-target="#{{ rid }}" aria-expanded="false" aria-controls="{{ rid }}"><span class="chev" aria-hidden="true">&#8250;</span></button>
+					<div class="td-titles-icon">
+						{% if g.icon_url|default('')|length > 0 %}
+							<img src="{{ g.icon_url|e('html_attr') }}" alt="" loading="lazy" />
+						{% else %}
+							<span class="td-titles-sumfallback" style="font-size:36px">&#127942;</span>
+						{% endif %}
+					</div>
+					<div class="td-titles-main">
+						<div class="td-titles-name">{{ g.award_name|e }}</div>
+						<div class="td-titles-years">{{ g.years|join(' · ') }}</div>
+					</div>
+					<div class="td-titles-count">{{ g.count }} {{ i18n.getMessage('team_titles_word_titel') }}</div>
+				</div>
+				<div id="{{ rid }}" class="collapse td-titles-detail">
+					<table>
+						<thead>
+							<tr>
+								<th>{{ i18n.getMessage('entity_season') }}</th>
+								<th>{{ i18n.getMessage('team_titles_col_stat') }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for w in g.wins %}
+							<tr>
+								<td>{{ w.season_name|default('')|e }}</td>
+								<td>{{ w.stat_line|default('')|e }}</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			{% endfor %}
+		{% endif %}
+
+		{% if titles.hof_team_groups|length > 0 %}
+			<div class="td-titles-subsec">{{ i18n.getMessage('team_titles_subsection_hof_team') }}</div>
+			{% for g in titles.hof_team_groups %}
+				{% set rid = 'tdt-hof-' ~ loop.index %}
+				<div class="td-titles-row">
+					<button type="button" class="td-titles-toggle collapsed" data-toggle="collapse" data-target="#{{ rid }}" aria-expanded="false" aria-controls="{{ rid }}"><span class="chev" aria-hidden="true">&#8250;</span></button>
+					<div class="td-titles-icon">
+						{% if g.icon_url|default('')|length > 0 %}
+							<img src="{{ g.icon_url|e('html_attr') }}" alt="" loading="lazy" />
+						{% else %}
+							<span class="td-titles-sumfallback" style="font-size:36px">&#127942;</span>
+						{% endif %}
+					</div>
+					<div class="td-titles-main">
+						<div class="td-titles-name">{{ g.award_name|e }}</div>
+						<div class="td-titles-years">{{ g.years|join(' · ') }}</div>
+					</div>
+					<div class="td-titles-count">{{ g.count }} {{ i18n.getMessage('team_titles_word_titel') }}</div>
+				</div>
+				<div id="{{ rid }}" class="collapse td-titles-detail">
+					<table>
+						<thead>
+							<tr>
+								<th>{{ i18n.getMessage('entity_season') }}</th>
+								<th>{{ i18n.getMessage('team_titles_col_stat') }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for w in g.wins %}
+							<tr>
+								<td>{{ w.season_name|default('')|e }}</td>
+								<td>{{ w.stat_line|default('')|e }}</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			{% endfor %}
+		{% endif %}
+	{% endif %}
+
+</div>
+{% else %}
+	<p class="muted">{{ i18n.getMessage('team_details_noleaguevictories') }}</p>
+{% endif %}

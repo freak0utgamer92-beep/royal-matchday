@@ -1,0 +1,83 @@
+{% import 'blocks/club-center-elements.twig' as ui %}
+{% set m = c.museum %}
+{% set gallery = base ~ '&clubtab=museum' %}
+{% set filtered = m.category == 'all' ? gallery : gallery ~ '&category=' ~ m.category %}
+<section class="rcc-museum-hero" style="--rcc-museum:url('{{ root }}/img/campus-center/museum.webp')">
+    <h3>Die Geschichte von {{ club.name }}</h3>
+    <p>Trophäen, Legenden und unvergessliche Momente aus Royal Matchday.</p>
+    <a class="rcc-button rcc-button--primary" href="#museum-sammlungen">Sammlung erkunden →</a>
+</section>
+<nav id="museum-sammlungen" class="rcc-collections" aria-label="Museumssammlungen">
+    {% for key, collection in m.categories %}
+        <a href="{{ gallery }}&amp;category={{ key }}#museum-sammlungen" {% if key == m.category %}aria-current="page"{% endif %}>
+            <i class="fa fa-{{ collection[1] }}" aria-hidden="true"></i>
+            <span><strong>{{ collection[0] }}</strong><small>{{ m.counts[key]|default(0) }} Exponate</small></span>
+        </a>
+    {% endfor %}
+</nav>
+{% if m.detail %}
+    {% set item=m.detail %}
+    <article id="museum-detail" class="rcc-card rcc-museum-detail">
+        {{ ui.historyImage(item, club, root) }}
+        <div class="rcc-pad">
+            <small>{{ m.categories[item.type][0] }}{% if item.season %} · {{ item.season }}{% endif %}{% if item.event_date %} · {{ item.event_date|date('d.m.Y') }}{% endif %}</small>
+            <h3>{{ item.title }}</h3><p>{{ item.description }}</p>
+            <dl class="rcc-facts">
+                {% if item.competition %}{{ ui.fact('Wettbewerb',ui.label(item.competition,item.competition_logo,root)) }}{% endif %}
+                {{ ui.fact('Mannschaft',item.team_label|default(club.name)) }}
+                {% for key, label in {'position':'Position','status':'Vereinsstatus','matches':'Spiele','goals':'Tore','titles':'Titel'} %}{% if item.sport_details[key] is defined %}{{ ui.fact(label,item.sport_details[key]) }}{% endif %}{% endfor %}
+                {% if item.manager_name %}<div><dt>Manager</dt><dd>{% if item.manager_id %}<a href="{{ env.getInternalUrl('user','id=' ~ item.manager_id) }}">{{ item.manager_name }}</a>{% else %}{{ item.manager_name }}{% endif %}</dd></div>{% endif %}
+            </dl>
+            {% if item.report_id %}<a class="rcc-button rcc-button--primary" href="{{ env.getInternalUrl('match','id=' ~ item.report_id) }}">Spielbericht →</a>{% endif %}
+            {% if item.player_id %}<a class="rcc-button" href="{{ env.getInternalUrl('player','id=' ~ item.player_id) }}">Spielerprofil →</a>{% endif %}
+            <a class="rcc-button" href="{{ filtered }}#museum-sammlungen">Zur Sammlung</a>
+        </div>
+    </article>
+{% endif %}
+<div class="rcc-history-layout">
+    <section class="rcc-card">
+        <h3>{{ m.category == 'all' ? 'Ausgewählte Exponate' : m.categories[m.category][0] }}</h3>
+        {{ ui.filterStart(root, club.id, c.tab) }}
+            {% if m.category != 'all' %}<input type="hidden" name="category" value="{{ m.category }}">{% endif %}
+            <label>Sammlung durchsuchen <input type="search" name="q" value="{{ c.filters.q }}" maxlength="80"></label>
+            <button type="submit" class="rcc-button">Suchen</button>
+            {% if m.category != 'all' or c.filters.q %}<a class="rcc-button" href="{{ gallery }}#museum-sammlungen">Gesamte Sammlung</a>{% endif %}
+        </form>
+        {% if m.items %}
+            <div class="rcc-museum-gallery">
+                {% for item in m.items %}
+                    <a class="rcc-museum-item" href="{{ filtered }}&amp;exhibit={{ item.id }}#museum-detail">
+                        {{ ui.historyImage(item, club, root) }}
+                        <div class="rcc-pad">
+                            <strong>{{ item.title }}</strong>
+                            <small>{{ m.categories[item.type][0] }}{% if item.season %} · {{ item.season }}{% endif %}{% if item.event_date %} · {{ item.event_date|date('d.m.Y') }}{% endif %}</small>
+                            {% if item.competition %}<small>{{ ui.label(item.competition,item.competition_logo,root) }}</small>{% endif %}
+                            {% if item.description %}<p>{{ item.description|length > 115 ? item.description|slice(0,115) ~ '…' : item.description }}</p>{% endif %}
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+            {{ ui.pagination(base, c.tab, c.filters, m.page < m.pages, m.page) }}
+        {% else %}
+            <div class="rcc-museum-empty">
+                <i class="fa fa-{{ m.categories[m.category][1]|default('trophy') }}" aria-hidden="true"></i>
+                <div><strong>{{ c.filters.q ? 'Keine passenden Exponate gefunden' : 'Hier entsteht Vereinsgeschichte' }}</strong>
+                <p>{{ c.filters.q ? 'Wähle einen anderen Suchbegriff.' : 'Diese Sammlung wächst mit den sportlichen Erfolgen und besonderen Momenten des Vereins.' }}</p>
+                <small>0 Exponate</small></div>
+            </div>
+        {% endif %}
+    </section>
+    <aside class="rcc-history-column" aria-label="Museum-Highlights">
+        {% for heading, items in {'Museum-Highlights':m.highlights,'Zuletzt hinzugefügt':m.recent} %}
+            <section class="rcc-card"><h3>{{ heading }}</h3>
+                {% for item in items %}
+                    <a class="rcc-museum-highlight" href="{{ filtered }}&amp;exhibit={{ item.id }}#museum-detail">
+                        {{ ui.historyImage(item, club, root) }}
+                        <span><strong>{{ item.title }}</strong><small>{{ item.description|length > 100 ? item.description|slice(0,100) ~ '…' : item.description }}</small></span>
+                        <b aria-hidden="true">→</b>
+                    </a>
+                {% else %}<p class="rcc-empty">Die ersten Einträge erscheinen mit der Vereinsgeschichte.</p>{% endfor %}
+            </section>
+        {% endfor %}
+    </aside>
+</div>

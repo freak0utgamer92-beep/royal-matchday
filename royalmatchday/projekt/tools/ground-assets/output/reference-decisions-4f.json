@@ -1,0 +1,21 @@
+{
+  "schema": "blueprint-fm.reference-decisions.v1",
+  "architecture_verified": false,
+  "items": [
+    {
+      "object_id": "auto_stadium_osm_relation_7115752_0",
+      "decision": "accepted_reference",
+      "note": ""
+    },
+    {
+      "object_id": "auto_stadium_osm_way_937020587_0",
+      "decision": "accepted_reference",
+      "note": ""
+    },
+    {
+      "object_id": "auto_stadium_osm_relation_18413487_0",
+      "decision": "accepted_reference",
+      "note": ""
+    }
+  ]
+}

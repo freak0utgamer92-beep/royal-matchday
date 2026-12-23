@@ -1,0 +1,198 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("scouting-pool_title") }}
+{% endblock %}
+
+{% block page_content %}
+<div class="scouting-page scouting-pool-page">
+	<div class="scouting-titlebar">
+		<h2>ENTDECKUNGEN</h2>
+		<span>Hier erscheinen ausschließlich Spieler, die Ihre Profi-Scouts über Suchaufträge gefunden haben.</span>
+	</div>
+
+	{% include "views/scouting-navigation.twig" %}
+
+	<section class="scout-kpis scout-kpis--pool">
+		<article class="scout-kpi scout-kpi--violet"><span class="scout-kpi-icon"><i class="icon-list"></i></span><div><span class="scout-kpi-label">Entdeckte Spieler</span><strong>{{ scouting_pool_summary.players }}</strong><small>für Ihren Verein</small></div></article>
+		<article class="scout-kpi scout-kpi--blue"><span class="scout-kpi-icon"><i class="icon-binoculars"></i></span><div><span class="scout-kpi-label">Aktive Scouts</span><strong>{{ scouting_pool_summary.active_scouts }}</strong><small>im Pool unterwegs</small></div></article>
+		<article class="scout-kpi scout-kpi--gold"><span class="scout-kpi-icon"><i class="icon-star"></i></span><div><span class="scout-kpi-label">Neu entdeckt</span><strong>{{ scouting_pool_summary.new_week }}</strong><small>sichtbar für Ihren Verein</small></div></article>
+		<article class="scout-kpi scout-kpi--green"><span class="scout-kpi-icon"><i class="icon-ok"></i></span><div><span class="scout-kpi-label">Gescoutete Spieler</span><strong>{{ scouting_pool_summary.complete }}</strong><small>75%+ Scoutingstand</small></div></article>
+	</section>
+
+	<div class="scout-pool-tabs">
+		<a class="active" href="{{ env.getInternalUrl("scouting-pool") }}">Entdeckungen</a>
+		<a href="{{ env.getInternalUrl("scouting-pool") }}#progress">Scoutingfortschritt</a>
+	</div>
+
+	<section class="scout-filterbar scout-pool-filterbar">
+		<div class="scout-filter-controls">
+			<select aria-label="Position filtern"><option>Alle Positionen</option><option>Torwart</option><option>Abwehr</option><option>Mittelfeld</option><option>Sturm</option></select>
+			<select aria-label="Nation filtern"><option>Alle Nationen</option></select>
+			<select aria-label="Quelle filtern"><option>Alle Quellen</option></select>
+			<select aria-label="Status filtern"><option>Alle Status</option><option>Ungescoutet</option><option>Teilweise gescoutet</option><option>Gescoutet</option></select>
+			<label class="scout-search"><i class="icon-search"></i><input type="search" placeholder="Spieler suchen..." /></label>
+			<button type="button" class="scout-sort">Sortierung: Potential <i class="icon-chevron-down"></i></button>
+		</div>
+	</section>
+
+	<div class="scout-pool-layout scout-pool-layout--modern">
+		<main class="scout-pool-main">
+			<section class="scout-pool-card scout-pool-card--table">
+				{% if scouting_pool_players|length < 1 %}
+				<div class="scout-empty-state">
+					<h3>Noch keine Pool-Spieler entdeckt</h3>
+					<p>Starte einen Suchauftrag mit aktivierter Quelle <strong>Scoutingpool</strong>. Um 12:00, 15:00, 18:00 und 21:00 Uhr werden neue Pool-Treffer aus passenden Ländern und Ligen übernommen.</p>
+					<a class="btn btn-primary" href="{{ env.getInternalUrl("scouting-search-orders") }}">Suchauftrag erstellen</a>
+				</div>
+				{% else %}
+				<div class="scout-pool-table scout-pool-table--modern">
+					<div class="scout-pool-head">
+						<span>Spieler</span><span>Alter</span><span>Pos</span><span>Nation</span><span>Verein extern</span><span>Stärke</span><span>Potential</span><span>Marktwert</span><span>Ablöse</span><span>Scoutingstand</span><span>Status</span><span>Aktion</span>
+					</div>
+					{% for player in scouting_pool_players %}
+					<article class="scout-pool-row scout-pool-row--{{ player.status_tone }}{% if loop.first %} is-active{% endif %}" tabindex="0" role="button"
+						data-pool-player="1"
+						data-name="{{ player.name|e('html_attr') }}"
+						data-initial="{{ player.name|slice(0, 1)|e('html_attr') }}"
+						data-age="{{ player.age|e('html_attr') }}"
+						data-position="{{ player.position|e('html_attr') }}"
+						data-nationality="{{ player.nationality|e('html_attr') }}"
+						data-flag-url="{% if player.nation_flag|default('')|length > 0 %}{{ skin.getImage("flags/players/" ~ player.nation_flag ~ ".png")|e('html_attr') }}{% endif %}"
+						data-club="{{ player.club|e('html_attr') }}"
+						data-strength="{{ player.strength_display|e('html_attr') }}"
+						data-potential="{{ player.potential_display|e('html_attr') }}"
+						data-market-value="{{ player.market_value_display|e('html_attr') }}"
+						data-transfer-fee="{{ player.transfer_fee_display|e('html_attr') }}"
+						data-scouting-status="{{ player.scouting_status|e('html_attr') }}"
+						data-status-label="{{ player.status_label|e('html_attr') }}"
+						data-source="{{ player.source|e('html_attr') }}">
+						<span class="scout-pool-player-cell">
+							<b class="scout-pool-star">★</b>
+							<span class="scout-pool-avatar">{{ player.name|slice(0, 1) }}</span>
+							<strong>{{ player.name }}</strong>
+						</span>
+						<span>{{ player.age }}</span>
+						<span class="scout-pool-pos">{{ player.position }}</span>
+						<span class="scout-pool-nation">
+							{% if player.nation_flag|default('')|length > 0 %}
+							<img src="{{ skin.getImage("flags/players/" ~ player.nation_flag ~ ".png") }}" alt="" />
+							{% endif %}
+							<span>{{ player.nationality }}</span>
+						</span>
+						<span>{{ player.club }}</span>
+						<span><b class="scout-pool-score">{{ player.strength_display }}</b></span>
+						<span><b class="scout-pool-score scout-pool-score--potential">{{ player.potential_display }}</b></span>
+						<span>{{ player.market_value_display }}</span>
+						<span class="scout-pool-fee">{{ player.transfer_fee_display }}</span>
+						<span class="scout-pool-progress-cell"><div class="scout-progress"><span style="width: {{ player.scouting_status }}%;"></span></div>{{ player.scouting_status }}%</span>
+						<span class="scout-status-pill scout-status-pill--{{ player.status_tone }}">{{ player.status_label }}</span>
+						<span class="scout-pool-actions">
+							{% if player.scouting_status >= 25 %}
+							<a class="btn btn-primary" href="{{ env.getInternalUrl("scouting-reports") }}">Bericht</a>
+							{% else %}
+							<a class="btn" href="{{ env.getInternalUrl("scouting-search-orders") }}">Weiter scouten</a>
+							{% endif %}
+						</span>
+					</article>
+					{% endfor %}
+				</div>
+				{% endif %}
+			</section>
+
+		</main>
+
+		<aside class="scout-pool-detail-card">
+			<h3>Spielerdetails</h3>
+			{% if scouting_pool_selected %}
+			<div class="scout-pool-detail-hero">
+				<span class="scout-pool-detail-avatar" data-detail-avatar>{{ scouting_pool_selected.name|slice(0, 1) }}</span>
+				<div>
+					<strong data-detail-name>{{ scouting_pool_selected.name }}</strong>
+					<span data-detail-meta>{{ scouting_pool_selected.position }} | {{ scouting_pool_selected.age }} Jahre</span>
+					<span class="scout-pool-detail-nation">
+						{% if scouting_pool_selected.nation_flag|default('')|length > 0 %}
+						<img data-detail-flag src="{{ skin.getImage("flags/players/" ~ scouting_pool_selected.nation_flag ~ ".png") }}" alt="" />
+						{% else %}
+						<img data-detail-flag src="" alt="" hidden />
+						{% endif %}
+						<span data-detail-nationality>{{ scouting_pool_selected.nationality }}</span>
+					</span>
+					<span data-detail-club>{{ scouting_pool_selected.club }}</span>
+				</div>
+			</div>
+			<div class="scout-pool-rating-pair">
+				<span><b data-detail-strength>{{ scouting_pool_selected.strength_display }}</b> Stärke</span>
+				<span><b data-detail-potential>{{ scouting_pool_selected.potential_display }}</b> Potential</span>
+			</div>
+			<div class="scout-detail-list">
+				<span>Marktwert <b data-detail-market-value>{{ scouting_pool_selected.market_value_display }}</b></span>
+				<span>Ablöseforderung <b data-detail-transfer-fee>{{ scouting_pool_selected.transfer_fee_display }}</b></span>
+				<span>Scoutingstand <b data-detail-scouting-status>{{ scouting_pool_selected.scouting_status }}%</b></span>
+				<span>Status <b data-detail-status-label>{{ scouting_pool_selected.status_label }}</b></span>
+				<span>Quelle <b data-detail-source>{{ scouting_pool_selected.source }}</b></span>
+			</div>
+			<a class="btn btn-primary scout-pool-sign" href="{{ env.getInternalUrl("scouting-reports") }}">Scoutbericht öffnen</a>
+			{% else %}
+			<p class="scout-panel-empty">Wähle einen entdeckten Pool-Spieler aus, um Details, Ablöse und Scoutingstand zu sehen.</p>
+			{% endif %}
+			<div class="scout-pool-hint">
+				<i class="icon-info-sign"></i>
+				<span>Die technische Pool-Datenbasis bleibt verborgen. Sichtbar sind nur vereinsbezogene Entdeckungen und der aktuelle Wissensstand Ihrer Scouts.</span>
+			</div>
+		</aside>
+	</div>
+</div>
+<script>
+(function() {
+	var root = document.querySelector('.scouting-pool-page');
+	if (!root) return;
+	var rows = root.querySelectorAll('.scout-pool-row[data-pool-player]');
+	var detail = root.querySelector('.scout-pool-detail-card');
+	if (!rows.length || !detail) return;
+	function setText(selector, value) {
+		var el = detail.querySelector(selector);
+		if (el) el.textContent = value || '';
+	}
+	function selectRow(row) {
+		for (var i = 0; i < rows.length; i++) rows[i].classList.remove('is-active');
+		row.classList.add('is-active');
+		setText('[data-detail-avatar]', row.getAttribute('data-initial'));
+		setText('[data-detail-name]', row.getAttribute('data-name'));
+		setText('[data-detail-meta]', (row.getAttribute('data-position') || '') + ' | ' + (row.getAttribute('data-age') || '') + ' Jahre');
+		setText('[data-detail-nationality]', row.getAttribute('data-nationality'));
+		setText('[data-detail-club]', row.getAttribute('data-club'));
+		setText('[data-detail-strength]', row.getAttribute('data-strength'));
+		setText('[data-detail-potential]', row.getAttribute('data-potential'));
+		setText('[data-detail-market-value]', row.getAttribute('data-market-value'));
+		setText('[data-detail-transfer-fee]', row.getAttribute('data-transfer-fee'));
+		setText('[data-detail-scouting-status]', (row.getAttribute('data-scouting-status') || '0') + '%');
+		setText('[data-detail-status-label]', row.getAttribute('data-status-label'));
+		setText('[data-detail-source]', row.getAttribute('data-source'));
+		var flag = detail.querySelector('[data-detail-flag]');
+		var flagUrl = row.getAttribute('data-flag-url') || '';
+		if (flag) {
+			if (flagUrl) {
+				flag.src = flagUrl;
+				flag.hidden = false;
+			} else {
+				flag.removeAttribute('src');
+				flag.hidden = true;
+			}
+		}
+	}
+	for (var i = 0; i < rows.length; i++) {
+		rows[i].addEventListener('click', function(event) {
+			if (event.target.closest('a, button')) return;
+			selectRow(this);
+		});
+		rows[i].addEventListener('keydown', function(event) {
+			if (event.key === 'Enter' || event.key === ' ') {
+				event.preventDefault();
+				selectRow(this);
+			}
+		});
+	}
+})();
+</script>
+{% endblock %}

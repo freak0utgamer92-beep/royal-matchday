@@ -1,0 +1,13 @@
+/* Shared Blueprint FM navigation – replaces the legacy FTG header styling. */
+:root{--bp-ink:#020d0c;--bp-header:#051513;--bp-panel:#071b19;--bp-line:#174c40;--bp-primary:#22e58a;--bp-mint:#72f0b7;--bp-text:#f1f7f5;--bp-muted:#9caea9}
+body{padding-top:70px!important}
+.wst-home-topbar{height:70px!important;background:linear-gradient(90deg,#041311,#071b19)!important;border-bottom:1px solid #174c40!important;box-shadow:0 9px 28px rgba(0,0,0,.4)!important}
+.wst-home-topbar:after{height:1px!important;background:#22e58a!important;opacity:.55}
+.wst-home-menu-button{background:#071b19!important;border:1px solid #174c40!important;color:#72f0b7!important}
+.wst-home-brand strong{color:#f1f7f5!important}.wst-home-brand span{color:#22e58a!important}.wst-home-brand img{filter:none!important}
+.wst-home-brand{gap:10px!important;text-decoration:none!important}.wst-home-brand .bp-brand-mark{display:grid!important;place-items:center;width:34px;height:42px;color:#22e58a!important;font-size:35px!important;font-weight:900!important;line-height:1!important;transform:skewY(-10deg)}.wst-home-brand .bp-brand-copy{display:block!important}.wst-home-brand .bp-brand-copy strong{display:block!important;font-size:17px!important;letter-spacing:.08em!important;line-height:1!important}.wst-home-brand .bp-brand-copy strong em{color:#22e58a!important;font-style:normal}.wst-home-brand .bp-brand-copy small{display:block!important;color:#72f0b7!important;font-size:8px!important;letter-spacing:.12em!important;margin-top:4px!important}
+.wst-topbar-tools .ftg-topbar-tool{background:#071b19!important;border:1px solid #174c40!important;color:#f1f7f5!important}
+.wst-topbar-tools .ftg-topbar-tool>span,.wst-topbar-tools .ftg-topbar-tool>i{color:#f1f7f5!important}.wst-topbar-tools .ftg-topbar-tool:hover,.wst-topbar-tools .ftg-topbar-tool.active,.wst-topbar-tools .ftg-topbar-tool.is-active{background:#0a2521!important;border-color:#22e58a!important;color:#fff!important}
+.wst-home-icon,.wst-home-icon i,.wst-home-user,.wst-home-user strong{color:#f1f7f5!important}.wst-home-user small{color:#9caea9!important}.wst-home-user img,.wst-home-user__avatar{border-color:#22e58a!important;background:#0a2521!important;color:#72f0b7!important}
+.wst-header-search,.wst-header-search input{background:#071b19!important;border-color:#174c40!important;color:#f1f7f5!important}.wst-header-search input::placeholder{color:#9caea9!important}
+.wst-left-sidebar{background:#051513!important;border-right:1px solid #174c40!important}

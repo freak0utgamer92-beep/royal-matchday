@@ -1,0 +1,102 @@
+{% import 'views/stadiumenvironment.twig' as ui %}
+{% if c.tab == 'development' %}
+<div class="cc-two">
+<section class="cc-panel"><h2>Vereinsentwicklungsprofil</h2>
+<canvas width="520" height="350" data-radar="{{ c.profile|json_encode|e('html_attr') }}" data-axes="{{ c.axes|json_encode|e('html_attr') }}" role="img" aria-label="Entwicklungsprofil mit sechs Achsen"></canvas>
+<dl>{% for key,label in c.axes %}{{ ui.row(label,c.profile[key] ~ ' / 100') }}<progress max="100" value="{{ c.profile[key] }}" aria-label="{{ label }}"></progress>{% endfor %}</dl>
+</section>
+<div>
+<section class="cc-panel"><h2>Geländestufe {{ c.level.level }} von {{ c.level.maximum }}</h2>
+<p>{{ c.points|number_format(0,',','.') }}{% if c.level.next is not null %} / {{ c.level.next|number_format(0,',','.') }}{% endif %} Infrastrukturpunkte</p><progress max="100" value="{{ c.level.percent }}" aria-label="Fortschritt"></progress>
+<dl>{{ ui.row('Sponsorenangebot-Wertung','+' ~ (c.sponsorBonus*100)|number_format(1,',','.') ~ ' %') }}{{ ui.row('Bonus auf positives Fanwachstum','+' ~ (c.fanBonus*100)|number_format(1,',','.') ~ ' %') }}</dl>
+</section>
+<section class="cc-panel"><h2>Freischaltungen</h2><div class="cc-unlocks">{% for entry in c.unlocks %}<div><b>Stufe {{ entry.level }}</b><span>{{ entry.label }}</span></div>{% else %}<p>Alle Einrichtungen freigeschaltet.</p>{% endfor %}</div></section>
+<section class="cc-panel"><h2>Infrastrukturentwicklung</h2>
+{% if c.events %}<canvas width="570" height="230" data-growth="{{ c.events|reverse|json_encode|e('html_attr') }}" role="img" aria-label="Infrastrukturpunkte im Zeitverlauf"></canvas>{% else %}<p>Der Verlauf beginnt mit dem nächsten abgeschlossenen Bauprojekt.</p>{% endif %}
+</section>
+</div>
+</div>
+{% else %}
+<section class="cc-panel cc-season-bar"><h2>{{ c.tab == 'economy' ? 'Vereinsgelände – Wirtschaft' : 'Entwicklungshistorie' }}</h2>
+<form method="get"><input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="ground_tab" value="{{ c.tab }}">
+<label>Saison <select name="season"><option value="">{{ c.tab == 'economy' ? 'Aktuelle Saison' : 'Alle Saisons' }}</option>
+{% for row in c.periods %}<option value="{{ row.id }}"{{ c.period.id == row.id ? ' selected' : '' }}>{{ row.name }}</option>{% endfor %}</select></label><button class="cc-btn">Anzeigen</button></form>
+</section>
+{% if c.tab == 'economy' %}
+<div class="cc-quickstats">{% for label,value in {'Saisoneinnahmen':c.finance.income,'Betriebskosten':c.finance.costs,'Bauinvestitionen':c.finance.investment,'Operatives Ergebnis':c.finance.operating} %}<div class="cc-panel"><span>{{ label }}</span><strong>{{ ui.money(value,currency) }}</strong></div>{% endfor %}</div>
+<div class="cc-two">
+<section class="cc-panel"><h2>Einnahmen und Betriebskosten</h2>
+{% if c.trend %}<canvas width="600" height="280" data-finance-chart="{{ c.trend|json_encode|e('html_attr') }}" role="img" aria-label="Einnahmen und Betriebskosten nach Saison"></canvas>{% endif %}
+<h3>Operatives Ergebnis je Einrichtung</h3>
+{% set largest=max(1,max(c.finance.facilities|default([0])),-min(c.finance.facilities|default([0]))) %}
+{% for label,amount in c.finance.facilities %}
+<div class="cc-result"><div><span>{{ label }}</span><b class="{{ amount < 0 ? 'cc-negative' : 'cc-positive' }}">{{ ui.money(amount,currency) }}</b></div>
+<div class="cc-result-bar"><span class="{{ amount < 0 ? 'loss' : 'gain' }}" style="width:{{ (amount < 0 ? -amount : amount)*50/largest }}%"></span></div></div>
+{% else %}<p>Für den Zeitraum sind noch keine Betriebsergebnisse gebucht.</p>{% endfor %}
+<div class="cc-row"><b>Gesamtergebnis inkl. Investitionen</b><strong>{{ ui.money(c.finance.total,currency) }}</strong></div>
+<a href="{{ env.getInternalUrl('finances') }}">Zur Finanzzentrale →</a>
+</section>
+{% if c.extended %}
+<section class="cc-panel">
+<h2>Saisonprognosen</h2>
+{% for type in ['catering','fanshop','parking','garage'] %}
+{% set card=c.cards[type] %}
+{% if card.stage_rules %}
+<details {{ loop.first ? 'open' : '' }} data-facility-scenario data-type="{{ type }}" data-currency="{{ currency }}" data-stages="{{ card.stage_rules|json_encode|e('html_attr') }}">
+<summary>{{ card.label }}</summary>
+<label>Ausbaustufe <select name="level">{% for level,stage in card.stage_rules %}<option value="{{ level }}" {{ card.current == level ? 'selected' : '' }}>{{ level }} · {{ stage.title }}</option>{% endfor %}</select></label>
+<label>Heimspiele <input name="games" type="number" min="0" max="80" value="{{ c.homeMatches }}"></label>
+{% if type in ['parking','garage'] %}
+<label>Auslastung in % <input name="occupancy" type="range" min="0" max="100" step="1" value="75"> <output data-occupancy>75 %</output></label>
+<label>Gebühr in {{ currency }} <input name="price" type="number" min="0" max="20" value="{{ card.preferences.price is defined ? card.preferences.price : card.stage.price|default(card.stage_rules[1].price) }}"></label>
+{% else %}
+<label>Zuschauer je Spiel <input name="attendance" type="number" min="0" max="150000" value="{{ c.averageAttendance }}"></label>
+{% endif %}
+<dl aria-live="polite">{{ ui.row('Saisonumsatz','—') }}{{ ui.row('Saisonkosten','—') }}{{ ui.row('Operatives Saisonergebnis','—') }}</dl>
+</details>
+{% endif %}
+{% endfor %}
+<p>Szenarien verwenden die hinterlegten Kapazitäten, Kaufquoten und Kosten der jeweiligen Stufe.</p>
+</section></div>
+{% if c.cards.conference.current or c.cards.events.current or c.facilityEvents %}
+<section class="cc-panel"><h2>Veranstaltungen an spielfreien Tagen</h2>
+{% if c.cards.conference.operating or c.cards.events.operating %}
+<form class="cc-form" method="post" action="{{ env.getInternalUrl(page,q ~ 'economy') }}">
+{{ ui.form(c.token,'facility-event') }}
+<label>Einrichtung <select name="building_type">
+{% for type in ['conference','events'] if c.cards[type].operating %}<option value="{{ type }}">{{ c.cards[type].label }}</option>{% endfor %}
+</select></label>
+<label>Datum <input type="date" name="event_on" min="{{ c.eventDateMin }}" max="{{ c.eventDateMax }}" required></label>
+<button class="cc-btn cc-primary-btn">Termin eintragen</button>
+</form>
+{% endif %}
+{% for event in c.facilityEvents %}
+<div class="cc-stage"><div class="cc-row"><strong>{{ c.cards[event.type].label|default(event.type) }}</strong><span>{{ event.event_on|date('d.m.Y') }}</span></div>
+{% if event.status == 'planned' %}
+<form method="post" action="{{ env.getInternalUrl(page,q ~ 'economy') }}">{{ ui.form(c.token,'cancel-facility-event') }}<input type="hidden" name="event_id" value="{{ event.id }}"><button class="cc-link">Termin stornieren</button></form>
+{% elseif event.status == 'completed' %}
+<dl>{{ ui.row('Teilnehmende',event.used) }}{{ ui.row('Erlöse',ui.money(event.revenue,currency)) }}{{ ui.row('Variable Kosten',ui.money(event.costs,currency)) }}{% if event.hotel_rooms %}{{ ui.row('Belegte Hotelzimmer',event.hotel_rooms) }}{% endif %}</dl>
+{% else %}<p>Storniert</p>{% endif %}</div>
+{% endfor %}
+</section>
+{% endif %}
+{% else %}
+<section class="cc-panel" data-scenario data-currency="{{ currency }}" data-upkeep="{{ c.cards.fanshop.upkeep_each|default(0) }}" data-next-cost="{{ c.cards.fanshop.choices[0].cost|default(0) }}" data-level="{{ c.cards.fanshop.current|default(0) }}">
+<h2>Wirtschaftlichkeitsanalyse – Fanshop</h2><p>Szenariorechner auf Basis der aktuellen Fanreichweite.</p>
+<label>Erreichbare Fans <input name="fans" type="number" min="0" max="100000000" value="{{ c.fans }}"></label>
+<label>Kaufquote in Prozent <input name="rate" type="number" min="0" max="100" value="20"></label>
+<label>Durchschnittlicher Einkauf in {{ currency }} <input name="basket" type="number" min="0" max="10000" value="35"></label>
+<dl>{{ ui.row('Prognostizierter Umsatz','—') }}{{ ui.row('Warenkosten (55 %)', '—') }}{{ ui.row('Fixkosten auf Zielstufe','—') }}{{ ui.row('Operatives Ergebnis auf Zielstufe','—') }}{{ ui.row('Statischer Rückfluss der Ausbauinvestition','—') }}</dl>
+</section></div>
+{% endif %}
+{% else %}
+<div class="cc-quickstats"><div class="cc-panel"><span>Netto-Bauinvestitionen</span><strong>{{ ui.money(c.historyTotals.investment,currency) }}</strong></div><div class="cc-panel"><span>Erfasste Abschlüsse</span><strong>{{ c.historyTotals.completed }}</strong></div></div>
+<section class="cc-panel"><h2>Entwicklung nach Saison</h2><div class="cc-table"><table>
+<thead><tr><th>Saison</th><th>Geländestufe</th><th>Nettoinvestitionen</th></tr></thead>
+<tbody>{% for row in c.historyTotals.seasons %}<tr><td>{{ row.name }}</td><td>{{ row.level is not null ? row.level : '—' }}</td><td>{{ ui.money(row.investment,currency) }}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+<section class="cc-panel"><h2>Ereignisse</h2>
+<ol class="cc-timeline">{% for event in c.events %}<li><strong>{% if event.event == 'level' %}Geländestufe {{ event.level }} erreicht{% else %}{{ event.name|default(c.cards[event.type].label|default(event.type)) }} · {{ {'ordered':'Beauftragt','completed':'Abgeschlossen','cancelled':'Abgebrochen','demolished':'Zurückgebaut','maintained':'Gewartet','corrected':'Korrigiert'}[event.event]|default(event.event) }}{% endif %}</strong><span>{{ event.happened|date('d.m.Y') }}{% if event.season_name %} · {{ event.season_name }}{% endif %}{% if event.event != 'level' and event.level %} · Stufe {{ event.level }}{% endif %}</span>{% if event.cost %}<span>{{ ui.money(event.cost,currency) }}</span>{% endif %}</li>{% else %}<li>Für diese Auswahl gibt es noch keine erfassten Ereignisse.</li>{% endfor %}</ol></section>
+{% endif %}
+{% endif %}
+

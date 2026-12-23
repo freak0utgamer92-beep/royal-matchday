@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_tab_staff">Mitarbeiter</message>
+
+	<!-- Settings labels -->
+	<message id="settings_label_staff_enabled">Mitarbeiter-System aktivieren</message>
+	<message id="settings_label_staff_enabled_help">Schaltet die komplette Mitarbeiter-Funktion ein/aus.</message>
+
+	<message id="settings_label_staff_coach_training_bonus_pct">Co-Trainer Trainingsbonus (Basis)</message>
+	<message id="settings_label_staff_coach_training_bonus_pct_help">Aus Stärke wird ein prozentualer Trainingsbonus berechnet. (0-100)</message>
+	<message id="settings_label_staff_coach_training_bonus_cap_pct">Co-Trainer Trainingsbonus (Max)</message>
+
+	<message id="settings_label_staff_doctor_injury_reduction_pct">Arzt Verletzungsreduktion (Basis)</message>
+	<message id="settings_label_staff_doctor_injury_reduction_pct_help">Aus Stärke wird ein prozentualer Abzug auf verbleibende Verletzungsdauer berechnet.</message>
+	<message id="settings_label_staff_doctor_injury_reduction_cap_pct">Arzt Verletzungsreduktion (Max)</message>
+
+	<message id="settings_label_staff_analyst_match_bonus_pct">Taktikanalyst Match-Bonus (Basis)</message>
+	<message id="settings_label_staff_analyst_match_bonus_pct_help">Aus Stärke wird ein prozentualer Match-Edge berechnet.</message>
+	<message id="settings_label_staff_analyst_match_bonus_cap_pct">Taktikanalyst Match-Bonus (Max)</message>
+
+	<message id="settings_label_staff_youth_director_boost_base_pct">Jugendabteilungsleiter: Effekt-Basis (%)</message>
+	<message id="settings_label_staff_youth_director_boost_base_pct_help">Wird mit Stärke/100 skaliert; wirkt auf Scouting, Camp, Jugendspiele und positives Marktwert-Wachstum.</message>
+	<message id="settings_label_staff_youth_director_boost_cap_pct">Jugendabteilungsleiter: Effekt-Maximum (%)</message>
+	<message id="settings_label_staff_youth_director_boost_cap_pct_help">Empfohlen max. 15. Alles darüber möglich, aber stärkeres Balancing nötig.</message>
+
+	<message id="settings_label_staff_fan_officer_audience_base_pct">Fanbeauftragter: Zuschauer/Tickets-Basis (%)</message>
+	<message id="settings_label_staff_fan_officer_audience_base_pct_help">Skaliert mit Stärke; ergibt bis zu „cap“ zusätzliche Fanbeliebtheit-Punkte in der Ticketberechnung.</message>
+	<message id="settings_label_staff_fan_officer_audience_cap_pct">Fanbeauftragter: Zuschauer/Tickets-Maximum (Popularitätspunkte)</message>
+	<message id="settings_label_staff_fan_officer_audience_cap_pct_help">Empfohlen max. 10.</message>
+	<message id="settings_label_staff_fan_officer_result_damp_base_pct">Fanbeauftragter: Ergebnis-Dämpfung Basis (%)</message>
+	<message id="settings_label_staff_fan_officer_result_damp_base_pct_help">Mildert starke Fanreaktionen nach Spielen (Stärke skaliert den Effekt).</message>
+	<message id="settings_label_staff_fan_officer_result_damp_cap_pct">Fanbeauftragter: Ergebnis-Dämpfung Maximum (%)</message>
+
+	<message id="settings_label_staff_announcer_home_base_pct">Stadionsprecher: Heim-Bonus Basis (%)</message>
+	<message id="settings_label_staff_announcer_home_base_pct_help">Skaliert mit Stärke; kleiner Match-Performance-Edge nur für die Heimmannschaft.</message>
+	<message id="settings_label_staff_announcer_home_cap_pct">Stadionsprecher: Heim-Bonus Maximum (%)</message>
+	<message id="settings_label_staff_announcer_home_cap_pct_help">Empfohlen max. 5.</message>
+
+	<message id="settings_label_staff_nationality_same_multiplier">Nationalität gleich: Multiplikator</message>
+	<message id="settings_label_staff_nationality_other_multiplier">Nationalität anders: Multiplikator</message>
+
+	<message id="settings_label_staff_salary_factor_per_strength">Gehalt-Faktor pro Stärke</message>
+	<message id="settings_label_staff_salary_global_multiplier">Globaler Gehalts-Multiplikator</message>
+
+	<message id="settings_label_staff_weeks_per_season">Wochen pro Saison (für Vertragsberechnung)</message>
+	<message id="settings_label_staff_market_refresh_days">Mitarbeiter-Markt Refresh (Tage)</message>
+	<message id="settings_label_staff_market_size">Mitarbeiter-Marktgröße</message>
+	<message id="settings_label_staff_fitness_fatigue_reduction_pct">Fitness-Trainer: Ermüdungsreduktion Basis (%)</message>
+	<message id="settings_label_staff_fitness_fatigue_reduction_cap_pct">Fitness-Trainer: Ermüdungsreduktion Maximum (%)</message>
+	<message id="settings_label_staff_fitness_recovery_bonus_pct">Fitness-Trainer: Regenerationsbonus Basis (%)</message>
+	<message id="settings_label_staff_fitness_recovery_bonus_cap_pct">Fitness-Trainer: Regenerationsbonus Maximum (%)</message>
+	<message id="settings_label_staff_fitness_injury_prevention_pct">Fitness-Trainer: Verletzungsprävention Basis (%)</message>
+	<message id="settings_label_staff_fitness_injury_prevention_cap_pct">Fitness-Trainer: Verletzungsprävention Maximum (%)</message>
+	<message id="settings_label_staff_physio_injury_duration_reduction_pct">Physio: Verletzungsdauer-Reduktion Basis (%)</message>
+	<message id="settings_label_staff_physio_injury_duration_reduction_cap_pct">Physio: Verletzungsdauer-Reduktion Maximum (%)</message>
+	<message id="settings_label_staff_physio_injury_prevention_pct">Physio: Verletzungsprävention Basis (%)</message>
+	<message id="settings_label_staff_physio_injury_prevention_cap_pct">Physio: Verletzungsprävention Maximum (%)</message>
+	<message id="settings_label_staff_physio_return_form_bonus_pct">Physio: Formbonus nach Rückkehr Basis (%)</message>
+	<message id="settings_label_staff_physio_return_form_bonus_cap_pct">Physio: Formbonus nach Rückkehr Maximum (%)</message>
+</messages>
+

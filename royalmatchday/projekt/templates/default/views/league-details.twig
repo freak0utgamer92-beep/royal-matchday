@@ -1,0 +1,1113 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("league_navlabel") }}
+{% endblock %}
+
+{% block page_columns %}
+<div class="row ws-sidebar-layout ws-sidebar-layout--full lch-page-row">
+	<div class="span12" id="contentArea">
+		<div id="messages">
+		{% block messages_block %}
+		{{ viewHandler.renderBlock("messagesblock")|raw }}
+		{% endblock %}
+		</div>
+		<div id="pagecontent" class="lch-pagecontent">
+		{{ block("page_content") }}
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block page_content %}
+
+{% if not (league.league_id is defined and league.league_id > 0) %}
+<form class="form-inline" method="post">
+
+	<label class="control-label" for="country">{{ i18n.getMessage("entity_league") }}</label> 
+	<select id="id" name="id" class="span3">
+		<option></option>
+	{% for leagueItem in leagues %}
+		<option value="{{ leagueItem.league_id }}"{% if league.league_id is defined and league.league_id == leagueItem.league_id or env.getRequestParameter("id") == leagueItem.league_id %} selected{% endif %}>{{ leagueItem.league_country }} - {{ leagueItem.league_name }}{% if leagueItem.league_visibility_mode|default('active') == 'background' %} [Hintergrund]{% endif %}</option>
+	{% endfor %}
+	{% if league_competition_links|default([])|length > 0 %}
+		<optgroup label="International">
+		{% for competition in league_competition_links %}
+			<option value="url:{{ competition.url|e('html_attr') }}">{{ competition.label }}</option>
+		{% endfor %}
+		</optgroup>
+	{% endif %}
+	</select>
+
+	<button type="submit" class="btn btn-primary">{{ i18n.getMessage('button_display') }}</button>
+
+	<input type="hidden" name="page" value="leagues" />
+	<input type="hidden" name="tab" value="{{ league_active_tab|default('overview') }}" />
+</form>
+<script>document.getElementById('id').addEventListener('change', function(){ if (this.value.indexOf('url:') === 0) window.location.href = this.value.substring(4); });</script>
+{% endif %}
+
+{% if league.league_id is defined and league.league_id > 0 %}
+{% set central = league_central|default({}) %}
+{% set tab = league_active_tab|default('overview') %}
+
+<style>
+.lc-wrap { margin-top: 14px; }
+.lc-head { border:1px solid rgba(255,215,160,.26); background:linear-gradient(180deg, rgba(78,16,16,.78), rgba(28,10,10,.88)); padding:10px 12px; margin-bottom:10px; }
+.lc-title { margin:0; font-size:24px; color:#ffe9c4; display:flex; align-items:center; gap:10px; }
+.lc-title img { width:34px; height:34px; object-fit:contain; }
+.lc-sub { color:#dbc39b; margin-top:5px; font-size:12px; }
+.lc-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
+.lc-tab { padding:6px 10px; border:1px solid rgba(255,215,160,.28); color:#f4dfbc; background:rgba(0,0,0,.28); text-decoration:none; }
+.lc-tab.active { background:rgba(122,15,15,.84); color:#fff; border-color:rgba(255,215,160,.45); }
+.lc-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+.lc-box { border:1px solid rgba(255,215,160,.26); background:rgba(0,0,0,.26); }
+.lc-box h4 { margin:0; padding:6px 8px; background:rgba(122,15,15,.9); color:#ffdfaa; font-size:12px; text-transform:uppercase; }
+.lc-body { padding:8px; color:#f0dfc7; font-size:13px; }
+.lc-list { margin:0; list-style:none; padding:0; }
+.lc-list li { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-bottom:1px dashed rgba(255,215,160,.18); }
+.lc-list li:last-child { border-bottom:0; }
+.lc-r-green { color:#9de3a7; }
+.lc-r-red { color:#f2a1a1; }
+.lc-r-gold { color:#ffd36b; }
+.lc-pill { padding:2px 6px; border-radius:3px; background:rgba(255,255,255,.08); font-size:11px; }
+.lc-wide { grid-column:1 / -1; }
+.lc-news-item { padding:8px 0; border-bottom:1px dashed rgba(255,215,160,.2); }
+.lc-news-item:last-child { border-bottom:0; }
+.lc-meta { color:#cdb48a; font-size:11px; }
+.lc-over-grid { display:grid; grid-template-columns:2.2fr 1.4fr 1.1fr; gap:10px; margin-bottom:10px; }
+.lc-mid-grid { display:grid; grid-template-columns:1.25fr 1.25fr 1fr; gap:10px; margin-bottom:10px; }
+.lc-story-band { border:1px solid rgba(255,215,160,.25); background:linear-gradient(180deg, rgba(58,13,13,.88), rgba(23,7,7,.94)); padding:8px 10px; }
+.lc-story-head { font-size:13px; color:#ffd07f; font-weight:700; text-transform:uppercase; margin-bottom:4px; }
+.lc-story-text { font-size:12px; color:#f1ddbf; line-height:1.4; margin-bottom:6px; }
+.lc-story-metrics { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.lc-metric { border:1px solid rgba(255,215,160,.2); background:rgba(0,0,0,.22); padding:6px; }
+.lc-metric b { display:block; color:#ffd07f; font-size:11px; text-transform:uppercase; margin-bottom:2px; }
+.lc-table-top li { display:grid; grid-template-columns:24px 1fr auto; align-items:center; gap:6px; }
+.lc-rank-ball { width:20px; height:20px; border-radius:3px; text-align:center; line-height:20px; font-size:11px; color:#fff; background:rgba(150,30,30,.85); }
+.lc-rank-ball.one { background:#218c3c; }
+.lc-rank-ball.two { background:#3a7ea5; }
+.lc-rank-ball.three { background:#8b6f1d; }
+.lc-form-row { display:grid; grid-template-columns:1fr auto; gap:6px; align-items:center; }
+.lc-form-badges span { display:inline-block; width:16px; height:16px; line-height:16px; text-align:center; font-size:10px; margin-left:2px; border-radius:2px; color:#fff; }
+.lc-form-w { background:#268a43; }
+.lc-form-d { background:#8b6f1d; }
+.lc-form-l { background:#a12b2b; }
+.lc-topstat { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; padding:6px 0; border-bottom:1px dashed rgba(255,215,160,.18); }
+.lc-topstat:last-child { border-bottom:0; }
+.lc-topstat-name { font-weight:700; color:#f2e3cb; }
+.lc-topstat-sub { color:#ccb287; font-size:11px; }
+.lc-topstat-val { font-size:26px; color:#ffd47e; font-weight:700; line-height:1; }
+.lc-news-card { display:grid; grid-template-columns:72px 1fr; gap:8px; padding:6px 0; border-bottom:1px dashed rgba(255,215,160,.2); }
+.lc-news-thumb { width:72px; height:44px; border-radius:3px; background:linear-gradient(135deg, rgba(170,45,45,.6), rgba(66,16,16,.8)); background-size:cover; background-position:center; }
+.lc-news-title { color:#f3e2c7; font-weight:700; line-height:1.2; }
+.lc-link-btn { display:inline-block; margin-top:8px; color:#ffd07f; text-decoration:none; font-weight:700; }
+.lc-econ-big { font-size:31px; line-height:1; color:#ffd47e; font-weight:700; margin:4px 0; }
+.lc-econ-small { color:#d3ba91; font-size:12px; }
+.lc-dist li { display:grid; grid-template-columns:58px 1fr auto; gap:6px; align-items:center; }
+.lc-dist-rank { display:flex; align-items:center; gap:4px; white-space:nowrap; }
+.lc-dist-rank img { width:16px; height:16px; object-fit:contain; border-radius:50%; background:rgba(0,0,0,.22); border:1px solid rgba(255,215,160,.2); padding:2px; }
+.lc-bar { height:8px; border-radius:10px; background:rgba(255,255,255,.09); overflow:hidden; }
+.lc-bar > span { display:block; height:100%; background:linear-gradient(90deg, #ffb347, #ffcf7a); }
+.lc-news-layout { display:grid; grid-template-columns:2fr 1fr; gap:10px; }
+.lc-news-hero-item { display:grid; grid-template-columns:132px 1fr; gap:10px; padding:8px 0; border-bottom:1px dashed rgba(255,215,160,.2); }
+.lc-news-hero-thumb { width:132px; height:74px; border-radius:3px; background:linear-gradient(135deg, rgba(186,44,44,.65), rgba(54,14,14,.85)); background-size:cover; background-position:center; border:1px solid rgba(255,215,160,.25); position:relative; overflow:hidden; }
+.lc-news-hero-thumb::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,.08)); z-index:0; pointer-events:none; }
+.lc-news-hero-player { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; transform:scale(1.05); filter:saturate(1.25) brightness(1.12) contrast(1.06); }
+.lc-news-hero-teamlogo { width:38px; height:38px; right:6px; bottom:6px; position:absolute; top:auto; left:auto; z-index:2; border-radius:50%; object-fit:contain; background:rgba(0,0,0,.42); border:1px solid rgba(255,215,160,.25); padding:5px; }
+.lc-news-hero-teamlogo2 { width:38px; height:38px; left:6px; bottom:6px; position:absolute; top:auto; right:auto; z-index:2; border-radius:50%; object-fit:contain; background:rgba(0,0,0,.42); border:1px solid rgba(255,215,160,.25); padding:5px; }
+.lc-news-hero-title { font-size:20px; color:#ffe0ad; font-weight:700; line-height:1.1; margin-bottom:4px; }
+.lc-news-hero-excerpt { color:#ecd8bb; line-height:1.25; }
+.lc-news-time { color:#d2b58b; font-size:11px; margin-top:5px; }
+.lc-side-stack { display:grid; gap:10px; }
+.lc-mini-table li { display:grid; grid-template-columns:20px 1fr auto; gap:6px; align-items:center; }
+.lc-mini-rank { width:16px; height:16px; border-radius:50%; text-align:center; line-height:16px; background:rgba(255,255,255,.14); font-size:10px; }
+.lc-mini-top li { display:grid; grid-template-columns:1fr auto; gap:6px; align-items:center; }
+.lc-eco-head { border:1px solid rgba(255,215,160,.28); background:linear-gradient(135deg, rgba(120,25,25,.72), rgba(45,10,10,.9)); padding:10px 12px; margin-bottom:10px; }
+.lc-eco-head-title { margin:0; font-size:30px; color:#ffd88f; font-weight:700; }
+.lc-eco-head-sub { margin-top:2px; color:#efddc2; font-size:14px; }
+.lc-eco-layout { display:grid; grid-template-columns:2fr 1fr; gap:10px; }
+.lc-eco-main { display:grid; gap:10px; }
+.lc-eco-top { display:grid; grid-template-columns:1fr 1.2fr; gap:10px; }
+.lc-donut-wrap { display:flex; gap:12px; align-items:center; }
+.lc-donut { width:116px; height:116px; border-radius:50%; background:conic-gradient(#f5a623 0 63%, #4b86d8 63% 85%, #4caf50 85% 95%, #8e44ad 95% 100%); position:relative; box-shadow:0 0 0 1px rgba(255,215,160,.3) inset; }
+.lc-donut:after { content:""; position:absolute; inset:22px; border-radius:50%; background:rgba(20,6,6,.95); box-shadow:0 0 0 1px rgba(255,215,160,.12); }
+.lc-eco-kpi { font-size:36px; color:#ffd47e; font-weight:700; line-height:1; margin:3px 0; }
+.lc-eco-kpi-sub { color:#d7bf97; font-size:12px; }
+.lc-eco-list li { display:grid; grid-template-columns:1fr auto; gap:10px; padding:6px 0; border-bottom:1px dashed rgba(255,215,160,.2); }
+.lc-eco-list li:last-child { border-bottom:0; }
+.lc-eco-chart { height:132px; position:relative; border:1px solid rgba(255,215,160,.22); border-radius:4px; background:
+	linear-gradient(to top, rgba(255,255,255,.06) 1px, transparent 1px) 0 0/100% 33%,
+	linear-gradient(to right, rgba(255,255,255,.06) 1px, transparent 1px) 0 0/16.6% 100%,
+	radial-gradient(circle at 68% 30%, rgba(250,130,40,.18), transparent 45%),
+	rgba(0,0,0,.2);
+	overflow:hidden;
+}
+.lc-eco-chart svg { position:absolute; inset:0; width:100%; height:100%; }
+.lc-eco-right { display:grid; gap:10px; }
+.lc-sponsor-badge { display:inline-block; padding:4px 8px; border:1px solid rgba(255,215,160,.25); margin:2px 0; background:rgba(0,0,0,.25); color:#f4dfbe; font-weight:700; }
+.lc-finnews-card { border:1px solid rgba(255,215,160,.26); background:rgba(0,0,0,.22); }
+.lc-finnews-top { display:flex; gap:10px; align-items:flex-start; }
+.lc-finnews-badge { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:6px; border:1px solid rgba(255,215,160,.25); box-shadow:0 0 0 1px rgba(0,0,0,.2) inset; flex-shrink:0; }
+.lc-fin-pos { background:linear-gradient(135deg, rgba(38,138,67,.38), rgba(0,0,0,.25)); color:#d6ffde; }
+.lc-fin-neg { background:linear-gradient(135deg, rgba(186,44,44,.55), rgba(0,0,0,.25)); color:#ffd0d0; }
+.lc-finnews-title { font-size:16px; color:#ffe0ad; font-weight:800; line-height:1.15; margin-bottom:4px; }
+.lc-finnews-text { margin-top:8px; color:#ecd8bb; line-height:1.45; font-size:13px; }
+.lc-fin-gold { background:linear-gradient(135deg, rgba(255,205,120,.35), rgba(0,0,0,.25)); color:#fff2c6; }
+.lc-records-hero { border:1px solid rgba(255,215,160,.36); background:linear-gradient(135deg, rgba(126,22,22,.9), rgba(40,9,9,.96)); box-shadow:0 0 24px rgba(255,145,70,.08) inset; padding:14px; display:grid; grid-template-columns:86px 1fr 86px; gap:14px; align-items:center; margin-bottom:10px; }
+.lc-records-hero-icon { width:86px; height:86px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:38px; color:#ffd977; border:1px solid rgba(255,215,160,.3); background:radial-gradient(circle at 35% 35%, rgba(255,216,120,.3), rgba(0,0,0,.18) 60%, rgba(0,0,0,.4)); overflow:hidden; box-shadow:0 0 18px rgba(255,180,90,.08); }
+.lc-records-hero-icon img { width:100%; height:100%; object-fit:contain; padding:12px; }
+.lc-records-hero-title { margin:0 0 4px; color:#ffd47e; font-size:28px; line-height:1.05; }
+.lc-records-hero-text { color:#f0dec2; font-size:14px; line-height:1.4; }
+.lc-records-layout { display:grid; grid-template-columns:1.7fr .95fr; gap:10px; }
+.lc-records-main { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+.lc-record-card { border:1px solid rgba(255,215,160,.28); background:linear-gradient(180deg, rgba(74,15,15,.84), rgba(21,7,7,.95)); box-shadow:0 0 16px rgba(255,162,72,.05) inset; min-height:118px; }
+.lc-record-card.lc-wide { grid-column:1 / -1; }
+.lc-record-head { display:flex; align-items:center; gap:8px; padding:8px 10px; color:#ffd47e; background:linear-gradient(90deg, rgba(145,20,20,.95), rgba(111,16,16,.88)); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.02em; }
+.lc-record-head b { font-size:14px; }
+.lc-record-body { padding:12px; }
+.lc-record-row { display:grid; grid-template-columns:68px 1fr auto; gap:12px; align-items:center; }
+.lc-record-avatar { width:68px; height:68px; border-radius:10px; object-fit:cover; border:1px solid rgba(255,215,160,.26); background:rgba(0,0,0,.28); }
+.lc-record-logo { width:68px; height:68px; border-radius:10px; object-fit:contain; border:1px solid rgba(255,215,160,.26); background:rgba(0,0,0,.28); padding:8px; }
+.lc-record-name { color:#f6e4c6; font-weight:700; font-size:18px; line-height:1.15; }
+.lc-record-name a, .lc-record-meta a { color:#ffe9c4; text-decoration:none; }
+.lc-record-name a:hover, .lc-record-meta a:hover { color:#fff; text-decoration:underline; }
+.lc-record-meta { color:#d9bc90; font-size:12px; margin-top:3px; }
+.lc-record-value { color:#ffd36b; font-size:38px; line-height:1; font-weight:800; text-align:right; text-shadow:0 0 10px rgba(255,200,90,.14); }
+.lc-record-subvalue { color:#d9bc90; font-size:12px; text-align:right; margin-top:5px; }
+.lc-record-scoreline { color:#ffd36b; font-size:34px; font-weight:800; line-height:1; text-shadow:0 0 10px rgba(255,200,90,.14); }
+.lc-record-grid-small { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+.lc-record-mini { border:1px solid rgba(255,215,160,.22); background:rgba(0,0,0,.2); padding:11px; min-height:82px; }
+.lc-record-mini-label { color:#d7ba8f; font-size:11px; text-transform:uppercase; margin-bottom:6px; }
+.lc-record-mini-value { color:#f7e4c8; font-size:16px; font-weight:700; line-height:1.2; }
+.lc-record-mini-stat { color:#ffd36b; font-size:24px; font-weight:800; line-height:1; margin-top:6px; text-shadow:0 0 8px rgba(255,200,90,.12); }
+.lc-record-side { display:grid; gap:10px; }
+.lc-record-list li { display:grid; grid-template-columns:42px 1fr; gap:8px; align-items:center; padding:7px 0; border-bottom:1px dashed rgba(255,215,160,.18); }
+.lc-record-list li:last-child { border-bottom:0; }
+.lc-record-list-logo { width:48px; height:48px; object-fit:contain; padding:5px; border-radius:8px; background:rgba(0,0,0,.25); border:1px solid rgba(255,215,160,.22); }
+.lc-record-list-season { color:#ffd47e; font-weight:700; font-size:12px; }
+.lc-record-list-team { color:#f0dfc5; font-size:14px; font-weight:700; }
+.lc-record-list-meta { color:#cfb38a; font-size:11px; margin-top:2px; }
+.lc-record-matchlogos { display:flex; align-items:center; justify-content:center; gap:8px; }
+.lc-record-matchlogos img { width:28px; height:28px; object-fit:contain; border-radius:50%; background:rgba(0,0,0,.28); border:1px solid rgba(255,215,160,.18); padding:4px; }
+.lc-record-score-mini { color:#ffd36b; font-weight:900; font-size:22px; line-height:1; padding:0 2px; text-shadow:0 0 10px rgba(255,200,90,.14); }
+.lc-stats-layout { display:grid; grid-template-columns:1.6fr 1fr; gap:10px; }
+.lc-stats-left, .lc-stats-right { display:grid; gap:10px; }
+.lc-stats-kpis { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+.lc-stat-kpi { border:1px solid rgba(255,215,160,.24); background:linear-gradient(180deg, rgba(70,15,15,.84), rgba(22,8,8,.95)); padding:10px 12px; min-height:72px; box-shadow:0 0 16px rgba(255,162,72,.05) inset; }
+.lc-stat-kpi-top { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+.lc-stat-kpi-icon { width:22px; text-align:center; color:#ffd47e; font-size:14px; flex-shrink:0; }
+.lc-stat-kpi-label { color:#d9bc90; font-size:12px; text-transform:uppercase; margin-bottom:7px; }
+.lc-stat-kpi-value { color:#ffd36b; font-size:28px; font-weight:800; line-height:1; }
+.lc-stat-kpi-sub { color:#f3e1c4; font-size:13px; margin-top:6px; }
+.lc-top-player-row { display:grid; grid-template-columns:22px 54px 1fr; gap:8px; align-items:flex-start; padding:7px 0; border-bottom:1px dashed rgba(255,215,160,.18); }
+.lc-top-player-row:last-child { border-bottom:0; }
+.lc-top-player-rank { width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,.12); color:#ffd47e; text-align:center; line-height:20px; font-size:11px; font-weight:700; }
+.lc-top-player-pic { width:54px; height:54px; border-radius:8px; object-fit:cover; background:rgba(0,0,0,.24); border:1px solid rgba(255,215,160,.18); }
+.lc-top-player-name { color:#f5e3c7; font-size:16px; font-weight:700; }
+.lc-top-player-meta { color:#d1b488; font-size:12px; margin-top:3px; }
+.lc-top-player-value { color:#ffd36b; font-size:14px; font-weight:800; text-align:left; margin-top:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.lc-top-player-name { overflow:hidden; text-overflow:ellipsis; white-space:normal; max-height:3.4em; }
+.lc-top-player-meta { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lc-top-player-row > div:nth-child(3) { min-width:0; display:flex; flex-direction:column; align-items:stretch; }
+.lc-comp-row { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:8px 0; border-bottom:1px dashed rgba(255,215,160,.18); }
+.lc-comp-row:last-child { border-bottom:0; }
+.lc-comp-main { display:flex; align-items:center; gap:9px; min-width:0; }
+.lc-comp-logo { width:30px; height:30px; object-fit:contain; border-radius:50%; background:rgba(0,0,0,.26); border:1px solid rgba(255,215,160,.18); padding:4px; flex-shrink:0; }
+.lc-comp-logo-placeholder { width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.06); border:1px solid rgba(255,215,160,.12); flex-shrink:0; }
+.lc-comp-label { color:#d6ba8f; font-size:11px; text-transform:uppercase; margin-bottom:4px; }
+.lc-comp-name { color:#f4e2c5; font-size:15px; font-weight:700; }
+.lc-comp-stat { color:#ffd36b; font-size:18px; font-weight:800; }
+.lc-trend-row { display:grid; grid-template-columns:1fr auto; gap:10px; padding:8px 0; border-bottom:1px dashed rgba(255,215,160,.18); }
+.lc-trend-row:last-child { border-bottom:0; }
+.lc-trend-label { color:#f1dec0; }
+.lc-trend-value { color:#9de3a7; font-weight:700; text-align:right; }
+.lc-trend-value.pos { color:#9de3a7; }
+.lc-trend-value.neg { color:#f2a1a1; }
+.lc-trend-value.neutral { color:#ffd47e; }
+.lc-analysis-text { color:#f1dec0; line-height:1.55; font-size:14px; }
+.lc-prof-hero { border:1px solid rgba(255,215,160,.32); background:linear-gradient(135deg, rgba(118,22,22,.86), rgba(32,9,9,.95)); padding:12px 14px; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+.lc-prof-hero b { color:#ffd47e; font-size:16px; text-transform:uppercase; letter-spacing:.02em; }
+.lc-prof-layout { display:grid; grid-template-columns:1fr; gap:10px; }
+.lc-prof-top { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.lc-prof-mid { display:grid; grid-template-columns:1fr 2fr; gap:10px; }
+.lc-story-hero { border:1px solid rgba(255,215,160,.35); background:linear-gradient(135deg, rgba(118,22,22,.86), rgba(32,9,9,.95)); padding:14px 16px; margin-bottom:10px; position:relative; overflow:hidden; }
+.lc-story-hero::before { content:""; position:absolute; inset:-40px; background:radial-gradient(circle at 20% 10%, rgba(255,210,120,.18), transparent 52%), radial-gradient(circle at 80% 40%, rgba(255,120,120,.12), transparent 55%); filter:blur(2px); opacity:.9; pointer-events:none; }
+.lc-story-hero-top { display:flex; align-items:center; gap:10px; position:relative; z-index:1; }
+.lc-story-hero-ico { width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:8px; background:rgba(0,0,0,.25); border:1px solid rgba(255,215,160,.22); color:#ffd47e; }
+.lc-story-hero b { color:#ffd47e; font-size:16px; text-transform:uppercase; letter-spacing:.02em; }
+.lc-story-hero-sub { color:#f1dec0; margin-top:6px; position:relative; z-index:1; }
+.lc-story-highlight { margin-top:10px; padding:10px 12px; border-radius:10px; background:linear-gradient(180deg, rgba(0,0,0,.18), rgba(0,0,0,.32)); border:1px solid rgba(255,215,160,.18); position:relative; z-index:1; }
+.lc-story-highlight .kicker { color:#d9bc90; font-size:12px; text-transform:uppercase; letter-spacing:.02em; }
+.lc-story-highlight .big { color:#f7e4c8; font-size:18px; font-weight:900; margin-top:4px; line-height:1.15; text-shadow:0 0 12px rgba(255,200,90,.10); }
+.lc-story-layout { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+.lc-story-card { position:relative; border:1px solid rgba(255,215,160,.24); border-radius:12px; min-height:240px; overflow:hidden; background:linear-gradient(180deg, rgba(70,15,15,.84), rgba(22,8,8,.95)); box-shadow:0 0 18px rgba(255,162,72,.05) inset; background-repeat:no-repeat; background-size:cover; background-position:center; }
+.lc-story-card::before { content:""; position:absolute; inset:-36px; opacity:1; filter:blur(0.5px); pointer-events:none; }
+.lc-story-card::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.0), rgba(0,0,0,.28) 40%, rgba(0,0,0,.62)); pointer-events:none; }
+.lc-story-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:1; filter:saturate(1.18) contrast(1.05) brightness(.92); }
+.lc-story-card.abstieg.v1 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/abstieg_custom_1.png'); background-position:50% 55%; }
+.lc-story-card.abstieg.v1::before { background:
+	radial-gradient(circle at 22% 25%, rgba(255,120,120,.62), transparent 52%),
+	radial-gradient(circle at 70% 18%, rgba(255,210,120,.30), transparent 60%),
+	radial-gradient(circle at 50% 70%, rgba(0,0,0,.55), transparent 64%),
+	repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,0) 2px 12px);
+	background-size:cover; background-position:center; }
+.lc-story-card.abstieg.v2 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/abstieg_custom_2.png'); background-position:50% 55%; }
+.lc-story-card.abstieg.v2::before { background:
+	radial-gradient(circle at 65% 26%, rgba(255,210,120,.26), transparent 62%),
+	radial-gradient(circle at 28% 32%, rgba(255,120,120,.42), transparent 58%),
+	linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.36) 62%, rgba(0,0,0,.60) 100%),
+	repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 2px, rgba(0,0,0,0) 2px 14px);
+	background-size:cover; background-position:center; }
+.lc-story-card.golden.v1 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:50% 42%; }
+.lc-story-card.golden.v1::before { background:
+	radial-gradient(circle at 34% 20%, rgba(255,220,130,.38), transparent 60%),
+	radial-gradient(circle at 72% 38%, rgba(255,165,95,.24), transparent 64%),
+	linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.22) 60%, rgba(0,0,0,.58) 100%),
+	repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 2px, rgba(0,0,0,0) 2px 16px);
+	background-size:cover; background-position:center; }
+.lc-story-card.golden.v2 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:62% 44%; }
+.lc-story-card.golden.v2::before { background:
+	radial-gradient(circle at 66% 22%, rgba(255,220,130,.34), transparent 62%),
+	radial-gradient(circle at 28% 38%, rgba(255,165,95,.20), transparent 66%),
+	linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.24) 62%, rgba(0,0,0,.60) 100%),
+	repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, rgba(0,0,0,0) 2px 18px);
+	background-size:cover; background-position:center; }
+.lc-story-card.titel.v1 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:50% 38%; }
+.lc-story-card.titel.v1::before { background:
+	radial-gradient(circle at 30% 18%, rgba(255,215,120,.55), transparent 56%),
+	radial-gradient(circle at 75% 42%, rgba(255,160,90,.32), transparent 62%),
+	radial-gradient(circle at 55% 55%, rgba(255,120,120,.12), transparent 62%),
+	repeating-linear-gradient(135deg, rgba(255,255,255,.05) 0 2px, rgba(0,0,0,0) 2px 14px);
+	background-size:cover; background-position:center; }
+.lc-story-card.titel.v2 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:62% 42%; }
+.lc-story-card.titel.v2::before { background:
+	radial-gradient(circle at 62% 18%, rgba(255,215,120,.40), transparent 60%),
+	radial-gradient(circle at 35% 30%, rgba(255,160,90,.24), transparent 60%),
+	linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.28) 60%, rgba(0,0,0,.62) 100%),
+	repeating-linear-gradient(45deg, rgba(255,255,255,.045) 0 2px, rgba(0,0,0,0) 2px 16px);
+	background-size:cover; background-position:center; }
+.lc-story-card.umbruch.v1 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/abstieg_custom_10.png'); background-position:50% 45%; }
+.lc-story-card.umbruch.v1::before { background:
+	radial-gradient(circle at 62% 22%, rgba(180,200,255,.22), transparent 64%),
+	radial-gradient(circle at 28% 52%, rgba(255,120,120,.16), transparent 66%),
+	radial-gradient(circle at 35% 22%, rgba(255,215,120,.14), transparent 64%),
+	repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 2px, rgba(0,0,0,0) 2px 16px);
+	background-size:cover; background-position:center; }
+.lc-story-card.umbruch.v2 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/abstieg_custom_1.png'); background-position:50% 52%; }
+.lc-story-card.umbruch.v2::before { background:
+	radial-gradient(circle at 40% 28%, rgba(180,200,255,.20), transparent 66%),
+	radial-gradient(circle at 70% 40%, rgba(255,215,120,.14), transparent 66%),
+	linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.22) 62%, rgba(0,0,0,.64) 100%),
+	repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, rgba(0,0,0,0) 2px 18px);
+	background-size:cover; background-position:center; }
+.lc-story-card.form.v1 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:45% 46%; }
+.lc-story-card.form.v1::before { background:
+	radial-gradient(circle at 35% 24%, rgba(140,255,180,.32), transparent 62%),
+	radial-gradient(circle at 75% 44%, rgba(255,210,120,.12), transparent 66%),
+	radial-gradient(circle at 55% 60%, rgba(0,0,0,.28), transparent 60%),
+	repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 2px, rgba(0,0,0,0) 2px 18px);
+	background-size:cover; background-position:center; }
+.lc-story-card.form.v2 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:56% 48%; }
+.lc-story-card.form.v2::before { background:
+	radial-gradient(circle at 62% 24%, rgba(140,255,180,.30), transparent 64%),
+	radial-gradient(circle at 30% 42%, rgba(255,210,120,.12), transparent 66%),
+	linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.24) 60%, rgba(0,0,0,.58) 100%),
+	repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, rgba(0,0,0,0) 2px 18px);
+	background-size:cover; background-position:center; }
+.lc-story-card.star.v1 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:52% 40%; }
+.lc-story-card.star.v1::before { background:
+	radial-gradient(circle at 30% 22%, rgba(255,215,120,.80), transparent 54%),
+	radial-gradient(circle at 72% 38%, rgba(255,120,120,.35), transparent 62%),
+	radial-gradient(circle at 55% 55%, rgba(255,160,90,.10), transparent 64%),
+	repeating-linear-gradient(135deg, rgba(255,255,255,.045) 0 2px, rgba(0,0,0,0) 2px 16px);
+	background-size:cover; background-position:center; }
+.lc-story-card.star.v2 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:62% 42%; }
+.lc-story-card.star.v2::before { background:
+	radial-gradient(circle at 65% 24%, rgba(255,215,120,.32), transparent 64%),
+	radial-gradient(circle at 28% 40%, rgba(255,120,120,.14), transparent 66%),
+	linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.22) 60%, rgba(0,0,0,.60) 100%),
+	repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, rgba(0,0,0,0) 2px 18px);
+	background-size:cover; background-position:center; }
+.lc-story-card.default.v1 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:50% 40%; }
+.lc-story-card.default.v1::before { background:
+	radial-gradient(circle at 38% 22%, rgba(255,210,120,.26), transparent 64%),
+	radial-gradient(circle at 82% 46%, rgba(180,200,255,.10), transparent 68%),
+	linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.22) 60%, rgba(0,0,0,.58) 100%),
+	repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 2px, rgba(0,0,0,0) 2px 18px);
+	background-size:cover; background-position:center; }
+.lc-story-card.default.v2 { background-image:url('{{ env.getConfig("context_root") }}/img/storylines/storylines_cinematic.png'); background-position:60% 44%; }
+.lc-story-card.default.v2::before { background:
+	radial-gradient(circle at 70% 24%, rgba(255,210,120,.24), transparent 66%),
+	radial-gradient(circle at 26% 40%, rgba(255,120,120,.10), transparent 70%),
+	radial-gradient(circle at 58% 58%, rgba(0,0,0,.26), transparent 62%),
+	repeating-linear-gradient(45deg, rgba(255,255,255,.04) 0 2px, rgba(0,0,0,0) 2px 18px);
+	background-size:cover; background-position:center; }
+.lc-story-card-body { position:relative; z-index:3; height:100%; display:flex; flex-direction:column; justify-content:flex-end; padding:12px 12px 14px; }
+.lc-story-card-head { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.lc-story-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:999px; background:rgba(0,0,0,.28); border:1px solid rgba(255,215,160,.18); color:#ffd47e; font-weight:800; font-size:12px; text-transform:uppercase; letter-spacing:.02em; }
+.lc-story-title { color:#f7e4c8; font-size:18px; font-weight:900; line-height:1.15; text-shadow:0 0 14px rgba(255,200,90,.10); }
+.lc-story-text { color:#f1dec0; margin-top:8px; line-height:1.45; max-height:5.8em; overflow:hidden; }
+.lc-story-grid-logos { display:flex; gap:8px; margin-top:12px; padding:6px 8px; background:rgba(0,0,0,.55); border-radius:999px; align-self:flex-start; }
+.lc-story-grid-logos img { width:26px; height:26px; object-fit:contain; border-radius:50%; background:rgba(0,0,0,.6); border:1px solid rgba(255,215,160,.28); padding:3px; }
+.lc-story-hero-circle { position:absolute; right:12px; bottom:12px; width:44px; height:44px; border-radius:50%; object-fit:cover; z-index:4; border:2px solid rgba(255,215,160,.75); background:rgba(0,0,0,.6); box-shadow:0 0 0 2px rgba(0,0,0,.35); }
+@media (max-width: 980px) { .lc-story-layout { grid-template-columns:1fr; } }
+.lc-prof-card { border:1px solid rgba(255,215,160,.26); background:rgba(0,0,0,.26); }
+.lc-prof-card h4 { margin:0; padding:8px 10px; background:linear-gradient(90deg, rgba(145,20,20,.95), rgba(111,16,16,.88)); color:#ffdfaa; font-size:12px; text-transform:uppercase; }
+.lc-prof-body { padding:12px; color:#f0dfc7; }
+.lc-prof-big { font-size:18px; font-weight:800; color:#ffd36b; }
+.lc-prof-sub { color:#d2b58b; font-size:12px; margin-top:6px; }
+.lc-prof-iconline { display:flex; align-items:center; gap:8px; }
+.lc-prof-icon { width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,215,160,.18); color:#ffd47e; }
+.lc-prof-slots { display:grid; gap:8px; }
+.lc-prof-slot { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:8px; border:1px solid rgba(255,215,160,.18); background:rgba(0,0,0,.18); border-radius:6px; }
+.lc-prof-slot b { color:#f5e3c7; }
+.lc-prof-slot span { color:#ffd36b; font-weight:800; }
+.lc-prof-def { border:1px solid rgba(255,215,160,.26); background:rgba(0,0,0,.22); }
+.lc-prof-def h4 { margin:0; padding:8px 10px; background:linear-gradient(90deg, rgba(145,20,20,.95), rgba(111,16,16,.88)); color:#ffdfaa; font-size:12px; text-transform:uppercase; }
+.lc-prof-def .lc-prof-body { line-height:1.55; font-size:14px; }
+.lc-schedule-filter { display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; margin-bottom:12px; padding:12px; border:1px solid rgba(255,215,160,.22); background:rgba(0,0,0,.22); }
+.lc-schedule-filter label { display:block; margin-bottom:5px; color:#d8c5a4; font-size:12px; font-weight:700; text-transform:uppercase; }
+.lc-schedule-filter select { min-width:210px; margin:0; }
+.lc-schedule-list { display:grid; gap:8px; }
+.lc-schedule-match { display:grid; grid-template-columns:120px minmax(0,1fr) 90px minmax(0,1fr) 110px; align-items:center; gap:12px; padding:11px 12px; border:1px solid rgba(255,215,160,.18); background:rgba(0,0,0,.22); }
+.lc-schedule-date { color:#cdb48a; font-size:12px; }
+.lc-schedule-team { display:flex; align-items:center; gap:8px; min-width:0; color:#f4e3c8; font-weight:700; }
+.lc-schedule-team--home { justify-content:flex-end; text-align:right; }
+.lc-schedule-team img { width:28px; height:28px; object-fit:contain; flex:0 0 28px; }
+.lc-schedule-score { text-align:center; color:#ffd36b; font-size:18px; font-weight:900; }
+.lc-schedule-score small { display:block; color:#bfa982; font-size:10px; font-weight:700; text-transform:uppercase; }
+.lc-schedule-open { text-align:right; }
+.lc-schedule-open a { display:inline-block; padding:5px 8px; border:1px solid rgba(255,215,160,.28); color:#ffd36b; text-decoration:none; }
+@media (max-width: 760px) { .lc-schedule-match { grid-template-columns:1fr 64px 1fr; } .lc-schedule-date { grid-column:1 / -1; } .lc-schedule-open { grid-column:1 / -1; text-align:center; } }
+@media (max-width: 1100px){ .lc-grid{ grid-template-columns:1fr 1fr; } }
+@media (max-width: 1100px){ .lc-over-grid, .lc-mid-grid, .lc-news-layout, .lc-eco-layout, .lc-eco-top, .lc-records-layout, .lc-stats-layout { grid-template-columns:1fr; } .lc-story-metrics { grid-template-columns:1fr; } }
+@media (max-width: 900px){ .lc-records-main, .lc-record-grid-small { grid-template-columns:1fr; } .lc-records-hero { grid-template-columns:56px 1fr; } .lc-records-hero-icon:last-child { display:none; } }
+@media (max-width: 900px){ .lc-stats-kpis { grid-template-columns:1fr; } }
+@media (max-width: 900px){ .lc-prof-top, .lc-prof-mid { grid-template-columns:1fr; } }
+@media (max-width: 740px){ .lc-grid{ grid-template-columns:1fr; } }
+</style>
+
+<div class="lc-wrap lch-wrap">
+	{% include "blocks/league_hub_header.twig" %}
+
+	<div class="lch-shell">
+		<main class="lch-main">
+	{% if tab == 'overview' %}
+	{% include "blocks/league_overview_hub.twig" %}
+	<section id="lc-table-block" class="lch-table-block lch-card">
+		<h4 class="lch-card__head">Komplette Tabelle</h4>
+		<div class="lch-card__body">{% include "blocks/league_modern_table.twig" %}</div>
+	</section>
+
+	{% elseif tab == 'table' %}
+	<section id="lc-table-block" class="lch-table-block lch-card lch-table-block--direct">
+		<h4 class="lch-card__head">Komplette Tabelle</h4>
+		<div class="lch-card__body">{% include "blocks/league_modern_table.twig" %}</div>
+	</section>
+	{% elseif tab == 'schedule' %}
+	<section class="lch-card">
+		<h4 class="lch-card__head">Spielplan der {{ league.league_name }}</h4>
+		<div class="lch-card__body">
+			<form class="lc-schedule-filter" method="get">
+				<input type="hidden" name="page" value="leagues">
+				<input type="hidden" name="id" value="{{ league.league_id }}">
+				<input type="hidden" name="tab" value="schedule">
+				<div>
+					<label for="schedule_matchday">Spieltag filtern</label>
+					<select id="schedule_matchday" name="schedule_matchday">
+						<option value="all"{% if central.schedule.show_all|default(false) %} selected{% endif %}>Alle Spieltage</option>
+						{% for matchday in central.schedule.matchdays|default([]) %}
+						<option value="{{ matchday }}"{% if not central.schedule.show_all|default(false) and central.schedule.selected_matchday|default(0) == matchday %} selected{% endif %}>{{ matchday }}. Spieltag</option>
+						{% endfor %}
+					</select>
+				</div>
+				<button type="submit" class="btn btn-primary">Anzeigen</button>
+			</form>
+
+			<div class="lc-schedule-list">
+			{% for match in central.schedule.matches|default([]) %}
+				<article class="lc-schedule-match">
+					<div class="lc-schedule-date">{% if central.schedule.show_all|default(false) %}<b>{{ match.matchday }}. Spieltag</b><br>{% endif %}{{ match.date_label }}{% if match.time_label|length %} · {{ match.time_label }}{% endif %}</div>
+					<div class="lc-schedule-team lc-schedule-team--home"><span>{{ match.home_name|e }}</span>{% if match.home_logo|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ match.home_logo|e('html_attr') }}" alt="">{% endif %}</div>
+					<div class="lc-schedule-score">{% if match.status == 'scheduled' %}–{% else %}{{ match.home_goals }} : {{ match.guest_goals }}{% endif %}<small>{{ match.status_label }}</small></div>
+					<div class="lc-schedule-team">{% if match.guest_logo|length %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ match.guest_logo|e('html_attr') }}" alt="">{% endif %}<span>{{ match.guest_name|e }}</span></div>
+					<div class="lc-schedule-open"><a href="{{ env.getInternalUrl('match', 'id=' ~ match.id) }}">Spiel öffnen</a></div>
+				</article>
+			{% else %}
+				<div class="lc-box"><div class="lc-body">Für diese Liga wurde noch kein Spielplan erstellt.</div></div>
+			{% endfor %}
+			</div>
+		</div>
+	</section>
+	{% elseif tab == 'news' %}
+	<div class="lc-news-layout">
+		<div class="lc-box">
+			<h4>Aktuelle Schlagzeilen aus der {{ league.league_name }}</h4>
+			<div class="lc-body">
+				{% if central.news|default([])|length > 0 %}
+					{% for n in central.news|slice(0, 6) %}
+						<div class="lc-news-hero-item">
+							<div class="lc-news-hero-thumb">
+								{% set newsHeroBg = n.bg_news_hero|default(n.bg_news_thumb|default('')) %}
+								{% if newsHeroBg|length > 0 %}
+									<div style="position:absolute;inset:0;background-image:url('{{ env.getConfig("context_root") }}/img/storylines/{{ newsHeroBg|e }}');background-size:cover;background-position:center;z-index:0;"></div>
+								{% elseif n.hero_player_picture|default('')|length > 0 %}
+									<img class="lc-news-hero-player" src="{{ env.getConfig("context_root") }}/uploads/player/{{ n.hero_player_picture|e }}" alt="" />
+								{% endif %}
+								{% if newsHeroBg|length > 0 and n.hero_player_picture|default('')|length > 0 %}
+									<img class="lc-news-hero-player" src="{{ env.getConfig("context_root") }}/uploads/player/{{ n.hero_player_picture|e }}" alt="" />
+								{% endif %}
+								{% if n.hero_team_logo_2|default('')|length > 0 %}
+									<img class="lc-news-hero-teamlogo2" src="{{ env.getConfig("context_root") }}/uploads/club/{{ n.hero_team_logo_2|e }}" alt="" />
+								{% endif %}
+								{% if n.hero_team_logo|default('')|length > 0 %}
+									<img class="lc-news-hero-teamlogo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ n.hero_team_logo|e }}" alt="" />
+								{% endif %}
+							</div>
+							<div>
+								<div class="lc-news-hero-title">
+									{% if n.is_system|default(false) %}
+										{{ n.title }}
+									{% else %}
+										<a href="{{ env.getInternalUrl('league-news-details', 'id=' ~ n.id) }}">{{ n.title }}</a>
+									{% endif %}
+								</div>
+								<div class="lc-news-hero-excerpt">
+									{% if n.excerpt|default('')|length > 0 %}
+										{{ n.excerpt|e }}
+									{% else %}
+										{{ (n.category|default('')|replace({'_':' '})|capitalize) ~ ' ·' }}
+									{% endif %}
+								</div>
+								<div class="lc-news-time">{{ n.time_label|default('vor ' ~ (loop.index * 30) ~ ' Min.') }}</div>
+							</div>
+						</div>
+					{% endfor %}
+					<a class="lc-link-btn" href="{{ env.getInternalUrl('league-news', 'id=' ~ league.league_id) }}">Alle Schlagzeilen ansehen →</a>
+				{% else %}
+					<p>Keine offiziellen Liga-News vorhanden. Du kannst über das Liga-News-Modul automatische oder redaktionelle News erzeugen.</p>
+				{% endif %}
+			</div>
+		</div>
+		<div class="lc-side-stack">
+			<div class="lc-box">
+				<h4>Tabelle</h4>
+				<div class="lc-body">
+					<ul class="lc-list lc-mini-table">
+						{% for t in central.top5|default([]) %}
+						<li>
+							<span class="lc-mini-rank">{{ loop.index }}</span>
+							<span>{{ t.name }}</span>
+							<span>{{ t.sa_punkte }}</span>
+						</li>
+						{% endfor %}
+					</ul>
+					<a class="lc-link-btn" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=overview') }}#lc-table-block">Zur Tabelle →</a>
+				</div>
+			</div>
+			<div class="lc-box">
+				<h4>Top-Torschützen</h4>
+				<div class="lc-body">
+					<ul class="lc-list lc-mini-top">
+						{% for p in central.topScorers|default([])|slice(0, 5) %}
+						<li>
+							<span>{{ p.display_name }}</span>
+							<span class="lc-pill lc-r-gold">{{ p.goals }}</span>
+						</li>
+						{% endfor %}
+					</ul>
+					<a class="lc-link-btn" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=overview') }}">Alle Statistiken →</a>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% elseif tab == 'economy' %}
+	<div class="lc-eco-head">
+		<h3 class="lc-eco-head-title">Wirtschaft & TV-Vertrag</h3>
+		<div class="lc-eco-head-sub">Die Liga steigert ihre Einnahmen durch TV-Gelder, Sponsoring und stabile Verteilungsmodelle.</div>
+	</div>
+	<div class="lc-eco-layout">
+		<div class="lc-eco-main">
+			<div class="lc-eco-top">
+				<div class="lc-box">
+					<h4>TV-Vertrag & Einnahmen</h4>
+					<div class="lc-body">
+						<div class="lc-donut-wrap">
+							<div class="lc-donut"></div>
+							<div>
+								<div class="lc-eco-kpi">{{ central.economy.tv.contract_annual_total|default(0)|number_format(0, ',', '.') }} €</div>
+								<div class="lc-eco-kpi-sub">Gesamtvolumen TV</div>
+								<div style="margin-top:6px;" class="lc-eco-kpi-sub">
+									TV-Gelder <span class="lc-r-gold">68%</span><br>
+									Sponsoren <span class="lc-r-green">22%</span><br>
+									Merchandising <span style="color:#9ab5ff;">10%</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="lc-box">
+					<h4>Verteilung der TV-Gelder</h4>
+					<div class="lc-body">
+						<ul class="lc-list lc-eco-list">
+							{% for r in central.economy.prize_rows|default([])|slice(0, 5) %}
+							<li>
+								<span>{{ r.rank }}. {{ r.team_name }}</span>
+								<span class="lc-r-gold">{{ r.amount|number_format(0, ',', '.') }} €</span>
+							</li>
+							{% endfor %}
+						</ul>
+						<a class="lc-link-btn" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=overview') }}">→ Alle Einnahmen</a>
+					</div>
+				</div>
+			</div>
+			<div class="lc-box">
+				<h4>Wachstumstrend der {{ league.league_name }}</h4>
+				<div class="lc-body">
+					<div class="lc-eco-chart">
+						<svg viewBox="0 0 600 160" preserveAspectRatio="none">
+							<polyline fill="none" stroke="#ffb64a" stroke-width="3"
+								points="20,128 95,118 170,106 245,92 320,82 395,70 470,54 550,34"/>
+							{% for p in [20,95,170,245,320,395,470,550] %}
+								<circle cx="{{ p }}" cy="{{ [128,118,106,92,82,70,54,34][loop.index0] }}" r="3.6" fill="#ffd27e"></circle>
+							{% endfor %}
+						</svg>
+					</div>
+					<div style="margin-top:8px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+						{% for p in central.economy.trend_pills|default([])|slice(0, 3) %}
+							<div class="lc-pill"><b style="color:#ffd47e;">{{ p.label }}:</b> {{ p.value }}</div>
+						{% else %}
+							<div class="lc-pill"><b style="color:#ffd47e;">Saison:</b> {{ central.context.season_name|default('—') }}</div>
+							<div class="lc-pill"><b style="color:#ffd47e;">TV-Volumen:</b> {{ central.economy.tv.contract_annual_total|default(0)|number_format(0, ',', '.') }} €</div>
+							<div class="lc-pill"><b style="color:#ffd47e;">Sponsoren:</b> stabil</div>
+						{% endfor %}
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="lc-eco-right">
+			<div class="lc-box lc-finnews-card">
+				<h4>Finanz News</h4>
+				<div class="lc-body">
+					{% set h = central.economy.highlight|default({}) %}
+					<div class="lc-finnews-top">
+						{% set mood = h.mood_class|default('lc-fin-pos') %}
+						{% set badge = h.badge|default('') %}
+						<div class="lc-finnews-badge {{ mood|e }}">
+							<span style="font-weight:900;color:#fff; font-size:12px; line-height:1;">
+								{{ badge != '' ? badge : (mood == 'lc-fin-neg' ? 'NEG' : 'OK') }}
+							</span>
+						</div>
+						<div>
+							<div class="lc-finnews-title">{{ h.title|default('Finanz-Update') }}</div>
+							<div class="lc-eco-kpi-sub" style="margin-top:2px; color:#d2b58b; font-size:11px;">
+								{{ badge != '' ? badge : (mood == 'lc-fin-neg' ? 'Risiko' : (mood == 'lc-fin-gold' ? 'Rekord' : 'Stabilität')) }}
+							</div>
+						</div>
+					</div>
+					<div class="lc-finnews-text">{{ h.text|default('—') }}</div>
+				</div>
+			</div>
+			<div class="lc-box">
+				<h4>Fokus-Club</h4>
+				<div class="lc-body">
+					<div class="lc-topstat-name">{{ central.top5|default([])|first.name|default('Top-Club') }}</div>
+					<div class="lc-eco-kpi-sub" style="margin-top:3px;">Rekordumsatz</div>
+					<div style="font-size:24px;color:#ffd27e;font-weight:700;margin:3px 0;">
+						{{ central.economy.prize_rows|default([])|first.amount|default(0)|number_format(0, ',', '.') }} €
+					</div>
+					<ul class="lc-list" style="margin-top:6px;">
+						<li><span>Platzierung</span><span>#1</span></li>
+						<li><span>TV-Anteil</span><span class="lc-r-gold">Spitze</span></li>
+						<li><span>Letzter Trend</span><span class="lc-r-green">+6.4%</span></li>
+					</ul>
+				</div>
+			</div>
+			<div class="lc-box">
+				<h4>Top-Sponsoren der Liga</h4>
+				<div class="lc-body">
+					{% if central.economy.sponsor_market|default([])|length > 0 %}
+						{% for s in central.economy.sponsor_market %}
+							<div class="lc-sponsor-badge">{{ loop.index }}. {{ s.sponsor_name }} → {{ s.club_count }} Clubs</div><br>
+						{% endfor %}
+					{% else %}
+						<div class="lc-sponsor-badge">Noch keine Sponsor-Marktanteile in dieser Liga vorhanden.</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+	{% elseif tab == 'records' %}
+	<div class="lc-records-hero">
+		<div class="lc-records-hero-icon">
+			<img src="{{ env.getConfig("context_root") }}/img/verein_titel/pokal_default.svg" alt="Pokal">
+		</div>
+		<div>
+			<h3 class="lc-records-hero-title">Rekorde & Historie der {{ league.league_name }}</h3>
+			<div class="lc-records-hero-text">
+				{% if central.records.record_champion %}
+					Rekordmeister der Liga ist aktuell {{ central.records.record_champion.team_name }} mit {{ central.records.record_champion.titles }} Meisterschaften. Die wichtigsten Bestmarken dieser Liga werden hier historisch über alle Ligaspiele hinweg gesammelt.
+				{% else %}
+					Die wichtigsten Rekorde und historischen Meilensteine dieser Liga werden hier gesammelt.
+				{% endif %}
+			</div>
+		</div>
+		<div class="lc-records-hero-icon">
+			{% if league.league_logo|default('')|length > 0 %}
+				<img src="{{ env.getConfig("context_root") }}/uploads/league/{{ league.league_logo|e }}" alt="{{ league.league_name }}">
+			{% else %}
+				<img src="{{ env.getConfig("context_root") }}/img/verein_titel/supercup.svg" alt="{{ league.league_name }}">
+			{% endif %}
+		</div>
+	</div>
+	<div class="lc-records-layout">
+		<div class="lc-records-main">
+			<div class="lc-record-card">
+				<div class="lc-record-head"><span>🥇</span><b>Rekordmeister</b></div>
+				<div class="lc-record-body">
+					{% if central.records.record_champion %}
+						<div class="lc-record-row">
+							{% if central.records.record_champion.team_logo|default('')|length > 0 %}
+								<img class="lc-record-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ central.records.record_champion.team_logo|e }}" alt="">
+							{% else %}
+								<div class="lc-record-logo"></div>
+							{% endif %}
+							<div>
+								<div class="lc-record-name">{% if central.records.record_champion.team_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('team', 'id=' ~ central.records.record_champion.team_id) }}">{{ central.records.record_champion.team_name }}</a>{% else %}{{ central.records.record_champion.team_name }}{% endif %}</div>
+								<div class="lc-record-meta">{{ central.records.record_champion.titles }} Titel</div>
+							</div>
+							<div>
+								<div class="lc-record-value">{{ central.records.record_champion.titles }}</div>
+								<div class="lc-record-subvalue">Meisterschaften</div>
+							</div>
+						</div>
+					{% else %}<div class="lc-body">–</div>{% endif %}
+				</div>
+			</div>
+			<div class="lc-record-card">
+				<div class="lc-record-head"><span>⚽</span><b>Meiste Tore</b></div>
+				<div class="lc-record-body">
+					{% if central.records.most_goals_player %}
+						<div class="lc-record-row">
+							{% if central.records.most_goals_player.picture|default('')|length > 0 %}
+								<img class="lc-record-avatar" src="{{ env.getConfig("context_root") }}/uploads/player/{{ central.records.most_goals_player.picture|e }}" alt="">
+							{% else %}
+								<div class="lc-record-avatar"></div>
+							{% endif %}
+							<div>
+								<div class="lc-record-name">{% if central.records.most_goals_player.player_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('player', 'id=' ~ central.records.most_goals_player.player_id) }}">{{ central.records.most_goals_player.display_name }}</a>{% else %}{{ central.records.most_goals_player.display_name }}{% endif %}</div>
+								<div class="lc-record-meta">
+									{% if central.records.most_goals_player.team_logo|default('')|length > 0 %}
+										<img class="lc-record-inline-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ central.records.most_goals_player.team_logo|e }}" alt="">
+									{% endif %}
+									{% if central.records.most_goals_player.team_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('team', 'id=' ~ central.records.most_goals_player.team_id) }}">{{ central.records.most_goals_player.team_name|default('Historische Ligatore')|e }}</a>{% else %}{{ central.records.most_goals_player.team_name|default('Historische Ligatore')|e }}{% endif %}
+								</div>
+							</div>
+							<div>
+								<div class="lc-record-value">{{ central.records.most_goals_player.goals }}</div>
+								<div class="lc-record-subvalue">Tore</div>
+							</div>
+						</div>
+					{% else %}<div class="lc-body">–</div>{% endif %}
+				</div>
+			</div>
+			<div class="lc-record-card">
+				<div class="lc-record-head"><span>🧤</span><b>Meiste Spiele ohne Gegentor</b></div>
+				<div class="lc-record-body">
+					{% if central.records.best_keeper %}
+						<div class="lc-record-row">
+							{% if central.records.best_keeper.picture|default('')|length > 0 %}
+								<img class="lc-record-avatar" src="{{ env.getConfig("context_root") }}/uploads/player/{{ central.records.best_keeper.picture|e }}" alt="">
+							{% else %}
+								<div class="lc-record-avatar"></div>
+							{% endif %}
+							<div>
+								<div class="lc-record-name">{% if central.records.best_keeper.player_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('player', 'id=' ~ central.records.best_keeper.player_id) }}">{{ central.records.best_keeper.display_name }}</a>{% else %}{{ central.records.best_keeper.display_name }}{% endif %}</div>
+								<div class="lc-record-meta">
+									{% if central.records.best_keeper.team_logo|default('')|length > 0 %}
+										<img class="lc-record-inline-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ central.records.best_keeper.team_logo|e }}" alt="">
+									{% endif %}
+									{% if central.records.best_keeper.team_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('team', 'id=' ~ central.records.best_keeper.team_id) }}">{{ central.records.best_keeper.team_name|default('')|e }}</a>{% else %}{{ central.records.best_keeper.team_name|default('')|e }}{% endif %}
+								</div>
+							</div>
+							<div>
+								<div class="lc-record-value">{{ central.records.best_keeper.clean_sheets }}</div>
+								<div class="lc-record-subvalue">Zu-Null-Spiele</div>
+							</div>
+						</div>
+					{% else %}<div class="lc-body">–</div>{% endif %}
+				</div>
+			</div>
+			<div class="lc-record-card">
+				<div class="lc-record-head"><span>📊</span><b>Höchster Sieg</b></div>
+				<div class="lc-record-body">
+					{% if central.records.highest_win %}
+						<div class="lc-record-row">
+							<div class="lc-record-logo" style="display:flex;align-items:center;justify-content:center;width:100%;">
+								<div class="lc-record-matchlogos">
+									{% if central.records.highest_win.home_logo|default('')|length > 0 %}
+										<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ central.records.highest_win.home_logo|e }}" alt="">
+									{% endif %}
+									<div class="lc-record-score-mini">{{ central.records.highest_win.home_tore }}:{{ central.records.highest_win.gast_tore }}</div>
+									{% if central.records.highest_win.guest_logo|default('')|length > 0 %}
+										<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ central.records.highest_win.guest_logo|e }}" alt="">
+									{% endif %}
+								</div>
+							</div>
+						</div>
+					{% else %}<div class="lc-body">–</div>{% endif %}
+				</div>
+			</div>
+			<div class="lc-record-card lc-wide">
+				<div class="lc-record-head"><span>📚</span><b>Weitere Liga-Bestmarken</b></div>
+				<div class="lc-record-body">
+					<div class="lc-record-grid-small">
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Meiste Vorlagen</div>
+							<div class="lc-record-mini-value">{{ central.records.most_assists_player.display_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_assists_player.assists|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Meiste Spiele</div>
+							<div class="lc-record-mini-value">{{ central.records.most_appearances_player.display_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_appearances_player.matches|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Meiste Spieler des Spiels</div>
+							<div class="lc-record-mini-value">{{ central.records.most_motm_player.display_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_motm_player.motm_count|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Meiste Elf des Tages</div>
+							<div class="lc-record-mini-value">{{ central.records.most_totd_player.display_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_totd_player.totd_count|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Erfolgreichster Trainer</div>
+							<div class="lc-record-mini-value">{{ central.records.most_titles_manager.manager_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_titles_manager.titles|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Schlechteste Saison</div>
+							<div class="lc-record-mini-value">{{ central.records.worst_season.team_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.worst_season.total_points|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Meiste Siege</div>
+							<div class="lc-record-mini-value">{{ central.records.most_wins_team.team_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_wins_team.wins|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Meiste Niederlagen</div>
+							<div class="lc-record-mini-value">{{ central.records.most_losses_team.team_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_losses_team.losses|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Meiste Tore in einem Spiel</div>
+							<div class="lc-record-mini-value">{{ central.records.most_goals_single_match_player.display_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_goals_single_match_player.goals_in_match|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Torreichstes Ergebnis</div>
+							<div class="lc-record-mini-value">
+								{% if central.records.highest_scoring_match %}
+									{{ central.records.highest_scoring_match.home_name }} - {{ central.records.highest_scoring_match.guest_name }}
+								{% else %}–{% endif %}
+							</div>
+							<div class="lc-record-mini-stat">
+								{% if central.records.highest_scoring_match %}
+									{{ central.records.highest_scoring_match.home_tore }}:{{ central.records.highest_scoring_match.gast_tore }}
+								{% else %}0{% endif %}
+							</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Top Joker</div>
+							<div class="lc-record-mini-value">{{ central.records.top_joker_player.display_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.top_joker_player.joker_goals|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Meiste Einwechslungen</div>
+							<div class="lc-record-mini-value">{{ central.records.most_subbed_in_player.display_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_subbed_in_player.sub_in_count|default(0) }}</div>
+						</div>
+						<div class="lc-record-mini">
+							<div class="lc-record-mini-label">Meiste Auswechslungen</div>
+							<div class="lc-record-mini-value">{{ central.records.most_subbed_out_player.display_name|default('–') }}</div>
+							<div class="lc-record-mini-stat">{{ central.records.most_subbed_out_player.sub_out_count|default(0) }}</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="lc-record-side">
+			<div class="lc-box">
+				<h4>Letzte Meister (5 Jahre)</h4>
+				<div class="lc-body">
+					<ul class="lc-list lc-record-list">
+						{% for c in central.records.last_champions|default([]) %}
+							<li>
+								{% if c.team_logo|default('')|length > 0 %}
+									<img class="lc-record-list-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ c.team_logo|e }}" alt="">
+								{% else %}
+									<div class="lc-record-list-logo"></div>
+								{% endif %}
+								<div>
+									<div class="lc-record-list-season">{{ c.season_name|default('Saison') }}</div>
+									<div class="lc-record-list-team">{{ c.team_name|default('–') }}</div>
+									<div class="lc-record-list-meta">{{ c.manager_name|default('ohne Manager') }}</div>
+								</div>
+							</li>
+						{% else %}
+							<li><div>–</div></li>
+						{% endfor %}
+					</ul>
+				</div>
+			</div>
+			<div class="lc-box">
+				<h4>Rekord-Notiz</h4>
+				<div class="lc-body">
+					{% if central.records.worst_season %}
+						Die schwächste abgeschlossene Saison lieferte {{ central.records.worst_season.team_name }} mit {{ central.records.worst_season.total_points }} Punkten in {{ central.records.worst_season.season_name }}.
+					{% elseif central.records.highest_win %}
+						Der höchste Sieg der Liga war {{ central.records.highest_win.home_name }} gegen {{ central.records.highest_win.guest_name }} mit {{ central.records.highest_win.home_tore }}:{{ central.records.highest_win.gast_tore }}.
+					{% else %}
+						Die größten Momente der Liga werden hier als dauerhafte Historie gesammelt.
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+	{% elseif tab == 'stats' %}
+	<div class="lc-stats-layout">
+		<div class="lc-stats-left">
+			<div class="lc-box">
+				<h4>Liga-Kennzahlen</h4>
+				<div class="lc-body">
+					<div class="lc-stats-kpis">
+						<div class="lc-stat-kpi">
+							<div class="lc-stat-kpi-top"><span class="lc-stat-kpi-icon">👥</span><div class="lc-stat-kpi-label" style="margin-bottom:0;">Durchschnittsalter</div></div>
+							<div class="lc-stat-kpi-value">{{ central.stats.avg_age|default(0)|number_format(1, ',', '.') }}</div>
+							<div class="lc-stat-kpi-sub">Jahre</div>
+						</div>
+						<div class="lc-stat-kpi">
+							<div class="lc-stat-kpi-top"><span class="lc-stat-kpi-icon">💪</span><div class="lc-stat-kpi-label" style="margin-bottom:0;">Durchschnittsstärke</div></div>
+							<div class="lc-stat-kpi-value">{{ central.stats.avg_strength|default(0)|number_format(1, ',', '.') }}</div>
+							<div class="lc-stat-kpi-sub">Liga-Niveau</div>
+						</div>
+						<div class="lc-stat-kpi">
+							<div class="lc-stat-kpi-top"><span class="lc-stat-kpi-icon">💰</span><div class="lc-stat-kpi-label" style="margin-bottom:0;">Marktwert gesamt</div></div>
+							{% set mv = central.stats.total_market_value|default(0) %}
+							<div class="lc-stat-kpi-value">
+								{% if mv >= 1000000000 %}
+									{{ (mv / 1000000000)|number_format(2, ',', '.') }} Mrd.
+								{% elseif mv >= 1000000 %}
+									{{ (mv / 1000000)|number_format(1, ',', '.') }} Mio.
+								{% else %}
+									{{ mv|number_format(0, ',', '.') }}
+								{% endif %}
+							</div>
+							<div class="lc-stat-kpi-sub">Euro</div>
+						</div>
+						<div class="lc-stat-kpi">
+							<div class="lc-stat-kpi-top"><span class="lc-stat-kpi-icon">⚽</span><div class="lc-stat-kpi-label" style="margin-bottom:0;">Tore pro Spiel</div></div>
+							<div class="lc-stat-kpi-value">{{ central.stats.goals_per_match|default(0)|number_format(2, ',', '.') }}</div>
+							<div class="lc-stat-kpi-sub">Torquote</div>
+						</div>
+						<div class="lc-stat-kpi">
+							<div class="lc-stat-kpi-top"><span class="lc-stat-kpi-icon">🟨</span><div class="lc-stat-kpi-label" style="margin-bottom:0;">Karten pro Spiel</div></div>
+							<div class="lc-stat-kpi-value">{{ central.stats.cards_per_match|default(0)|number_format(2, ',', '.') }}</div>
+							<div class="lc-stat-kpi-sub">Intensität</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="lc-box">
+				<h4>Team-Vergleiche</h4>
+				<div class="lc-body">
+					<div class="lc-comp-row">
+						<div class="lc-comp-main">
+							{% if central.stats.team_comparisons.best_attack.team_logo|default('')|length > 0 %}
+								<img class="lc-comp-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ central.stats.team_comparisons.best_attack.team_logo|e }}" alt="">
+							{% else %}
+								<div class="lc-comp-logo-placeholder"></div>
+							{% endif %}
+							<div>
+								<div class="lc-comp-label">Bestes Angriffsteam</div>
+								<div class="lc-comp-name">{{ central.stats.team_comparisons.best_attack.team_name|default('–') }}</div>
+							</div>
+						</div>
+						<div class="lc-comp-stat">{{ central.stats.team_comparisons.best_attack.goals_for|default(0) }} Tore</div>
+					</div>
+					<div class="lc-comp-row">
+						<div class="lc-comp-main">
+							{% if central.stats.team_comparisons.best_defense.team_logo|default('')|length > 0 %}
+								<img class="lc-comp-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ central.stats.team_comparisons.best_defense.team_logo|e }}" alt="">
+							{% else %}
+								<div class="lc-comp-logo-placeholder"></div>
+							{% endif %}
+							<div>
+								<div class="lc-comp-label">Beste Defensive</div>
+								<div class="lc-comp-name">{{ central.stats.team_comparisons.best_defense.team_name|default('–') }}</div>
+							</div>
+						</div>
+						<div class="lc-comp-stat">{{ central.stats.team_comparisons.best_defense.goals_against|default(0) }} Gegentore</div>
+					</div>
+					<div class="lc-comp-row">
+						<div class="lc-comp-main">
+							{% if central.stats.team_comparisons.most_valuable.team_logo|default('')|length > 0 %}
+								<img class="lc-comp-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ central.stats.team_comparisons.most_valuable.team_logo|e }}" alt="">
+							{% else %}
+								<div class="lc-comp-logo-placeholder"></div>
+							{% endif %}
+							<div>
+								<div class="lc-comp-label">Wertvollster Kader</div>
+								<div class="lc-comp-name">{{ central.stats.team_comparisons.most_valuable.team_name|default('–') }}</div>
+							</div>
+						</div>
+						{% set tv = central.stats.team_comparisons.most_valuable.market_value|default(0) %}
+						<div class="lc-comp-stat">
+							{% if tv >= 1000000000 %}
+								{{ (tv / 1000000000)|number_format(2, ',', '.') }} Mrd. €
+							{% elseif tv >= 1000000 %}
+								{{ (tv / 1000000)|number_format(1, ',', '.') }} Mio. €
+							{% else %}
+								{{ tv|number_format(0, ',', '.') }} €
+							{% endif %}
+						</div>
+					</div>
+					<div class="lc-comp-row">
+						<div class="lc-comp-main">
+							{% if central.stats.team_comparisons.fair_play.team_logo|default('')|length > 0 %}
+								<img class="lc-comp-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ central.stats.team_comparisons.fair_play.team_logo|e }}" alt="">
+							{% else %}
+								<div class="lc-comp-logo-placeholder"></div>
+							{% endif %}
+							<div>
+								<div class="lc-comp-label">Fairstes Team</div>
+								<div class="lc-comp-name">{{ central.stats.team_comparisons.fair_play.team_name|default('–') }}</div>
+							</div>
+						</div>
+						<div class="lc-comp-stat">{{ central.stats.team_comparisons.fair_play.cards|default(0) }} Karten</div>
+					</div>
+				</div>
+			</div>
+			<div class="lc-box">
+				<h4>Liga-Analyse</h4>
+				<div class="lc-body">
+					<div class="lc-analysis-text">{{ central.stats.analysis|default('Die Liga entwickelt ein klares sportliches Profil.') }}</div>
+				</div>
+			</div>
+		</div>
+		<div class="lc-stats-right">
+			<div class="lc-box">
+				<h4>Top-Spieler</h4>
+				<div class="lc-body">
+					{% for p in central.stats.top_players|default([]) %}
+						<div class="lc-top-player-row">
+							<div class="lc-top-player-rank">{{ loop.index }}</div>
+							{% if p.picture|default('')|length > 0 %}
+								<img class="lc-top-player-pic" src="{{ env.getConfig("context_root") }}/uploads/player/{{ p.picture|e }}" alt="">
+							{% else %}
+								<div class="lc-top-player-pic"></div>
+							{% endif %}
+							<div>
+								<div class="lc-top-player-name">{{ p.display_name }}</div>
+								<div class="lc-top-player-meta">{{ p.team_name|default('') }} · {{ p.age|default(0) }} Jahre</div>
+								{% set pv = p.marktwert|default(0) %}
+								<div class="lc-top-player-value">
+									{% if pv >= 1000000000 %}
+										{{ (pv / 1000000000)|number_format(2, ',', '.') }} Mrd. €
+									{% elseif pv >= 1000000 %}
+										{{ (pv / 1000000)|number_format(1, ',', '.') }} Mio. €
+									{% else %}
+										{{ pv|number_format(0, ',', '.') }} €
+									{% endif %}
+								</div>
+							</div>
+						</div>
+					{% else %}
+						<div>Keine Top-Spieler gefunden.</div>
+					{% endfor %}
+				</div>
+			</div>
+			<div class="lc-box">
+				<h4>Liga-Trends</h4>
+				<div class="lc-body">
+					{% for t in central.stats.trends|default([]) %}
+						<div class="lc-trend-row">
+							<div class="lc-trend-label">{{ t.label }}</div>
+							{% set trendClass = 'neutral' %}
+							{% set trendValue = t.value|default('') %}
+							{% if '+' in trendValue or 'steigen' in trendValue or 'offensiver' in trendValue %}
+								{% set trendClass = 'pos' %}
+							{% elseif '-' in trendValue or 'sinken' in trendValue or 'eng' in trendValue %}
+								{% set trendClass = 'neg' %}
+							{% endif %}
+							<div class="lc-trend-value {{ trendClass }}">{{ trendValue }}</div>
+						</div>
+					{% else %}
+						<div>Keine Trends vorhanden.</div>
+					{% endfor %}
+				</div>
+			</div>
+		</div>
+	</div>
+	{% elseif tab == 'profile' %}
+	<div class="lc-prof-hero"><span class="lc-prof-icon">🌍</span><b>Liga-Profil</b></div>
+	<div class="lc-prof-layout">
+		<div class="lc-prof-top">
+			<div class="lc-prof-card">
+				<h4>Land</h4>
+				<div class="lc-prof-body">
+					<div class="lc-prof-iconline"><span class="lc-prof-icon">🏳️</span><div class="lc-prof-big">{{ central.profile.country|default(league.league_country) }}</div></div>
+				</div>
+			</div>
+			<div class="lc-prof-card">
+				<h4>Gründungsjahr</h4>
+				<div class="lc-prof-body">
+					<div class="lc-prof-iconline"><span class="lc-prof-icon">⏳</span><div class="lc-prof-big">{{ central.profile.founded_year|default(0) > 0 ? central.profile.founded_year : '—' }}</div></div>
+				</div>
+			</div>
+			<div class="lc-prof-card">
+				<h4>Anzahl Teams</h4>
+				<div class="lc-prof-body">
+					<div class="lc-prof-iconline"><span class="lc-prof-icon">👥</span><div class="lc-prof-big">{{ central.profile.teams_count|default(0) }} Vereine</div></div>
+				</div>
+			</div>
+		</div>
+
+		<div class="lc-prof-mid">
+			<div class="lc-prof-card">
+				<h4>Spielmodus</h4>
+				<div class="lc-prof-body">
+					<div class="lc-prof-iconline"><span class="lc-prof-icon">∞</span><div class="lc-prof-big">{{ central.profile.mode|default('Liga') }}</div></div>
+				</div>
+			</div>
+			<div class="lc-prof-card">
+				<h4>Internationale Plätze</h4>
+				<div class="lc-prof-body">
+					<div class="lc-prof-slots">
+						{% for s in central.profile.international_slots|default([]) %}
+							<div class="lc-prof-slot"><b>{{ s.label }}</b><span>{{ s.positions }}</span></div>
+						{% else %}
+							<div class="lc-prof-slot"><b>Qualifikation</b><span>{{ central.profile.international_places|default(0) }}</span></div>
+						{% endfor %}
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="lc-prof-def">
+			<h4>Liga-Definition</h4>
+			<div class="lc-prof-body">{{ central.profile.short_pitch|default('Die Liga hat eine eigene Identität und entwickelt sich dynamisch über die Saison.') }}</div>
+		</div>
+	</div>
+	{% endif %}
+		</main>
+		{% include "blocks/league_sidebar.twig" %}
+	</div>
+</div>
+{% endif %}
+
+{% endblock %}

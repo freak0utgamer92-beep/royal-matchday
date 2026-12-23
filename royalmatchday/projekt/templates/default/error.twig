@@ -1,0 +1,15 @@
+{% extends 'status-page.twig' %}
+
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block status_content %}
+{% if message|default('')|length %}
+	<p class="stadium-status__message">{{ message }}</p>
+{% endif %}
+{% if spiel_schema_diag_url|default('')|length %}
+	<div class="stadium-status__diagnostic">
+		<p>{{ i18n.getMessage('errorpage_spiel_schema_hint') }}</p>
+		<p><a href="{{ spiel_schema_diag_url|e('html_attr') }}">{{ i18n.getMessage('errorpage_spiel_schema_diag_link') }}</a></p>
+	</div>
+{% endif %}
+{% endblock %}

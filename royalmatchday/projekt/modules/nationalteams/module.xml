@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="clubs" version="1.0.0"/>
+    </dependencies>
+    
+    <settings>
+		<setting id="nationalteams_enabled" category="game" type="boolean" default="1" />
+	</settings>
+
+	<admin>
+		<adminpage id="nationalteam_tournaments" permissionrole="r_spiele" navcategory="season" filename="nationalteam-tournaments" />
+		<adminpage id="nationalteams_import" permissionrole="r_spiele" navcategory="season" filename="nationalteams-import" />
+	</admin>
+    
+    <pages>
+        <page
+            id="nationalteam"
+            template="nationalteam"
+            model="NationalPlayersModel"
+            role="user"
+            navitem="true"
+            navweight="3.03"
+            navitemOnlyForConfigEnabled="nationalteams_enabled">
+            <css file="nationalteam-coach.css?v=3"/>
+            <page
+	            id="nominate-national-players"
+	            template="nominate_national_players"
+	            model="FindNationalPlayersModel"
+	            role="user"
+	            navitem="true"
+	            navweight="0"
+	            navitemOnlyForConfigEnabled="nationalteams_enabled">
+	            <css file="nationalteam-coach.css?v=3"/>
+            </page>
+            
+            <page
+	            id="nationalmatches"
+	            template="nationalmatches"
+	            model="NationalTeamMatchesModel"
+	            role="user"
+	            navitem="true"
+	            navweight="1"
+	            navitemOnlyForConfigEnabled="nationalteams_enabled">
+	            <css file="nationalteam-matches.css?v=1"/>
+	        </page>
+            <page
+	            id="fifa-world-ranking"
+	            template="fifa-world-ranking"
+	            model="FifaWorldRankingModel"
+	            role="user,guest"
+	            navitem="true"
+	            navweight="2"
+	            navitemOnlyForConfigEnabled="nationalteams_enabled"/>
+			<page
+	            id="nationalteam-tournaments"
+	            template="nationalteam-tournaments"
+	            model="NationalTeamTournamentsModel"
+	            role="user,guest"
+	            navitem="true"
+	            navweight="3"
+	            navitemOnlyForConfigEnabled="nationalteams_enabled">
+	            <css file="nationalteam-matches.css?v=1"/>
+	        </page>
+            <page
+	            id="nationalteam-u19"
+	            template="nationalteam_u19"
+	            model="NationalPlayersModel"
+	            role="user"
+	            navitem="true"
+	            navweight="3"
+	            navitemOnlyForConfigEnabled="nationalteams_enabled">
+	            <css file="nationalteam-coach.css?v=3"/>
+	            <page
+		            id="nominate-national-players-u19"
+		            template="nominate_national_players_u19"
+		            model="FindNationalPlayersModel"
+		            role="user"
+		            navitem="true"
+		            navweight="0"
+		            navitemOnlyForConfigEnabled="nationalteams_enabled">
+		            <css file="nationalteam-coach.css?v=3"/>
+	            </page>
+	            <page
+		            id="nationalmatches-u19"
+		            template="nationalmatches"
+		            model="NationalTeamMatchesModel"
+		            role="user"
+		            navitem="true"
+		            navweight="1"
+		            navitemOnlyForConfigEnabled="nationalteams_enabled">
+		            <css file="nationalteam-matches.css?v=1"/>
+		        </page>
+	            <page
+		            id="nationalformation-u19"
+		            template="formation"
+		            model="FormationModel"
+		            role="user"
+		            navitem="true"
+		            navweight="1.5"
+		            navitemOnlyForConfigEnabled="nationalteams_enabled">
+		            <script file="jquery-ui-1.10.2.custom.min.js"/>
+		            <script file="formationws4.js?v=20261109-r02"/>
+		            <script file="tactic-analysis.js?v=3-attack-focus"/>
+		            <script file="formation-presets.js?v=3"/>
+		            <script file="bootstrap-slider.js" />
+		            <script file="bootstrap-switch.js" />
+		            <css file="slider.css"/>
+		            <css file="formation.css?v=12-mobile-pitch-drag"/>
+		            <css file="bootstrap-switch.css"/>
+	            </page>
+	            <page
+		            id="nationalteam-tournaments-u19"
+		            template="nationalteam-tournaments"
+		            model="NationalTeamTournamentsModel"
+		            role="user,guest"
+		            navitem="true"
+		            navweight="2"
+		            navitemOnlyForConfigEnabled="nationalteams_enabled">
+		            <css file="nationalteam-matches.css?v=1"/>
+		        </page>
+            </page>
+        </page>
+
+    </pages> 
+    
+    <actions>
+        <action id="add-national-player" controller="AddNationalPlayerController" role="user">
+            <param type="number" id="id" required="true"/>
+        </action>
+        <action id="remove-national-player" controller="RemoveNationalPlayerController" role="user">
+            <param type="number" id="id" required="true"/>
+        </action>
+        <action id="add-national-player-u19" controller="AddNationalPlayerController" role="user">
+            <param type="number" id="id" required="true"/>
+        </action>
+        <action id="remove-national-player-u19" controller="RemoveNationalPlayerController" role="user">
+            <param type="number" id="id" required="true"/>
+        </action>
+        <action id="batch-nominate-national-players" controller="BatchNominateNationalPlayersController" role="user">
+            <param type="text" id="mode" required="true"/>
+        </action>
+        <action id="batch-nominate-national-players-u19" controller="BatchNominateNationalPlayersController" role="user">
+            <param type="text" id="mode" required="true"/>
+        </action>
+    </actions>
+    
+    <blocks>
+		<block
+			id="nationalteam-dashboard-sidebar"
+			template="nationalteam_dashboard_sidebar"
+			model="NationalTeamDashboardSidebarBlockModel"
+			includepages="none"
+			area="custom"
+			role="user" />
+
+        <block
+            id="national-match-results"
+            template="results-list"
+            model="NationalMatchResultsModel"
+            includepages="custom"
+            area="content_top"
+            role="user" />
+        
+        <block
+            id="national-next-matches"
+            template="results-list"
+            model="NationalNextMatchesModel"
+            includepages="custom"
+            area="content_top"
+            role="user" />
+        
+        <block
+            id="national-next-match"
+            template="national_next_match"
+            model="NationalNextMatchModel"
+            includepages="office"
+            area="content_bottom"
+            weight="5"
+            role="user" />
+        
+    </blocks>
+    
+</module>

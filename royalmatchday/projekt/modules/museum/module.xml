@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+ <admin><adminpage id="museum-assets" navcategory="league" permissionrole="r_daten" filename="museum-assets" /></admin>
+ <pages><page id="club-museum" template="club-museum" model="ClubMuseumModel" role="user,guest" parentItem="office" navitem="true" navweight="7.5"><css file="club-museum.css?v=3" /></page><page id="club-history" template="club-history" model="ClubHistoryModel" role="user,guest" parentItem="office"><css file="club-history.css?v=2" /></page></pages>
+ <plugins>
+  <eventlistener event="TransferCompletedEvent" class="ClubMuseumService" method="onTransfer" />
+ </plugins>
+</module>

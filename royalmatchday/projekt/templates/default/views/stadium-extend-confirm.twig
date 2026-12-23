@@ -1,0 +1,158 @@
+{% extends "base.twig" %}
+{% import "macros/messagebox.twig" as msgbox %}
+{% import "macros/premium.twig" as premium %}
+
+{% block page_title %}
+{{ i18n.getMessage("stadium_extend_title") }}
+{% endblock %}
+
+{% block page_content %}
+	<style>
+		.stadium-offer-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+			gap: 12px;
+			margin-top: 10px;
+		}
+		.stadium-offer-card {
+			background: rgba(20, 8, 8, 0.78);
+			border: 1px solid rgba(255, 170, 90, 0.20);
+			border-radius: 4px;
+			padding: 10px;
+		}
+		.stadium-offer-card h4 {
+			margin: 0 0 8px 0;
+			font-size: 20px;
+			line-height: 1.2;
+		}
+		.stadium-offer-logo {
+			max-width: 140px;
+			border-radius: 4px;
+			border: 1px solid rgba(255, 255, 255, 0.12);
+			margin-bottom: 6px;
+		}
+		.stadium-offer-kv {
+			margin: 0 0 8px 0;
+		}
+		.stadium-offer-kv dt {
+			font-weight: 700;
+			margin-top: 6px;
+		}
+		.stadium-offer-kv dd {
+			margin: 0;
+		}
+		.stadium-offer-actions .btn {
+			margin-right: 6px;
+			margin-bottom: 6px;
+		}
+	</style>
+
+	{% if offers|length == 0 %}
+		{{ msgbox.box(i18n.getMessage("stadium_extend_nobuilders"), "", "info") }}
+	{% else %}
+		{% if env.getRequestParameter("extend_tribune") %}
+			{% set extendTribune = env.getRequestParameter("extend_tribune") %}
+			<div class="alert alert-info">
+				<strong>{{ i18n.getMessage("stadium_extend_classic_tribune_label") }}:</strong>
+				{{ i18n.getMessage("stadium_modular_tribune_" ~ extendTribune) }}
+				— <strong>{{ i18n.getMessage("stadium_extend_classic_amount_label") }}:</strong>
+				{% if extendTribune == 'main_grand' %}
+					{{ (grand_seats|default(0) )|number_format(0, ',', ' ') }}
+				{% elseif extendTribune == 'vip' %}
+					{{ (vip|default(0) )|number_format(0, ',', ' ') }}
+				{% else %}
+					{{ ((side_standing|default(0)) + (side_seats|default(0)))|number_format(0, ',', ' ') }}
+				{% endif %}
+				<br>
+				<small>
+					{% if extendTribune == 'main_grand' %}
+						{{ i18n.getMessage("entity_stadium_p_steh") }}: {{ grand_standing|default(0)|number_format(0, ',', ' ') }} /
+						{{ i18n.getMessage("entity_stadium_p_sitz") }}: {{ grand_seats|default(0)|number_format(0, ',', ' ') }}
+					{% elseif extendTribune == 'opposite' or extendTribune == 'north' or extendTribune == 'south' %}
+						{{ i18n.getMessage("entity_stadium_p_steh") }}: {{ side_standing|default(0)|number_format(0, ',', ' ') }} /
+						{{ i18n.getMessage("entity_stadium_p_sitz") }}: {{ side_seats|default(0)|number_format(0, ',', ' ') }}
+					{% elseif extendTribune == 'vip' %}
+						{{ i18n.getMessage("entity_stadium_p_vip") }}: {{ vip|default(0)|number_format(0, ',', ' ') }}
+					{% endif %}
+				</small>
+			</div>
+		{% endif %}
+		<div class="well">
+			<p>{{ i18n.getMessage("stadium_extend_builders_intro")|raw }}</p>
+		</div>
+		
+		<div class="stadium-offer-grid">
+			{% for offer in offers %}
+				<div class="stadium-offer-card">
+					<h4>{{ offer.builder_name }}</h4>
+					
+					{% if offer.builder_picture|length > 0 %}
+						<img class="stadium-offer-logo" src="{{ env.getConfig("context_root") }}/uploads/stadiumbuilder/{{ offer.builder_picture }}">
+					{% endif %}
+					{% if offer.builder_premiumfee > 0 %}
+						<p>{{ premium.premiumbadge(offer.builder_premiumfee) }}</p>
+					{% endif %}
+					
+					<dl class="stadium-offer-kv">
+						<dt>{{ i18n.getMessage("entity_stadiumconstruction_deadline") }}</dt>
+						<dd>{{ env.getFormattedDate(offer.deadline) }} ({{ i18n.getMessage("stadium_extend_builders_constructiontime", offer.deadline_days) }})</dd>
+						
+						<dt>{{ i18n.getMessage("stadium_extend_builders_totalcosts") }}</dt>
+						<dd>{{ offer.totalCosts|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</dd>
+						
+						{% if env.getConfig("stadium_hide_builders_reliability") != "1" %}
+							<dt>{{ i18n.getMessage("entity_stadiumbuilder_reliability") }}</dt>
+							<dd>{{ offer.reliability }}%</dd>
+						{% endif %}
+					</dl>
+					
+					<div class="stadium-offer-actions">
+						<a href="#details{{ offer.builder_id }}" data-toggle="collapse" class="btn btn-small"><i class="icon-zoom-in"></i> {{ i18n.getMessage("stadium_extend_builders_details") }}</a>
+					</div>
+					<div id="details{{ offer.builder_id }}" class="collapse">
+						<dl class="stadium-offer-kv">
+							<dt>{{ i18n.getMessage("entity_stadiumbuilder_fixedcosts") }}</dt>
+							<dd>{{ offer.fixedcosts|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</dd>
+							
+							<dt>{{ i18n.getMessage("entity_stadium_p_steh") }}</dt>
+							<dd>{{ side_standing|default(0)|number_format(0, ',', ' ') }}</dd>
+							
+							<dt>{{ i18n.getMessage("entity_stadium_p_sitz") }}</dt>
+							<dd>{{ side_seats|default(0)|number_format(0, ',', ' ') }}</dd>
+							
+							<dt>{{ i18n.getMessage("entity_stadium_p_haupt_steh") }}</dt>
+							<dd>{{ grand_standing|default(0)|number_format(0, ',', ' ') }}</dd>
+							
+							<dt>{{ i18n.getMessage("entity_stadium_p_haupt_sitz") }}</dt>
+							<dd>{{ grand_seats|default(0)|number_format(0, ',', ' ') }}</dd>
+							
+							<dt>{{ i18n.getMessage("entity_stadium_p_vip") }}</dt>
+							<dd>{{ vip|default(0)|number_format(0, ',', ' ') }}</dd>
+						</dl>
+					</div>
+					
+					{% if env.getRequestParameter("extend_tribune") %}
+						{% set orderQuery = "offerid=" ~ offer.builder_id
+							~ "&extend_tribune=" ~ env.getRequestParameter("extend_tribune")
+							~ "&side_standing=" ~ (side_standing|default(0))
+							~ "&side_seats=" ~ (side_seats|default(0))
+							~ "&grand_standing=" ~ (grand_standing|default(0))
+							~ "&grand_seats=" ~ (grand_seats|default(0))
+							~ "&vip=" ~ (vip|default(0)) %}
+					{% else %}
+						{% set orderQuery = "offerid=" ~ offer.builder_id ~ "&side_standing=" ~ env.getRequestParameter("side_standing") ~ "&side_seats=" ~ env.getRequestParameter("side_seats") ~ "&grand_standing=" ~ env.getRequestParameter("grand_standing") ~ "&grand_seats=" ~ env.getRequestParameter("grand_seats") ~ "&vip=" ~ env.getRequestParameter("vip") %}
+					{% endif %}
+					<div class="stadium-offer-actions">
+						<form method="post" action="{{ env.getInternalActionUrl("extend-stadium", orderQuery, "stadium") }}"><input type="hidden" name="stadium_token" value="{{ stadiumCenterToken }}"><button class="btn btn-primary" type="submit">{{ i18n.getMessage("stadium_extend_button") }}</button></form>
+					</div>
+				</div>
+			{% endfor %}		
+		</div>
+		
+		
+	{% endif %}
+	
+	<hr/>
+	<p><a class="btn" href="{{ env.getInternalUrl("stadium") }}">{{ i18n.getMessage("button_cancel") }}</a></p>
+
+{% endblock %}

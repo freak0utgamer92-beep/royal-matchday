@@ -1,0 +1,936 @@
+{
+  "version": 1,
+  "team": {
+    "mentality": {
+      "label": "Grundausrichtung",
+      "group": "Grundausrichtung",
+      "values": {
+        "very_defensive": "Sehr defensiv",
+        "defensive": "Defensiv",
+        "balanced": "Ausgewogen",
+        "attacking": "Offensiv",
+        "very_attacking": "Sehr offensiv"
+      },
+      "default": "balanced"
+    },
+    "tempo": {
+      "label": "Spieltempo",
+      "group": "Spielaufbau",
+      "values": {
+        "calm": "Langsam",
+        "normal": "Normal",
+        "high": "Schnell"
+      },
+      "default": "normal"
+    },
+    "passing": {
+      "label": "Passstil",
+      "group": "Spielaufbau",
+      "values": {
+        "short": "Kurze Pässe",
+        "mixed": "Gemischtes Passspiel",
+        "direct": "Direktes Passspiel"
+      },
+      "default": "mixed"
+    },
+    "buildup_risk": {
+      "label": "Aufbaurisiko",
+      "group": "Spielaufbau",
+      "values": {
+        "safe": "Sicher",
+        "balanced": "Ausgewogen",
+        "risky": "Risikoreich"
+      },
+      "default": "balanced"
+    },
+    "buildup_route": {
+      "label": "Bevorzugter Spielaufbau",
+      "group": "Spielaufbau",
+      "values": {
+        "centre_backs": "Innenverteidiger",
+        "midfield": "Zentrales Mittelfeld",
+        "full_backs": "Außenverteidiger",
+        "mixed": "Gemischt"
+      },
+      "default": "mixed"
+    },
+    "attack_focus": {
+      "label": "Angriffsfokus",
+      "group": "Angriff",
+      "values": {
+        "balanced": "Ausgewogen",
+        "left": "Links",
+        "half_left": "Halblinks",
+        "center": "Zentrum",
+        "half_right": "Halbrechts",
+        "right": "Rechts"
+      },
+      "default": "balanced"
+    },
+    "attacking_width": {
+      "label": "Angriffsbreite",
+      "group": "Angriff",
+      "values": {
+        "very_narrow": "Sehr eng",
+        "narrow": "Eng",
+        "normal": "Normal",
+        "wide": "Breit",
+        "very_wide": "Sehr breit"
+      },
+      "default": "normal"
+    },
+    "attack_behavior": {
+      "label": "Angriffsverhalten",
+      "group": "Angriff",
+      "values": {
+        "patient": "Geduldig kombinieren",
+        "balanced": "Ausgewogen",
+        "early": "Früh abschließen",
+        "crosses": "Häufiger Flanken",
+        "work_box": "In den Strafraum kombinieren"
+      },
+      "default": "balanced"
+    },
+    "overlap": {
+      "label": "Hinterlaufen",
+      "group": "Angriff",
+      "values": {
+        "left": "Links bevorzugen",
+        "right": "Rechts bevorzugen",
+        "both": "Beide Seiten",
+        "situational": "Situativ",
+        "rare": "Selten"
+      },
+      "default": "situational"
+    },
+    "press_height": {
+      "label": "Pressinghöhe",
+      "group": "Defensive",
+      "values": {
+        "deep": "Tief",
+        "mid": "Mittelfeldpressing",
+        "high": "Hoch",
+        "very_high": "Sehr hoch"
+      },
+      "default": "mid"
+    },
+    "press_intensity": {
+      "label": "Pressingintensität",
+      "group": "Defensive",
+      "values": {
+        "low": "Zurückhaltend",
+        "normal": "Normal",
+        "high": "Intensiv",
+        "very_high": "Sehr intensiv"
+      },
+      "default": "normal"
+    },
+    "defensive_line": {
+      "label": "Defensivlinie",
+      "group": "Defensive",
+      "values": {
+        "very_deep": "Sehr tief",
+        "deep": "Tief",
+        "normal": "Normal",
+        "high": "Hoch",
+        "very_high": "Sehr hoch"
+      },
+      "default": "normal"
+    },
+    "defensive_width": {
+      "label": "Defensive Breite",
+      "group": "Defensive",
+      "values": {
+        "narrow": "Eng",
+        "normal": "Normal",
+        "wide": "Breit"
+      },
+      "default": "normal"
+    },
+    "tackling": {
+      "label": "Zweikampfverhalten",
+      "group": "Defensive",
+      "values": {
+        "careful": "Vorsichtig",
+        "normal": "Normal",
+        "aggressive": "Aggressiv"
+      },
+      "default": "normal"
+    },
+    "press_trap": {
+      "label": "Pressingfalle",
+      "group": "Defensive",
+      "values": {
+        "outside": "Nach außen lenken",
+        "inside": "Ins Zentrum lenken",
+        "none": "Keine gezielte Falle"
+      },
+      "default": "none"
+    },
+    "offside_trap": {
+      "label": "Abseitsfalle",
+      "group": "Defensive",
+      "values": {
+        "off": "Deaktiviert",
+        "on": "Aktiv"
+      },
+      "default": "off"
+    },
+    "after_gain": {
+      "label": "Nach Ballgewinn",
+      "group": "Umschalten",
+      "values": {
+        "secure": "Ball sichern",
+        "build": "Geordnet aufbauen",
+        "counter": "Schnell kontern"
+      },
+      "default": "build"
+    },
+    "after_loss": {
+      "label": "Nach Ballverlust",
+      "group": "Umschalten",
+      "values": {
+        "counterpress": "Sofortiges Gegenpressing",
+        "retreat": "Geordnet zurückziehen",
+        "hold": "Positionen halten"
+      },
+      "default": "hold"
+    },
+    "keeper_distribution": {
+      "label": "Torwartverteilung",
+      "group": "Umschalten",
+      "values": {
+        "short": "Kurz eröffnen",
+        "mixed": "Gemischt",
+        "long": "Lange Bälle"
+      },
+      "default": "mixed"
+    }
+  },
+  "roles": {
+    "keeper": {
+      "label": "Klassischer Torwart",
+      "positions": [
+        "T"
+      ],
+      "duties": [
+        "defend"
+      ],
+      "intent": {
+        "forward": -1
+      }
+    },
+    "sweeper_keeper": {
+      "label": "Mitspielender Torwart",
+      "positions": [
+        "T"
+      ],
+      "duties": [
+        "defend",
+        "support"
+      ],
+      "intent": {
+        "forward": 1,
+        "passing": 1
+      }
+    },
+    "offensive_keeper": {
+      "label": "Offensiver Torwart",
+      "positions": [
+        "T"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "forward": 2,
+        "direct": 1
+      }
+    },
+    "centre_back": {
+      "label": "Klassischer Innenverteidiger",
+      "positions": [
+        "IV"
+      ],
+      "duties": [
+        "defend",
+        "support"
+      ],
+      "intent": {
+        "hold": 1
+      }
+    },
+    "ball_playing_defender": {
+      "label": "Ballspielender Verteidiger",
+      "positions": [
+        "IV"
+      ],
+      "duties": [
+        "defend",
+        "support"
+      ],
+      "intent": {
+        "passing": 2,
+        "direct": 1
+      }
+    },
+    "cover_defender": {
+      "label": "Absichernder Verteidiger",
+      "positions": [
+        "IV"
+      ],
+      "duties": [
+        "defend"
+      ],
+      "intent": {
+        "forward": -1,
+        "hold": 2
+      }
+    },
+    "stepping_defender": {
+      "label": "Vorstoßender Verteidiger",
+      "positions": [
+        "IV"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "forward": 2,
+        "run": 1
+      }
+    },
+    "defensive_fullback": {
+      "label": "Defensiver Außenverteidiger",
+      "positions": [
+        "LV",
+        "RV"
+      ],
+      "duties": [
+        "defend",
+        "support"
+      ],
+      "intent": {
+        "forward": -1,
+        "hold": 2
+      }
+    },
+    "fullback": {
+      "label": "Klassischer Außenverteidiger",
+      "positions": [
+        "LV",
+        "RV"
+      ],
+      "duties": [
+        "defend",
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "wide": 1
+      }
+    },
+    "attacking_fullback": {
+      "label": "Offensiver Außenverteidiger",
+      "positions": [
+        "LV",
+        "RV"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "forward": 2,
+        "cross": 1,
+        "run": 1
+      }
+    },
+    "inverted_fullback": {
+      "label": "Inverser Außenverteidiger",
+      "positions": [
+        "LV",
+        "RV"
+      ],
+      "duties": [
+        "defend",
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "inside": 1,
+        "passing": 1
+      }
+    },
+    "wingback": {
+      "label": "Schienenspieler",
+      "positions": [
+        "LV",
+        "RV",
+        "LM",
+        "RM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "forward": 1,
+        "wide": 2,
+        "cross": 1,
+        "run": 1
+      }
+    },
+    "ball_winner_dm": {
+      "label": "Abräumer",
+      "positions": [
+        "DM"
+      ],
+      "duties": [
+        "defend",
+        "support"
+      ],
+      "intent": {
+        "press": 1,
+        "tackle": 1,
+        "hold": 1
+      }
+    },
+    "holding_midfielder": {
+      "label": "Sechser",
+      "positions": [
+        "DM"
+      ],
+      "duties": [
+        "defend",
+        "support"
+      ],
+      "intent": {
+        "hold": 2,
+        "passing": 1
+      }
+    },
+    "deep_playmaker": {
+      "label": "Tiefer Spielmacher",
+      "positions": [
+        "DM",
+        "ZM"
+      ],
+      "duties": [
+        "defend",
+        "support"
+      ],
+      "intent": {
+        "passing": 2,
+        "direct": 1,
+        "hold": 1
+      }
+    },
+    "half_back": {
+      "label": "Abkippender Sechser",
+      "positions": [
+        "DM"
+      ],
+      "duties": [
+        "defend"
+      ],
+      "intent": {
+        "forward": -2,
+        "hold": 2
+      }
+    },
+    "dynamic_dm": {
+      "label": "Dynamischer Sechser",
+      "positions": [
+        "DM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "forward": 1,
+        "run": 1
+      }
+    },
+    "central_midfielder": {
+      "label": "Zentraler Mittelfeldspieler",
+      "positions": [
+        "ZM",
+        "LM",
+        "RM"
+      ],
+      "duties": [
+        "defend",
+        "support",
+        "attack"
+      ],
+      "intent": {}
+    },
+    "box_to_box": {
+      "label": "Box-to-Box-Spieler",
+      "positions": [
+        "ZM"
+      ],
+      "duties": [
+        "support"
+      ],
+      "intent": {
+        "forward": 1,
+        "run": 2,
+        "press": 1
+      }
+    },
+    "playmaker": {
+      "label": "Spielmacher",
+      "positions": [
+        "ZM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "passing": 2,
+        "direct": 1
+      }
+    },
+    "ball_winner_cm": {
+      "label": "Ballgewinnender Mittelfeldspieler",
+      "positions": [
+        "ZM"
+      ],
+      "duties": [
+        "defend",
+        "support"
+      ],
+      "intent": {
+        "press": 2,
+        "tackle": 1,
+        "forward": -1
+      }
+    },
+    "attacking_cm": {
+      "label": "Offensiver Achter",
+      "positions": [
+        "ZM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "forward": 2,
+        "run": 1,
+        "shoot": 1
+      }
+    },
+    "number_ten": {
+      "label": "Klassischer Zehner",
+      "positions": [
+        "OM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "passing": 1
+      }
+    },
+    "advanced_playmaker": {
+      "label": "Offensiver Spielmacher",
+      "positions": [
+        "OM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "passing": 2,
+        "direct": 1
+      }
+    },
+    "shadow_striker": {
+      "label": "Schattenstürmer",
+      "positions": [
+        "OM"
+      ],
+      "duties": [
+        "attack"
+      ],
+      "intent": {
+        "forward": 2,
+        "run": 2,
+        "shoot": 1
+      }
+    },
+    "free_attacker": {
+      "label": "Freier Offensivspieler",
+      "positions": [
+        "OM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "roam": 1,
+        "dribble": 1
+      }
+    },
+    "winger": {
+      "label": "Klassischer Flügelspieler",
+      "positions": [
+        "LS",
+        "RS",
+        "LM",
+        "RM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "wide": 2,
+        "cross": 2
+      }
+    },
+    "inverted_winger": {
+      "label": "Inverser Flügelspieler",
+      "positions": [
+        "LS",
+        "RS",
+        "LM",
+        "RM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "inside": 2,
+        "dribble": 1
+      }
+    },
+    "inside_forward": {
+      "label": "Flügelstürmer",
+      "positions": [
+        "LS",
+        "RS"
+      ],
+      "duties": [
+        "attack"
+      ],
+      "intent": {
+        "inside": 1,
+        "forward": 1,
+        "shoot": 2,
+        "run": 1
+      }
+    },
+    "wide_playmaker": {
+      "label": "Breiter Spielmacher",
+      "positions": [
+        "LS",
+        "RS",
+        "LM",
+        "RM"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "wide": 1,
+        "passing": 2,
+        "direct": 1
+      }
+    },
+    "defensive_winger": {
+      "label": "Defensiver Flügelspieler",
+      "positions": [
+        "LS",
+        "RS",
+        "LM",
+        "RM"
+      ],
+      "duties": [
+        "defend",
+        "support"
+      ],
+      "intent": {
+        "forward": -1,
+        "press": 2,
+        "hold": 1
+      }
+    },
+    "target_forward": {
+      "label": "Zielspieler",
+      "positions": [
+        "MS"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "hold": 1,
+        "direct": 1
+      }
+    },
+    "poacher": {
+      "label": "Knipser",
+      "positions": [
+        "MS"
+      ],
+      "duties": [
+        "attack"
+      ],
+      "intent": {
+        "forward": 2,
+        "shoot": 2
+      }
+    },
+    "pressing_forward": {
+      "label": "Pressender Stürmer",
+      "positions": [
+        "MS"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "press": 2,
+        "run": 1
+      }
+    },
+    "advanced_forward": {
+      "label": "Tiefenstürmer",
+      "positions": [
+        "MS"
+      ],
+      "duties": [
+        "attack"
+      ],
+      "intent": {
+        "run": 2,
+        "forward": 1
+      }
+    },
+    "support_forward": {
+      "label": "Mitspielender Stürmer",
+      "positions": [
+        "MS"
+      ],
+      "duties": [
+        "support"
+      ],
+      "intent": {
+        "forward": -1,
+        "passing": 2
+      }
+    },
+    "complete_forward": {
+      "label": "Kompletter Stürmer",
+      "positions": [
+        "MS"
+      ],
+      "duties": [
+        "support",
+        "attack"
+      ],
+      "intent": {
+        "passing": 1,
+        "shoot": 1,
+        "dribble": 1,
+        "run": 1
+      }
+    }
+  },
+  "instructions": {
+    "runs": {
+      "label": "Laufwege",
+      "values": {
+        "hold": "Position halten",
+        "situational": "Situativ freilaufen",
+        "more": "Häufiger freilaufen",
+        "depth": "Häufiger Tiefenläufe",
+        "come_short": "Entgegenkommen"
+      },
+      "default": "situational",
+      "skill": [
+        "schnelligkeit",
+        "antritt",
+        "stellungsspiel",
+        "antizipation"
+      ],
+      "exclude": [
+        "T"
+      ]
+    },
+    "passing": {
+      "label": "Passspiel",
+      "values": {
+        "safe": "Sichere Pässe",
+        "balanced": "Ausgewogen",
+        "risky": "Risikoreiche Pässe"
+      },
+      "default": "balanced",
+      "skill": [
+        "passspiel_kurz",
+        "passspiel_lang",
+        "passspiel",
+        "uebersicht",
+        "technik"
+      ]
+    },
+    "dribbling": {
+      "label": "Dribbling",
+      "values": {
+        "less": "Seltener",
+        "normal": "Normal",
+        "more": "Häufiger"
+      },
+      "default": "normal",
+      "skill": [
+        "dribbling",
+        "technik",
+        "beweglichkeit"
+      ],
+      "exclude": [
+        "T"
+      ]
+    },
+    "shooting": {
+      "label": "Abschluss",
+      "values": {
+        "less": "Seltener schießen",
+        "normal": "Normal",
+        "more": "Häufiger schießen"
+      },
+      "default": "normal",
+      "skill": [
+        "abschluss",
+        "technik",
+        "positionierung"
+      ],
+      "exclude": [
+        "T"
+      ]
+    },
+    "positioning": {
+      "label": "Positionierung",
+      "values": {
+        "wide": "Breit bleiben",
+        "hold": "Position halten",
+        "inside": "Nach innen ziehen",
+        "free": "Frei bewegen"
+      },
+      "default": "hold",
+      "skill": [
+        "stellungsspiel",
+        "antizipation",
+        "offensivlaufwege"
+      ]
+    },
+    "pressing": {
+      "label": "Pressing",
+      "values": {
+        "low": "Zurückhaltend",
+        "normal": "Normal",
+        "high": "Intensiv"
+      },
+      "default": "normal",
+      "skill": [
+        "ausdauer",
+        "stellungsspiel",
+        "antizipation"
+      ]
+    },
+    "tackling": {
+      "label": "Zweikampf",
+      "values": {
+        "careful": "Vorsichtig",
+        "normal": "Normal",
+        "aggressive": "Aggressiv"
+      },
+      "default": "normal",
+      "skill": [
+        "zweikampf",
+        "tackling",
+        "stellungsspiel"
+      ]
+    },
+    "crossing": {
+      "label": "Flanken",
+      "values": {
+        "less": "Seltener",
+        "normal": "Normal",
+        "more": "Häufiger",
+        "early": "Früh flanken",
+        "byline": "Grundlinie suchen"
+      },
+      "default": "normal",
+      "skill": [
+        "flanken",
+        "flankenpraezision",
+        "technik",
+        "uebersicht"
+      ],
+      "exclude": [
+        "T"
+      ],
+      "positions": [
+        "LV",
+        "RV",
+        "LM",
+        "RM",
+        "LS",
+        "RS"
+      ]
+    },
+    "keeper_speed": {
+      "label": "Eröffnung",
+      "positions": [
+        "T"
+      ],
+      "values": {
+        "calm": "Ruhig aufbauen",
+        "normal": "Normal",
+        "quick": "Schnell eröffnen"
+      },
+      "default": "normal",
+      "skill": [
+        "ballverteilung",
+        "abschlaege"
+      ]
+    },
+    "keeper_risk": {
+      "label": "Herauslaufen",
+      "positions": [
+        "T"
+      ],
+      "values": {
+        "careful": "Vorsichtig",
+        "normal": "Normal",
+        "bold": "Mehr Risiko"
+      },
+      "default": "normal",
+      "skill": [
+        "antizipation",
+        "strafraumbeherrschung",
+        "reaktionsgeschwindigkeit"
+      ]
+    }
+  },
+  "duties": {
+    "defend": "Verteidigen",
+    "support": "Unterstützen",
+    "attack": "Angreifen"
+  }
+}

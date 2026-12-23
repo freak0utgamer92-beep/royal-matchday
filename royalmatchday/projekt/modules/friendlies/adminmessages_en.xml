@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_friendly_matches_enabled">Enable friendly match system</message>
+	<message id="settings_label_friendly_match_min_lead_minutes">Friendly matches: minimum lead time (minutes)</message>
+	<message id="settings_label_friendly_match_request_expire_hours">Friendly matches: request expires after X hours</message>
+	<message id="settings_label_friendly_match_max_futuredays">Friendly matches: max days in future</message>
+	<message id="settings_label_friendly_match_max_open_requests_per_team">Friendly matches: max pending requests per team</message>
+	<message id="settings_label_friendly_match_competition_buffer_minutes">Friendly matches: buffer around competitive matches (minutes before/after)</message>
+
+	<message id="entity_friendlymatchblock">Friendly match blocked windows</message>
+	<message id="entity_friendlymatchblock_active">Active</message>
+	<message id="entity_friendlymatchblock_weekday">Weekday (1=Mon ... 7=Sun, empty=all)</message>
+	<message id="entity_friendlymatchblock_date_from">Date from</message>
+	<message id="entity_friendlymatchblock_date_to">Date to</message>
+	<message id="entity_friendlymatchblock_time_from">Time from (HH:MM)</message>
+	<message id="entity_friendlymatchblock_time_to">Time to (HH:MM)</message>
+	<message id="entity_friendlymatchblock_note">Note</message>
+	<message id="settings_label_friendly_ai_opponents_enabled">Enable AI opponent pool for friendly matches</message>
+	<message id="settings_label_friendly_ai_pool_size">Number of offered AI opponents</message>
+	<message id="settings_label_friendly_ai_include_hidden_leagues">Show AI clubs from background leagues in the opponent pool</message>
+</messages>

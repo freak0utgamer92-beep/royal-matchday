@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_tab_injuries">Verletzungen</message>
+	<message id="settings_label_injury_global_frequency_multiplier">Globale Verletzungshäufigkeit (Multiplikator)</message>
+	<message id="settings_label_injury_training_probability_pct">Verletzungswahrscheinlichkeit Training (%)</message>
+	<message id="settings_label_injury_training_multiplier">Trainingseinfluss (Multiplikator)</message>
+	<message id="settings_label_injury_match_stamina_factor">Match: Konditionsfaktor (Verletzungsrisiko)</message>
+	<message id="settings_label_injury_match_load_factor">Match: Belastungsfaktor (Minuten/Spielphase)</message>
+	<message id="settings_label_injury_doctor_risk_reduction_pct">Arzt: Risikoreduktion (%)</message>
+	<message id="settings_label_injury_doctor_duration_reduction_pct">Arzt: Ausfallzeit-Reduktion (Basis, %)</message>
+	<message id="settings_label_injury_doctor_duration_reduction_cap_pct">Arzt: Ausfallzeit-Reduktion (Maximum, %)</message>
+	<message id="settings_label_injury_freshness_duration_enabled">Frische: Ausfallzeit-Mix (1=an, 0=aus)</message>
+	<message id="settings_label_injury_freshness_high_threshold">Frische: Schwelle „frisch“ (0–100)</message>
+	<message id="settings_label_injury_freshness_low_threshold">Frische: Schwelle „erschöpft“ (0–100)</message>
+	<message id="settings_label_injury_freshness_high_reduction_pct">Frische: max. Verkürzung bei frischen Spielern (%)</message>
+	<message id="settings_label_injury_freshness_low_increase_pct">Frische: max. Verlängerung bei erschöpften Spielern (%)</message>
+	<message id="settings_label_injury_freshness_bone_max_reduction_pct">Frische: max. Verkürzung bei Knochen/Sehnen (%)</message>
+	<message id="settings_label_injury_freshness_knock_max_matches">Angeschlagen: max. Ausfall (Spieltage)</message>
+	<message id="settings_label_injury_freshness_knock_eligible_rolled_max">Angeschlagen: nur wenn Verletzungstyp max. so viele Spiele wäre</message>
+	<message id="settings_label_injury_match_freshness_risk_divisor">Spiel: Frische-Risiko-Teiler (höher = weniger Einfluss)</message>
+	<message id="settings_label_injury_match_freshness_risk_weight">Spiel: Frische-Risiko-Gewicht (1.0 = Standard)</message>
+	<message id="settings_label_injury_freshness_major_min_matches">Schwere Verletzung ab (Spieltage, keine Frische-Verkürzung)</message>
+	<message id="settings_label_injury_match_noncontact_minute_roll_pct">Spiel: Eigenverletzung pro Minute prüfen (%)</message>
+	<message id="settings_label_injury_match_noncontact_base_risk">Spiel: Eigenverletzung Basis-Risiko</message>
+	<message id="settings_label_injury_match_noncontact_luck_floor">Spiel: Eigenverletzung Mindest-Risiko (auch bei hoher Frische)</message>
+	<message id="settings_label_injury_match_noncontact_risk_multiplier">Spiel: Eigenverletzung Risiko-Multiplikator</message>
+	<message id="settings_label_injury_match_noncontact_sprint_roll_pct">Spiel: Eigenverletzung nach Lauf/Dribbling (%)</message>
+</messages>

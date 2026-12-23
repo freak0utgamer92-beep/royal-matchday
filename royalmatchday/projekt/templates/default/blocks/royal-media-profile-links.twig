@@ -1,0 +1,8 @@
+{% if related_media_articles %}
+<section class="{{ card_class }}">
+  <header><h2>Royal Media</h2></header>
+  <ul>{% for article in related_media_articles %}
+    <li><a href="{{ env.getInternalUrl('media-center','article=' ~ article.id) }}">{{ article.title }}</a> · <time datetime="{{ article.published_at|date('c') }}">{{ article.published_at|date('d.m.Y') }}</time></li>
+  {% endfor %}</ul>
+</section>
+{% endif %}

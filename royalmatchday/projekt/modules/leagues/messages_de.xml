@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="leagues_navlabel">Ligen</message>
+    <message id="manager-overview_navlabel">Manager</message>
+    <message id="manager_overview_navlabel">Manager</message>
+    <message id="manager_overview_title">Aktive Manager nach Liga</message>
+    <message id="manager_overview_filter_all_countries">Alle Länder</message>
+    <message id="manager_overview_filter_all_leagues">Alle Ligen</message>
+    <message id="manager_overview_manager">Manager</message>
+    <message id="manager_overview_hits">%d Vereine mit Manager</message>
+    <message id="manager_overview_empty">Keine Vereine mit Manager für diese Auswahl gefunden.</message>
+    <message id="leagues_title">Tabellen</message>
+    
+    <message id="league_navlabel">Tabelle</message>
+    
+    <message id="leaguetable_block_title">Aktuelle Tabelle</message>
+    <message id="leaguetable_block_noteamsavailable">In dieser Liga sind keine Teams vorhanden.</message>
+    
+    <message id="leaguetable_head_place">Platz</message>
+    <message id="leaguetable_head_place_abbr">P</message>
+    <message id="leaguetable_head_club">Verein</message>
+    <message id="leaguetable_head_matches">Spiele</message>
+    <message id="leaguetable_head_matches_abbr">SP</message>
+    <message id="leaguetable_head_wins">Siege</message>
+    <message id="leaguetable_head_wins_abbr">S</message>
+    <message id="leaguetable_head_draws">Unentschieden</message>
+    <message id="leaguetable_head_draws_abbr">U</message>
+    <message id="leaguetable_head_defeats">Niederlagen</message>
+    <message id="leaguetable_head_defeats_abbr">N</message>
+    <message id="leaguetable_head_goals">Tore</message>
+    <message id="leaguetable_head_goalsdiff">Tordifferenz</message>
+    <message id="leaguetable_head_goalsdiff_abbr">TD</message>
+    <message id="leaguetable_head_score">Punkte</message>
+    
+    <message id="leaguetable_button_type">Tabellentyp</message>
+    <message id="leaguetable_button_type_total">Gesamttabelle</message>
+    <message id="leaguetable_button_type_home">Heimtabelle</message>
+    <message id="leaguetable_button_type_guest">Auswärtstabelle</message>
+    
+    <message id="leaguetable_timedelay_info">Die aktuellen Zwischenstände können zeitverzögert dargestellt werden.</message>
+	
+	<message id="nationalcup_navlabel">Nationaler Pokal</message>
+	<message id="nationalcup_heading">Nationaler Pokal</message>
+	<message id="nationalcup_none">Für dein Land ist in dieser Saison noch kein nationaler Pokal verfügbar.</message>
+	<message id="nationalcup_stat_modus">Modus</message>
+	<message id="nationalcup_stat_teams">Teilnehmer</message>
+	<message id="nationalcup_stat_matches">Spiele</message>
+	<message id="nationalcup_modus_knockout">K.o.-System</message>
+	<message id="nationalcup_form_label">Form</message>
+	<message id="nationalcup_spotlight_placeholder">Für die gewählte Runde liegen noch keine Spielpaarungen vor.</message>
+	<message id="nationalcup_side_title">Infos</message>
+	<message id="nationalcup_side_body">Der Pokal ist der nationale Titelwettbewerb — mit Chance auf Trophäe, ein ordentliches Preisgeld und Prestige. Jedes Spiel zählt!</message>
+	<message id="nationalcup_winners_title">Letzte Sieger</message>
+	<message id="nationalcup_info_title">Wettbewerb</message>
+	<message id="nationalcup_info_body">Der Pokal %s ist der nationale Titelwettbewerb — mit Chance auf Trophäe und Prestige.</message>
+	<message id="nationalcup_prize_title">Preisgeld</message>
+	<message id="nationalcup_prize_row_winner">Siegesprämie</message>
+	<message id="nationalcup_prize_row_runnerup">Prämie 2. Platz</message>
+	<message id="nationalcup_prize_row_per_round">Prämie pro Runde</message>
+	<message id="nationalcup_cta_results">Zu den Spielen der Runde</message>
+	<message id="nationalcup_cta_rounds">Zu den Runden</message>
+	<message id="nationalcup_tab_overview">Übersicht</message>
+	<message id="nationalcup_tab_schedule">Spielplan</message>
+	<message id="nationalcup_tab_bracket">Turnierbaum</message>
+	<message id="nationalcup_tab_teams">Teams</message>
+	<message id="nationalcup_tab_stats">Statistik</message>
+	<message id="nationalcup_tab_history">Historie</message>
+	<message id="nationalcup_tab_rules">Regeln</message>
+	<message id="nationalcup_stats_scorers">Tore</message>
+	<message id="nationalcup_stats_assists">Vorlagen</message>
+	<message id="nationalcup_stats_cs">Ohne Gegentor (Torhüter)</message>
+	<message id="nationalcup_stats_empty">Noch keine ausgewerteten Daten in dieser Pokalsaison.</message>
+	<message id="nationalcup_no_rounds_yet">Runden werden angezeigt, sobald Pokalspiele terminiert sind.</message>
+	<message id="nationalcup_pending_opponent">Gegner offen – Ansetzung nach Auslosung oder weiteren Pokalergebnissen</message>
+	<message id="nationalcup_waiting_title">%s: Teams warten auf die Auslosung</message>
+	<message id="nationalcup_waiting_note">Diese Vereine sind bereits für die nächste Runde qualifiziert. Die Sieger der laufenden Qualifikation werden ergänzt; erst danach werden die Paarungen ausgelost.</message>
+	<message id="nationalcup_fatal_title">Nationaler Pokal — Fehler (Debug)</message>
+	<message id="nationalcup_fatal_intro">Die Seite konnte nicht vollständig geladen werden. Details unten; auf dem Server wurde zudem eine Logdatei geschrieben.</message>
+	<message id="nationalcup_fatal_log_hint">Logdatei (überschreibend bei jedem neuen Fehler): generated/nationalcup_last_error.log — bei MySQL-Fehlern zusätzlich generated/sql_error_last.log</message>
+	<message id="nationalcup_debug_sql_heading">Letzte SQL (DbConnection)</message>
+	<message id="nationalcup_debug_admin_hint">Debug per URL: <code>&amp;nc_debug=1</code> nur, wenn du <strong>als Administrator eingeloggt</strong> bist (oder global „national_cup_show_debug“ in den Einstellungen aktivieren).</message>
+	<message id="nationalcup_debug_denied_title">Pokal-Debug nicht aktiv</message>
+	<message id="nationalcup_debug_denied_body"><code>nc_debug=1</code> in der URL schaltet die technische Diagnose nur für eingeloggte Admins frei. Alternativ in den Admin-Einstellungen „Nationaler Pokal: Debug-Zeile“ aktivieren — dann ist die Anzeige für alle sichtbar.</message>
+    
+    
+</messages>

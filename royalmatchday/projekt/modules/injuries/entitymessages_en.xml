@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="entity_injurytype">Injuries</message>
+	<message id="entity_injurytype_name">Name</message>
+	<message id="entity_injurytype_category">Category</message>
+	<message id="entity_injurytype_min_matches">Min. absence (matchdays)</message>
+	<message id="entity_injurytype_max_matches">Max. absence (matchdays)</message>
+	<message id="entity_injurytype_weight">Weight</message>
+	<message id="entity_injurytype_active">Active</message>
+
+	<message id="option_Muskelverletzung">Muscle injury</message>
+	<message id="option_Knochenverletzung">Bone injury</message>
+	<message id="option_Baender-und-Gelenke">Ligaments &amp; joints</message>
+	<message id="option_Sehnenverletzung">Tendon injury</message>
+	<message id="option_Prellung-und-kleine-Verletzung">Contusion / minor injury</message>
+	<message id="option_Sonstige">Other</message>
+	<message id="option_1">Yes</message>
+	<message id="option_0">No</message>
+</messages>

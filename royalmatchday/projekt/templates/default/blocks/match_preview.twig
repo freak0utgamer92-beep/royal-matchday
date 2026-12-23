@@ -1,0 +1,50 @@
+{% import 'macros/matchday_preview.twig' as ui %}
+{% set root = env.getConfig('context_root') %}
+{% set sides = matchday.sides %}
+{% set tabs = {
+ overview:['Übersicht','icon-home'], form:['Form & Statistik','icon-signal'],
+ comparison:['Mannschaftsvergleich','icon-group'], tactics:['Taktische Vorschau','icon-screenshot'],
+ h2h:['Direkter Vergleich','icon-exchange'], players:['Spieler im Fokus','icon-star']
+} %}
+{% set requestedTab = env.getRequestParameter('preview')|default('overview') %}
+{% set activeTab = tabs[requestedTab] is defined ? requestedTab : 'overview' %}
+<link rel="stylesheet" href="{{ root }}/css/match-preview.css?v=20261208-r4">
+<script defer src="{{ root }}/js/match-preview.js?v=20261208-r3"></script>
+<div class="rmd-md" data-matchday data-kickoff="{{ matchday.kickoff.iso }}">
+ <header class="rmd-md-ticket">
+  {% if matchday.stadiumImage %}<img class="rmd-md-ticket-photo" src="{{ matchday.stadiumImage }}" alt="">{% endif %}
+  <div class="rmd-md-ticket-top">
+   <div><h1>RMD Matchday Center</h1><p>Spielvorbericht · {{ matchday.type }}</p></div>
+   <span class="rmd-md-status"><i aria-hidden="true"></i>Angesetzt</span>
+  </div>
+  <div class="rmd-md-ticket-match">
+   {% for side in ['home','guest'] %}
+    {% set team = sides[side] %}
+    <div class="rmd-md-ticket-team rmd-md-ticket-{{ side }}">
+     {{ ui.crest(team.logo,'rmd-md-xl') }}
+     <div><strong>{{ team.name }}</strong>{% if team.manager %}<span>{{ team.manager }}</span>{% endif %}</div>
+    </div>
+   {% endfor %}
+   <div class="rmd-md-ticket-meta">
+    <strong class="rmd-md-inline">{% if matchday.competitionLogo %}{{ ui.crest(matchday.competitionLogo,'rmd-md-xs') }}{% endif %}{{ matchday.competition }}{% if matchday.round %} · {{ matchday.round }}{% endif %}</strong>
+    <div class="rmd-md-kickoff"><span aria-hidden="true">VS</span><time datetime="{{ matchday.kickoff.iso }}">{{ matchday.kickoff.date }}</time></div>
+    {% if matchday.stadium %}<span><i class="icon-map-marker" aria-hidden="true"></i> {{ matchday.stadium }}</span>{% endif %}
+    {% if matchday.kickoff.iso %}<span class="rmd-md-count" data-countdown></span>{% endif %}
+   </div>
+  </div>
+ </header>
+ <nav class="rmd-md-tabs" role="tablist" aria-label="Spielvorbericht">
+ {% for key, tab in tabs %}
+   <a id="rmd-md-tab-{{ key }}" href="{{ env.getInternalUrl(matchday.fixtureRoute,'id=' ~ match.match_id ~ '&preview=' ~ key) }}" data-preview-tab="{{ key }}"
+      role="tab" aria-controls="rmd-md-panel-{{ key }}" aria-selected="{{ key == activeTab?'true':'false' }}" tabindex="{{ key == activeTab?'0':'-1' }}">
+     <i class="{{ tab[1] }}" aria-hidden="true"></i><span>{{ tab[0] }}</span>
+   </a>
+ {% endfor %}
+ </nav>
+ {% for key, tab in tabs %}
+ <section id="rmd-md-panel-{{ key }}" class="rmd-md-panel" role="tabpanel" aria-labelledby="rmd-md-tab-{{ key }}" tabindex="0" {% if key != activeTab %}hidden{% endif %}>
+  {% include 'blocks/matchday_preview_' ~ key ~ '.twig' %}
+ </section>
+ {% endfor %}
+</div>
+

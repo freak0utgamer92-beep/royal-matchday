@@ -1,0 +1,451 @@
+{% extends "base.twig" %}
+{% import "macros/profileelements.twig" as profile %}
+
+{% block page_title %}
+{{ team.team_name }}
+{% endblock %}
+
+{% block page_content %}
+{% if club_center is defined %}
+{% include 'blocks/club-center.twig' %}
+{% else %}
+<link rel="stylesheet" href="{{ env.getConfig("context_root") }}/css/transfermarket-cards.css?v=2" media="all" type="text/css" />
+<link rel="stylesheet" href="{{ env.getConfig("context_root") }}/css/myteam-squad.css?v=1" media="all" type="text/css" />
+<link rel="stylesheet" href="{{ env.getConfig("context_root") }}/css/team-profile-hub.css?v=11" media="all" type="text/css" />
+
+{% set hubTheme = team_hub.theme|default({}) %}
+{% set p20 = team_profile20|default({}) %}
+<div class="thub-page thub-page--club20">
+{% include "blocks/team-profile-hero.twig" %}
+{% include 'blocks/profile_ceremony_awards.twig' %}
+
+<ul class="thub-tabs" id="teamTab">
+  <li class="active"><a href="#general" data-toggle="tab" data-thub-tab="general">Übersicht</a></li>
+  {% if not team.is_nationalteam %}<li><a href="#statistic" data-toggle="tab" data-thub-tab="statistic">Statistik</a></li>{% endif %}
+  {% if not team.is_nationalteam %}
+  <li><a href="#results" data-toggle="tab" data-thub-tab="results"
+	data-ajaxtarget="resultslist" data-ajaxblock="team-results" data-ajaxquerystr="teamid={{ team.team_id }}" class="ajaxLink">Vergangene Spiele</a></li>
+  {% endif %}
+  <li><a href="#players" data-toggle="tab" data-thub-tab="players"
+  	data-ajaxtarget="playerslist" data-ajaxblock="teamplayers" data-ajaxquerystr="teamid={{ team.team_id }}{% if team.is_nationalteam %}&nationalteam=1{% endif %}{% if team.captain_id %}&captain={{ team.captain_id }}{% endif %}" class="ajaxLink">Kader</a></li>
+  {% if not team.is_nationalteam and team.reserve_team_id|default(0) > 0 %}
+  <li><a href="#reserveplayers" data-toggle="tab" data-thub-tab="reserveplayers"
+  	data-ajaxtarget="reserveplayerslist" data-ajaxblock="teamplayers" data-ajaxquerystr="teamid={{ team.reserve_team_id }}" class="ajaxLink">Reserve</a></li>
+  {% endif %}
+  
+  {% if not team.is_nationalteam %}
+	  {% if env.getConfig("youth_enabled", 0) %}
+	  <li><a href="#youthplayers" data-toggle="tab" data-thub-tab="youthplayers"
+	  	data-ajaxtarget="youthplayerslist" data-ajaxblock="youthplayers_of_team" data-ajaxquerystr="teamid={{ team.team_id }}" class="ajaxLink">Jugend</a></li>
+	  {% endif %}
+	
+  {% endif %}
+  <li><a href="#victories" data-toggle="tab" data-thub-tab="victories">Titel &amp; Erfolge</a></li>
+  {% if not team.is_nationalteam %}<li><a href="{{ env.getInternalUrl('campus-public', 'id=' ~ team.team_id) }}">Vereinsgelände</a></li>{% endif %}
+  <li><a href="{{ env.getInternalUrl('club-history', 'id=' ~ team.team_id) }}">Vereinschronik</a></li>
+  <li><a href="{{ env.getInternalUrl('club-museum', 'id=' ~ team.team_id) }}">Vereinsmuseum</a></li>
+  {% if i18n.hasMessage("club_news_team_tab") %}
+  <li><a href="#clubnews" data-toggle="tab" class="ajaxLink" data-thub-tab="clubnews"
+  	data-ajaxtarget="clubnewslist" data-ajaxblock="club-news-team" data-ajaxquerystr="teamid={{ team.team_id }}">News</a></li>
+  {% endif %}
+</ul>
+ 
+<div class="tab-content">
+  <div class="tab-pane active" id="general">
+	{% set titles = team.titles|default({}) %}
+	{% set summary = titles.summary|default({}) %}
+	<div class="club20-grid">
+		<section class="club20-panel club20-status">
+			<h3>Vereinsstatus</h3>
+			<dl class="club20-data-list">
+				<div><dt>Vereinswert</dt><dd>{{ p20.club_value_label|default('0 €') }}</dd></div>
+                {% if exchangeListing|default(null) %}
+                {% set currency=env.getConfig('game_currency','€') %}
+                <div><dt><a href="{{ env.getInternalUrl('stockmarket','stock_club=' ~ team.team_id) }}">Vereinsbörse</a></dt>
+                    <dd>{{ exchangeListing.price|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+                <div><dt>Marktkapitalisierung</dt><dd>{{ exchangeListing.value|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+                {% endif %}
+				<div><dt>Fans</dt><dd>{{ p20.fans|default(0)|number_format(0, ',', '.') }}</dd></div>
+				<div><dt>Fanbeliebtheit</dt><dd>{% if fanProfile|default(null) %}{{ fanProfile.fan_mood|default(0) }}%{% else %}—{% endif %}</dd></div>
+				{% if p20.avg_strength is not null %}<div><dt>Kaderdurchschnitt</dt><dd>{{ p20.avg_strength|strength }}</dd></div>{% endif %}
+                {% if p20.club_base_strength is not null %}<div><dt>Positionsgerechte Vereinsstärke</dt><dd>{{ p20.club_base_strength|strength }}</dd></div>{% endif %}
+				<div><dt>Finanzen</dt><dd>{% if team.team_budget|default(0) >= 0 %}Sicher{% else %}Angespannt{% endif %}</dd></div>
+				<div><dt>Stadion</dt><dd>{% if p20.capacity|default(0) > 0 %}{{ p20.capacity|number_format(0, ',', '.') }} Plätze{% else %}—{% endif %}</dd></div>
+				<div><dt>Kaderwert</dt><dd>{{ p20.market_value_label|default('0 €') }}</dd></div>
+				<div><dt>Jugendakademie</dt><dd>In Entwicklung</dd></div>
+			</dl>
+			{% if clubIdentity|default(null) and clubIdentity.top3|default([])|length > 0 %}
+			<div class="club20-identity">
+				<h4>Vereinscharakter</h4>
+				{% for c in clubIdentity.top3 %}
+				<div class="club20-meter-row">
+					<span>{{ c.name }}</span><b>{{ c.score }}</b>
+					<i><em style="width:{{ c.pct }}%"></em></i>
+				</div>
+				{% endfor %}
+			</div>
+			{% endif %}
+		</section>
+
+		<section class="club20-panel club20-chronicle-preview">
+			<h3>Vereinschronik</h3>
+			<div class="club20-timeline">
+				{% for item in p20.chronicle|default([])|slice(0, 5) %}
+				<article>
+					<div class="club20-year">{{ item.year }}</div>
+					<div class="club20-node">{{ item.icon }}</div>
+					<div class="club20-event">
+						<strong>{{ item.title }}</strong>
+						<p>{{ item.text }}</p>
+					</div>
+					{% if item.image|default('')|length %}
+					<img src="{{ item.image }}" alt="" loading="lazy">
+					{% endif %}
+				</article>
+				{% endfor %}
+			</div>
+			<a class="club20-btn" href="{{ env.getInternalUrl('club-history', 'id=' ~ team.team_id) }}">Gesamte Chronik ansehen</a>
+		</section>
+
+        <section class="club20-panel club20-museum-preview">
+          <h3>Vereinsmuseum</h3><p>{{ museum.total }} Exponate · Unsere FTG-Geschichte</p>
+          <p>{{ museum.counts.trophy|default(0) }} Titel · {{ museum.counts.legend|default(0) }} Legenden · {{ museum.counts.match|default(0) }} historische Spiele</p>
+          {% for item in museum.items|slice(0,1) %}<h4>Neuestes Exponat</h4><a href="{{ env.getInternalUrl('club-museum', 'id=' ~ team.team_id ~ '&exhibit=' ~ item.id) }}#exhibit">{{ item.title }}</a>{% endfor %}
+          <p><a class="club20-btn" href="{{ env.getInternalUrl('club-museum', 'id=' ~ team.team_id) }}">Zum Vereinsmuseum</a></p>
+        </section>
+
+		{% if currentClubLegacies|default([])|length > 0 %}
+		<section class="club20-panel club20-legacies">
+			<h3>🌟 Aktuelle Vereinsikonen</h3>
+			<p>Spieler, die diesen Verein in ihrer aktiven Karriere prägen.</p>
+			<div class="club20-legacy-list">
+			{% for legacy in currentClubLegacies %}
+				<a href="{{ env.getInternalUrl('player', 'id=' ~ legacy.player_id) }}"><span>{{ legacy.player_name }}</span><strong>{{ legacy.status.icon }} {{ legacy.status.label }}</strong><em>{{ legacy.legacy_points|number_format(0, ',', '.') }} Punkte</em></a>
+			{% endfor %}
+			</div>
+		</section>
+		{% endif %}
+
+		<section class="club20-panel club20-small">
+			<h3>Kurzprofil</h3>
+			<dl class="club20-data-list">
+				<div><dt>Liga</dt><dd>{{ team.team_league_name|default('—') }}</dd></div>
+				<div><dt>Land</dt><dd>{{ team.league_country|default('—') }}</dd></div>
+				<div><dt>Manager</dt><dd>{% if team.team_user_id|default(0) > 0 %}<a href="{{ env.getInternalUrl("user", "id=" ~ team.team_user_id) }}">{{ team.team_user_name }}</a>{% else %}—{% endif %}</dd></div>
+				<div id="club-stadium"><dt>Stadion</dt><dd>{{ p20.stadium_name|default('—') }}</dd></div>
+				{% if p20.capacity > 0 %}<div><dt>Stadionkapazität</dt><dd>{{ p20.capacity|number_format(0,',','.') }}</dd></div>{% endif %}
+				{% if p20.attendance is not null %}<div><dt>Ø Zuschauer bei Liga-Heimspielen</dt><dd>{{ p20.attendance|number_format(0,',','.') }}</dd></div>{% endif %}
+			</dl>
+			<a class="club20-btn" href="#players" data-toggle="tab" data-thub-jump="players">Zum Profil</a>
+		</section>
+
+		<section class="club20-panel club20-small">
+			<h3>Fanstruktur</h3>
+			{% if fanProfile|default(null) %}
+				{% set p1 = fanProfile.types.hardcore.pct|default(0) %}
+				{% set p2 = fanProfile.types.core.pct|default(0) %}
+				{% set p3 = fanProfile.types.family.pct|default(0) %}
+				{% set p4 = fanProfile.types.fairweather.pct|default(0) %}
+				{% set p5 = fanProfile.types.casual.pct|default(0) %}
+				{% set p6 = fanProfile.types.corporate.pct|default(0) %}
+				{% set c1 = p1 %}
+				{% set c2 = p1 + p2 %}
+				{% set c3 = c2 + p3 %}
+				{% set c4 = c3 + p4 %}
+				{% set c5 = c4 + p5 %}
+				<div class="club20-fans">
+					<div class="club20-donut" style="background: conic-gradient(#f5c542 0% {{ c1 }}%, #32cd86 {{ c1 }}% {{ c2 }}%, #4da3ff {{ c2 }}% {{ c3 }}%, #ff6aa7 {{ c3 }}% {{ c4 }}%, #a77cff {{ c4 }}% {{ c5 }}%, #6fd9d9 {{ c5 }}% 100%);"></div>
+					<ul>
+						<li>Stammfans {{ p2|number_format(0, ',', '.') }}%</li>
+						<li>Familien {{ p3|number_format(0, ',', '.') }}%</li>
+						<li>Hardcore {{ p1|number_format(0, ',', '.') }}%</li>
+					</ul>
+				</div>
+			{% else %}
+				<p class="muted">Noch keine detaillierte Fanstruktur vorhanden.</p>
+			{% endif %}
+			<a class="club20-btn" href="#statistic" data-toggle="tab" data-thub-jump="statistic">Details anzeigen</a>
+		</section>
+
+		<section class="club20-panel club20-small">
+			<h3>Titel &amp; Erfolge</h3>
+			<div class="club20-title-excerpt">
+				<div><strong>{{ summary.league|default(0) }}</strong><span>Meisterschaften</span></div>
+				<div><strong>{{ summary.pokal|default(0) }}</strong><span>Pokalsiege</span></div>
+				<div><strong>{{ summary.cl|default(0) }}</strong><span>Champions League</span></div>
+			</div>
+			<a class="club20-btn" href="#victories" data-toggle="tab" data-thub-jump="victories">Alle Titel ansehen</a>
+		</section>
+	</div>
+  </div>
+  
+  <div class="tab-pane" id="statistic">
+  
+		<style>
+			.team-stat-card { background:#141a24; border:1px solid #273247; border-radius:10px; padding:12px; margin-bottom:10px; }
+			.team-stat-table { width:100%; border-collapse:collapse; font-size:12px; background:rgba(28, 6, 6, 0.96); color:#e6d6bf; }
+			.team-stat-table th, .team-stat-table td { padding:6px 7px; border:1px solid rgba(170, 72, 72, 0.28); text-align:center; }
+			.team-stat-table th:first-child, .team-stat-table td:first-child { text-align:left; }
+			.team-stat-table thead th { background:#4f0909; color:#f8f3ea; font-weight:700; border-color:#3a0707; text-align:center; vertical-align:middle; }
+			.team-stat-table tbody td { background:rgba(36, 7, 7, 0.9); color:#e6d6bf; }
+			.team-stat-table tbody tr:nth-child(even) td { background:rgba(43, 9, 9, 0.94); }
+			.team-stat-table .num-strong { font-weight:700; color:#e7be74; }
+			.team-stat-empty { color:#9aa9c1; font-size:12px; margin:0; }
+			.team-stat-head-icon { width:20px; height:20px; display:block; margin:0 auto; opacity:.96; }
+			.team-stat-head-icon-boost { width:24px; height:24px; }
+			.team-stat-comp { display:flex; align-items:center; gap:8px; }
+			.team-stat-comp-icon { width:18px; height:18px; object-fit:contain; border-radius:2px; background:rgba(255,255,255,0.05); border:1px solid rgba(170,72,72,0.35); }
+			.team-stat-mini-icon { display:inline-block; width:16px; height:16px; border-radius:50%; line-height:16px; font-size:10px; font-weight:700; text-align:center; color:#fff; }
+			.team-stat-mini-icon.s { background:#1f8e4f; }
+			.team-stat-mini-icon.u { background:#3c6db3; }
+			.team-stat-mini-icon.n { background:#b13b3b; }
+			.team-stat-mini-icon.pkt { background:#8c6a24; }
+			.team-stat-mini-icon.diff { background:#5c5c5c; }
+			.team-manager-card { background:#141a24; border:1px solid #273247; border-radius:10px; padding:12px; margin-bottom:10px; }
+			.team-manager-entry { border:1px solid rgba(170,72,72,.28); border-radius:8px; padding:10px; margin-bottom:10px; background:rgba(36,7,7,.88); }
+			.team-manager-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+			.team-manager-name { font-weight:700; color:#f3dfc0; }
+			.team-manager-period { font-size:12px; color:#ccb790; }
+			.team-manager-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+			.team-manager-kpi { background:rgba(0,0,0,.2); border:1px solid rgba(255,255,255,.08); border-radius:6px; padding:6px; }
+			.team-manager-kpi-label { font-size:11px; color:#c9b48e; }
+			.team-manager-kpi-value { font-size:13px; color:#f4e7d1; font-weight:700; }
+			.team-manager-detail { margin-top:8px; }
+			.team-manager-detail-table { width:100%; border-collapse:collapse; font-size:11px; }
+			.team-manager-detail-table th, .team-manager-detail-table td { border:1px solid rgba(110,110,110,0.35); padding:5px 6px; text-align:center; }
+			.team-manager-detail-table th:first-child, .team-manager-detail-table td:first-child { text-align:left; }
+			@media (max-width: 900px) { .team-manager-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+		</style>
+		{% set statIconBase = env.getConfig("context_root") ~ "/img/player-stats/" %}
+		{% set teamStatsIconVer = '20260415b' %}
+
+		<div class="team-stat-card">
+			<h4 style="margin-top:0;">Saisonstatistik (aktuelle Saison)</h4>
+			{% if competitionStatsSeason|default([])|length > 0 %}
+			<table class="team-stat-table">
+				<thead>
+					<tr>
+						<th title="Wettbewerb"><img class="team-stat-head-icon" src="{{ statIconBase }}competition.svg" alt=""></th>
+						<th title="Spiele"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}matches.png?v={{ teamStatsIconVer }}" alt=""></th>
+						<th title="Siege"><span class="team-stat-mini-icon s">S</span></th>
+						<th title="Unentschieden"><span class="team-stat-mini-icon u">U</span></th>
+						<th title="Niederlagen"><span class="team-stat-mini-icon n">N</span></th>
+						<th title="Tore"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}goals.png?v={{ teamStatsIconVer }}" alt=""></th>
+						<th title="Gegentore"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}goals_against.png?v={{ teamStatsIconVer }}" alt=""></th>
+						<th title="Gelbe Karten"><img class="team-stat-head-icon" src="{{ statIconBase }}yellow.svg" alt=""></th>
+						<th title="Gelb-Rote Karten"><img class="team-stat-head-icon" src="{{ statIconBase }}yellow_red.svg" alt=""></th>
+						<th title="Rote Karten"><img class="team-stat-head-icon" src="{{ statIconBase }}red.svg" alt=""></th>
+						<th title="Punkte"><span class="team-stat-mini-icon pkt">P</span></th>
+						<th title="Differenz"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}difference.png?v={{ teamStatsIconVer }}" alt=""></th>
+						<th title="Zu Null"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}cleansheet.png?v={{ teamStatsIconVer }}" alt=""></th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for row in competitionStatsSeason %}
+					<tr>
+						<td>
+							<span class="team-stat-comp">
+								{% if row.comp_icon|default('')|length > 0 and row.comp_icon matches '/\\.(png|jpe?g|gif|svg)$/i' %}
+									<img class="team-stat-comp-icon" src="{{ env.getConfig("context_root") }}/uploads/{% if row.comp_key starts with 'L-' %}competitionlogo{% else %}cup{% endif %}/{{ row.comp_icon }}" alt="">
+								{% endif %}
+								<span>{{ row.comp_name }}</span>
+							</span>
+						</td>
+						<td>{{ row.matches }}</td>
+						<td>{{ row.wins }}</td>
+						<td>{{ row.draws }}</td>
+						<td>{{ row.losses }}</td>
+						<td>{{ row.goals_for }}</td>
+						<td>{{ row.goals_against }}</td>
+						<td>{{ row.yellow }}</td>
+						<td>{{ row.yellow_red }}</td>
+						<td>{{ row.red }}</td>
+						<td class="num-strong">{{ row.points }}</td>
+						<td>{{ row.goal_diff }}</td>
+						<td>{{ row.clean_sheets }}</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+			{% else %}
+			<p class="team-stat-empty">Keine Pflichtspiel-Daten in der aktuellen Saison vorhanden.</p>
+			{% endif %}
+		</div>
+
+		<div class="team-stat-card">
+			<h4 style="margin-top:0;">Gesamt (alle Saisons)</h4>
+			{% if competitionStatsTotal|default([])|length > 0 %}
+			<table class="team-stat-table">
+				<thead>
+					<tr>
+						<th title="Wettbewerb"><img class="team-stat-head-icon" src="{{ statIconBase }}competition.svg" alt=""></th>
+						<th title="Spiele"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}matches.png?v={{ teamStatsIconVer }}" alt=""></th>
+						<th title="Siege"><span class="team-stat-mini-icon s">S</span></th>
+						<th title="Unentschieden"><span class="team-stat-mini-icon u">U</span></th>
+						<th title="Niederlagen"><span class="team-stat-mini-icon n">N</span></th>
+						<th title="Tore"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}goals.png?v={{ teamStatsIconVer }}" alt=""></th>
+						<th title="Gegentore"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}goals_against.png?v={{ teamStatsIconVer }}" alt=""></th>
+						<th title="Gelbe Karten"><img class="team-stat-head-icon" src="{{ statIconBase }}yellow.svg" alt=""></th>
+						<th title="Gelb-Rote Karten"><img class="team-stat-head-icon" src="{{ statIconBase }}yellow_red.svg" alt=""></th>
+						<th title="Rote Karten"><img class="team-stat-head-icon" src="{{ statIconBase }}red.svg" alt=""></th>
+						<th title="Punkte"><span class="team-stat-mini-icon pkt">P</span></th>
+						<th title="Differenz"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}difference.png?v={{ teamStatsIconVer }}" alt=""></th>
+						<th title="Zu Null"><img class="team-stat-head-icon team-stat-head-icon-boost" src="{{ statIconBase }}cleansheet.png?v={{ teamStatsIconVer }}" alt=""></th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for row in competitionStatsTotal %}
+					<tr>
+						<td>
+							<span class="team-stat-comp">
+								{% if row.comp_icon|default('')|length > 0 and row.comp_icon matches '/\\.(png|jpe?g|gif|svg)$/i' %}
+									<img class="team-stat-comp-icon" src="{{ env.getConfig("context_root") }}/uploads/{% if row.comp_key starts with 'L-' %}competitionlogo{% else %}cup{% endif %}/{{ row.comp_icon }}" alt="">
+								{% endif %}
+								<span>{{ row.comp_name }}</span>
+							</span>
+						</td>
+						<td>{{ row.matches }}</td>
+						<td>{{ row.wins }}</td>
+						<td>{{ row.draws }}</td>
+						<td>{{ row.losses }}</td>
+						<td>{{ row.goals_for }}</td>
+						<td>{{ row.goals_against }}</td>
+						<td>{{ row.yellow }}</td>
+						<td>{{ row.yellow_red }}</td>
+						<td>{{ row.red }}</td>
+						<td class="num-strong">{{ row.points }}</td>
+						<td>{{ row.goal_diff }}</td>
+						<td>{{ row.clean_sheets }}</td>
+					</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+			{% else %}
+			<p class="team-stat-empty">Keine Pflichtspiel-Daten vorhanden.</p>
+			{% endif %}
+		</div>
+
+		<div class="team-manager-card">
+			<h4 style="margin-top:0;">{{ i18n.getMessage("team_details_manager_overview_heading") }}</h4>
+			{% if managerCareerStats|default([])|length > 0 %}
+			{% for m in managerCareerStats %}
+			<div class="team-manager-entry">
+				<div class="team-manager-head">
+					<div class="team-manager-name"><a href="{{ env.getInternalUrl("user", "id=" ~ m.user_id) }}">{{ m.user_nick }}</a></div>
+					<div class="team-manager-period">{{ env.getFormattedDate(m.date_from) }} - {% if m.date_to %}{{ env.getFormattedDate(m.date_to) }}{% else %}Heute{% endif %}</div>
+				</div>
+				<div class="team-manager-grid">
+					<div class="team-manager-kpi"><div class="team-manager-kpi-label">Tabellenplatz</div><div class="team-manager-kpi-value">{{ m.league_ranks|default('')|length ? m.league_ranks : '-' }}</div></div>
+					<div class="team-manager-kpi"><div class="team-manager-kpi-label">Pokalrunde</div><div class="team-manager-kpi-value">{{ m.cup_round|default('')|length ? m.cup_round : '-' }}</div></div>
+					<div class="team-manager-kpi"><div class="team-manager-kpi-label">International</div><div class="team-manager-kpi-value">{{ m.international_competition|default('')|length ? m.international_competition : '-' }}</div></div>
+					<div class="team-manager-kpi"><div class="team-manager-kpi-label">Punkte (nur Liga)</div><div class="team-manager-kpi-value">{{ m.league_points|default(0) }}</div></div>
+					<div class="team-manager-kpi"><div class="team-manager-kpi-label">Siege</div><div class="team-manager-kpi-value">{{ m.wins|default(0) }}</div></div>
+					<div class="team-manager-kpi"><div class="team-manager-kpi-label">Unentschieden</div><div class="team-manager-kpi-value">{{ m.draws|default(0) }}</div></div>
+					<div class="team-manager-kpi"><div class="team-manager-kpi-label">Niederlagen</div><div class="team-manager-kpi-value">{{ m.losses|default(0) }}</div></div>
+					<div class="team-manager-kpi"><div class="team-manager-kpi-label">Tore / Gegentore</div><div class="team-manager-kpi-value">{{ m.goals_for|default(0) }} / {{ m.goals_against|default(0) }}</div></div>
+					<div class="team-manager-kpi"><div class="team-manager-kpi-label">Titel</div><div class="team-manager-kpi-value">{{ m.titles_count|default(0) }}</div></div>
+				</div>
+				{% if m.competition_details|default([])|length > 0 %}
+				<div class="team-manager-detail">
+					<table class="team-manager-detail-table">
+						<thead>
+							<tr>
+								<th>Wettbewerb</th><th>Sp</th><th>S</th><th>U</th><th>N</th><th>T</th><th>GT</th><th>P (Liga)</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for d in m.competition_details %}
+							<tr>
+								<td>{{ d.comp_name }}</td><td>{{ d.matches }}</td><td>{{ d.wins }}</td><td>{{ d.draws }}</td><td>{{ d.losses }}</td><td>{{ d.goals_for }}</td><td>{{ d.goals_against }}</td><td>{{ d.points }}</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+				{% endif %}
+			</div>
+			{% endfor %}
+			{% else %}
+			<p class="team-stat-empty">{{ i18n.getMessage("team_details_manager_overview_empty") }}</p>
+			{% endif %}
+		</div>
+  
+  </div>
+  
+  <div class="tab-pane" id="victories">
+  	<h4 style="margin-top:0">{{ i18n.getMessage("team_titles_page_heading") }}</h4>
+  	<p class="muted">{{ i18n.getMessage("team_titles_page_intro") }}</p>
+  	{% include "blocks/team_titles_panel.twig" with { titles: team.titles|default({ has_any: false }) } %}
+  
+  	{% if team.team_history|length > 0 %}
+  		<h4>{{ i18n.getMessage("entity_club_history") }}</h4>
+			{{ team.team_history|nl2br }}
+	{% endif %}
+  
+  </div>
+
+  <div class="tab-pane" id="chronicle">
+	<section class="club20-panel club20-full-panel">
+		<div class="club20-section-head">
+			<div>
+				<h3>Vereinschronik</h3>
+				<p>Die wichtigsten Ereignisse des Vereins – Titel, Manager, Stadion, Rekorde und besondere Momente.</p>
+			</div>
+			<div class="club20-filter-pills">
+				<span>Alles</span><span>Titel</span><span>Transfers</span><span>Manager</span><span>Jugend</span><span>Stadion</span><span>Rekorde</span>
+			</div>
+		</div>
+		<div class="club20-timeline club20-timeline--full">
+			{% for item in p20.chronicle|default([]) %}
+			<article>
+				<div class="club20-year">{{ item.year }}</div>
+				<div class="club20-node">{{ item.icon }}</div>
+				<div class="club20-event">
+					<span class="club20-event-type">{{ item.type }}</span>
+					<strong>{{ item.title }}</strong>
+					<p>{{ item.text }}</p>
+				</div>
+				{% if item.image|default('')|length %}
+				<img src="{{ item.image }}" alt="" loading="lazy">
+				{% endif %}
+			</article>
+			{% endfor %}
+		</div>
+	</section>
+  </div>
+
+	{% if not team.is_nationalteam %}
+  <div class="tab-pane" id="results">
+  	<div id="resultslist">...</div>
+  </div>
+	{% endif %}
+  
+  <div class="tab-pane" id="players">
+  	<div id="playerslist">...</div>
+  </div>
+  
+  {% if not team.is_nationalteam and team.reserve_team_id|default(0) > 0 %}
+  <div class="tab-pane" id="reserveplayers">
+  	<div id="reserveplayerslist">...</div>
+  </div>
+  {% endif %}
+  
+  {% if env.getConfig("youth_enabled", 0) %}
+  <div class="tab-pane" id="youthplayers">
+  	<div id="youthplayerslist">...</div>
+  </div>
+  {% endif %}
+  
+  {% if i18n.hasMessage("club_news_team_tab") %}
+  <div class="tab-pane" id="clubnews">
+  	<div id="clubnewslist">...</div>
+  </div>
+  {% endif %}
+</div>
+
+</div>
+
+<script src="{{ env.getConfig("context_root") }}/js/team-profile-hub.js?v=2"></script>
+{% endif %}
+
+{% endblock %}

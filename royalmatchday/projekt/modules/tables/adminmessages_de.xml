@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="tablemarker-bulk_navlabel">Tabellenmarkierung: Bulk-Zielliga</message>
+	<message id="tablemarker_bulk_navlabel">Tabellenmarkierung: Bulk-Zielliga</message>
+</messages>

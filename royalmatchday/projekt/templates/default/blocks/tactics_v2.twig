@@ -1,0 +1,30 @@
+{% if tacticsV2Payload|default('') %}
+<section class="tv2" data-tv2>
+    <script type="application/json" data-tv2-presentation>{{ tacticsPresentation|default({})|json_encode(15)|raw }}</script>
+    <script type="application/json" data-tv2-payload>{{ tacticsV2Payload|raw }}</script>
+    <div class="tv2-heading">
+        <div><h2>Taktikzentrale 2.0</h2><label><input type="checkbox" data-tv2-enabled /> Rollen und individuelle Anweisungen aktivieren</label></div>
+        <label>Taktikname <input type="text" maxlength="80" data-tv2-name /></label>
+    </div>
+    <p class="tv2-notice" data-tv2-status role="status"></p>
+    <div class="tv2-navigation" role="tablist" aria-label="Taktikzentrale">
+        {% for key,title in {'lineup':'Formation & Aufstellung','team':'Mannschaftstaktik','roles':'Positionsrollen','players':'Spieleranweisungen','plans':'Matchpläne','analysis':'Taktikanalyse'} %}
+        <button type="button" role="tab" id="tv2-tab-{{ key }}" data-tv2-tab="{{ key }}" aria-selected="{{ key == 'lineup' ? 'true' : 'false' }}" aria-controls="tv2-panel-{{ key }}" tabindex="{{ key == 'lineup' ? '0' : '-1' }}"><span class="tv2-step" aria-hidden="true">{{ loop.index }}</span><i class="fa {{ {lineup:'fa-futbol-o',team:'fa-sliders',roles:'fa-users',players:'fa-user',plans:'fa-calendar',analysis:'fa-bar-chart'}[key] }}" aria-hidden="true"></i><span>{{ title }}</span></button>
+        {% endfor %}
+    </div>
+    <div id="tv2-panel-lineup" role="tabpanel" aria-labelledby="tv2-tab-lineup"><p>Spieler und Formation über das vorhandene Spielfeld auswählen. Die Rollenverwaltung folgt den besetzten Aufstellungsplätzen.</p></div>
+    <div id="tv2-panel-team" class="tv2-panel" role="tabpanel" aria-labelledby="tv2-tab-team" data-tv2-team hidden></div>
+    <div id="tv2-panel-roles" class="tv2-panel" role="tabpanel" aria-labelledby="tv2-tab-roles" data-tv2-roles hidden></div>
+    <div id="tv2-panel-players" class="tv2-panel" role="tabpanel" aria-labelledby="tv2-tab-players" hidden>
+        <label>Spieler <select data-tv2-player></select></label><div data-tv2-instructions></div>
+    </div>
+    <div id="tv2-panel-plans" class="tv2-panel" role="tabpanel" aria-labelledby="tv2-tab-plans" hidden>
+        <p>Es gilt der passende Plan mit der höchsten Priorität. Bei Gleichstand gewinnt die spezifischere Bedingung, danach die spätere Startminute. Manuelle Live-Eingriffe haben Vorrang.</p>
+        <p data-tv2-plan-note role="status" hidden>Eine Planaufgabe wurde entfernt, weil sie nicht mehr zur geänderten Position oder Rolle passt. Bitte die Matchpläne prüfen.</p><div data-tv2-plans></div><button type="button" data-tv2-add-plan>Matchplan hinzufügen</button>
+    </div>
+    <div id="tv2-panel-analysis" class="tv2-panel" role="tabpanel" aria-labelledby="tv2-tab-analysis" data-tv2-analysis hidden></div>
+    <div class="tv2-summary-grid" data-tv2-summary></div>
+    <details class="tv2-legacy" data-tv2-legacy hidden><summary>Bisherige Mannschaftstaktik bearbeiten</summary><p>Bei deaktivierten erweiterten Rollen werden die bisherigen Einstellungen verwendet.</p><div data-tv2-legacy-host></div></details>
+    <input type="hidden" name="tactics_v2" data-tv2-value />
+</section>
+{% endif %}

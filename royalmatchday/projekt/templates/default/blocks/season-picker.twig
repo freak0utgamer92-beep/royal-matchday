@@ -1,0 +1,71 @@
+<style>
+.ro-shell { margin-top: 6px; border: 1px solid rgba(224, 160, 90, .35); background: linear-gradient(180deg, rgba(74,10,10,.76), rgba(16,4,4,.92)); box-shadow: 0 0 0 1px rgba(0,0,0,.3) inset; }
+.ro-head { padding: 12px 14px 10px; border-bottom: 1px solid rgba(224, 160, 90, .28); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.ro-title { margin: 0; color: #f6d79d; font-size: 32px; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; }
+.ro-sub { margin-top: 3px; color: #d9b98a; font-size: 14px; }
+.ro-rss { color: #f1c47b; font-size: 13px; }
+.ro-filter { padding: 10px 14px; border-bottom: 1px solid rgba(224, 160, 90, .22); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ro-filter select, .ro-filter input { background: rgba(0,0,0,.34); color: #f6e2c2; border: 1px solid rgba(224, 160, 90, .35); height: 30px; margin: 0; font-size: 12px; padding: 4px 8px; }
+.ro-filter .btn { height: 30px; border-color: rgba(224, 160, 90, .45); color: #f8deb0; font-size: 12px; padding: 4px 10px; line-height: 20px; }
+.ro-filter .btn-primary { background: linear-gradient(180deg, #d08c3e, #a56a2e); color: #fff4de; border-color: rgba(255, 224, 170, .35); }
+.ro-pager { margin: 10px 14px; display: flex; justify-content: space-between; }
+</style>
+
+<div class="ro-shell">
+	<div class="ro-head">
+		<div>
+			<h3 class="ro-title">{{ league_name }}</h3>
+			<div class="ro-sub">Deutschland · {{ i18n.getMessage("entity_season") }} {{ selectedSeasonId|default(env.getRequestParameter("seasonid")) }}</div>
+		</div>
+		<div class="ro-rss"><i class="icon-rss"></i> RSS Feeds abonnieren</div>
+	</div>
+
+	<form class="ro-filter form-inline">
+		<select name="seasonid" id="seasonid" required>
+			<option></option>
+			{% for season in seasons %}
+				<option value="{{ season.id }}"{% if selectedSeasonId|default(0) == season.id or env.getRequestParameter("seasonid") == season.id %} selected{% endif %}>{{ i18n.getMessage("entity_season") }} {{ season.name }}</option>
+			{% endfor %}
+		</select>
+
+		{% if selectedSeasonId|default(0) > 0 or env.getRequestParameter("seasonid") > 0 %}
+			<select id="matchday" name="matchday" required>
+				{% for md in matchdayOptions|default([]) %}
+					<option value="{{ md }}"{% if md == selectedMatchday|default(1) %} selected{% endif %}>{{ i18n.getMessage("entity_match_spieltag") }} {{ md }}</option>
+				{% endfor %}
+			</select>
+		{% endif %}
+
+		<select name="competition">
+			<option>{{ league_name }}</option>
+		</select>
+
+		<button type="submit" class="btn btn-primary ajaxSubmit"
+			data-ajaxtarget="season-picker_block" data-ajaxblock="season-picker">{{ i18n.getMessage("button_display") }}</button>
+
+		{% if currentMatchDay > 0 %}
+			<a href="#" class="btn ajaxLink"
+				data-ajaxtarget="season-picker_block" data-ajaxblock="season-picker"
+				data-ajaxquerystr="leagueid={{ env.getRequestParameter("leagueid") }}&seasonid={{ env.getRequestParameter("seasonid") }}&matchday={{ currentMatchDay }}">{{ i18n.getMessage("seasonpicker_currentmachday") }}</a>
+		{% endif %}
+		<input type="hidden" name="page" value="results" />
+		<input type="hidden" name="leagueid" value="{{ env.getRequestParameter("leagueid") }}" />
+	</form>
+
+	<div class="ro-pager">
+		{% if env.getRequestParameter("matchday") > 1 %}
+			<a href="#" class="btn ajaxLink"
+				data-ajaxtarget="season-picker_block" data-ajaxblock="season-picker"
+				data-ajaxquerystr="leagueid={{ env.getRequestParameter("leagueid") }}&seasonid={{ env.getRequestParameter("seasonid") }}&matchday={{ env.getRequestParameter("matchday") - 1 }}">&larr; {{ i18n.getMessage("seasonpicker_previous") }}</a>
+		{% else %}
+			<span></span>
+		{% endif %}
+
+		{% if env.getRequestParameter("matchday") < maxMatchDay %}
+			<a href="#" class="btn ajaxLink"
+				data-ajaxtarget="season-picker_block" data-ajaxblock="season-picker"
+				data-ajaxquerystr="leagueid={{ env.getRequestParameter("leagueid") }}&seasonid={{ env.getRequestParameter("seasonid") }}&matchday={{ env.getRequestParameter("matchday") + 1 }}">{{ i18n.getMessage("seasonpicker_next") }} &rarr;</a>
+		{% endif %}
+	</div>
+</div>
+<span id="results-list_block">{{ viewHandler.renderBlock("results-list")|raw }}</span>

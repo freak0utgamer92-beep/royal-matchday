@@ -1,0 +1,5 @@
+{
+  "Allianz Arena": {"city_aliases":["München","Munich","Muenchen"],"country_aliases":["Germany","Deutschland","DE"],"foreign_names":["Weserstadion","Werder Bremen"],"foreign_cities":["Bremen","Bayreuth"]},
+  "Säbener Straße": {"aliases":["Säbener Straße","Säbener Str.","Saebener Strasse","FC Bayern München premises","FC Bayern München Headquarters","Trainingsgelände des FC Bayern München"],"city_aliases":["München","Munich","Muenchen"],"country_aliases":["Germany","Deutschland","DE"],"commons_categories":["FC Bayern München headquarters"],"foreign_cities":["Bayreuth","Bremen"]},
+  "FC Bayern Campus": {"city_aliases":["München","Munich","Muenchen"],"country_aliases":["Germany","Deutschland","DE"],"foreign_names":["Weserstadion"],"foreign_cities":["Bayreuth","Bremen"]}
+}

@@ -1,0 +1,30 @@
+{% extends publicAuthShell|default(false) ? "public-auth-fragment.twig" : "base.twig" %}
+{% set suppress_global_sidebar = true %}
+{% block page_title %}RMD Help Center{% endblock %}
+{% block page_head_assets %}
+ {{ parent() }}
+ <link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/fontawesome-3.2.1.css">
+ <link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-help-center.css?v=20261209-1">
+{% endblock %}
+{% block page_content %}
+{% if publicAuthShell|default(false) %}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/fontawesome-3.2.1.css"><link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-help-center.css?v=20261209-1">{% endif %}
+{% set signedIn = env.getUser().id > 0 %}
+<section class="hc" id="rmd-help" aria-labelledby="hc-title">
+ <header class="hc-banner">
+  <span class="hc-banner-icon"><i class="icon-headphones" aria-hidden="true"></i></span>
+  <div><h1 id="hc-title">{% block hc_title %}RMD Help Center{% endblock %}</h1><p>{% block hc_subtitle %}Deine zentrale Anlaufstelle rund um Royal Matchday.{% endblock %}</p></div>
+  {% if signedIn and hc_active != 'create' %}<a class="hc-button" href="{{ env.getInternalUrl('support-ticket-create') }}"><i class="icon-plus"></i> Neue Anfrage</a>{% endif %}
+ </header>
+ <nav class="hc-nav" aria-label="Help Center">
+  {% set routes = {'overview':['Übersicht','help-center','view=overview'], 'mine':['Meine Anfragen','support-tickets',''],
+   'create':[signedIn?'Neue Anfrage':'Hilfe & Kontakt',signedIn?'support-ticket-create':'help-center',signedIn?'':'view=contact'],
+   'knowledge':['Wissensdatenbank','help-center','view=knowledge'], 'status':['Systemstatus','help-center','view=status'],
+   'ideas':['Ideen & Feedback','help-center','view=ideas'], 'assistant':['Support-Assistent','help-center','view=assistant']} %}
+  {% for key, route in routes %}
+   {% if key != 'mine' or signedIn %}<a href="{{ env.getInternalUrl(route[1],route[2]) }}"{% if key == hc_active %} aria-current="page"{% endif %}>{{ route[0] }}</a>{% endif %}
+  {% endfor %}
+ </nav>
+ {% block hc_body %}{% endblock %}
+</section>
+{% endblock %}
+

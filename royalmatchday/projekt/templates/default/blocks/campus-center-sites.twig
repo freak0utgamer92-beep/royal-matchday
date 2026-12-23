@@ -1,0 +1,36 @@
+{% import 'views/stadiumenvironment.twig' as ui %}
+<section class="cc-panel"><h2><i class="fa fa-map-marker" aria-hidden="true"></i> Unsere Standorte
+{% if not c.public %}<a href="{{ env.getInternalUrl(page,q ~ 'gallery&edit_site=-1') }}#cc-site-form">+ Standort anlegen</a>{% endif %}</h2>
+<div class="cc-site-grid">
+{% for site in c.sites %}
+<article class="cc-site"><img src="{{ ui.asset(root,site,true) }}" alt="" loading="lazy" style="object-position:{{ site.crop_x|default(50) }}% {{ site.crop_y|default(50) }}%"><div>
+<h3>{{ site.name }}</h3><p>{{ c.siteTypes[site.type] }}{% if site.place %} · {{ site.place }}{% endif %}</p>
+{% if site.description %}<p>{{ site.description }}</p>{% endif %}
+<span>{{ c.bySite[site.id]|default(0) }} Einrichtungen</span>
+{% if not c.public %}<a href="{{ env.getInternalUrl(page,q ~ 'gallery&edit_site=' ~ site.id) }}#cc-site-form">Bearbeiten →</a>{% endif %}
+</div></article>
+{% else %}
+<p>{{ c.public ? 'Keine öffentlichen Standorte hinterlegt.' : 'Lege einen Standort an, um Einrichtungen und Bilder zuzuordnen.' }}</p>
+{% endfor %}
+{% if not c.public and c.team.stadium_name %}
+<article class="cc-site"><img src="{{ root }}/{{ c.team.stadium_picture ? 'uploads/stadium/' ~ c.team.stadium_picture : 'img/stadium-bg.webp' }}" alt="" loading="lazy"><div><h3>{{ c.team.stadium_name }}</h3><p>Stadionstandort</p><a href="{{ env.getInternalUrl('stadium') }}">Zur Stadionzentrale →</a></div></article>
+{% endif %}
+</div>
+{% if not c.public and (c.editSite == -1 or c.editSite > 0) %}
+{% set site=null %}{% for entry in c.sites if entry.id == c.editSite %}{% set site=entry %}{% endfor %}
+<form class="cc-form" id="cc-site-form" method="post" action="{{ env.getInternalUrl(page,q ~ 'gallery') }}">
+{{ ui.form(c.token,'site') }}
+<input type="hidden" name="site_id" value="{{ site.id|default(0) }}">
+<h3>{{ site ? 'Standort bearbeiten' : 'Standort hinzufügen' }}</h3>
+<div class="cc-fields">
+<label>Bezeichnung<input name="name" required maxlength="90" value="{{ site.name|default('') }}"></label>
+<label>Standortart<select name="site_type">{% for key,label in c.siteTypes %}<option value="{{ key }}"{% if key == site.type|default('training') %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<label>Ort<input name="place" maxlength="120" value="{{ site.place|default('') }}"></label>
+<label>Beschreibung<input name="description" maxlength="600" value="{{ site.description|default('') }}"></label>
+</div>
+<label class="cc-check"><input name="public" type="checkbox" value="1" {% if site.public|default('0') %}checked{% endif %}> Öffentlich im Vereinsprofil anzeigen</label>
+<button class="cc-btn cc-primary-btn">Standort speichern</button>
+</form>
+{% endif %}
+</section>
+

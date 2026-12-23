@@ -1,0 +1,4 @@
+{% if previewQuery and demoFace|default(0) > 0 %}
+    {% if demoFace <= 6 %}<span class="rmd-ballot-demo-portrait" data-preview-portrait="{{ demoFace }}" aria-hidden="true"></span>
+    {% else %}<span class="award-demo-face" style="--face-x:{{ ((demoFace - 1) % 6) * 20 }}%;--face-y:{{ ((demoFace - 1) // 6) * 20 }}%" aria-hidden="true"></span>{% endif %}
+{% endif %}

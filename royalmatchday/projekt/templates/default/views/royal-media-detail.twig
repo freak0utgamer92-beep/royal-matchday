@@ -1,0 +1,63 @@
+{% import 'views/royal-media-card.twig' as cards %}
+{% set article = media_article %}
+{% set data = article.event_data %}
+{% set league = media_competitions[data.league_id|default(data.liga_id|default(0))]|default(null) %}
+{% set event_cups = [] %}{% for cup in media_cups if cup.name == data.competition|default('') %}{% set event_cups = event_cups|merge([cup]) %}{% endfor %}{% set cup = event_cups|first %}
+{% set has_sidebar = media_story or media_related_articles %}
+<div class="rm-layout rm-detail-layout{{ has_sidebar ? ' rm-layout--sidebar' : '' }}">
+  <article class="rm-article">
+    <nav class="rm-breadcrumb" aria-label="Brotkrumennavigation"><a href="{{ env.getInternalUrl('media-center') }}">Royal Media</a> › <a href="{{ env.getInternalUrl('media-center','section=' ~ (article.category == 'matches' ? 'reports' : (article.category == 'transfer' ? 'transfer-center' : 'articles'))) }}">{{ cards.label(article) }}</a></nav>
+    <header>
+      <div class="rm-article-label">
+        {% if cup %}
+          {% if cup.mark %}<img src="{{ ctx }}/{{ cup.mark }}" alt="">{% endif %}<a href="{{ env.getInternalUrl('media-center','section=reports&cup=' ~ cup.id) }}">{{ cup.name }}</a> ·
+        {% elseif league %}
+          {% if league.mark %}<img src="{{ ctx }}/{{ league.mark }}" alt="">{% endif %}<a href="{{ env.getInternalUrl('media-center','section=articles&competition=' ~ league.id) }}">{{ league.name }}</a> ·
+        {% elseif data.competition|default('') %}{{ data.competition }} · {% endif %}
+        {{ cards.label(article) }}
+      </div>
+      <h1>{{ article.title }}</h1>
+      {% if article.subtitle %}<p class="rm-standfirst">{{ article.subtitle }}</p>{% endif %}
+      <div class="rm-byline">
+        <a href="{{ env.getInternalUrl('media-center','section=journalists&journalist=' ~ article.journalist_id) }}">{{ article.journalist_name }}</a>
+        <a href="{{ env.getInternalUrl('media-center','section=newsrooms&newsroom=' ~ article.newsroom_id) }}">{{ article.newsroom_name }}</a>
+        <time datetime="{{ article.published_at|date('c') }}">{{ article.published_at|date('d.m.Y · H:i') }}</time><span>Lesezeit {{ article.read_minutes }} Min.</span>
+      </div>
+    </header>
+    {% if article.visual_background_url or article.dashboard_background_url %}<figure class="rm-article-image">
+      <img src="{{ article.visual_background_url ?: article.dashboard_background_url }}" alt="">
+      {% if article.visual_player.picture_url|default('') and article.visual_asset_source != 'custom' %}<img class="rm-portrait" src="{{ article.visual_player.picture_url }}" alt="{{ article.visual_player.name }}">{% endif %}
+    </figure>{% endif %}
+    {% if article.category == 'matches' and data.score|default('') %}
+      <section class="rm-score rm-panel"><h2>Spiel auf einen Blick</h2>
+      <div>{% for club in article.visual_clubs|slice(0,1) %}{% if club.logo_url %}<img src="{{ club.logo_url }}" alt="">{% endif %}{% endfor %}<span>{{ data.home }}</span><strong>{{ data.score }}</strong><span>{{ data.guest }}</span>{% for club in article.visual_clubs|slice(1,1) %}{% if club.logo_url %}<img src="{{ club.logo_url }}" alt="">{% endif %}{% endfor %}</div>
+      {% if article.match_card and not article.match_card.unavailable %}{% include 'blocks/royal-media-match-events.twig' with {match:article.match_card} %}{% endif %}
+      {% if not article.match_card.goal_events and data.scorers|default([]) %}<ul>{% for scorer in data.scorers %}<li>{{ scorer.player_name }} ({{ scorer.tore }})</li>{% endfor %}</ul>{% endif %}
+      {% if data.shots|default([])|length == 2 %}<div><strong>{{ data.shots[0] }}</strong> Torschüsse <strong>{{ data.shots[1] }}</strong></div>{% endif %}
+      {% if data.best_player.player_name|default('') %}<div><span>Spieler mit der besten Note</span> <a href="{{ env.getInternalUrl('player','id=' ~ data.best_player.spieler_id) }}">{{ data.best_player.player_name }}</a> · {{ data.best_player.note|number_format(2,',','.') }}</div>{% endif %}
+      {% if data.match_id|default(0) %}<a class="rm-panel-footer" href="{{ env.getInternalUrl('match','id=' ~ data.match_id) }}">Ergebnis und Spielstatistik →</a>{% endif %}
+      </section>
+    {% endif %}
+    {% if article.article_type in ['rumor','transfer'] %}
+      <div class="rm-transfer-facts">
+        {% if article.visual_clubs %}<div class="rm-crests">{% for club in article.visual_clubs %}{% if not loop.first %} → {% endif %}{% if club.logo_url %}<img src="{{ club.logo_url }}" alt="">{% endif %}{% if club.id %}<a href="{{ env.getInternalUrl('team','id=' ~ club.id) }}">{{ club.name }}</a>{% else %}{{ club.name }}{% endif %}{% endfor %}</div>{% endif %}
+        {% if article.visual_player.id %}<p><a href="{{ env.getInternalUrl('player','id=' ~ article.visual_player.id) }}">{{ article.visual_player.name }}</a></p>{% endif %}
+        {% if article.article_type == 'rumor' %}<p>{{ article.source_type == 'game_event' ? 'Bericht zu einem Spielereignis' : 'Redaktionelle Einschätzung' }} · Kein bestätigter Transfer</p>{% endif %}
+      </div>
+    {% endif %}
+    <div class="rm-body">{{ article.body|e|nl2br }}</div>
+    {% if article.journalist_name or article.newsroom_name %}
+    <footer class="rm-byline rm-article-footer">
+      <a href="{{ env.getInternalUrl('media-center','section=journalists&journalist=' ~ article.journalist_id) }}">Weitere Artikel von {{ article.journalist_name }} →</a>
+    </footer>
+    {% endif %}
+  </article>
+  {% if has_sidebar %}<aside class="rm-sidebar">
+    {% if media_story %}{% include 'views/royal-media-story.twig' %}{% endif %}
+    {% if media_related_articles %}
+      <section class="rm-panel"><h2>Mehr zum Thema</h2><div class="rm-secondary">
+      {% for item in media_related_articles %}{{ cards.card(item, env, 'inline') }}{% endfor %}
+      </div></section>
+    {% endif %}
+  </aside>{% endif %}
+</div>

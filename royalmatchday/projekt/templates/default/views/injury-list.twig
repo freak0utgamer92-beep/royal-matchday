@@ -1,0 +1,58 @@
+{% extends "base.twig" %}
+
+{% block page_title %}Mein Kader – Verletzungen{% endblock %}
+
+{% block page_content %}
+{% set selectedLabel = injury_team_labels[injury_team]|default('Profis') %}
+{% set summary = injury_summary|default({}) %}
+
+<section class="injury-hub">
+	<header class="injury-hub__title"><div><h1>Mein Kader</h1><p>Gesundheit und Verfügbarkeit · {{ selectedLabel }}</p></div></header>
+
+	<nav class="msq-primary-tabs" aria-label="Kaderbereiche">
+		<a href="{{ env.getInternalUrl('myteam') }}">♙ Meine Spieler</a>
+		<a href="{{ env.getInternalUrl('myteam-hierarchy') }}">♙ Team-Hierarchie</a>
+		<a class="is-active" href="{{ env.getInternalUrl('injury-list', 'it=' ~ injury_team) }}">✚ Verletzungen</a>
+	</nav>
+
+	<nav class="injury-hub__teams" aria-label="Mannschaft auswählen">
+		<a class="{{ injury_team == 'pro' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('injury-list', 'it=pro') }}">Profis</a>
+		{% if injury_has_reserve|default(false) %}<a class="{{ injury_team == 'reserve' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('injury-list', 'it=reserve') }}">Reserve</a>{% else %}<span title="Kein Reserveteam vorhanden">Reserve</span>{% endif %}
+		<a class="{{ injury_team == 'youth' ? 'is-active' : '' }}" href="{{ env.getInternalUrl('injury-list', 'it=youth') }}">Jugend</a>
+	</nav>
+
+	<div class="injury-hub__panel">
+		<h2><span>✚</span> Verletzungen · {{ selectedLabel }}</h2>
+		<div class="injury-hub__kpis">
+			<article><small>Verletzte Spieler</small><strong>{{ summary.count|default(0) }}</strong></article>
+			<article><small>Ø Ausfallzeit</small><strong>{{ summary.average_days|default(0) }} Tage</strong></article>
+			<article><small>Langzeitverletzte</small><strong>{{ summary.long_term|default(0) }}</strong><em>ab 28 Tagen</em></article>
+			<article><small>Kürzeste Ausfallzeit</small><strong>{{ summary.shortest_days|default(0) }} Tage</strong></article>
+			<article><small>Nächste Rückkehr</small>{% if summary.next_return_name|default('') %}<strong>{{ summary.next_return_name }}</strong><em>in {{ summary.next_return_days }} Tagen</em>{% else %}<strong>Niemand</strong><em>Alle Spieler fit</em>{% endif %}</article>
+		</div>
+	</div>
+
+	<div class="injury-hub__table-wrap">
+	{% if injury_rows|default([])|length > 0 %}
+		<table class="injury-hub__table">
+			<thead><tr><th>Spieler</th><th>Alter</th><th>Position</th><th>Verletzung</th><th>Ausfallzeit</th><th>Verpasst</th><th>Rückkehr</th><th>Status</th><th></th></tr></thead>
+			<tbody>{% for row in injury_rows %}<tr>
+				<td><div class="injury-player"><a href="{{ env.getInternalUrl(row.profile_page, 'id=' ~ row.id) }}">{% if row.picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/{{ row.picture_folder }}/{{ row.picture|e('html_attr') }}" alt="">{% else %}<i>{{ row.firstname|slice(0,1) }}{{ row.lastname|slice(0,1) }}</i>{% endif %}</a><span><b>{{ row.player_name }}</b><small>#{{ row.id }}</small></span></div></td>
+				<td>{{ row.age > 0 ? row.age : '–' }}</td>
+				<td><span class="injury-pos">{{ row.position }}</span></td>
+				<td><b>{{ row.injury_name }}</b><small>{{ row.body_area }}</small></td>
+				<td><b>{{ row.remaining_days }} Tage</b><small>medizinische Schätzung</small></td>
+				<td>{{ row.missed_label }}</td>
+				<td>{{ env.getFormattedDate(row.return_ts) }}</td>
+				<td><span class="injury-status injury-status--{{ row.status_key }}"><i></i>{{ row.status_label }}</span></td>
+				<td><a class="injury-details" href="{{ env.getInternalUrl(row.profile_page, 'id=' ~ row.id) }}">Details</a></td>
+			</tr>{% endfor %}</tbody>
+		</table>
+	{% else %}
+		<div class="injury-hub__empty"><span>✓</span><h3>{{ selectedLabel }}: keine verletzten Spieler</h3><p>In dieser Mannschaft sind derzeit alle Spieler einsatzfähig.</p></div>
+	{% endif %}
+	</div>
+
+	<aside class="injury-hub__note"><i>i</i><p><b>Hinweis</b><br>Die Ausfallzeiten sind Schätzwerte der medizinischen Abteilung und können sich je nach Heilungsverlauf verändern. Angezeigt wird ausschließlich die gewählte Mannschaft.</p></aside>
+</section>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% set d = statsDetail|default({}) %}{% set t = d.totals|default({}) %}
+<div class="pp-statmodal-backdrop">
+ <section class="pp-statmodal" role="dialog" aria-modal="true" aria-label="Spieler-Statistik Detailansicht">
+  <a class="pp-statmodal-close" href="{{ env.getInternalUrl('player','id=' ~ player.player_id ~ '&tab=statistics') }}" aria-label="Schließen">×</a>
+  <header><div><small>RMD PLAYER CAREER</small><h2>{{ player.player_firstname }} {{ player.player_lastname }}</h2><p>{{ player.team_name|default('Vereinslos') }} · {{ player.player_position_main|default('–') }}{% if player.player_position_second|default('') %} · {{ player.player_position_second }}{% endif %} · Stärke {{ player.player_strength|default(0)|strength }}</p></div>{% if player.player_picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/{{ player.player_picture_folder|default('player') }}/{{ player.player_picture|e('html_attr') }}" alt="">{% endif %}</header>
+  <nav class="pp-statmodal-nav" aria-label="Spielerkarriere">
+   <a href="#pp-career-statistics">Saisonstatistiken</a>
+   <a href="#pp-career-overview">Karriereübersicht</a>
+   <a href="#career-seasons">Karriereverlauf</a>
+   <a href="#pp-career-development">Leistungsentwicklung</a>
+   {% if profileAccess.awards %}<a href="#pp-career-awards">Titel &amp; Auszeichnungen</a>{% endif %}
+  </nav>
+  <form id="pp-career-statistics" class="pp-statmodal-filter" method="get" action="{{ env.getInternalUrl('player') }}"><input type="hidden" name="page" value="player"><input type="hidden" name="id" value="{{ player.player_id }}"><input type="hidden" name="tab" value="statistics"><input type="hidden" name="stats_detail" value="1">
+   <label>Saison<select name="stats_season" onchange="this.form.submit()"><option value="0"{% if statsDetailSeasonId == 0 %} selected{% endif %}>Alle Saisons</option>{% for s in statsDetailSeasons|default([]) %}<option value="{{ s.id }}"{% if statsDetailSeasonId == s.id %} selected{% endif %}>{{ s.label }}</option>{% endfor %}</select></label>
+   <label>Verein<select name="stats_team" onchange="this.form.submit()"><option value="0">Alle Vereine</option>{% for c in statsDetailTeams|default([]) %}<option value="{{ c.id }}"{% if statsDetailTeamId == c.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></label>
+   <label>Wettbewerb<select name="stats_comp" onchange="this.form.submit()"><option value="">Alle Wettbewerbe</option>{% for c in statsDetailCompetitions|default([]) %}<option value="{{ c.key|e('html_attr') }}"{% if statsDetailCompetition == c.key %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select></label>
+  </form>
+  <div class="pp-statmodal-kpis"><div><small>Spiele</small><b>{{ t.matches|default(0) }}</b></div><div><small>Tore</small><b>{{ t.goals|default(0) }}</b></div><div><small>Vorlagen</small><b>{{ t.assists|default(0) }}</b></div><div><small>Gelbe Karten</small><b>{{ t.yellow|default(0) }}</b></div><div><small>Rote Karten</small><b>{{ t.red|default(0) }}</b></div><div><small>Minuten</small><b>{{ t.minutes|default(0)|number_format(0,',','.') }}</b></div><div><small>Ø Note</small><b>{% if t.grade_avg|default(0)>0 %}{{ t.grade_avg|number_format(2,',','.') }}{% else %}–{% endif %}</b></div></div>
+  <section class="pp-statmodal-panel"><h3>Detailstatistik nach Wettbewerb</h3><div class="pp-statmodal-scroll"><table><thead><tr><th>Wettbewerb</th><th>Sp.</th><th>Tore</th><th>Vorlagen</th><th>Gelb</th><th>Rot</th><th>Min.</th><th>Ø Note</th></tr></thead><tbody>{% for r in d.competitions|default([]) %}<tr><td>{{ r.comp_label }}</td><td>{{ r.matches }}</td><td>{{ r.goals }}</td><td>{{ r.assists }}</td><td>{{ r.yellow }}</td><td>{{ r.red }}</td><td>{{ r.minutes|number_format(0,',','.') }}</td><td>{% if r.grade_avg>0 %}{{ r.grade_avg|number_format(2,',','.') }}{% else %}–{% endif %}</td></tr>{% else %}<tr><td colspan="8">Keine Daten für diese Auswahl.</td></tr>{% endfor %}</tbody></table></div></section>
+  <section class="pp-statmodal-panel" id="career-seasons">
+   <h3 id="pp-career-overview">Karrierestationen und Saisonstatistik</h3>
+   {% if d.career|default([]) %}
+    {% set careerMatches = 0 %}{% set careerGoals = 0 %}{% set careerAssists = 0 %}
+    {% for row in d.career %}
+     {% set careerMatches = careerMatches + row.matches %}
+     {% set careerGoals = careerGoals + row.goals %}
+     {% set careerAssists = careerAssists + row.assists %}
+    {% endfor %}
+    <div class="pp-statmodal-kpis">
+     <div><small>Pflichtspiele</small><b>{{ careerMatches }}</b></div>
+     <div><small>Tore</small><b>{{ careerGoals }}</b></div>
+     <div><small>Vorlagen</small><b>{{ careerAssists }}</b></div>
+    </div>
+    <div class="pp-statmodal-tablewrap" style="overflow-x:auto">
+     <table><thead><tr><th>Saison</th><th>Verein</th><th>Spiele</th><th>Tore</th><th>Vorlagen</th><th>Minuten</th><th>Gelb</th><th>Rot</th><th>Ø Note</th></tr></thead>
+     <tbody>{% for row in d.career %}<tr>
+      <td>{{ row.season_name|default('Ohne Saisonzuordnung') }}</td>
+      <td>{% if row.crest %}<img width="22" height="22" src="{{ env.getConfig('context_root') }}/uploads/club/{{ row.crest|url_encode }}" alt=""> {% endif %}{{ row.team_name }}</td>
+      <td>{{ row.matches }}</td><td>{{ row.goals|default(0) }}</td><td>{{ row.assists|default(0) }}</td><td>{{ row.minutes }}</td><td>{{ row.yellow|default(0) }}</td><td>{{ row.red|default(0) }}</td>
+      <td>{{ row.grade_avg is not null ? row.grade_avg|number_format(2, ',', '.') : '–' }}</td>
+     </tr>{% endfor %}</tbody></table>
+    </div>
+   {% else %}<p>Für die Karriere sind noch keine Pflichtspiele erfasst.</p>{% endif %}
+  </section>
+  <section class="pp-statmodal-panel" id="pp-career-development">
+   <h3>Leistungsentwicklung</h3>
+   {% if profileAccess.market_history and mvChart.has_data|default(false) and mvChart.chart_svg|default('') %}
+    <div class="pp-statmodal-chart">{{ mvChart.chart_svg|raw }}</div>
+   {% else %}<p>Für den Marktwertverlauf liegt noch keine sichtbare Zeitreihe vor.</p>{% endif %}
+  </section>
+  {% if profileAccess.awards %}
+   <section class="pp-statmodal-panel" id="pp-career-awards">
+    <h3>Titel und Auszeichnungen</h3>
+    {% include 'blocks/profile_ceremony_awards.twig' %}
+    {% if not profileAwards|default([]) %}<p>Für dieses Profil sind noch keine veröffentlichten Auszeichnungen erfasst.</p>{% endif %}
+    <p><a href="{{ env.getInternalUrl('player','id=' ~ player.player_id ~ '&tab=awards') }}">Auszeichnungen und Vereinsstatus im Profil</a></p>
+   </section>
+  {% endif %}
+  <div class="pp-statmodal-bottom"><section class="pp-statmodal-panel"><h3>{% if profileStatsIsGk %}Torwart-Statistiken{% else %}Erweiterte Spielerstatistiken{% endif %}</h3><div class="pp-statmodal-metrics">{% if profileStatsIsGk %}<span>Paraden <b>{{ t.saves|default(0) }}</b></span>{% else %}<span>Schüsse <b>{{ t.shoots|default(0) }}</b></span><span>Aufs Tor <b>{{ t.shots_on_target|default(0) }}</b></span><span>Dribblings <b>{{ t.dribbles_won|default(0) }}</b></span><span>Pässe <b>{{ t.passes|default(0) }}</b></span><span>Passquote <b>{{ t.pass_quote|default(0)|number_format(1,',','.') }}%</b></span><span>Gew. Zweikämpfe <b>{{ t.tackles|default(0) }}</b></span><span>Zweikampfquote <b>{{ t.tackle_quote|default(0)|number_format(1,',','.') }}%</b></span><span>Abgefangen <b>{{ t.interceptions|default(0) }}</b></span><span>Blocks <b>{{ t.blocked_shots|default(0) }}</b></span><span>Fouls / erlitten <b>{{ t.fouls_committed|default(0) }} / {{ t.fouls_suffered|default(0) }}</b></span>{% endif %}</div></section><section class="pp-statmodal-panel"><h3>Einsatzpositionen</h3><div class="pp-statmodal-positions">{% for r in d.positions|default([]) %}<div><b>{{ r.position }}</b><span>{{ r.matches }} Sp. · {{ r.minutes|number_format(0,',','.') }} Min.</span><em>{% if r.grade_avg>0 %}Ø {{ r.grade_avg|number_format(2,',','.') }}{% else %}–{% endif %}</em></div>{% else %}<p>Keine Positionsdaten vorhanden.</p>{% endfor %}</div></section></div>
+ </section>
+</div>

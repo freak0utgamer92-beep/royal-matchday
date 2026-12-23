@@ -1,0 +1,27 @@
+<section class="msq-loans" aria-labelledby="outgoing-loans-title">
+	<header class="msq-loans__hero">
+		<div><span class="msq-loans__eyebrow">Mein Verein · Meine Spieler</span><h2 id="outgoing-loans-title">Verliehene Spieler <b>{{ outgoing_loans|length }}</b></h2><p>Die Übersicht folgt dem Spieler. Simulierte Leistungen beim Leihverein werden nach jedem Spieltag übernommen.</p></div>
+		<span class="msq-loans__hero-note">↗ Entwicklung im Blick</span>
+	</header>
+	<div class="msq-loans__table-wrap"><table class="msq-loans__table">
+		<thead><tr><th>Spieler</th><th>Alter</th><th>Pos.</th><th>Stärke</th><th>Marktwert</th><th>Leihverein</th><th>Liga</th><th>Leihdauer</th><th>Einsätze</th><th>Tore</th><th>Vorlagen</th><th>Ø Note</th><th>Entwicklung</th><th>Option</th></tr></thead>
+		<tbody>{% for loan in outgoing_loans %}
+			<tr>
+				<td class="msq-loans__player"><a class="msq-loans__avatar" href="{{ env.getInternalUrl('player', 'id=' ~ loan.player_id) }}">{% if loan.picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ loan.picture|e('html_attr') }}" alt="">{% else %}<span>{{ loan.display_name|slice(0,2)|upper }}</span>{% endif %}</a><div><a href="{{ env.getInternalUrl('player', 'id=' ~ loan.player_id) }}">{{ loan.display_name|e }}</a><small>{% if loan.nation_filename|default('') %}<img src="{{ skin.getImage('flags/players/' ~ loan.nation_filename ~ '.png') }}" alt="">{% endif %}{{ loan.nation|default('')|e }}</small></div></td>
+				<td>{{ loan.age|default('—') }}</td><td><span class="msq-loans__pos">{{ loan.position_main|default('—') }}</span></td><td><span class="msq-loans__strength">{{ loan.strength|default(0)|strength }}</span></td><td class="msq-loans__money">{{ format_market_value(loan.marketvalue|default(0), env.getConfig('game_currency', '€'), ' ') }}</td>
+				<td><a class="msq-loans__club" href="{{ env.getInternalUrl('team', 'id=' ~ loan.borrower_team_id) }}">{% if loan.borrower_team_picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ loan.borrower_team_picture|e('html_attr') }}" alt="">{% endif %}<span>{{ loan.borrower_team_name|e }}</span></a></td>
+				<td><div class="msq-loans__league">{{ loan.league_name|default('—')|e }}{% if loan.is_background_league %}<small>Hintergrundliga</small>{% endif %}</div></td>
+				<td>noch {{ loan.loan_seasons_remaining|default(loan.loan_seasons) }} {{ loan.loan_seasons_remaining|default(loan.loan_seasons) == 1 ? 'Saison' : 'Saisons' }}</td>
+				{% if loan.stats_available %}
+					<td><strong>{{ loan.appearances|default(0) }}</strong><small>{{ loan.starts|default(0) }} Start · {{ loan.substitute_appearances|default(0) }} Einw.<br>{{ loan.minutes_played|default(0) }} Min.</small></td>
+					<td>{{ loan.goals|default(0) }}{% if loan.is_goalkeeper %}<small>{{ loan.clean_sheets|default(0) }} zu Null</small>{% endif %}</td><td>{{ loan.assists|default(0) }}</td><td>{% if loan.average_rating|default(0) > 0 %}<span class="msq-loans__rating">{{ loan.average_rating|number_format(2, ',', '.') }}</span>{% else %}—{% endif %}</td>
+					<td>{% if loan.strength_last_change|default(0)|round(1) > 0 %}<span class="msq-loans__trend msq-loans__trend--up">{{ loan.strength_last_change|strength_delta }} ▲</span>{% elseif loan.strength_last_change|default(0)|round(1) < 0 %}<span class="msq-loans__trend msq-loans__trend--down">{{ loan.strength_last_change|strength_delta }} ▼</span>{% else %}<span class="msq-loans__trend">—</span>{% endif %}<small>letzte Entwicklung</small></td>
+				{% else %}
+					<td colspan="5" class="msq-loans__no-stats"><strong>Keine simulierten Leistungsdaten verfügbar</strong><span>{{ loan.stats_message }}</span></td>
+				{% endif %}
+				<td>{% if loan.buy_option_price|default(0) > 0 %}<span class="msq-loans__option">Kaufoption<br>{{ format_market_value(loan.buy_option_price, env.getConfig('game_currency', '€'), ' ') }}</span>{% else %}—{% endif %}</td>
+			</tr>
+		{% endfor %}</tbody>
+	</table></div>
+	<footer class="msq-loans__notes"><article><b>ⓘ Simulation</b><span>Aktive Ligen und simulierte Hintergrundligen liefern dieselben Leistungswerte.</span></article><article><b>⚙ Ohne Detail-Simulation</b><span>Es werden keine Werte geschätzt oder erfunden.</span></article><article><b>⇄ Rückkehr</b><span>Nach Ablauf der Leihe kehrt der Spieler automatisch zurück.</span></article></footer>
+</section>

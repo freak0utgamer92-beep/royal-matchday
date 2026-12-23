@@ -1,0 +1,126 @@
+{% set ctx = env.getConfig("context_root") %}
+{% set flatMatches = home_today_matches|default([]) %}
+{% set sections = home_today_match_sections|default([]) %}
+<div class="hd-games-fragment" id="hdTodayMatches">
+	{% if home_today_competitions|default([])|length > 1 %}
+	<div class="hd-games-panel__tools">
+		<select class="hd-select" id="hdTodayCompFilter" aria-label="{{ i18n.getMessage("home_dashboard_filter_competition")|e }}">
+			<option value="">{{ i18n.getMessage("home_dashboard_filter_all") }}</option>
+			{% for c in home_today_competitions %}
+			<option value="{{ c.id|e('html_attr') }}">{{ c.label|e }}</option>
+			{% endfor %}
+		</select>
+	</div>
+	{% endif %}
+	<div class="hd-games-panel__body">
+		{% if flatMatches|length > 0 %}
+		<div class="hd-today-list" id="hdTodayList">
+			{% if sections|length > 0 %}
+				{% for section in sections %}
+				{% set sectionGames = section.games|default(section['games']|default([])) %}
+				{% if sectionGames|length > 0 %}
+				<div class="hd-today-section hd-today-section--filter" data-today-comp="{{ section.filter_competition|default('')|e('html_attr') }}">
+					{% if section.competition_label|default('')|length > 0 %}
+					<div class="hd-today-section__head">
+						{% if section.competition_logo|default('')|length > 0 %}
+							{% if section.competition_logo_type|default('') == 'cup' %}
+							<img class="hd-today-section__logo" src="{{ ctx }}/uploads/cup/{{ section.competition_logo|e('html_attr') }}" alt="" />
+							{% else %}
+							<img class="hd-today-section__logo" src="{{ ctx }}/uploads/league/{{ section.competition_logo|e('html_attr') }}" alt="" />
+							{% endif %}
+						{% endif %}
+						<span class="hd-today-section__title">{{ section.competition_label|e }}</span>
+					</div>
+					{% endif %}
+					{% for m in sectionGames %}
+					{% if m.is_youth|default(false) %}
+						{% set matchUrl = env.getInternalUrl("youth-match", "id=" ~ m.match_id) %}
+					{% else %}
+						{% set matchUrl = env.getInternalUrl("match", "id=" ~ m.match_id) %}
+					{% endif %}
+					<a class="hd-match-line hd-today-row--filter" href="{{ matchUrl }}" data-today-comp="{{ m.filter_competition|default('')|e('html_attr') }}">
+						<span class="hd-match-line__club hd-match-line__club--home">
+							<span class="hd-match-line__logo">
+								{% if m.home_picture|default('')|length > 0 %}
+								<img src="{{ ctx }}/uploads/club/{{ m.home_picture|e('html_attr') }}" alt="" title="{{ m.home_name|e('html_attr') }}" />
+								{% endif %}
+							</span>
+							<span class="hd-match-line__name sr-only">{{ m.home_name|e }}</span>
+						</span>
+						<span class="hd-match-line__center"><strong>:</strong><small>{{ m.time_label|e }}</small></span>
+						<span class="hd-match-line__club hd-match-line__club--guest">
+							<span class="hd-match-line__name sr-only">{{ m.guest_name|e }}</span>
+							<span class="hd-match-line__logo">
+								{% if m.guest_picture|default('')|length > 0 %}
+								<img src="{{ ctx }}/uploads/club/{{ m.guest_picture|e('html_attr') }}" alt="" title="{{ m.guest_name|e('html_attr') }}" />
+								{% endif %}
+							</span>
+						</span>
+					</a>
+					{% endfor %}
+				</div>
+				{% endif %}
+				{% endfor %}
+			{% else %}
+				{% for m in flatMatches %}
+				{% if m.is_youth|default(false) %}
+					{% set matchUrl = env.getInternalUrl("youth-match", "id=" ~ m.match_id) %}
+				{% else %}
+					{% set matchUrl = env.getInternalUrl("match", "id=" ~ m.match_id) %}
+				{% endif %}
+				<a class="hd-match-line hd-today-row--filter" href="{{ matchUrl }}" data-today-comp="{{ m.filter_competition|default('')|e('html_attr') }}">
+					<span class="hd-match-line__club hd-match-line__club--home">
+						<span class="hd-match-line__logo">
+							{% if m.home_picture|default('')|length > 0 %}
+							<img src="{{ ctx }}/uploads/club/{{ m.home_picture|e('html_attr') }}" alt="" title="{{ m.home_name|e('html_attr') }}" />
+							{% endif %}
+						</span>
+					<span class="hd-match-line__name sr-only">{{ m.home_name|e }}</span>
+					</span>
+					<span class="hd-match-line__center"><strong>:</strong><small>{{ m.time_label|e }}</small></span>
+					<span class="hd-match-line__club hd-match-line__club--guest">
+						<span class="hd-match-line__name sr-only">{{ m.guest_name|e }}</span>
+						<span class="hd-match-line__logo">
+							{% if m.guest_picture|default('')|length > 0 %}
+							<img src="{{ ctx }}/uploads/club/{{ m.guest_picture|e('html_attr') }}" alt="" title="{{ m.guest_name|e('html_attr') }}" />
+							{% endif %}
+						</span>
+					</span>
+				</a>
+				{% endfor %}
+			{% endif %}
+		</div>
+		{% else %}
+		<p class="hd-empty">{{ i18n.getMessage("home_today_matches_none") }}</p>
+		{% endif %}
+	</div>
+</div>
+<script>
+(function () {
+	var sel = document.getElementById('hdTodayCompFilter');
+	if (!sel) return;
+	sel.addEventListener('change', function () {
+		var v = sel.value;
+		var sections = document.querySelectorAll('#hdTodayList .hd-today-section--filter');
+		var rows = document.querySelectorAll('#hdTodayList > .hd-today-row--filter');
+		var i;
+		for (i = 0; i < sections.length; i++) {
+			var section = sections[i];
+			var sectionRows = section.querySelectorAll('.hd-today-row--filter');
+			var sectionVisible = false;
+			for (var r = 0; r < sectionRows.length; r++) {
+				var show = !v || sectionRows[r].getAttribute('data-today-comp') === v;
+				sectionRows[r].style.display = show ? '' : 'none';
+				if (show) {
+					sectionVisible = true;
+				}
+			}
+			section.style.display = sectionVisible ? '' : 'none';
+		}
+		for (i = 0; i < rows.length; i++) {
+			var showRow = !v || rows[i].getAttribute('data-today-comp') === v;
+			rows[i].style.display = showRow ? '' : 'none';
+		}
+	});
+})();
+</script>

@@ -1,0 +1,367 @@
+{% import "macros/playerlists.twig" as playerlists %}
+
+{% set _stTotals = profileSeasonStats.totals|default({}) %}
+{% set _sat = player.player_strength_satisfaction|default(50) %}
+{% set _fresh = player.player_strength_freshness|default(50) %}
+{% set ce = player.player_confidence_effective|default(50) %}
+{% set zRed = player.player_confidence_zone_red_below|default(40) %}
+{% set zGreen = player.player_confidence_zone_green_above|default(85) %}
+{% if ce < zRed %}
+	{% set confMeterClass = 'is-low' %}
+	{% set confClass = 'text-error' %}
+{% elseif ce > zGreen %}
+	{% set confMeterClass = '' %}
+	{% set confClass = 'text-success' %}
+{% else %}
+	{% set confMeterClass = 'is-mid' %}
+	{% set confClass = 'text-warning' %}
+{% endif %}
+{% if _sat < 40 %}{% set satMeterClass = 'is-low' %}
+{% elseif _sat < 70 %}{% set satMeterClass = 'is-mid' %}
+{% else %}{% set satMeterClass = '' %}{% endif %}
+
+<div class="pp-profile-grid">
+	<div class="pp-card">
+		<div class="pp-card__head"><h3 class="pp-card__title">Persönliche Infos</h3></div>
+		<div class="pp-card__body">
+			{% if player.player_position_second|length > 0 %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_position_second") }}</span>
+				<span class="pp-kv__v">
+					{{ i18n.getMessage("option_" ~ player.player_position_second) }}
+					{% if player.player_position_third|default('')|length > 0 %}<br>{{ i18n.getMessage("option_" ~ player.player_position_third) }}{% endif %}
+				</span>
+			</div>
+			{% endif %}
+			{% if player.player_playstyles|default([])|length > 0 %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("player_details_playstyles") }}</span>
+				<span class="pp-kv__v">{{ player.player_playstyles|join(", ") }}</span>
+			</div>
+			{% endif %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_verein_id") }}</span>
+				<span class="pp-kv__v">
+					{% if player.team_id > 0 %}
+						<a href="{{ env.getInternalUrl("team", "id=" ~ player.team_id) }}">{{ player.team_name }}</a>
+						{% if player.lending_owner_id > 0 %}
+							<i class="icon-star-empty" title="{{ i18n.getMessage("lending_player_marker_tooltip") }}"></i>
+						{% endif %}
+					{% else %}—{% endif %}
+				</span>
+			</div>
+			{% if player.lending_owner_id > 0 %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_lending_owner_id") }}</span>
+				<span class="pp-kv__v"><a href="{{ env.getInternalUrl("team", "id=" ~ player.lending_owner_id) }}">{{ player.lending_owner_name }}</a></span>
+			</div>
+			{% endif %}
+			{% if env.getConfig('players_aging') == 'birthday' %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_geburtstag") }}</span>
+				<span class="pp-kv__v">{% if player.player_birthday %}{{ player.player_birthday|date(env.getConfig("date_format")) }} ({{ player.player_age }}){% else %}{{ player.player_age }}{% endif %}</span>
+			</div>
+			{% else %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_age") }}</span>
+				<span class="pp-kv__v">{{ player.player_age }}</span>
+			</div>
+			{% endif %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_nation") }}</span>
+				<span class="pp-kv__v">
+					{% set nationImg = skin.getImage("flags/players/" ~ player.player_nationality_filename ~ ".png") %}
+					{% if i18n.hasMessage("option_" ~ player.player_nationality_filename) %}
+						{% set countryLabel = i18n.getMessage("option_" ~ player.player_nationality_filename) %}
+					{% elseif player.player_nationality|default('')|length > 0 %}
+						{% set countryLabel = player.player_nationality %}
+					{% else %}
+						{% set countryLabel = player.player_nationality_filename|default('-') %}
+					{% endif %}
+					{% if nationImg %}<img src="{{ nationImg }}" alt="{{ countryLabel|e }}" style="width:18px;height:12px;vertical-align:-2px;margin-right:4px;" />{% endif %}{{ countryLabel }}
+				</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">Sprachkenntnisse</span>
+				<span class="pp-kv__v" style="text-align:left;">{% include "blocks/player_profile_languages.twig" %}</span>
+			</div>
+			{% if player.player_groesse|default(0) > 0 %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">Größe</span>
+				<span class="pp-kv__v">{{ player.player_groesse }} cm</span>
+			</div>
+			{% endif %}
+			{% if player.player_starker_fuss|default('')|length > 0 %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">Starker Fuß</span>
+				<span class="pp-kv__v">{{ i18n.getMessage("option_" ~ player.player_starker_fuss) }}</span>
+			</div>
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="pp-card">
+		<div class="pp-card__head"><h3 class="pp-card__title">Vertrag &amp; Finanzen</h3></div>
+		<div class="pp-card__body">
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_vertrag_gehalt") }}</span>
+				<span class="pp-kv__v">{{ player.player_contract_salary|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_vertrag_torpraemie") }}</span>
+				<span class="pp-kv__v">{% if profile_is_youth|default(false) or player.dev_last_match_change is defined %}0 {{ env.getConfig("game_currency", "€") }}{% else %}{{ player.player_contract_goalbonus|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}{% endif %}</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_vertrag_spiele") }}</span>
+				<span class="pp-kv__v">{% if profile_is_youth|default(false) %}{{ i18n.getMessage("youth_profile_contract_open_term") }}{% else %}{{ player.player_contract_matches }} {{ i18n.getMessage("player_details_unit_seasons") }}{% endif %}</span>
+			</div>
+			{% if player.lending_matches > 0 %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_lending_matches") }}</span>
+				<span class="pp-kv__v">{{ player.lending_matches }} {{ i18n.getMessage("player_details_unit_seasons") }}</span>
+			</div>
+			{% endif %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_marktwert") }}</span>
+				<span class="pp-kv__v">{{ format_market_value(player.player_marketvalue, env.getConfig("game_currency", "€")) }}</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_potenzial") }}</span>
+				<span class="pp-kv__v">
+					{% set plo = player.player_potenzial_band_min|default(0) %}
+					{% set phi = player.player_potenzial_band_max|default(0) %}
+					{% set pp = player.player_potenzial|default(0) %}
+					{% if plo > 0 and phi > 0 and phi >= plo %}
+						<span class="pp-potential-range">{{ plo|strength }}% – {{ phi|strength }}%</span>
+						{% set tr = player.player_potenzial_trend|default(0) %}
+						<span class="pp-potential-trend">
+							{% if tr == 2 %}{{ i18n.getMessage("player_potential_trend_strong_up") }}{% elseif tr == 1 %}{{ i18n.getMessage("player_potential_trend_soft_up") }}{% elseif tr == -1 %}{{ i18n.getMessage("player_potential_trend_soft_down") }}{% elseif tr == -2 %}{{ i18n.getMessage("player_potential_trend_strong_down") }}{% else %}{{ i18n.getMessage("player_potential_trend_stable") }}{% endif %}
+						</span>
+					{% elseif pp > 0 %}{{ pp|strength }}%
+					{% else %}—{% endif %}
+					{% set _ptrait = player.player_potenzial_trait|default('') %}
+					{% if _ptrait|length > 0 %}
+						<br><span class="pp-potential-trend">{% if _ptrait == 'late_bloomer' %}{{ i18n.getMessage("player_potential_trait_label_late_bloomer") }}{% elseif _ptrait == 'wunderkind' %}{{ i18n.getMessage("player_potential_trait_label_wunderkind") }}{% elseif _ptrait == 'trainingsfaul' %}{{ i18n.getMessage("player_potential_trait_label_trainingsfaul") }}{% else %}{{ _ptrait }}{% endif %}</span>
+					{% endif %}
+				</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_vertrag_ausstiegsklausel") }}</span>
+				<span class="pp-kv__v">
+					{% if player.player_contract_release_clause|default(0) > 0 %}
+						{{ player.player_contract_release_clause|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+					{% else %}—{% endif %}
+				</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">Leihstatus</span>
+				<span class="pp-kv__v">
+					{% if player.lending_owner_id > 0 %}
+						{{ i18n.getMessage("entity_player_lending_owner_id") }}: {{ player.lending_owner_name }}
+					{% else %}
+						Nicht verliehen
+					{% endif %}
+				</span>
+			</div>
+			{% if env.getConfig("player_profile_show_form_talent", 0) %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("player_profile_form_rating_label") }}</span>
+				<span class="pp-kv__v">{{ player.player_form_rating|default(0)|number_format(2, ',', '.') }}</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("player_profile_talent_factor_label") }}</span>
+				<span class="pp-kv__v">{{ player.player_talent_factor|default(1)|number_format(3, ',', '.') }}</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("player_profile_development_rate_label") }}</span>
+				<span class="pp-kv__v">{{ player.player_development_rate|default(100) }}%</span>
+			</div>
+			{% endif %}
+		</div>
+	</div>
+
+	<div class="pp-card">
+		<div class="pp-card__head"><h3 class="pp-card__title">Mental &amp; Team</h3></div>
+		<div class="pp-card__body">
+			<div class="pp-meter">
+				<div class="pp-meter__head">
+					<span>{{ i18n.getMessage("playertable_head_strength_satisfaction") }}</span>
+					<strong><span{{ playerlists.strengthClass(_sat) }}>{{ _sat }}</span></strong>
+				</div>
+				<div class="pp-meter__track"><span class="pp-meter__fill {{ satMeterClass }}" style="width: {{ _sat }}%;"></span></div>
+			</div>
+			<div class="pp-meter">
+				<div class="pp-meter__head">
+					<span>{{ i18n.getMessage("player_confidence_label") }}</span>
+					<strong><span class="{{ confClass }}">{{ ce }}%</span></strong>
+				</div>
+				<div class="pp-meter__track"><span class="pp-meter__fill {{ confMeterClass }}" style="width: {{ ce }}%;"></span></div>
+			</div>
+			{% if player.player_confidence_effects_rows|default([])|length > 0 %}
+			<ul class="unstyled small text-muted" style="margin:0 0 10px;padding-left:0;list-style:none;">
+				{% for er in player.player_confidence_effects_rows %}
+				<li style="margin-bottom:4px;">{{ er.label }}: {% if er.value > 0 %}+{% endif %}{{ er.value }}{% if er.perm %} — {{ i18n.getMessage("player_confidence_effect_decay_hint") }}{% elseif er.games > 0 %} — {{ er.games }} {{ i18n.getMessage("player_confidence_effect_games_hint") }}{% endif %}</li>
+				{% endfor %}
+			</ul>
+			{% endif %}
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("playertable_head_strength") }}</span>
+				<span class="pp-kv__v"><strong><span{{ playerlists.strengthClass(player.player_strength|default(0)) }}>{{ player.player_strength|default(0)|strength }}</span></strong></span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("playertable_head_strength_freshness") }}</span>
+				<span class="pp-kv__v"><strong><span{{ playerlists.strengthClass(_fresh) }}>{{ _fresh }}</span></strong></span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_verletzt") }}</span>
+				<span class="pp-kv__v">{{ player.player_matches_injured }} {{ i18n.getMessage("player_details_unit_matches") }}</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_gesperrt") }}</span>
+				<span class="pp-kv__v">{{ player.player_matches_blocked }} {{ i18n.getMessage("player_details_unit_matches") }}</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_gesperrt_cups") }}</span>
+				<span class="pp-kv__v">{{ player.player_matches_blocked_cups }} {{ i18n.getMessage("player_details_unit_matches") }}</span>
+			</div>
+			<div class="pp-kv">
+				<span class="pp-kv__l">{{ i18n.getMessage("entity_player_gesperrt_nationalteam") }}</span>
+				<span class="pp-kv__v">{{ player.player_matches_blocked_nationalteam }} {{ i18n.getMessage("player_details_unit_matches") }}</span>
+			</div>
+		</div>
+	</div>
+
+	<div class="pp-card">
+		<div class="pp-card__head"><h3 class="pp-card__title">Saisonübersicht</h3></div>
+		<div class="pp-card__body">
+			<div class="pp-season-stats">
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ _stTotals.matches|default(0) }}</span>
+					<span class="pp-mini-stat__l">Spiele</span>
+				</div>
+				{% if profileStatsIsGk|default(false) %}
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ _stTotals.clean_sheets|default(0) }}</span>
+					<span class="pp-mini-stat__l">Zu-Null</span>
+				</div>
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ _stTotals.goals_against|default(0) }}</span>
+					<span class="pp-mini-stat__l">Gegentore</span>
+				</div>
+				{% else %}
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ _stTotals.goals|default(0) }}</span>
+					<span class="pp-mini-stat__l">Tore</span>
+				</div>
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ _stTotals.assists|default(0) }}</span>
+					<span class="pp-mini-stat__l">Vorlagen</span>
+				</div>
+				{% endif %}
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{% if (_stTotals.grade_avg|default(0)) > 0 %}{{ _stTotals.grade_avg|number_format(2, ',', '.') }}{% else %}—{% endif %}</span>
+					<span class="pp-mini-stat__l">Ø Note</span>
+				</div>
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ _stTotals.spieler_des_spiels|default(_stTotals.elf_des_tages|default(0)) }}</span>
+					<span class="pp-mini-stat__l">MVP</span>
+				</div>
+				<div class="pp-mini-stat">
+					<span class="pp-mini-stat__n">{{ _stTotals.yellow|default(0) }}</span>
+					<span class="pp-mini-stat__l">Gelb</span>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% if env.getConfig("transfermarket_enabled", 0) and player.player_transfermarket > 0 %}
+	<div class="alert alert-info">
+		<p>{{ i18n.getMessage("player_details_avaiable_on_transfermarket") }}</p>
+		{% if env.getUser().getClubId() != player.team_id %}
+			<p><a class="btn btn-mini" href="{{ player.team_id|default(0) > 0 ? env.getInternalUrl('transfer-negotiation','id='~player.player_id~'&offer_mode=buy&source=transfermarket') : env.getInternalUrl('transfer-bid','id='~player.player_id) }}"><i class="icon-hand-up"></i> {{ i18n.getMessage("transfermarket_bid") }}</a></p>
+		{% endif %}
+	</div>
+{% elseif player.player_unsellable > 0 %}
+	<div class="alert"><p>{{ i18n.getMessage("player_details_unsellable") }}</p></div>
+{% elseif player.lending_owner_id == 0 and player.lending_fee > 0 and env.getConfig("lending_enabled", 0) %}
+	<div class="alert alert-info">
+		<p>{{ i18n.getMessage("lending_player_lendable_info", player.lending_fee|number_format(0, ',', ' ') ~ " " ~ env.getConfig("game_currency", "€"))|raw }}</p>
+		{% if env.getUser().getClubId() != player.team_id %}
+			<p><a class="btn btn-mini" href="{{ env.getInternalUrl("borrow-player", "id=" ~ player.player_id) }}"><i class="icon-share-alt"></i> {{ i18n.getMessage("lending_player_hire_button") }}</a></p>
+		{% endif %}
+	</div>
+{% endif %}
+
+{% if player.player_global_attribute_categories|default([])|length > 0 %}
+<div class="pp-card pp-attr-section">
+	<div class="pp-card__head"><h3 class="pp-card__title">{{ i18n.getMessage("player_details_attributes_heading") }}</h3></div>
+	<ul class="pp-cat-tabs" id="globalAttrTabs">
+		{% for cat in player.player_global_attribute_categories %}
+			<li class="{% if loop.first %}active{% endif %}">
+				<a href="#ga-{{ cat.id }}" data-toggle="tab">{{ cat.label }} <span class="muted">{{ cat.average }}%</span></a>
+			</li>
+		{% endfor %}
+		<li><a href="#ga-standards" data-toggle="tab">Standards</a></li>
+	</ul>
+	<div class="tab-content">
+		{% for cat in player.player_global_attribute_categories %}
+			<div class="tab-pane pp-attr-panel {% if loop.first %}active{% endif %}" id="ga-{{ cat.id }}">
+				<div class="pp-attr-grid">
+					{% for attr in cat.items %}
+						{% set v = attr.value|default(0) %}
+						{% if v < 45 %}
+							{% set vClass = 'is-low' %}{% set c1 = '#f07070' %}{% set c2 = '#c93030' %}
+						{% elseif v < 65 %}
+							{% set vClass = 'is-mid' %}{% set c1 = '#f0a84a' %}{% set c2 = '#db7f2d' %}
+						{% else %}
+							{% set vClass = 'is-good' %}{% set c1 = '#66d95f' %}{% set c2 = '#3ea34f' %}
+						{% endif %}
+						<div class="pp-attr-card">
+							<div class="pp-attr-head">
+								<span class="pp-attr-label">{{ attr.label }}</span>
+								<span class="pp-attr-value {{ vClass }}">{{ v }}%</span>
+							</div>
+							<div class="pp-attr-bar">
+								<span class="pp-attr-fill" style="width: {{ v }}%; --bar-c1: {{ c1 }}; --bar-c2: {{ c2 }};"></span>
+							</div>
+						</div>
+					{% endfor %}
+				</div>
+			</div>
+		{% endfor %}
+		<div class="tab-pane pp-attr-panel" id="ga-standards">
+			<div class="pp-attr-grid">
+				{% set standardRows = [
+					{'label': i18n.getMessage("individual_training_type_corner"), 'value': player.player_standard_corner|default(50)},
+					{'label': i18n.getMessage("individual_training_type_freekick"), 'value': player.player_standard_freekick|default(50)},
+					{'label': i18n.getMessage("individual_training_type_penalty"), 'value': player.player_standard_penalty|default(50)}
+				] %}
+				{% for attr in standardRows %}
+					{% set v = attr.value|default(0) %}
+					{% if v < 45 %}
+						{% set vClass = 'is-low' %}{% set c1 = '#f07070' %}{% set c2 = '#c93030' %}
+					{% elseif v < 65 %}
+						{% set vClass = 'is-mid' %}{% set c1 = '#f0a84a' %}{% set c2 = '#db7f2d' %}
+					{% else %}
+						{% set vClass = 'is-good' %}{% set c1 = '#66d95f' %}{% set c2 = '#3ea34f' %}
+					{% endif %}
+					<div class="pp-attr-card">
+						<div class="pp-attr-head">
+							<span class="pp-attr-label">{{ attr.label }}</span>
+							<span class="pp-attr-value {{ vClass }}">{{ v }}%</span>
+						</div>
+						<div class="pp-attr-bar">
+							<span class="pp-attr-fill" style="width: {{ v }}%; --bar-c1: {{ c1 }}; --bar-c2: {{ c2 }};"></span>
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+</div>
+{% endif %}
+
+{% if profile_is_youth|default(false) %}
+	{% include "blocks/youth_player_profile_dev_section.twig" %}
+{% endif %}

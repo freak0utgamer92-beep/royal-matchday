@@ -1,0 +1,327 @@
+{% extends mc_live_fragment|default(false) ? "ajax.twig" : "base.twig" %}
+{% set stadium_first_paint = true %}
+
+{% import "macros/profileelements.twig" as profile %}
+{% import "macros/messagebox.twig" as msgbox %}
+{% import "macros/match_timeline.twig" as mctimeline %}
+{% import "macros/match_stadium_panels.twig" as stadium %}
+
+{% block page_head_assets %}
+	{{ parent() }}
+	{% if match.match_simulated != 0 or match.match_minutes >= 1 or match.match_started|default(false) %}
+		{% set ctx = env.getConfig('context_root') %}
+		<link rel="stylesheet" href="{{ ctx }}/css/live-match-2.css?v=20261002master1" />
+		<link rel="stylesheet" href="{{ ctx }}/css/match-conference.css?v=20260813conf2" />
+		<link rel="stylesheet" href="{{ ctx }}/css/blueprint-ticker-master.css?v=20261120-stadium" />
+		<link rel="stylesheet" href="{{ ctx }}/css/match-stadium-experience.css?v=20261117-5" />
+		<link rel="stylesheet" href="{{ ctx }}/css/match-tactical-analysis-v2.css?v=20261118-1" />
+	{% endif %}
+{% endblock %}
+
+{% block page_title %}
+{{ match.match_home_name }} - {{ match.match_guest_name }}
+{% endblock %}
+
+{% block page_columns %}
+<div class="row mc-layout-row">
+	<div class="span12" id="contentArea">
+		<div class="box mc-fullwidth-box">
+			<div id="messages">
+			{{ viewHandler.renderBlock("messagesblock")|raw }}
+			</div>
+
+			<div id="pagecontent">
+			{% if blocks.content_top is defined %}
+				{% for uiBlock in blocks.content_top %}
+					<div id="{{ uiBlock.id }}_block">
+					{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+					</div>
+				{% endfor %}
+			{% endif %}
+
+			{{ block("page_content") }}
+
+			{% if blocks.content_bottom is defined %}
+				{% for uiBlock in blocks.content_bottom %}
+					<div id="{{ uiBlock.id }}_block">
+					{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+					</div>
+				{% endfor %}
+			{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block page_content %}
+
+{% if runtime_warning|default('') %}
+<div class="alert alert-warning" role="status">{{ runtime_warning|e }}</div>
+{% endif %}
+
+{% if match.match_type == "league" %}
+	{% set matchtype = i18n.getMessage("matchtype_" ~ match.match_type) ~  ", " ~ i18n.getMessage("match_details_matchday", match.match_matchday) %}
+{% elseif match.match_type == "cup" %}
+	{% set matchtype = i18n.getMessage("matchtype_" ~ match.match_type) ~  ", " ~ match.match_cup_name ~ " (" ~ match.match_cup_round ~ ")" %}
+{% else %}
+	{% set matchtype = i18n.getMessage("matchtype_" ~ match.match_type) %}
+{% endif %}
+
+{% if match.match_simulated == 0 and match.match_minutes < 1 and not match.match_started|default(false) %}
+	<div class="match-preview-legacy-status">{{ msgbox.box("", i18n.getMessage("match_details_notyetsimulated"), "info") }}</div>
+	{% include 'blocks/royal-media-profile-links.twig' with {card_class:'se-card'} %}
+{% else %}
+
+{% set ctx = env.getConfig('context_root') %}
+{% if not mc_live_fragment|default(false) %}
+<script defer src="{{ ctx }}/js/match-tactical-analysis-v2.js?v=20261118-1"></script>
+<script defer src="{{ ctx }}/js/live-match-2.js?v=20261117-5"></script>
+<script defer src="{{ ctx }}/js/match-conference.js?v=20260813conf3"></script>
+<script defer src="{{ ctx }}/js/match-player-analysis.js?v=20261117-5"></script>
+<script defer src="{{ ctx }}/js/match-stadium-experience.js?v=20261202-1"></script>
+{% endif %}
+{% set regularBoundaryRaw = match.match_regular_time_end_minute|default(0) %}
+{% set regularBoundary = regularBoundaryRaw >= 90 ? regularBoundaryRaw : 90 %}
+{% set extraBoundary = match.match_extra_time_end_minute|default(0) %}
+{% set decisionType = match.match_decision_type|default('') %}
+{% set hasExtraDecision = decisionType == 'extra_time' or decisionType == 'penalties' or (not match.match_simulated and match.match_type == 'cup' and match.match_minutes > regularBoundary) %}
+<div class="mc-page mc-page--hub mc-stadium" data-no-profile-links
+	data-live-match2="1"
+	data-match-id="{{ match.match_id }}"
+	data-match-finished="{{ match.match_simulated ? '1' : '0' }}"
+	data-server-minute="{{ match.match_minutes|default(0) }}"
+	data-server-minute-label="{{ match.match_minute_label|default(mc_clock_label|default(match.match_minutes|default(0)))|e('html_attr') }}"
+	data-first-half-added="{{ match.match_first_half_stoppage_minutes|default(0) }}"
+	data-regular-boundary="{{ regularBoundary }}"
+	data-has-extra-time="{{ hasExtraDecision ? '1' : '0' }}"
+	data-halftime-seconds="{{ env.getConfig('live_match_halftime_pause_seconds')|default(60) }}"
+	data-home-name="{{ match.match_home_name|e('html_attr') }}"
+	data-guest-name="{{ match.match_guest_name|e('html_attr') }}"
+	data-live-poll-ms="{{ env.getConfig('live_match_poll_seconds')|default(2) * 1000 }}"
+	data-live-auto-scroll="{{ env.getConfig('live_match_auto_scroll')|default(1) }}"
+	data-live-popups="{{ env.getConfig('live_match_popups_enabled')|default(1) }}"
+	data-popup-goal="{{ env.getConfig('live_match_goal_popup_enabled')|default(1) }}"
+	data-popup-var="{{ env.getConfig('live_match_var_popup_enabled')|default(1) }}"
+	data-popup-glt="{{ env.getConfig('live_match_glt_popup_enabled')|default(1) }}"
+	data-popup-card="{{ env.getConfig('live_match_cards_popup_enabled')|default(1) }}"
+	data-popup-injury="{{ env.getConfig('live_match_injury_popup_enabled')|default(1) }}"
+	data-popup-sub="{{ env.getConfig('live_match_substitution_popup_enabled')|default(1) }}"
+	data-popup-tactic="{{ env.getConfig('live_match_tactic_popup_enabled')|default(1) }}"
+	data-popup-formation="{{ env.getConfig('live_match_formation_popup_enabled')|default(1) }}"
+	data-popup-stoppage="{{ env.getConfig('live_match_stoppage_popup_enabled')|default(1) }}"
+	data-duration-goal="{{ env.getConfig('live_match_goal_popup_seconds')|default(9) * 1000 }}"
+	data-duration-var="{{ env.getConfig('live_match_var_duration_seconds')|default(12) * 1000 }}"
+	data-duration-glt="{{ env.getConfig('live_match_glt_duration_seconds')|default(7) * 1000 }}"
+	data-duration-card="{{ env.getConfig('live_match_cards_popup_seconds')|default(5) * 1000 }}"
+	data-duration-injury="{{ env.getConfig('live_match_injury_popup_seconds')|default(8) * 1000 }}"
+	data-duration-sub="{{ env.getConfig('live_match_substitution_popup_seconds')|default(6) * 1000 }}"
+	data-duration-tactic="{{ env.getConfig('live_match_tactic_popup_seconds')|default(7) * 1000 }}"
+	data-duration-formation="{{ env.getConfig('live_match_formation_popup_seconds')|default(7) * 1000 }}"
+	data-duration-stoppage="{{ env.getConfig('live_match_stoppage_popup_seconds')|default(5) * 1000 }}"
+	style="--se-home:{{ mc_home_color|default('#c8102e')|e('html_attr') }};--se-guest:{{ mc_guest_color|default('#8da2bc')|e('html_attr') }};">
+	{% set minutes = match.match_minutes|default(0) %}
+	{% set qs = mc_quick_stats|default({}) %}
+	{% set info = mc_match_info|default({}) %}
+	{% set events = mc_timeline_messages|default(reportmessages|default([])) %}
+	{% set tactics = mc_tactics|default({}) %}
+	{% set leagueLabel = info.competition|default(matchtype) %}
+	{% set competitionTitle = match.match_type == 'league' and info.matchday|default(0) > 0 ? leagueLabel ~ ' – ' ~ i18n.getMessage('match_details_matchday', info.matchday) : matchtype %}
+	{% set heroPhoto = info.stadium|default('')|lower == 'allianz arena' ? ' se-hero--munich' : '' %}
+	{% set defaultTab = env.getRequestParameter('tab')|default('') %}
+	{% if defaultTab == 'overview' %}{% set defaultTab = 'flow' %}{% endif %}
+	{% if defaultTab == 'report' %}{% set defaultTab = 'live' %}{% endif %}
+	{% if defaultTab not in ['live', 'flow', 'analysis', 'players', 'statistic', 'highlights'] %}{% set defaultTab = 'live' %}{% endif %}
+	<header class="se-hero{{ heroPhoto }}"{% if match.match_stadium_picture|default('') %} style="--se-upload:url('{{ (ctx ~ '/uploads/stadium/' ~ match.match_stadium_picture|url_encode)|e('html_attr') }}')"{% endif %}>
+		<div class="mc-hero" data-matchid="{{ match.match_id }}">
+			<div class="se-competition">
+				{% if competitionLogo|default('') %}<img src="{{ competitionLogo|e('html_attr') }}" alt="" />{% endif %}
+				<strong>{{ competitionTitle|e }}</strong>
+			</div>
+			<div class="se-hero-meta">
+				{% if info.stadium|default('') not in ['', '–'] %}<span><i class="icon-map-marker" aria-hidden="true"></i> {{ info.stadium|e }}</span>{% endif %}
+				{% if info.audience|default('') not in ['', '–'] %}<span><i class="icon-group" aria-hidden="true"></i> {{ info.audience|e }} {{ i18n.getMessage('match_details_audience')|e }}</span>{% endif %}
+				{% if info.weather|default('') not in ['', '–'] %}<span><i class="icon-cloud" aria-hidden="true"></i> {{ info.weather|e }}</span>{% endif %}
+				{% if mc_kickoff_label|default('') %}<span><i class="icon-time" aria-hidden="true"></i> {{ mc_kickoff_label|e }}</span>{% endif %}
+			</div>
+			<div class="mc-hero-score se-scoreboard">
+				{{ stadium.team(match, 'home', env, qs.red_cards_home|default(0)) }}
+				<div class="mc-hero-result se-result" aria-live="polite" aria-atomic="true">
+					<div class="mc-hero-result__score"><span>{{ mc_tactical_result.available|default(false) ? mc_tactical_result.play.home : match.match_goals_home }}</span><em>:</em><span>{{ mc_tactical_result.available|default(false) ? mc_tactical_result.play.guest : match.match_goals_guest }}</span></div>
+					<div class="se-result-clock">
+						<span data-se-status>{{ match.match_simulated ? 'ENDE' : (mc_halftime|default(false) ? 'HALBZEIT' : 'LIVE') }}</span>
+						<strong class="mc-hero-result__time">{{ match.match_minute_label|default(mc_clock_label|default(minutes))|e }}'</strong>
+					</div>
+					{% if match.match_simulated and decisionType == 'penalties' %}
+						<small>n. E. {{ mc_tactical_result.penalties.home|default(match.match_penalty_goals_home|default(match.match_home_penalty_goals|default(0))) }}:{{ mc_tactical_result.penalties.guest|default(match.match_penalty_goals_guest|default(match.match_guest_penalty_goals|default(0))) }}</small>
+					{% elseif match.match_simulated and decisionType == 'extra_time' %}<small>n. V.</small>{% endif %}
+					{% if match.match_simulated and mc_tactical_result.available|default(false) and hasExtraDecision %}<small>90 Min. {{ mc_tactical_result.regular.home }}:{{ mc_tactical_result.regular.guest }} · n. V. {{ mc_tactical_result.play.home }}:{{ mc_tactical_result.play.guest }}</small>{% endif %}
+					<span class="se-goal-scorer" data-se-scorer hidden></span>
+				</div>
+				{{ stadium.team(match, 'guest', env, qs.red_cards_guest|default(0)) }}
+			</div>
+		</div>
+		<ul class="nav nav-tabs mc-tabs se-tabs" id="reportTab" aria-label="Matchcenter">
+			{% set tabs = {'live': ['Liveticker','icon-bullhorn'], 'flow': ['Konferenz','icon-desktop'], 'analysis': ['Taktische Analyse','icon-signal'], 'players': ['Aufstellungen','icon-group'], 'statistic': ['Statistik','icon-bar-chart'], 'highlights': ['Highlights','icon-play']} %}
+			{% for tab, item in tabs %}
+			<li{% if defaultTab == tab %} class="active"{% endif %}><a href="#{{ tab }}" data-toggle="tab"><i class="{{ item[1] }}" aria-hidden="true"></i>{{ item[0] }}</a></li>
+			{% endfor %}
+			{% if allowTacticChanges %}<li><a href="{{ env.getInternalUrl('match-live-changes', 'id=' ~ match.match_id) }}"><i class="icon-edit" aria-hidden="true"></i>Eingreifen</a></li>{% endif %}
+		</ul>
+	</header>
+
+	{% if liveImpactRows is defined and liveImpactRows|length > 0 %}
+	<div class="alert alert-info" style="margin-top: 8px;">
+		<h4 style="margin-top: 0;">{{ i18n.getMessage("match_live_impact_eval_title") }}</h4>
+		<p style="margin-bottom: 10px;">{{ i18n.getMessage("match_live_impact_eval_intro") }}</p>
+		<ul style="margin-bottom: 0;">
+			{% for row in liveImpactRows %}
+				<li style="margin-bottom: 6px;">
+					<strong>{{ i18n.getMessage("match_report_minute", row.minute) }}</strong>
+					- {{ row.team_name }}:
+					{{ i18n.getMessage("match_live_impact_eval_offensive_delta", [row.offensive_before, row.offensive_after, row.offensive_delta]) }}.
+					{% if row.longpasses_changed %}
+						{{ i18n.getMessage(row.longpasses_after ? "match_live_impact_eval_longpasses_on" : "match_live_impact_eval_longpasses_off") }}.
+					{% endif %}
+					{% if row.counter_changed %}
+						{{ i18n.getMessage(row.counter_after ? "match_live_impact_eval_counter_on" : "match_live_impact_eval_counter_off") }}.
+					{% endif %}
+					{{ i18n.getMessage("match_live_impact_eval_after_block", [row.score_before, row.score_after, row.goals_for_after, row.goals_against_after, row.chances_for_after, row.chances_against_after]) }}
+					<strong>{{ i18n.getMessage(row.assessment_key) }}</strong>
+				</li>
+			{% endfor %}
+		</ul>
+	</div>
+	{% endif %}
+	
+	 
+	<div class="tab-content">
+	  <div class="tab-pane{% if defaultTab == 'live' %} active{% endif %}" id="live">
+		<div class="lm2-popup-stage" aria-live="polite" aria-atomic="true">
+			<div class="lm2-popup" id="lm2Popup"></div>
+		</div>
+		<div class="lm2-halftime" id="lm2Halftime" role="dialog" aria-modal="true" aria-labelledby="lm2HalftimeTitle">
+			<div class="lm2-halftime__panel">
+				<h2 id="lm2HalftimeTitle">Halbzeit</h2>
+				<div class="lm2-halftime__teams">
+					<div>{% if match.match_home_picture|length %}<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.match_home_picture }}" alt="" />{% endif %}<span>{{ match.match_home_name }}</span></div>
+					<strong class="lm2-halftime__score">{{ match.match_goals_home|default(0) }} : {{ match.match_goals_guest|default(0) }}</strong>
+					<div>{% if match.match_guest_picture|length %}<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.match_guest_picture }}" alt="" />{% endif %}<span>{{ match.match_guest_name }}</span></div>
+				</div>
+				<div class="lm2-halftime__stats">
+					<span><b>{{ qs.shots_home|default(0) }} : {{ qs.shots_guest|default(0) }}</b> Schüsse</span>
+					<span><b>{{ qs.shots_on_target_home|default(0) }} : {{ qs.shots_on_target_guest|default(0) }}</b> aufs Tor</span>
+					<span><b>{{ attribute(mc_stadium_stats|default(qs), 'possession_home')|default('–') }} : {{ attribute(mc_stadium_stats|default(qs), 'possession_guest')|default('–') }}</b> Ballbesitz %</span>
+					<span><b>{{ qs.chances_home|default(0) }} : {{ qs.chances_guest|default(0) }}</b> Großchancen</span>
+				</div>
+				<p>Noch <strong data-halftime-countdown>{{ env.getConfig('live_match_halftime_pause_seconds')|default(60) }}</strong> Sekunden bis zur zweiten Hälfte. Jetzt können Formation, Taktik und Wechsel angepasst werden.</p>
+				<div class="lm2-halftime__actions">
+					{% if allowTacticChanges %}
+					<a class="btn btn-primary" href="{{ env.getInternalUrl("match-live-changes", "id=" ~ match.match_id) }}"><i class="icon-edit"></i> Taktik anpassen</a>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="se-workspace">
+			<aside class="se-left">
+				{{ stadium.match_info(info) }}
+				<section class="se-card se-compact-lineups" aria-labelledby="se-lineups-title">
+					<h2 class="se-card-title" id="se-lineups-title">Aufstellungen</h2>
+					<div class="se-lineup-body" data-se-lineups>
+						<div class="se-team-toggle" role="group" aria-label="Mannschaft">
+							{% for side in ['home', 'guest'] %}
+								{% set name = attribute(match, 'match_' ~ side ~ '_name') %}
+								<button type="button" data-se-team="{{ side }}" aria-pressed="{{ side == 'home' ? 'true' : 'false' }}" title="{{ name|e('html_attr') }}">{{ attribute(mc_team_abbr|default({}), side)|default(name|slice(0,3)|upper)|e }}{% if attribute(tactics, side).formation|default('') %} ({{ attribute(tactics, side).formation|split(' (')|first|e }}){% endif %}</button>
+							{% endfor %}
+						</div>
+						{% for side in ['home', 'guest'] %}
+							<div data-se-team-panel="{{ side }}"{% if side == 'guest' %} hidden{% endif %}>
+								{{ stadium.lineup(attribute(tactics, side)|default({}), side, env, false) }}
+							</div>
+						{% endfor %}
+					</div>
+				</section>
+			</aside>
+
+			<section class="se-card se-ticker" aria-labelledby="se-ticker-title">
+				<div class="se-card-title se-ticker-head">
+					<h2 id="se-ticker-title">Liveticker</h2>
+					<div class="se-ticker-options">
+						{% if not match.match_simulated %}
+							<label class="se-switch">Auto-Update <input type="checkbox" role="switch" id="mcAutoRefresh" checked /><span aria-hidden="true"></span></label>
+						{% else %}
+							<button type="button" class="se-order" data-se-order aria-pressed="false" title="Älteste zuerst anzeigen"><i class="icon-sort" aria-hidden="true"></i> Reihenfolge</button>
+						{% endif %}
+						<label class="se-switch">Nur Highlights <input type="checkbox" role="switch" data-se-only-highlights /><span aria-hidden="true"></span></label>
+						<button type="button" class="mc-filter is-active" data-filter="all" hidden></button>
+						<button type="button" class="mc-filter" data-filter="highlight" hidden></button>
+					</div>
+				</div>
+				<div class="se-reader" id="reportarea" tabindex="0" aria-label="Spielereignisse">
+					<div class="mc-timeline" id="mcTimeline">
+						{{ mctimeline.timeline_events(events, match, i18n, env, 'player', 'player', motm|default({}), true) }}
+					</div>
+					<p class="mc-filter-empty is-hidden" id="mcFilterEmpty">Für diesen Filter gibt es keine Ereignisse.</p>
+					{% if events|length == 0 %}<p class="se-empty" data-se-no-events>Noch keine Spielereignisse.</p>{% endif %}
+				</div>
+				<button class="se-latest" type="button" data-se-latest hidden>Zum neuesten Ereignis <i class="icon-arrow-up" aria-hidden="true"></i></button>
+			</section>
+
+			<aside class="se-right">
+				{{ stadium.stats(mc_stadium_stats|default(qs), true) }}
+				{{ stadium.momentum(mc_stadium_momentum|default({}), events, mc_team_abbr|default({})) }}
+				{{ stadium.highlights(events, env, true) }}
+			</aside>
+		</div>
+
+	  </div>
+	  <div class="tab-pane{% if defaultTab == 'flow' %} active{% endif %}" id="flow">
+		{% include "blocks/match_conference.twig" %}
+	  </div>
+	  <div class="tab-pane{% if defaultTab == 'analysis' %} active{% endif %}" id="analysis">
+		{% include "blocks/match_tactical_analysis.twig" %}
+	  </div>
+	  <div class="tab-pane{% if defaultTab == 'players' %} active{% endif %}" id="players">
+		<div id="se-full-lineups" class="se-full-lineups">
+			{% for side in ['home', 'guest'] %}
+				<section class="se-card">
+					<h2 class="se-card-title">{{ attribute(match, 'match_' ~ side ~ '_name')|e }}</h2>
+					{{ stadium.lineup(attribute(tactics, side)|default({}), side, env, true) }}
+					{% if not match.match_simulated %}{{ stadium.lineup_changes(events, side) }}{% endif %}
+				</section>
+			{% endfor %}
+		</div>
+		<div id="players-list">{% if match.match_simulated %}{{ viewHandler.renderBlock("match-result-players")|raw }}{% endif %}</div>
+	  </div>
+	  <div class="tab-pane{% if defaultTab == 'statistic' %} active{% endif %}" id="statistic">
+	  
+		{% if match.match_deprecated_report|length > 0 %}
+			<p>{{ i18n.getMessage("match_details_nostatistics_available") }}</p>
+		{% else %}
+			<div id="matchstatistic">
+				{{ stadium.stats(mc_stadium_stats|default(qs), false) }}
+				<div class="se-player-stats">{% if match.match_simulated %}{{ viewHandler.renderBlock('match-statistics')|raw }}{% endif %}</div>
+				{% if match.match_simulated %}<p class="se-stat-link"><button type="button" data-se-open-lineups>Spielerstatistiken und Spielbewertungen <i class="icon-chevron-right" aria-hidden="true"></i></button></p>{% endif %}
+			</div>
+		{% endif %}
+
+	  </div>
+	  <div class="tab-pane{% if defaultTab == 'highlights' %} active{% endif %}" id="highlights">
+		<div id="se-highlight-gallery">{{ stadium.highlights(events, env, false) }}</div>
+	  </div>
+	</div>
+	{% include 'blocks/royal-media-profile-links.twig' with {card_class:'se-card'} %}
+	{% if mc_player_analysis_json|default('') %}
+	<script type="application/json" data-match-player-analysis>{{ mc_player_analysis_json|raw }}</script>
+	{% endif %}
+	{% if not mc_live_fragment|default(false) %}
+		{% include "blocks/match_player_analysis.twig" %}
+	{% endif %}
+	<dialog class="se-scene" id="se-highlight-scene" aria-labelledby="se-scene-title">
+		<header class="se-card-title"><h2 id="se-scene-title"></h2><form method="dialog"><button type="submit" aria-label="Schließen">×</button></form></header>
+		<div class="se-scene-body"><p data-se-scene-text></p><a data-se-scene-link href="#live">Im Liveticker anzeigen</a></div>
+	</dialog>
+</div>
+
+{% endif %}
+{% endblock %}

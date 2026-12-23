@@ -1,0 +1,50 @@
+{% if veteranUi.enabled|default(false) and veteranUi.has_items|default(false) %}
+<div class="tt-sidecard veteran-fx-card">
+	<strong>{{ i18n.getMessage("veteran_fx_title") }}</strong>
+	{% if veteranUi.training_bonus_total_pct|default(0) != 0 %}
+	<p class="muted" style="margin:6px 0 8px;font-size:12px;">
+		{{ i18n.getMessage("veteran_fx_training_total") }}:
+		<strong>{% if veteranUi.training_bonus_total_pct > 0 %}+{% endif %}{{ veteranUi.training_bonus_total_pct|number_format(1, ',', '.') }}%</strong>
+	</p>
+	{% endif %}
+	{% if veteranUi.morale_bonus_total_pct|default(0) != 0 %}
+	<p class="muted" style="margin:0 0 8px;font-size:12px;">
+		{{ i18n.getMessage("veteran_fx_morale_total") }}:
+		<strong>{% if veteranUi.morale_bonus_total_pct > 0 %}+{% endif %}{{ veteranUi.morale_bonus_total_pct|number_format(1, ',', '.') }}%</strong>
+	</p>
+	{% endif %}
+	{% if veteranUi.attendance_bonus_total_pct|default(0) != 0 %}
+	<p class="muted" style="margin:0 0 8px;font-size:12px;">
+		{{ i18n.getMessage("veteran_fx_attendance_total") }}:
+		<strong>{% if veteranUi.attendance_bonus_total_pct > 0 %}+{% endif %}{{ veteranUi.attendance_bonus_total_pct|number_format(1, ',', '.') }}%</strong>
+	</p>
+	{% endif %}
+	{% for sq in veteranUi.squads|default([]) %}
+		{% if sq.has_items|default(false) %}
+		<div class="veteran-fx-squad" style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08);">
+			<div class="tt-kpi" style="margin-bottom:4px;">
+				<span>{{ i18n.getMessage(sq.label_key) }}{% if sq.team_name|default('')|length > 0 %} · {{ sq.team_name }}{% endif %}</span>
+				{% if sq.training_bonus_pct|default(0) != 0 %}
+				<span>{% if sq.training_bonus_pct > 0 %}+{% endif %}{{ sq.training_bonus_pct|number_format(1, ',', '.') }}%</span>
+				{% endif %}
+			</div>
+			{% if sq.mentor|default(null) %}
+			<p class="muted" style="margin:0 0 6px;font-size:11px;">{{ i18n.getMessage("veteran_mentor_current") }}: <strong>{{ sq.mentor.name }}</strong></p>
+			{% endif %}
+			<ul class="veteran-fx-list" style="margin:0;padding-left:16px;font-size:11px;">
+				{% for fx in sq.effects|default([]) %}
+				<li class="{% if fx.is_negative|default(false) %}text-warning{% endif %}">
+					{{ i18n.getMessage(fx.effect_label_key) }}
+					{% if fx.player_name|default('')|length > 0 %} · {{ fx.player_name }}{% endif %}
+					· <strong>{{ fx.effect_value_signed }}</strong>
+					{% if fx.expires_in_days|default(0) > 0 %}
+					<span class="muted">({{ i18n.getMessage("veteran_fx_days_left", [fx.expires_in_days]) }})</span>
+					{% endif %}
+				</li>
+				{% endfor %}
+			</ul>
+		</div>
+		{% endif %}
+	{% endfor %}
+</div>
+{% endif %}

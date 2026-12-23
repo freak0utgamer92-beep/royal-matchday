@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+	<message id="club-world-ranking_navlabel">World ranking (clubs)</message>
+	<message id="club_world_ranking_navlabel">World ranking (clubs)</message>
+	<message id="club-country-ranking_navlabel">Country ranking</message>
+	<message id="club_country_ranking_navlabel">Country ranking</message>
+	<message id="club_world_ranking_title">Professional clubs world ranking</message>
+	<message id="club_world_ranking_intro">Points across all seasons: 3 for a win, 1 for a draw, 0 for a loss. League and cup matches (including international competitions) count. Friendlies do not. National teams are excluded.</message>
+	<message id="club_world_ranking_filter_country">Country</message>
+	<message id="club_world_ranking_filter_all">All countries</message>
+	<message id="club_world_ranking_col_points">Pts</message>
+	<message id="club_world_ranking_col_sp">P</message>
+	<message id="club_world_ranking_col_s">W</message>
+	<message id="club_world_ranking_col_u">D</message>
+	<message id="club_world_ranking_col_n">L</message>
+	<message id="club_world_ranking_col_tore">Goals</message>
+	<message id="club_world_ranking_col_td">GD</message>
+	<message id="club_world_ranking_col_trend">Trend</message>
+	<message id="club_world_ranking_trend_up">Rank improved</message>
+	<message id="club_world_ranking_trend_down">Rank dropped</message>
+	<message id="club_world_ranking_empty">No entries.</message>
+	<message id="club_country_ranking_title">Country ranking (season)</message>
+	<message id="club_country_ranking_intro">Sum of international cup points by clubs per country for the selected season (UEFA-style coefficient): 3 for a win, 1 for a draw, 0 for a loss. Only matches from competitions flagged as international (e.g. Champions League, Europa League); no league games, no domestic cups, no friendlies. Only countries with a pro league in the system.</message>
+	<message id="club_country_ranking_col_points_sum">Σ points</message>
+	<message id="club_country_ranking_col_pct">Share</message>
+	<message id="club_country_ranking_col_avg">Avg pts/club</message>
+	<message id="club_country_ranking_col_clubs">Clubs</message>
+	<message id="club_country_ranking_empty">No data for this season.</message>
+	<message id="club_country_ranking_season_finished">finished</message>
+	<message id="settings_label_club_world_ranking_enabled">Enable world &amp; country rankings</message>
+</messages>

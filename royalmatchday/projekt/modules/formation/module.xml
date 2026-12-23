@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="office" version="1.0.0" />
+        <dependency module="matches" version="1.0.0" />
+    </dependencies>
+    
+    <settings>
+      <setting id="formation_max_next_matches" category="game" type="number" default="3" />
+      <setting id="formation_max_templates" category="game" type="number" default="10" />
+      <setting id="squad_planner_contract_warn_matches" category="game" type="number" default="1" />
+      <setting id="squad_planner_contract_notice_cooldown_hours" category="game" type="number" default="36" />
+    <setting id="formation_ui_drag" category="game" type="boolean" default="1" />
+      <setting id="formation_ui_auto" category="game" type="boolean" default="1" />
+      <setting id="formation_ui_help" category="game" type="boolean" default="1" />
+      <setting id="formation_ui_ratings" category="game" type="boolean" default="1" />
+      <setting id="formation_ui_warnings" category="game" type="boolean" default="1" />
+      <setting id="formation_ui_extra" category="game" type="select" default="compact" selection="compact,extended" selectOptionKeyPrefix="settings_option_formation_ui_extra_" />
+      <setting id="formation_ui_formations" category="game" type="text" default="" />
+    </settings>
+    
+    <pages>
+        <page
+            id="formation"
+            template="formation"
+            model="FormationModel"
+            navitem="true"
+            navweight="0"
+            role="user"
+            parentItem="office">
+            
+            <script file="jquery-ui-1.10.2.custom.min.js"/>
+            <script file="formationws4.js?v=20261109-r02"/>
+			<script file="tactic-analysis.js?v=20260916-tactic-dashboard"/>
+            <!-- formation.min.js is intentionally not loaded to keep substitution limits in sync -->
+			<script file="formation-presets.js?v=20261109-r02"/>
+			<script file="formation-picker.js?v=20260918-actions"/>
+            
+            <script file="bootstrap-slider.js" />
+            <script file="bootstrap-switch.js" />
+            
+            <css file="slider.css"/>
+	        	<css file="formation.css?v=20260916-tactic-dashboard"/>
+	        	<css file="formation-picker.css?v=20260918-footer"/>
+        	<css file="bootstrap-switch.css"/>
+        </page>
+
+        <page
+            id="reserve-formation"
+            template="formation"
+            model="FormationModel"
+            navitem="true"
+            navweight="1"
+            role="user"
+            parentItem="reserve">
+            <script file="jquery-ui-1.10.2.custom.min.js"/>
+            <script file="formationws4.js?v=20261109-r02"/>
+			<script file="tactic-analysis.js?v=20260916-tactic-dashboard"/>
+			<script file="formation-presets.js?v=20261109-r02"/>
+			<script file="formation-picker.js?v=20260918-actions"/>
+            <script file="bootstrap-slider.js" />
+            <script file="bootstrap-switch.js" />
+            <css file="slider.css"/>
+	        	<css file="formation.css?v=20260916-tactic-dashboard"/>
+	        	<css file="formation-picker.css?v=20260918-footer"/>
+            <css file="bootstrap-switch.css"/>
+        </page>
+
+    </pages> 
+    
+    <blocks>
+
+        <block
+            id="nextmatch_with_formationlink"
+            template="nextmatch_with_formationlink"
+            model="NextMatchModel"
+            includepages="none"
+            area="content_top"
+            weight="0"
+            role="user" />
+        
+        <block
+            id="formation_templates"
+            template="formation_templates"
+            model="FormationTemplatesModel"
+            includepages="none"
+            area="custom"
+            role="user" />
+        
+    </blocks>
+    
+  <actions>
+	<action id="save-formation" controller="SaveFormationController" role="user" log="true">
+        <param id="tactics_v2" type="text" max="65535" />
+	    <param id="id" type="number" required="true" />
+	    
+		<param id="offensive" type="number" required="true" min="1" max="100" />
+		<param id="setup" type="text" required="true" />
+		
+		<param id="longpasses" type="boolean" />
+		<param id="counterattacks" type="boolean" />
+		<param id="formation_preset" type="text" max="24" />
+		<param id="tactic_def" type="text" max="24" />
+		<param id="tactic_mid" type="text" max="24" />
+		<param id="tactic_att" type="text" max="24" />
+		<param id="press_def" type="number" min="0" max="2" />
+		<param id="press_mid" type="number" min="0" max="2" />
+		<param id="press_att" type="number" min="0" max="2" />
+		<param id="tempo" type="text" max="12" />
+		<param id="buildup_risk" type="text" max="12" />
+		<param id="defensive_width" type="text" max="12" />
+		<param id="attacking_width" type="text" max="12" />
+		<param id="attack_focus" type="text" max="12" />
+		<param id="management_lead" type="text" max="12" />
+		<param id="management_trailing_70" type="text" max="12" />
+		<param id="management_trailing_85" type="text" max="12" />
+		<param id="trainer_control" type="boolean" />
+		<param id="freekickplayer" type="number" />
+		<param id="corner_left_player" type="number" />
+		<param id="corner_right_player" type="number" />
+		<param id="freekick_left_player" type="number" />
+		<param id="freekick_right_player" type="number" />
+		<param id="penalty_player" type="number" />
+		<param id="corner_attack" type="text" max="24" />
+		<param id="corner_defend" type="text" max="24" />
+		
+		<param id="player1" type="number" required="false" />
+		<param id="player2" type="number" required="false" />
+		<param id="player3" type="number" required="false" />
+		<param id="player4" type="number" required="false" />
+		<param id="player5" type="number" required="false" />
+		<param id="player6" type="number" required="false" />
+		<param id="player7" type="number" required="false" />
+		<param id="player8" type="number" required="false" />
+		<param id="player9" type="number" required="false" />
+		<param id="player10" type="number" required="false" />
+		<param id="player11" type="number" required="false" />
+		<param id="bench1" type="number" />
+		<param id="bench2" type="number" />
+		<param id="bench3" type="number" />
+		<param id="bench4" type="number" />
+		<param id="bench5" type="number" />
+		<param id="bench6" type="number" />
+		<param id="bench7" type="number" />
+		<param id="bench8" type="number" />
+		<param id="bench9" type="number" />
+		<param id="player1_pos" type="text" required="false" />
+		<param id="player2_pos" type="text" required="false" />
+		<param id="player3_pos" type="text" required="false" />
+		<param id="player4_pos" type="text" required="false" />
+		<param id="player5_pos" type="text" required="false" />
+		<param id="player6_pos" type="text" required="false" />
+		<param id="player7_pos" type="text" required="false" />
+		<param id="player8_pos" type="text" required="false" />
+		<param id="player9_pos" type="text" required="false" />
+		<param id="player10_pos" type="text" required="false" />
+		<param id="player11_pos" type="text" required="false" />
+		
+		<param id="sub1_out" type="number" />
+		<param id="sub1_in" type="number" />
+		<param id="sub1_minute" type="number"/>
+		<param id="sub1_condition" type="text" />
+		<param id="sub1_position" type="text" />
+		
+		<param id="sub2_out" type="number" />
+		<param id="sub2_in" type="number" />
+		<param id="sub2_minute" type="number" />
+		<param id="sub2_condition" type="text" />
+		<param id="sub2_position" type="text" />
+		
+		<param id="sub3_out" type="number" />
+		<param id="sub3_in" type="number" />
+		<param id="sub3_minute" type="number" />
+		<param id="sub3_condition" type="text" />
+		<param id="sub3_position" type="text" />
+		
+		<param id="sub4_out" type="number" />
+		<param id="sub4_in" type="number" />
+		<param id="sub4_minute" type="number" />
+		<param id="sub4_condition" type="text" />
+		<param id="sub4_position" type="text" />
+		
+		<param id="sub5_out" type="number" />
+		<param id="sub5_in" type="number" />
+		<param id="sub5_minute" type="number" />
+		<param id="sub5_condition" type="text" />
+		<param id="sub5_position" type="text" />
+		
+		<param id="templatename" type="text" max="24" />
+		<param id="live_intervention_slot" type="number" min="0" max="3" />
+		<param id="live_intervention_name" type="text" max="24" />
+	</action>
+	
+	<action id="remove-formation-template" controller="RemoveFormationTemplateController" role="user">
+	    <param id="templateid" type="number" required="true" />
+	</action>
+  </actions>
+    
+</module>

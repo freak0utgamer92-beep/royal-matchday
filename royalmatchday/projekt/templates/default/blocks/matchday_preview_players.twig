@@ -1,0 +1,25 @@
+{% import "macros/matchday_preview.twig" as ui %}
+{% if matchday.duels %}
+{% for duo in matchday.duels %}
+<section class="rmd-md-card">
+ <h2><i class="icon-exchange" aria-hidden="true"></i>{{ duo.label }}</h2>
+ <div class="rmd-md-body">
+  <div class="rmd-md-duel">{% for side, team in sides %}{{ ui.player(duo[side],team,env,matchday.fixtureRoute,true) }}{% endfor %}</div>
+  <p><strong>{{ duo.zone }}</strong> · {{ duo.description }}</p><p class="rmd-md-muted">Mögliche Begegnung anhand der Kaderpositionen und erfassten Einsätze.</p>
+ </div>
+</section>
+{% endfor %}
+{% endif %}
+<div class="rmd-md-two">
+ {% for team in sides %}
+ <section class="rmd-md-card">
+  <h2>{{ ui.crest(team.logo,'rmd-md-xs') }}Spieler im Fokus · {{ team.name }}</h2>
+  <div class="rmd-md-body rmd-md-stack">
+   {% for title, items in team.highlights|default({}) %}
+    <div><h3>{{ title }}</h3>{% for player in items %}{{ ui.player(player,team,env,matchday.fixtureRoute) }}{% endfor %}</div>
+   {% else %}<p class="rmd-md-muted">Für diesen Kader gibt es noch keine erfassten Leistungen.</p>{% endfor %}
+  </div>
+ </section>
+ {% endfor %}
+</div>
+

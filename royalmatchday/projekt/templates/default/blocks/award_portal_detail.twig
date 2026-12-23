@@ -1,0 +1,29 @@
+{% set assets = env.getConfig('context_root') %}
+{% set detail = awardCeremony.details|default(null) %}
+{% if detail %}
+    {% set winner = detail.result.winner|default(null) %}
+    {% set leading = detail.summary.ranking[0]|default(null) %}
+    <header class="award-portal-hero award-detail-hero {{ awardCeremony.selected.scope == 'global' ? 'golden' : '' }}">
+        {% if detail.icon %}<img class="award-detail-trophy" src="{{ detail.icon }}" alt="">{% endif %}
+        <div><p>{{ awardCeremony.selected.title }} · {{ awardCeremony.selected.season }}</p>
+            <h1>{{ detail.label }}</h1>
+            {% if winner %}<p><b>{{ winner.name }}</b>{% if winner.club|default('') and winner.club != winner.name %} · {{ winner.club }}{% endif %}</p>
+                {% if winner.points is defined %}<p>{{ winner.points|number_format(0,',','.') }} Punkte{% elseif winner.stat|default('') %}<p>{{ winner.stat }}{% endif %}{% if winner.points is defined or winner.stat|default('') %}</p>{% endif %}
+            {% endif %}
+        </div>
+        {% if winner and leading.portrait_url|default('') %}<img class="award-detail-winner" src="{{ leading.portrait_url }}" alt="" loading="eager">{% elseif winner and previewQuery and leading.demo_portrait|default(false) %}<span class="award-demo-holder award-detail-winner">{% include "blocks/award_demo_face.twig" with {demoFace:leading.demo_portrait} %}</span>{% endif %}
+        {% if winner and leading.crest_url|default('') %}<img class="award-detail-crest" src="{{ leading.crest_url }}" alt="">{% endif %}
+    </header>
+    <div class="award-portal-subnav" aria-label="Zur Auszeichnung">
+        <a href="{{ env.getInternalUrl('halloffame','section=results&ceremony=' ~ awardCeremony.selected.id ~ '&award=' ~ detail.code ~ previewQuery) }}#award-ergebnis">Ranglistenübersicht</a>
+        {% if awardCeremony.ballots %}<a href="{{ env.getInternalUrl('halloffame','section=jury&ceremony=' ~ awardCeremony.selected.id ~ '&award=' ~ detail.code ~ previewQuery) }}#award-jury">Stimmzettel der Jury</a>{% endif %}
+        {% if awardCeremony.selected.scope == 'global' %}<a href="{{ env.getInternalUrl('halloffame','section=nominees&edition=gala-' ~ awardCeremony.selected.id ~ '-' ~ detail.code ~ previewQuery) }}">Nominierte vergleichen</a>{% endif %}
+        {% if awardCeremony.selected.watch %}<a href="{{ env.getInternalUrl('home','fmtv=' ~ awardCeremony.selected.show_id ~ '&fmtv_award=' ~ detail.code) }}">Auf fmTV ansehen</a>{% endif %}
+    </div>
+    {% include 'blocks/award_portal_result.twig' with {awards:awardCeremony} %}
+{% else %}
+    <header class="award-portal-hero"><p>Royal Matchday Awards</p><h1>Auszeichnung</h1></header>
+    <section class="award-portal-panel"><p>Für diese Auswahl ist noch kein Ergebnis veröffentlicht.</p>
+        <a href="{{ env.getInternalUrl('halloffame','section=results' ~ previewQuery) }}">Zur Ranglistenübersicht</a>
+    </section>
+{% endif %}

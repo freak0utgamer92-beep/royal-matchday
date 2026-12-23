@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+  <admin>
+    <adminpage id="supportbot" permissionrole="r_admin" navcategory="settings" filename="supportbot"/>
+  </admin>
+
+  <settings>
+    <setting id="supportbot_enabled" category="frontend" type="boolean" default="1" />
+  </settings>
+
+  <blocks>
+    <block
+        id="supportbot_widget"
+        template="supportbot-widget"
+        includepages="all"
+        area="custom"
+        weight="100"
+        role="user,guest" />
+  </blocks>
+
+</module>

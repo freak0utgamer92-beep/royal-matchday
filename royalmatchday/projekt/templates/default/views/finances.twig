@@ -1,0 +1,322 @@
+{% extends 'base.twig' %}
+{% import _self as ui %}
+{% block page_title %}Finanzzentrale 2.0{% endblock %}
+{% block page_head_assets %}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/finance-center.css?v=2">
+<script defer src="{{ env.getConfig('context_root') }}/js/finance-center.js?v=2"></script>
+{% endblock %}
+
+{% macro money(value, currency, signed=false) %}{% if value is not null %}{{ signed and value > 0 ? '+' : '' }}{{ value|number_format(0, ',', '.') }}&nbsp;{{ currency }}{% else %}—{% endif %}{% endmacro %}
+
+{% macro entry(row, currency, env) %}
+<details class="fc-entry">
+	<summary><span>{{ row.date|date('d.m.Y') }}</span><strong>{{ row.title }}</strong><span>{{ row.label }}</span><b class="{{ row.amount < 0 ? 'fc-negative' : 'fc-positive' }}">{{ _self.money(row.amount, currency, true) }}</b></summary>
+	<dl class="fc-entry-detail"><dt>Buchungsnummer</dt><dd>{{ row.id }}</dd><dt>Zeitpunkt</dt><dd>{{ row.date|date('d.m.Y H:i') }}</dd>
+		{% if row.sender %}<dt>Gegenpartei</dt><dd>{{ row.sender }}</dd>{% endif %}
+		{% if row.playerId %}<dt>Spieler</dt><dd><a href="{{ env.getInternalUrl('player', 'id=' ~ row.playerId) }}">Zum Spielerprofil</a></dd>{% endif %}
+		{% if row.youthId %}<dt>Jugendspieler</dt><dd><a href="{{ env.getInternalUrl('youthplayer', 'id=' ~ row.youthId) }}">Zum Spielerprofil</a></dd>{% endif %}
+		{% if row.referenceType == 'match' and row.referenceId %}<dt>Spiel</dt><dd><a href="{{ env.getInternalUrl('match', 'id=' ~ row.referenceId) }}">Zum Spielbericht</a></dd>{% endif %}
+	</dl>
+</details>
+{% endmacro %}
+
+{% macro values(items,currency) %}
+<dl class="fc-values">{% for label,value in items %}<div><dt>{{ label }}</dt><dd>{{ _self.money(value,currency) }}</dd></div>{% endfor %}</dl>
+{% endmacro %}
+
+{% macro scenarios(projection,budget,currency) %}
+{% if projection.scenarios|default([]) %}<dl class="fc-scenarios">
+{% for label,value in projection.scenarios %}<div class="fc-scenario"><dt>{{ label }}</dt><dd>{{ _self.money(value,currency) }}<small>{{ _self.money(value - budget,currency,true) }} ab Spielstand</small></dd></div>{% endfor %}
+</dl>{% else %}<p class="fc-empty">Für diesen Zeitraum liegt keine Saisonprognose vor.</p>{% endif %}
+{% endmacro %}
+
+{% macro categories(rows,total,query,currency,env,direction) %}
+{% if total > 0 %}
+<div class="fc-breakdown">
+	<canvas class="fc-donut" width="102" height="102" aria-hidden="true" data-donut="{{ rows|json_encode|e('html_attr') }}"></canvas>
+	<ul>{% for item in rows %}<li><span class="fc-dot" style="--fc-dot:{{ ['#1474d4','#e79b13','#794dd8','#269253','#bc3759','#4d657e'][loop.index0 % 6] }}"></span>
+		<a href="{{ env.getInternalUrl('finances',query ~ '&tab=journal&direction=' ~ direction ~ '&category=' ~ item.code|url_encode) }}">{{ item.label }}</a><strong>{{ (100 * item.amount / total)|number_format(0) }} %</strong><b>{{ _self.money(item.amount,currency) }}</b></li>{% endfor %}</ul>
+</div>
+{% else %}<p class="fc-empty">Für diesen Zeitraum gibt es keine Buchungen.</p>{% endif %}
+{% endmacro %}
+
+{% macro payments(rows, currency, limit) %}
+<ul class="fc-payments">
+	{% for item in rows|slice(0,limit) %}
+	<li><span>{% if item.date %}<time>{{ item.date|date('d.m.Y') }}</time>{% else %}<small>{{ item.timing }}</small>{% endif %}{{ item.label }}</span>
+	<b class="{{ item.amount < 0 ? 'fc-negative' : 'fc-positive' }}">{{ _self.money(item.amount,currency,true) }}</b></li>
+	{% else %}<li class="fc-empty">Keine anstehenden Zahlungen aus den ausgewerteten Quellen.</li>{% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro months(months, currency, balance=false) %}
+<div class="fc-table-wrap"><table><thead><tr><th>Monat</th><th>Einnahmen</th><th>Ausgaben</th><th>Saldo</th>{% if balance %}<th>Kontostand</th>{% endif %}</tr></thead><tbody>
+{% for m in months %}<tr><th>{{ m.label }}</th><td>{{ _self.money(m.income,currency) }}</td><td>{{ _self.money(m.expense,currency) }}</td><td>{{ _self.money(m.net,currency,true) }}</td>{% if balance %}<td>{{ _self.money(m.balance,currency) }}</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>
+{% endmacro %}
+
+{% block page_content %}
+{% set f = finance %}
+{% set t = f.ledger.totals %}
+{% set filters = f.filters %}
+{% set currency = env.getConfig('game_currency','€') == 'EUR' ? '€' : env.getConfig('game_currency','€') %}
+{% set root = env.getConfig('context_root') %}
+{% set sq = 'season=' ~ f.selection %}
+{% set tabs = {'gesamt':'Übersicht','einnahmen':'Einnahmen','ausgaben':'Ausgaben','journal':'Finanzjournal','prognose':'Prognose','ffp':'Financial Fairplay','klauseln':'Klauseln','kredite':'Kredite'} %}
+{% set icons = {'gesamt':'▦','einnahmen':'↗','ausgaben':'↓','journal':'▤','prognose':'▥','ffp':'✓','klauseln':'▧','kredite':'▣'} %}
+{% set statuses = {'ok':'Konform','warning':'Beobachtung','critical':'Kritisch','extreme':'Ernstes Risiko'} %}
+{% set stadium = f.stadiumImage ? root ~ '/uploads/stadium/' ~ f.stadiumImage : root ~ '/img/stadium-bg.webp' %}
+<div class="fc" data-currency="{{ currency }}">
+	<header class="fc-hero">
+		<img class="fc-stadium" src="{{ stadium }}" alt="">
+		<div class="fc-hero-club">
+			{% if f.team.team_picture %}<img class="fc-crest" src="{{ root }}/uploads/club/{{ f.team.team_picture }}" alt="">{% endif %}
+			<div><strong>{{ f.team.team_name }}</strong><h1>Finanzzentrale 2.0</h1><p>{{ f.team.team_league_name }}</p></div>
+		</div>
+		<div class="fc-season">
+			<form method="get" action="{{ env.getInternalUrl('finances') }}">
+				<input type="hidden" name="page" value="finances"><input type="hidden" name="tab" value="{{ f.tab }}">
+				<label class="fc-sr" for="fc-season">Spielzeit auswählen</label>
+				<select id="fc-season" name="season" data-submit-change>
+					{% for item in f.seasons %}<option value="{{ item.id }}" {{ f.selection == item.id ? 'selected' : '' }}>Saison {{ item.name }}{{ item.closed ? ' · abgeschlossen' : '' }}</option>{% endfor %}
+					<option value="all" {{ f.selection == 'all' ? 'selected' : '' }}>Gesamthistorie</option>
+				</select><noscript><button type="submit">Anzeigen</button></noscript>
+				{% for item in f.seasons %}{% if f.selection == item.id %}
+					{% if not loop.last %}<a href="{{ env.getInternalUrl('finances','tab=' ~ f.tab ~ '&season=' ~ f.seasons[loop.index0 + 1].id) }}" aria-label="Ältere Saison">‹</a>{% endif %}
+					{% if not loop.first %}<a href="{{ env.getInternalUrl('finances','tab=' ~ f.tab ~ '&season=' ~ f.seasons[loop.index0 - 1].id) }}" aria-label="Neuere Saison">›</a>{% endif %}
+				{% endif %}{% endfor %}
+			</form>
+			<small>Spielstand {{ f.now|date('d.m.Y, H:i') }} Uhr</small>
+		</div>
+	</header>
+	<nav class="fc-tabs" aria-label="Finanzbereiche">
+	{% for tab,name in tabs %}<a href="{{ env.getInternalUrl('finances',sq ~ '&tab=' ~ tab) }}"{% if f.tab == tab %} aria-current="page"{% endif %}><span class="fc-tab-icon" aria-hidden="true">{{ icons[tab] }}</span>{{ name }}</a>{% endfor %}
+	</nav>
+	<div class="fc-content">
+	{% if f.season and not f.isCurrent %}<p class="fc-period">{{ f.season.closed ? 'Abgeschlossene Saison' : 'Historische Ansicht' }}{% if f.season.start and f.season.end > f.season.start %} · {{ f.season.start|date('d.m.Y') }} bis {{ (f.season.end - 1)|date('d.m.Y') }}{% endif %}</p>{% endif %}
+	{% if f.season and (not f.season.start or f.season.end <= f.season.start) %}<p class="fc-alert">Der Saisonzeitraum fehlt. Diese Ansicht enthält Buchungen mit hinterlegter Saison-ID.</p>{% endif %}
+	{% if f.tab == 'gesamt' %}
+		<div class="fc-kpis">
+		{% set cards = [
+			['Kontostand',f.isCurrent ? f.budget : f.ffp.account_balance|default(null),f.isCurrent ? 'Profiverein · aktuell' : 'Gespeicherter Abschlussstand','▣','blue'],
+			[f.season ? 'Saisoneinnahmen' : 'Einnahmen',t.income,'Gebuchte Einnahmen','↗','green'],
+			[f.season ? 'Saisonausgaben' : 'Ausgaben',t.expense,'Gebuchte Ausgaben','↓','red'],
+			[f.season ? 'Saisonergebnis' : 'Buchungsergebnis',t.net,'Einnahmen abzüglich Ausgaben','≋',t.net < 0 ? 'red' : 'green'],
+			['Transferbudget',null,'Kein eigenes Transferbudget hinterlegt','◎','blue']
+		] %}
+		{% for card in cards %}<section class="fc-kpi fc-tone-{{ card[4] }}"><span class="fc-icon"><span aria-hidden="true">{{ card[3] }}</span></span><div><h2>{{ card[0] }}</h2><strong>{{ ui.money(card[1],currency,loop.index == 4) }}</strong><small>{{ card[2] }}</small></div></section>{% endfor %}
+		</div>
+		<div class="fc-grid fc-main-grid">
+			<section class="fc-panel">
+				<div class="fc-panel-head"><h2>Finanzentwicklung</h2>
+				<form action="{{ env.getInternalUrl('finances') }}" method="get"><input type="hidden" name="page" value="finances"><input type="hidden" name="season" value="{{ f.selection }}">
+					<label class="fc-sr" for="fc-chart-range">Zeitraum im Diagramm</label>
+					<select id="fc-chart-range" name="chart" data-submit-change>{% for key,label in {'season':'Saisonzeitraum','30':'Letzte 30 Tage','3':'Letzte 3 Monate','6':'Letzte 6 Monate','12':'Letzte 12 Monate'} %}<option value="{{ key }}" {{ env.getRequestParameter('chart')|default('season') == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select><noscript><button type="submit">Anzeigen</button></noscript>
+				</form></div>
+				{% if f.chart %}<canvas class="fc-chart" data-chart="{{ f.chart|json_encode|e('html_attr') }}" aria-label="Gebuchte Einnahmen und Ausgaben pro Monat" role="img"></canvas>
+				<div class="fc-legend"><span class="fc-positive">■ Einnahmen</span><span class="fc-negative">■ Ausgaben</span>{% if f.isCurrent %}<span class="fc-blue">━ Kontostand (rekonstruiert)</span>{% endif %}</div>
+				<details class="fc-more"><summary>Diagrammdaten</summary>{{ ui.months(f.chart,currency,f.isCurrent) }}</details>
+				{% else %}<p class="fc-empty">Keine Daten für den gewählten Zeitraum.</p>{% endif %}
+			</section>
+			<section class="fc-panel"><h2>Saisonprognose</h2><p class="fc-muted">Erwarteter Kontostand der Mannschaften am Saisonende</p>{{ ui.scenarios(f.forecast,f.forecast.startingBalance|default(f.budget),currency) }}
+				<a class="fc-link" href="{{ env.getInternalUrl('finances',sq ~ '&tab=prognose') }}">Prognose ansehen →</a></section>
+			<section class="fc-panel"><h2>Financial Fairplay</h2>
+				{% if f.ffp.status is defined %}<span class="fc-badge {{ f.ffp.status }}">{{ statuses[f.ffp.status]|default('Verbandsprüfung') }}</span>
+				{{ ui.values({'FFP-relevantes Ergebnis':f.ffp.ffp_balance,'Warnschwelle':f.ffp.warn|default(null),'Transferbilanz':f.ffp.transfer_balance},currency) }}
+				{% else %}<p class="fc-empty">Für diesen Zeitraum liegt kein auswertbarer FFP-Status vor.</p>{% endif %}
+				<a class="fc-link" href="{{ env.getInternalUrl('finances',sq ~ '&tab=ffp') }}">Zum Verbandsstatus →</a></section>
+		</div>
+		<div class="fc-grid fc-four">
+			<section class="fc-panel"><h2>Einnahmen nach Kategorie</h2>{{ ui.categories(f.ledger.categoryLists.income,t.income,sq,currency,env,'income') }}</section>
+			<section class="fc-panel"><h2>Ausgaben nach Kategorie</h2>{{ ui.categories(f.ledger.categoryLists.expense,t.expense,sq,currency,env,'expense') }}</section>
+			<section class="fc-panel"><h2>Finanzstatus</h2>{{ ui.values({'Verbleibende Kreditschuld':f.credit.remaining_to_repay|default(null),'Bekannte Auszahlungen':f.forecast.expense|default(null),'Vorheriges Saisonergebnis':f.comparison.totals.net|default(null)},currency) }}
+				{% if f.comparison %}<p class="fc-muted">Vergleichssaison {{ f.comparison.name }}</p>{% endif %}</section>
+			<section class="fc-panel"><h2>Nächste Zahlungen</h2>{{ ui.payments(f.forecast.payments|default([]),currency,4) }}<a class="fc-link" href="{{ env.getInternalUrl('finances',sq ~ '&tab=prognose') }}#zahlungskalender">Zahlungskalender →</a></section>
+		</div>
+		<div class="fc-grid fc-bottom">
+			<section class="fc-panel"><div class="fc-panel-head"><h2>Letzte Buchungen</h2><a class="fc-link" href="{{ env.getInternalUrl('finances',sq ~ '&tab=journal') }}">Zum Journal →</a></div>
+				{% for row in f.ledger.recent %}{{ ui.entry(row,currency,env) }}{% else %}<p class="fc-empty">Für diesen Zeitraum liegen keine Buchungen vor.</p>{% endfor %}</section>
+			<section class="fc-panel"><h2>Hinweise &amp; Risiken</h2>
+				{% if f.isCurrent and f.budget < 0 %}<p class="fc-alert">Der Kontostand des Profivereins ist negativ.</p>{% endif %}
+				{% if f.ffp.status is defined and f.ffp.status != 'ok' %}<p class="fc-alert">Verbandsstatus · {{ statuses[f.ffp.status] }}</p>{% endif %}
+				{% if f.isCurrent and f.forecast.base < 0 %}<p class="fc-alert">Mit den erfassten kommenden Zahlungen ergibt sich eine Deckungslücke.</p>{% endif %}
+				{% if f.isCurrent and f.forecast.remainingHome and not f.forecast.sample.games and not f.forecast.ticketPlan %}<p class="fc-empty">Für noch ausstehende Heimspiele fehlen eindeutig zugeordnete Ticketerlöse als Prognosebasis.</p>{% endif %}
+				{% if not f.isCurrent %}<p class="fc-empty">Risiken und Zahlungsverpflichtungen werden für die laufende Saison ausgewertet.</p>
+				{% elseif f.budget >= 0 and f.forecast.base >= 0 and f.ffp.status|default('ok') == 'ok' %}<p class="fc-notice">Die erfassten Zahlungen sind im gemeinsamen Planungsstand gedeckt.</p>{% endif %}</section>
+		</div>
+	{% elseif f.tab in ['einnahmen','ausgaben'] %}
+		{% set income = f.tab == 'einnahmen' %}
+		{% set dir = income ? 'income' : 'expense' %}
+		{% set title = income ? 'Einnahmen' : 'Ausgaben' %}
+		<div class="fc-grid fc-half">
+			<section class="fc-panel"><h2>{{ title }} im Berichtszeitraum</h2>{{ ui.values({'Gebucht':attribute(t,dir),'Vorherige Saison':attribute(f.comparison.totals|default({}),dir)|default(null),'Regelmäßig gebucht':attribute(f.ledger.frequency.recurring,dir),'Einmalig gebucht':attribute(f.ledger.frequency.oneoff,dir),'Buchungen ohne eindeutigen Rhythmus':attribute(f.ledger.frequency.unknown,dir),'Geplante Zahlungen':attribute(f.forecast,dir)|default(null)},currency) }}{{ ui.categories(attribute(f.ledger.categoryLists,dir),attribute(t,dir),sq,currency,env,dir) }}</section>
+			<section class="fc-panel"><h2>{{ income ? 'Vorgesehene Einnahmen' : 'Personalaufwand zum Saisonabschluss' }}</h2>
+			{% if not income and f.personnel %}{{ ui.values(f.personnel|merge({'Gesamt':f.personnel|reduce((sum,amount) => sum + amount,0)}),currency) }}<p class="fc-muted">Saisonvertragsgehälter und bisher aufgelaufene Leistungsprämien.</p>
+			{% elseif income %}{{ ui.payments(f.forecast.payments|default([])|filter(item => item.amount > 0),currency,12) }}
+			{% else %}<p class="fc-empty">Für diesen Zeitraum liegt keine aktuelle Gehaltsaufstellung zum Saisonabschluss vor. Gebuchte Gehälter stehen im Journal.</p>{% endif %}</section>
+		</div>
+		<section class="fc-panel"><h2>{{ title }} nach Kategorie</h2>
+		{% for item in attribute(f.ledger.categoryLists,dir) %}
+			<details class="fc-category"><summary><strong>{{ item.label }}</strong><b>{{ ui.money(item.amount,currency) }}</b>
+				<progress value="{{ item.amount }}" max="{{ max(1, attribute(t,dir)) }}" aria-label="Anteil der Kategorie"></progress></summary>
+				{{ ui.values(item.subjects,currency) }}
+				{% if f.comparison %}{{ ui.values({'Vorherige Saison':attribute(attribute(f.comparison.categoryLists,dir),item.code).amount|default(0)},currency) }}{% endif %}
+				<a class="fc-link" href="{{ env.getInternalUrl('finances',sq ~ '&tab=journal&direction=' ~ dir ~ '&category=' ~ item.code|url_encode) }}">Buchungen im Journal →</a>
+			</details>
+		{% else %}<p class="fc-empty">Keine {{ title|lower }} für den gewählten Zeitraum.</p>{% endfor %}</section>
+	{% elseif f.tab == 'journal' %}
+		{% set params = '' %}{% for key,value in filters %}{% if key != 'p' and value != '' %}{% set params = params ~ '&' ~ key ~ '=' ~ value|url_encode %}{% endif %}{% endfor %}
+		<section class="fc-panel">
+			<div class="fc-panel-head"><h2>Finanzjournal</h2><a class="fc-link" href="{{ env.getInternalUrl('finances',sq ~ '&tab=journal&export=csv' ~ params) }}">CSV exportieren ↓</a></div>
+			{% if filters.booking %}<p class="fc-muted">Buchung #{{ filters.booking }} · <a href="{{ env.getInternalUrl('finances',sq ~ '&tab=journal') }}">Alle Buchungen anzeigen</a></p>{% endif %}
+			<form class="fc-filter" method="get" action="{{ env.getInternalUrl('finances') }}">
+				<input type="hidden" name="page" value="finances"><input type="hidden" name="tab" value="journal"><input type="hidden" name="season" value="{{ f.selection }}">
+				{% if filters.booking %}<input type="hidden" name="booking" value="{{ filters.booking }}">{% endif %}
+				<fieldset><legend class="fc-sr">Zeitraum</legend>{% for key,label in {'today':'Heute','7':'7 Tage','30':'30 Tage','season':'Saison','all':'Alles'} %}<label class="fc-chip"><input type="radio" name="range" value="{{ key }}" {{ filters.range|default(f.selection == 'all' ? 'all' : 'season') == key ? 'checked' : '' }}>{{ label }}</label>{% endfor %}</fieldset>
+				<div class="fc-inputs">
+					<label>Suche<input type="search" name="q" value="{{ filters.q }}" placeholder="Buchung oder Gegenpartei"></label>
+					<label>Richtung<select name="direction"><option value="">Alle Buchungen</option><option value="income" {{ filters.direction == 'income' ? 'selected' : '' }}>Einnahmen</option><option value="expense" {{ filters.direction == 'expense' ? 'selected' : '' }}>Ausgaben</option></select></label>
+					<label>Kategorie<select name="category"><option value="">Alle Kategorien</option>{% for code,label in f.ledger.categories %}<option value="{{ code }}" {{ filters.category == code ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+					<label>Buchungsart<select name="subject"><option value="">Alle Buchungsarten</option>{% for code,label in f.ledger.subjects %}<option value="{{ code }}" {{ filters.subject == code ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+					<label>Von<input type="date" name="from" value="{{ filters.from }}"></label><label>Bis<input type="date" name="to" value="{{ filters.to }}"></label>
+					<label>Betrag ab<input type="number" min="0" name="min" value="{{ filters.min }}"></label><label>Betrag bis<input type="number" min="0" name="max" value="{{ filters.max }}"></label>
+					<label>Monat<select name="month"><option value="">Alle Monate</option>{% for m in f.ledger.months|reverse %}<option value="{{ m.key }}" {{ filters.month == m.key ? 'selected' : '' }}>{{ m.label }}</option>{% endfor %}</select></label>
+					<label>Sortierung<select name="sort"><option value="newest">Neueste zuerst</option><option value="oldest" {{ filters.sort == 'oldest' ? 'selected' : '' }}>Älteste zuerst</option></select></label>
+				</div>
+				<button class="fc-button" type="submit">Filtern</button><a class="fc-link" href="{{ env.getInternalUrl('finances',sq ~ '&tab=journal') }}">Zurücksetzen</a>
+			</form>
+			<div class="fc-journal-totals">{{ ui.values({'Einnahmen':f.ledger.filtered.income,'Ausgaben':f.ledger.filtered.expense,'Saldo':f.ledger.filtered.net},currency) }}</div>
+			<p class="fc-muted">{{ f.ledger.count }} Buchungen · Summen für die gefilterte Auswahl</p>
+			{% for day in f.ledger.days %}<section class="fc-day"><h3><time>{{ day.date|date('d.m.Y') }}</time><span class="{{ day.net < 0 ? 'fc-negative' : 'fc-positive' }}">{{ ui.money(day.net,currency,true) }}</span></h3>
+			{% for row in day.rows %}{{ ui.entry(row,currency,env) }}{% endfor %}</section>
+			{% else %}<p class="fc-empty">Für diese Auswahl sind keine Buchungen auf dieser Seite vorhanden.</p>{% endfor %}
+			{% if f.ledger.pages > 1 %}<nav class="fc-pages" aria-label="Buchungsseiten">
+				{% if f.ledger.page > 1 %}<a href="{{ env.getInternalUrl('finances',sq ~ '&tab=journal&p=' ~ (f.ledger.page-1) ~ params) }}">‹ Zurück</a>{% endif %}
+				<span>{{ f.ledger.page }} / {{ f.ledger.pages }}</span>
+				{% if f.ledger.page < f.ledger.pages %}<a href="{{ env.getInternalUrl('finances',sq ~ '&tab=journal&p=' ~ (f.ledger.page+1) ~ params) }}">Weiter ›</a>{% endif %}
+			</nav>{% endif %}
+			<details class="fc-more"><summary>Monatsübersicht des gewählten Zeitraums</summary>{{ ui.months(f.ledger.months|reverse,currency) }}</details>
+		</section>
+	{% elseif f.tab == 'prognose' %}
+		<div class="fc-grid fc-half"><section class="fc-panel"><h2>Prognose zum Saisonende</h2>{{ ui.scenarios(f.forecast,f.forecast.startingBalance|default(f.budget),currency) }}
+			{% if f.forecast %}{{ ui.values({'Kontostand der einbezogenen Mannschaften':f.forecast.startingBalance,'Bekannte Eingänge':f.forecast.income,'Bekannte Ausgänge':f.forecast.expense,'Saldo nach bekannten Zahlungen':f.forecast.base},currency) }}
+			<p class="fc-muted">{% if f.forecast.ticketPlan %}Die Prognose berücksichtigt die verbleibenden Ligaheimspiele, Platzbindungen und die erwartete Saisonabrechnung.{% elseif f.forecast.sample.games and f.forecast.remainingHome %}Ticketprognose aus Minimum, Durchschnitt und Maximum von {{ f.forecast.sample.games }} zugeordneten Heimspielen, hochgerechnet auf {{ f.forecast.remainingHome }} ausstehende Liga-Heimspiele.{% else %}Die Berechnung verwendet die aufgeführten Zahlungen. Weitere Einnahmen und Ausgaben bleiben offen, solange belastbare Ansätze fehlen.{% endif %}</p>{% endif %}
+            {% if f.forecast.ticketPlan %}{{ ui.values({'Gebuchte Dauerkarten · im Kontostand enthalten':f.forecast.ticketPlan.secured,
+                'Erwartete noch offene Dauerkarten':f.forecast.ticketPlan.expectedPrepay,
+                'Erwartete Nettoerlöse weiterer Liga-Heimspiele':f.forecast.ticketPlan.day,
+                'Erwartete Hospitality-Ausgaben':f.forecast.ticketPlan.hospitality},currency) }}{% endif %}</section>
+		<section class="fc-panel"><h2>Zahlungsvorschau</h2>{{ ui.payments(f.forecast.payments|default([]),currency,999) }}<a class="fc-link" href="#zahlungskalender">Zum Zahlungskalender ↓</a><p class="fc-muted">Bedingte Zahlungen stehen im <a href="{{ env.getInternalUrl('finances',sq ~ '&tab=klauseln') }}">Klauselbereich</a>.</p></section></div>
+		{% if f.forecast.timeline|default([]) %}
+		<section class="fc-panel"><h2>Liquiditätsentwicklung bis zum Saisonende</h2>
+			<canvas class="fc-chart" data-projection="{{ f.forecast.timeline|json_encode|e('html_attr') }}" aria-label="Kontostand heute, nach konkret terminierten Zahlungen und zum Saisonende" role="img"></canvas>
+			<div class="fc-legend">{% for label,points in f.forecast.timeline %}<span style="color:{{ ['#13763d','#1369bf','#b80f2b'][loop.index0] }}">━ {{ label }}</span>{% endfor %}</div>
+			<p class="fc-muted">Zwischenpunkte enthalten nur Zahlungen mit konkretem Datum. Die Abschlusspunkte enthalten zusätzlich die undatierten Saisonverpflichtungen und die jeweilige Ticketprognose.</p>
+			<details class="fc-more"><summary>Prognosedaten</summary>{% for label,points in f.forecast.timeline %}<h3>{{ label }}</h3><dl class="fc-values">{% for point in points %}<div><dt>{{ point.date|date('d.m.Y') }}</dt><dd>{{ ui.money(point.balance,currency) }}</dd></div>{% endfor %}</dl>{% endfor %}</details>
+		</section>{% endif %}
+		{% if f.isCurrent and f.forecast.scenarios %}
+		<section class="fc-panel" data-planner data-baseline="{{ f.forecast.scenarios.Realistisch|default(f.forecast.base) }}">
+			<h2>Finanzplaner</h2><p class="fc-muted">Unverbindliche Simulation für den Rest dieser Saison.</p>
+			<div class="fc-inputs">{% for field,label in {'fee':'Geplante Ablöse','salary':'Zusätzliche Gehaltskosten dieser Saison','bonus':'Handgeld und weitere Kosten','revenue':'Geplante Erlöse'} %}
+				<label>{{ label }} ({{ currency }})<input type="number" min="0" max="1000000000" step="1" value="0" data-plan="{{ field }}"></label>{% endfor %}</div>
+			<dl class="fc-values"><div><dt>Geplante Veränderung</dt><dd data-plan-delta>—</dd></div><div><dt>Kontostand am Saisonende mit Planung</dt><dd data-plan-result aria-live="polite">—</dd></div></dl>
+		</section>{% endif %}
+		<section class="fc-panel" id="zahlungskalender">
+			{% set monthDate = date(f.ledger.calendarStart) %}
+			{% set monthStart = f.ledger.calendarStart|date('Y-m-01') %}
+			{% set prevMonth = monthDate|date_modify('-1 month')|date('Y-m') %}
+			{% set nextMonth = monthDate|date_modify('+1 month')|date('Y-m') %}
+			<div class="fc-panel-head"><h2>Zahlungskalender <small>{{ f.ledger.calendarStart|date('m.Y') }}</small></h2><div class="fc-pages">
+				<a aria-label="Vorheriger Monat" href="{{ env.getInternalUrl('finances',sq ~ '&tab=prognose&month=' ~ prevMonth) }}#zahlungskalender">‹</a>
+				<a aria-label="Nächster Monat" href="{{ env.getInternalUrl('finances',sq ~ '&tab=prognose&month=' ~ nextMonth) }}#zahlungskalender">›</a>
+			</div></div>
+			<div class="fc-calendar">{% for day in ['Mo','Di','Mi','Do','Fr','Sa','So'] %}<div class="fc-cal-header">{{ day }}</div>{% endfor %}
+				{% set gap = f.ledger.calendarStart|date('N') - 1 %}{% if gap > 0 %}{% for x in 1..gap %}<span></span>{% endfor %}{% endif %}
+				{% for day in 1..(f.ledger.calendarStart|date('t')) %}
+					{% set actual = attribute(f.ledger.calendar,day)|default({}) %}
+					{% set planned = f.forecast.payments|default([])|filter(p => p.date and p.date|date('Y-m') == monthStart|slice(0,7) and p.date|date('j') == day) %}
+					{% set dayKey = monthStart|slice(0,8) ~ '%02d'|format(day) %}
+					<div class="fc-cal-day"><strong>{{ day }}</strong>{% if actual %}<a href="{{ env.getInternalUrl('finances',sq ~ '&tab=journal&from=' ~ dayKey ~ '&to=' ~ dayKey) }}" aria-label="{{ day }}. Tag, {{ actual.count }} Buchungen"><span class="fc-positive">{{ actual.income ? '●' : '' }}</span><span class="fc-negative">{{ actual.expense ? '●' : '' }}</span></a>{% endif %}
+					{% for p in planned %}<span class="fc-cal-planned" title="{{ p.label }}">◆<span class="fc-sr"> {{ p.label }} {{ ui.money(p.amount,currency) }}</span></span>{% endfor %}</div>
+				{% endfor %}
+			</div><div class="fc-legend"><span class="fc-positive">● Einnahmen</span><span class="fc-negative">● Ausgaben</span><span class="fc-blue">◆ Geplant</span></div>
+		</section>
+	{% elseif f.tab == 'ffp' %}
+		<section class="fc-panel">
+			<div class="fc-panel-head"><h2>Financial Fairplay</h2>{% if f.ffp.status is defined %}<span class="fc-badge {{ f.ffp.status }}">{{ statuses[f.ffp.status]|default('Verbandsprüfung') }}</span>{% endif %}</div>
+			{% if f.ffp.status is defined %}
+				<p class="fc-muted">{{ f.ffp.is_live|default(false) ? 'Vorläufige Einschätzung für den Profiverein im gewählten Saisonzeitraum.' : 'Gespeicherter Verbandsbericht zum Saisonabschluss.' }}</p>
+				{{ ui.values({'FFP-relevantes Ergebnis':f.ffp.ffp_balance,'Relevante Einnahmen':f.ffp.income_total,'Relevante Ausgaben':f.ffp.expense_total,'Transferbilanz':f.ffp.transfer_balance,'Warnschwelle':f.ffp.warn|default(null),'Kritische Schwelle':f.ffp.critical|default(null),'Schwelle für ernstes Risiko':f.ffp.extreme|default(null)},currency) }}
+				<p class="fc-muted">Die Finanzübersicht enthält zusätzlich Buchungen der verknüpften Mannschaften. Ein gespeicherter Verbandsbericht zeigt den Stand zum Zeitpunkt der Prüfung.</p>
+				{% if f.ffp.wageRatio is defined and f.ffp.wageRatio is not null %}<p>Gebuchte Lohnkostenquote · {{ f.ffp.wageRatio|number_format(1,',','.') }} %</p>{% endif %}{% if f.isCurrent %}<p>Die nächste reguläre Abschlussprüfung erfolgt beim Abschluss der Liga-Saison.</p>{% endif %}
+			{% else %}<p class="fc-empty">Für diese Spielzeit liegt kein FFP-Abschlussbericht oder vorläufiger Verbandsstatus vor.</p>{% endif %}
+		</section>
+		<section class="fc-panel"><h2>Verbandsprüfungen und Sanktionen</h2>
+			{% set sanctions = {'warning':'Verwarnung','fine':'Geldstrafe','transfer_block':'Transfersperre','points':'Punktabzug','competition_exclusion':'Wettbewerbsausschluss','forced_admin':'Zwangsverwaltung'} %}
+			{% for row in f.ffp.reports|default([]) %}
+				<div class="fc-record"><strong>{{ row.check_phase == 'season_end' ? 'Saisonabschluss' : 'Saisonstart' }} · {{ row.created_at|date('d.m.Y') }}</strong><span>{{ statuses[row.status]|default('Verbandsprüfung') }}</span>
+				<span>{% if row.sanctions %}{% for code in row.sanctions|split(',') %}{{ sanctions[code]|default('Weitere Verbandsmaßnahme') }}{{ loop.last ? '' : ', ' }}{% endfor %}{% else %}Keine dokumentierten Sanktionen{% endif %}</span></div>
+			{% else %}<p class="fc-empty">In dieser Auswahl liegen keine Verbandsprüfungen vor.</p>{% endfor %}
+		</section>
+	{% elseif f.tab == 'klauseln' %}
+		<section class="fc-panel" data-clauses><h2>Transferklauseln</h2>
+			<div class="fc-inputs fc-clause-filters"><label>Richtung<select data-clause-filter="flow"><option value="">Alle</option><option value="incoming">Eingänge</option><option value="outgoing">Ausgänge</option></select></label>
+				<label>Status<select data-clause-filter="status"><option value="">Alle</option><option value="open">Bedingung offen</option><option value="fulfilled">Ausgelöst</option></select></label>
+				<label>Spielersuche<input type="search" data-clause-filter="player" placeholder="Spielername"></label>
+				<label>Klauselart<select data-clause-filter="type"><option value="">Alle</option>{% for type in f.clauses|map(row => row.clause_type_label)|sort %}{% if type != previousType|default(null) %}<option>{{ type }}</option>{% set previousType = type %}{% endif %}{% endfor %}</select></label></div>
+			<div class="fc-grid fc-half">
+			{% for row in f.clauses %}
+				<article class="fc-clause" data-flow="{{ row.clause_flow }}" data-status="{{ row.clause_is_fulfilled ? 'fulfilled' : 'open' }}" data-player="{{ row.player_name }}" data-type="{{ row.clause_type_label }}">
+					<div class="fc-panel-head"><strong>{% if row.player_picture %}<img class="fc-clause-player" src="{{ root }}/uploads/player/{{ row.player_picture }}" alt="">{% endif %}{{ row.player_name|default('Spielerprofil nicht verfügbar') }}</strong><span class="fc-badge {{ row.clause_is_fulfilled ? 'ok' : 'warning' }}">{{ row.clause_is_fulfilled ? 'Ausgelöst' : 'Bedingung offen' }}</span></div>
+					<p>{{ row.clause_type_label }} · {{ row.clause_kind == 'youth' ? 'Jugend' : 'Profi' }}</p>
+					<p><strong class="{{ row.clause_flow == 'incoming' ? 'fc-positive' : 'fc-negative' }}">
+					{% if row.value_percent > 0 %}{{ row.value_percent }} %{% elseif row.value_amount > 0 %}{{ ui.money((row.clause_flow == 'incoming' ? 1 : -1) * row.value_amount,currency,true) }}{% else %}Betrag abhängig von der Bedingung{% endif %}</strong></p>
+					<p class="fc-muted">{{ row.clause_expectation }}</p>{% if row.clause_flow == 'incoming' and row.clause_type == 'performance' %}<p class="fc-muted">Die bisherige Spielabrechnung erfasst beim Auslösen die Belastung des aktuellen Vereins. Ein Zahlungseingang ist erst mit einer entsprechenden Journalbuchung belegt.</p>{% endif %}
+					{% if row.progress is not null %}<div class="fc-clause-progress"><label>{{ row.progress }} / {{ row.target_value }} · Fortschritt
+					<progress value="{{ min(row.progress,row.target_value) }}" max="{{ row.target_value }}"></progress></label></div>{% endif %}
+					{% set crest = row.clause_flow == 'incoming' ? row.current_team_picture : row.source_club_picture %}
+					<p>{% if crest %}<img class="fc-clause-crest" src="{{ root }}/uploads/club/{{ crest }}" alt="">{% endif %}{{ row.clause_flow == 'incoming' ? row.current_team_name : row.source_club_name }}{% if row.clause_display_ts %} · {{ row.clause_display_ts|date('d.m.Y') }}{% endif %}</p>
+					{% if f.isCurrent and row.clause_show_dismiss_player %}
+						<form method="post" data-confirm="{{ i18n.getMessage('finances_clause_dismiss_confirm') }}"><input type="hidden" name="page" value="finances"><input type="hidden" name="tab" value="klauseln">
+							<input type="hidden" name="action" value="finance-dismiss-player-clauses"><input type="hidden" name="finance_token" value="{{ f.financeToken }}"><input type="hidden" name="clause_direction" value="{{ row.clause_flow }}">
+							<input type="hidden" name="player_id" value="{{ row.clause_kind == 'youth' ? row.youthplayer_id : row.player_id }}"><input type="hidden" name="youth" value="{{ row.clause_kind == 'youth' ? 1 : 0 }}">
+							<button type="submit" class="fc-button fc-secondary">{{ i18n.getMessage('finances_clause_dismiss_button') }}</button></form>
+					{% endif %}
+				</article>
+			{% endfor %}</div>
+			<p class="fc-empty" data-no-clauses {{ f.clauses ? 'hidden' : '' }}>Keine Klauseln für die gewählte Auswahl.</p>
+		</section>
+	{% elseif f.tab == 'kredite' %}
+		<div class="fc-grid fc-half">
+			<section class="fc-panel"><h2>Vereinsfinanzierung</h2>
+			{% if f.credit %}
+				<h3>{{ f.credit.bank_name }}</h3>
+				{{ ui.values({'Ursprünglicher Kredit':f.credit.principal,'Einmalige Gesamtkosten':f.credit.total_to_repay-f.credit.principal,'Gesamtrückzahlung':f.credit.total_to_repay,'Restschuld':f.credit.remaining_to_repay},currency) }}
+				<dl class="fc-values"><div><dt>Laufzeit</dt><dd>{{ f.credit.duration_seasons }} Saisons</dd></div><div><dt>Verbleibende Spieltage</dt><dd>{{ f.credit.remaining_matchdays }}</dd></div></dl>
+				<p class="fc-muted">Die Restschuld wird zum Laufzeitende in einer Zahlung fällig.</p>
+				{% if f.teamId == f.managedId %}<form method="post" data-confirm="Verbleibende Kreditschuld jetzt vollständig begleichen?">
+					<input type="hidden" name="page" value="finances"><input type="hidden" name="tab" value="kredite"><input type="hidden" name="action" value="repay-credit"><input type="hidden" name="finance_token" value="{{ f.financeToken }}">
+					<button class="fc-button" type="submit">Kredit vollständig tilgen</button>
+				</form>{% endif %}
+			{% elseif f.offers %}
+				<p class="fc-muted">Einmaliger Zins für die gesamte Laufzeit. Die Rückzahlung erfolgt am Laufzeitende.</p>
+				<form method="post" data-credit>
+					<input type="hidden" name="page" value="finances"><input type="hidden" name="tab" value="kredite"><input type="hidden" name="action" value="take-credit"><input type="hidden" name="quoted_interest" value=""><input type="hidden" name="finance_token" value="{{ f.financeToken }}">
+					<div class="fc-inputs"><label>Bank<select name="bank_id" required><option value="">Bank wählen</option>{% for bank in f.offers %}<option value="{{ bank.id }}" data-max="{{ bank.max_amount }}" data-interest="{{ bank.interest_pct }}" data-min-years="{{ bank.min_duration_seasons }}" data-max-years="{{ bank.max_duration_seasons }}">{{ bank.name }}</option>{% endfor %}</select></label>
+						<label>Kreditbetrag ({{ currency }})<input type="number" name="amount" min="1" max="1000000000" required></label><label>Laufzeit in Saisons<select name="duration_seasons">{% for i in 1..5 %}<option value="{{ i }}">{{ i }}</option>{% endfor %}</select></label></div>
+					<p data-credit-conditions aria-live="polite">Wähle eine Bank und gib den gewünschten Betrag ein.</p><p data-credit-result></p>
+					<button class="fc-button" type="submit">Kreditbedingungen bestätigen</button>
+				</form>
+			{% else %}<p class="fc-empty">{{ f.isCurrent ? 'Für diesen Verein sind derzeit keine Bankangebote verfügbar.' : 'Die Finanzierung kann in der laufenden Saison verwaltet werden.' }}</p>{% endif %}</section>
+			<section class="fc-panel"><h2>Kredithistorie</h2>
+				{% set events = {'take':'Kreditauszahlung','repay_full':'Vollständige Tilgung','installment':'Kreditrückzahlung','finished':'Vertrag abgeschlossen'} %}
+				{% for row in f.creditHistory %}<div class="fc-record"><time>{{ row.created_at|date('d.m.Y') }}</time><strong>{{ events[row.event_type]|default('Kreditvorgang') }}</strong><b>{{ ui.money(row.amount,currency,true) }}</b></div>
+				{% else %}<p class="fc-empty">Für diesen Zeitraum sind keine Kreditvorgänge gespeichert.</p>{% endfor %}
+			</section>
+		</div>
+		{% if f.plans %}<section class="fc-panel"><h2>Offene Transferraten</h2>
+		{% for row in f.plans %}<div class="fc-record"><strong>{{ row.buyer_name }} → {{ row.seller_name }}</strong><span>{{ row.seasons_paid }} von {{ row.seasons_total }} Zahlungen</span><b>{{ ui.money(row.amount_per_season,currency) }} je Saison{% if row.residual_amount %} · {{ ui.money(row.residual_amount,currency) }} Schlussrest{% endif %}</b></div>{% endfor %}
+		</section>{% endif %}
+	{% endif %}
+	</div>
+</div>
+{% endblock %}

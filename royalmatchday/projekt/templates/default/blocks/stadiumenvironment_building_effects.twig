@@ -1,0 +1,54 @@
+{# building, include_income (bool): zusätzliche Spielwirkungen neben Einnahmen/Kosten #}
+{% if include_income is not defined %}
+	{% set include_income = true %}
+{% endif %}
+{% set _et = building.effect_training|default(0) %}
+{% set _ey = building.effect_youthscouting|default(0) %}
+{% set _ez = building.effect_tickets|default(0) %}
+{% set _ef = building.effect_fanpopularity|default(0) %}
+{% set _ei = building.effect_injury|default(0) %}
+{% set _ec = building.effect_income|default(0) %}
+{% set _show_income = include_income and _ec != 0 %}
+{% set _show_any = _show_income or _et != 0 or _ey != 0 or _ez != 0 or _ef != 0 or _ei != 0 %}
+<div class="infra-effect-list">
+	<div class="infra-effect-title">Wirkung{% if _ef == 0 %} nach Bauabschluss{% endif %}</div>
+	{% if not _show_any %}
+	<div class="infra-effect-empty">Keine direkte Spielwirkung. Das Gebäude erhöht den Infrastrukturwert und kann Folgeausbauten freischalten.</div>
+	{% endif %}
+	{% if _show_income %}
+	<div class="infra-effect-row">
+		<span class="infra-effect-k">{% if _ec > 0 %}Heimspieleinnahmen{% else %}Kosten je Heimspiel{% endif %}<small>{% if _ec > 0 %}Wird nach jedem Pflicht-Heimspiel gutgeschrieben.{% else %}Wird nach jedem Pflicht-Heimspiel abgebucht.{% endif %}</small></span>
+		<span class="infra-effect-v">{% if _ec > 0 %}+{% endif %}{{ _ec|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span>
+	</div>
+	{% endif %}
+	{% if _et != 0 %}
+	<div class="infra-effect-row">
+		<span class="infra-effect-k">Training<small>Zusätzliche Frische und Zufriedenheit je Trainingseinheit.</small></span>
+		<span class="infra-effect-v">{% if _et > 0 %}+{% endif %}{{ _et }} Punkte</span>
+	</div>
+	{% endif %}
+	{% if _ey != 0 %}
+	<div class="infra-effect-row">
+		<span class="infra-effect-k">Jugendscouting<small>Stärkebonus für neu gefundene Jugendspieler.</small></span>
+		<span class="infra-effect-v">{% if _ey > 0 %}+{% endif %}{{ _ey }} Stärke</span>
+	</div>
+	{% endif %}
+	{% if _ez != 0 %}
+	<div class="infra-effect-row">
+		<span class="infra-effect-k">Zuschauer bei Heimspielen<small>Erhöht die Auslastung aller Platzkategorien.</small></span>
+		<span class="infra-effect-v">{% if _ez > 0 %}+{% endif %}{{ _ez }} Prozentpunkte</span>
+	</div>
+	{% endif %}
+	{% if _ef != 0 %}
+	<div class="infra-effect-row">
+		<span class="infra-effect-k">Fanbeliebtheit<small>Einmaliger Wert, wird direkt beim Bauauftrag gutgeschrieben.</small></span>
+		<span class="infra-effect-v">{% if _ef > 0 %}+{% endif %}{{ _ef }} Prozentpunkte</span>
+	</div>
+	{% endif %}
+	{% if _ei != 0 %}
+	<div class="infra-effect-row">
+		<span class="infra-effect-k">Regeneration verletzter Spieler<small>Verkürzt Verletzungen nach jedem Pflichtspiel zusätzlich.</small></span>
+		<span class="infra-effect-v">{% if _ei > 0 %}+{% endif %}{{ _ei }} Spiel{% if _ei != 1 %}e{% endif %}</span>
+	</div>
+	{% endif %}
+</div>

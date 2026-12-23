@@ -1,0 +1,70 @@
+/* Spotlight is scoped separately from the legacy AdminCenter forms. */
+.rmd-spotlight-admin { --spotlight-border:var(--ac-border); }
+.rmd-spotlight-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.rmd-spotlight-toolbar h1 { margin: 0; }
+.rmd-spotlight-list { margin: 16px 0 22px; }
+.rmd-spotlight-table { overflow-x: auto; border:1px solid var(--spotlight-border); border-radius: 12px; }
+.rmd-spotlight-table table { margin: 0; }
+.rmd-spotlight-admin .rmd-empty { padding: 12px 15px; border:1px solid var(--spotlight-border); border-radius: 12px; }
+#rmd-spotlight-editor { scroll-margin-top: 92px; }
+#rmd-spotlight-form { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; margin: 0; color-scheme:light; }
+#rmd-spotlight-form fieldset {
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 12px 16px 16px;
+  background:var(--ac-card);
+  border:1px solid var(--spotlight-border);
+  border-radius: 12px;
+}
+#rmd-spotlight-form legend {
+  display: table;
+  width: auto;
+  margin: 0;
+  padding: 0 8px;
+  border:0;
+  color:var(--ac-muted);
+  font-size: 1rem;
+  font-weight: 750;
+}
+#rmd-spotlight-form .rmd-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: start;
+  gap: 12px 16px;
+}
+#rmd-spotlight-form .rmd-form-dates { grid-template-columns: repeat(auto-fit,minmax(min(205px,100%),1fr)); margin-bottom: 14px; }
+#rmd-spotlight-form .rmd-field-wide { grid-column: 1 / -1; }
+#rmd-spotlight-form label, #rmd-spotlight-form .rmd-date-field { display: grid; gap: 5px; min-width: 0; margin: 0; font-weight: 600; }
+#rmd-spotlight-form [hidden] { display: none !important; }
+#rmd-spotlight-form :is(input:not([type="checkbox"]),select,textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+#rmd-spotlight-form input[type="datetime-local"] { min-height: 40px; cursor: pointer; }
+#rmd-spotlight-form input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointer; }
+#rmd-spotlight-form textarea { min-height: 80px; resize: vertical; }
+#rmd-spotlight-form .rmd-editor-field { display: grid; grid-template-columns: minmax(0,1fr); gap: 5px; min-width: 0; }
+#rmd-spotlight-form .rmd-field-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+#rmd-spotlight-form :is(.rmd-editor-field,.rmd-date-field) small { color:var(--ac-muted); font-weight: 400; }
+#rmd-spotlight-form .rmd-form-options, #rmd-spotlight-form .rmd-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+#rmd-spotlight-form .rmd-form-options { margin-top: 12px; }
+#rmd-spotlight-form .rmd-form-options label, #rmd-spotlight-form label.rmd-file-remove { display: flex; align-items: center; gap: 7px; }
+#rmd-spotlight-form input[type="checkbox"] { flex: none; margin: 0; }
+#rmd-spotlight-form h3 { margin: 0; }
+@media (max-width: 720px) {
+  #rmd-spotlight-form .rmd-form-grid { grid-template-columns: minmax(0,1fr); }
+}

@@ -1,0 +1,11 @@
+<ol class="award-result-podium" aria-label="Podium">
+                {% for person in ranking|slice(0,3) %}
+                <li class="award-result-podium-place">
+                    {% if person.portrait_url %}<img src="{{ person.portrait_url }}" alt="">{% elseif previewQuery and person.demo_portrait|default(false) %}<span class="award-demo-holder award-podium-photo">{% include "blocks/award_demo_face.twig" with {demoFace:person.demo_portrait} %}</span>{% else %}<span class="award-avatar" aria-hidden="true"><i class="icon-user"></i></span>{% endif %}
+                    <b>Platz {{ person.rank }}</b><strong>{{ person.name }}</strong>
+                    {% if person.crest_url %}<img class="award-crest" src="{{ person.crest_url }}" alt="">{% endif %}
+                    <small>{% if person.flag_symbol|default("") %}<svg class="award-flag" aria-hidden="true" viewBox="0 0 4 3"><use href="{{ person.flag_symbol }}"></use></svg>{% endif %} {{ person.club|default('') }}</small>
+                    {% if person.points is defined and person.points is not null %}<span>{{ person.points|number_format(0,',','.') }} Pkt.</span>{% elseif person.stat|default('') %}<span>{{ person.stat }}</span>{% endif %}
+                </li>
+                {% endfor %}
+            </ol>

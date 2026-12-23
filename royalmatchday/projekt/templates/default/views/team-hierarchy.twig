@@ -1,0 +1,52 @@
+{% extends "base.twig" %}
+
+{% block page_title %}Team-Hierarchie{% endblock %}
+
+{% block page_columns %}
+<div class="row th2-fullwidth-row"><div class="span12" id="contentArea">
+	<div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+	<header class="th2-heading"><div><h1>Team-Hierarchie</h1><span>Übersicht und Rollen im Verein</span></div><nav><a href="{{ env.getInternalUrl('myteam') }}">Meine Spieler</a><a class="active" href="{{ env.getInternalUrl('myteam-hierarchy') }}">Team-Hierarchie</a><a href="{{ env.getInternalUrl('injury-list', 'it=pro') }}">Verletzungen</a></nav></header>
+	{{ block("page_content") }}
+</div></div>
+{% endblock %}
+
+{% block page_content %}
+{% set hasPlayers = hierarchy_tier_leadership|length + hierarchy_tier_very|length + hierarchy_tier_influential|length + hierarchy_tier_other|length > 0 %}
+{% set morale = hierarchy_avg_morale|default(0) %}
+{% set leaderCount = hierarchy_tier_leadership|length %}
+{% set veryCount = hierarchy_tier_very|length %}
+{% set influentialCount = hierarchy_tier_influential|length %}
+{% set otherCount = hierarchy_tier_other|length %}
+<div class="th2-layout">
+	<main class="th2-main">
+		<nav class="th2-section-tabs"><a class="active" href="#overview">Übersicht</a><a href="#squad">Mannschaft</a><a href="#roles">Rollen &amp; Verantwortung</a><a href="#chemistry">Teamchemie</a><a href="#goals">Ziele</a></nav>
+		<section class="th2-manager" id="overview"><div class="th2-manager-avatar">♟</div><div class="th2-manager-name"><b>{{ hierarchy_manager_name|default('Manager') }}</b><span>Cheftrainer · {{ hierarchy_team_name|default('') }}</span><em>Leitet die Mannschaft</em></div><div class="th2-manager-stat"><small>Ansehen im Verein</small><strong>{% if morale >= 85 %}Legendär{% elseif morale >= 70 %}Sehr hoch{% elseif morale >= 55 %}Hoch{% else %}Im Aufbau{% endif %}</strong></div><div class="th2-manager-stat"><small>Führungsspieler</small><strong>{{ leaderCount }}</strong></div><div class="th2-manager-morale"><small>Vereinszufriedenheit</small><strong>{{ morale|number_format(0, ',', '.') }}%</strong><i style="--value:{{ morale }}%"></i></div></section>
+
+		{% if not hasPlayers %}<section class="th2-empty">{{ i18n.getMessage("team_hierarchy_empty") }}</section>{% else %}
+		<section class="th2-structure" id="roles"><h2>Führungsstruktur</h2><div class="th2-structure-line">
+			{% for player in hierarchy_tier_leadership|slice(0,5) %}
+			<a class="th2-person-card" href="{{ env.getInternalUrl('player','id=' ~ player.id) }}"><span class="th2-online"></span>{% if player.picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ player.picture }}" alt="">{% else %}<i>{{ player.firstname|slice(0,1) }}{{ player.lastname|slice(0,1) }}</i>{% endif %}<div><b>{% if player.pseudonym|default('') %}{{ player.pseudonym }}{% else %}{{ player.firstname }} {{ player.lastname }}{% endif %}</b><small>{% if player.h_is_captain %}Kapitän{% else %}Führungsspieler{% endif %}</small><span>Ansehen: {{ player.h_influence }} / 100</span></div><em>{{ player.strength|strength }}</em></a>
+			{% else %}<span class="th2-empty-mini">Noch keine klare Führungsstruktur.</span>{% endfor %}
+		</div></section>
+
+		<section class="th2-squad-hierarchy" id="squad"><h2>Mannschafts-Hierarchie</h2><div class="th2-columns">
+			<div class="th2-tier th2-tier--captain"><h3>Kapitän &amp; Führung</h3>{% for player in hierarchy_tier_leadership %}{% include 'blocks/team-hierarchy-player.twig' with { hierarchy_role: player.h_is_captain ? 'Kapitän' : 'Führungsspieler' } %}{% else %}<small>Keine Spieler</small>{% endfor %}</div>
+			<div class="th2-tier th2-tier--very"><h3>Sehr einflussreich</h3>{% for player in hierarchy_tier_very %}{% include 'blocks/team-hierarchy-player.twig' with { hierarchy_role: 'Sehr einflussreich' } %}{% else %}<small>Keine Spieler</small>{% endfor %}</div>
+			<div class="th2-tier th2-tier--influential"><h3>Einflussreiche Spieler</h3>{% for player in hierarchy_tier_influential %}{% include 'blocks/team-hierarchy-player.twig' with { hierarchy_role: 'Einflussreich' } %}{% else %}<small>Keine Spieler</small>{% endfor %}</div>
+			<div class="th2-tier th2-tier--experienced"><h3>Erfahrene Spieler</h3>{% for player in hierarchy_tier_other %}{% if player.h_age_clique != 'young' %}{% include 'blocks/team-hierarchy-player.twig' with { hierarchy_role: 'Erfahren' } %}{% endif %}{% endfor %}</div>
+			<div class="th2-tier th2-tier--young"><h3>Junge Spieler</h3>{% for player in hierarchy_tier_other %}{% if player.h_age_clique == 'young' %}{% include 'blocks/team-hierarchy-player.twig' with { hierarchy_role: 'Junger Spieler' } %}{% endif %}{% endfor %}</div>
+		</div></section>
+
+		<section class="th2-bottom" id="chemistry"><article><h2>Teamchemie</h2><div class="th2-chemistry"><strong>{{ hierarchy_dressing_room.score|default(morale)|number_format(0, ',', '.') }}%</strong><div><b>{% if morale >= 75 %}Sehr gut{% elseif morale >= 60 %}Gut{% elseif morale >= 45 %}Ausgeglichen{% else %}Angespannt{% endif %}</b><p>Die Hierarchie wird aus Einfluss, Stärke, Einsatzzeit, Alter und Vertragsbindung berechnet.</p></div></div></article><article id="goals"><h2>Nächstes Team-Meeting</h2><p>Rollenverteilung überprüfen</p><ul><li>Führungsgruppe stärken</li><li>Junge Spieler integrieren</li><li>Unzufriedene Leistungsträger ansprechen</li></ul></article></section>
+		{% endif %}
+	</main>
+
+	<aside class="th2-sidebar">
+		<section><h2>Vereinsstatus</h2><dl><div><dt>Kaderspieler</dt><dd>{{ leaderCount + veryCount + influentialCount + otherCount }}</dd></div><div><dt>Führungsspieler</dt><dd>{{ leaderCount }}</dd></div><div><dt>Sehr einflussreich</dt><dd>{{ veryCount }}</dd></div><div><dt>Einflussreich</dt><dd>{{ influentialCount }}</dd></div></dl></section>
+		<section><h2>Teamchemie &amp; Stimmung</h2><div class="th2-meter"><span>Teamzufriedenheit <b>{{ morale|number_format(0, ',', '.') }}%</b></span><i><em style="width:{{ morale }}%"></em></i></div><div class="th2-meter"><span>Führungsstabilität <b>{{ (leaderCount * 20 + 40 > 100 ? 100 : leaderCount * 20 + 40) }}%</b></span><i><em style="width:{{ (leaderCount * 20 + 40 > 100 ? 100 : leaderCount * 20 + 40) }}%"></em></i></div></section>
+		{% if hierarchy_alerts|length %}<section><h2>Hinweise</h2>{% for alert in hierarchy_alerts %}<p class="th2-alert">{% if alert.key == 'leader_unhappy' or alert.key == 'captain_unhappy' %}{{ alert.player }} ist mit seiner Situation unzufrieden.{% else %}Die Stimmung innerhalb der Mannschaft benötigt Aufmerksamkeit.{% endif %}</p>{% endfor %}</section>{% endif %}
+		{% if hierarchy_hidden_boss %}<section class="th2-feedback"><h2>Team-Feedback</h2><blockquote>„{{ hierarchy_hidden_boss.firstname }} {{ hierarchy_hidden_boss.lastname }} besitzt aktuell den größten informellen Einfluss in der Kabine.“</blockquote><small>Automatische Hierarchieanalyse</small></section>{% endif %}
+		<section><h2>Berechnungsgrundlage</h2><p>Stärke 40 % · Einsatzzeit 30 % · Alter 20 % · Vertragsstabilität 10 %. Kapitän und tatsächliche Kaderdaten werden zusätzlich berücksichtigt.</p></section>
+	</aside>
+</div>
+{% endblock %}

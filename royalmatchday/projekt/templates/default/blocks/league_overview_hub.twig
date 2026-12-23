@@ -1,0 +1,317 @@
+{% set ctx = env.getConfig("context_root") %}
+{% set hero = central.hub_hero|default({}) %}
+{% set top5 = central.hub_top5|default(central.top5|default([])) %}
+
+<div class="lch-hub-row">
+	<section class="lch-card">
+		<h4 class="lch-card__head">Aktuelle Tabelle (Top 5)</h4>
+		<div class="lch-card__body">
+			<ul class="lch-top5-list">
+				{% for t in top5 %}
+				<li class="lch-top5-row" style="--lch-zone: {{ t.zone_accent|default('transparent') }};">
+					<span class="lch-top5-rank" style="background: linear-gradient(90deg, {{ t.zone_accent|default('rgba(255,255,255,0.12)') }} 0%, rgba(255,255,255,0.1) 28%);">{{ t.rank|default(loop.index) }}</span>
+					<a class="lch-top5-logo-link" href="{{ env.getInternalUrl('team', 'id=' ~ t.id) }}" title="{{ t.name|e('html_attr') }}">
+						{% if t.bild|default('')|length > 0 %}
+						<img class="lch-top5-logo" src="{{ ctx }}/uploads/club/{{ t.bild|e('html_attr') }}" alt="{{ t.name|e('html_attr') }}" />
+						{% else %}
+						<span class="lch-top5-logo lch-top5-logo--fallback">{{ t.name|default('?')|slice(0, 2)|upper }}</span>
+						{% endif %}
+					</a>
+					<div class="lch-top5-info">
+						{% if t.manager_name|default('')|length > 0 %}
+						<span class="lch-top5-mgr">@ {{ t.manager_name|e }}</span>
+						{% endif %}
+						{% if t.form_letters|default([])|length > 0 %}
+						<div class="lch-top5-form">
+							{% for L in t.form_letters|slice(0, 5) %}
+							<span class="lch-form-dot {% if L == 'W' %}is-w{% elseif L == 'D' %}is-d{% else %}is-l{% endif %}">{% if L == 'W' %}S{% elseif L == 'D' %}U{% else %}N{% endif %}</span>
+							{% endfor %}
+						</div>
+						{% endif %}
+					</div>
+					<span class="lch-pts-badge">{{ t.sa_punkte }} Pkt</span>
+				</li>
+				{% else %}
+				<li class="muted">Keine Tabellendaten.</li>
+				{% endfor %}
+			</ul>
+		</div>
+		<div class="lch-card__foot">
+			<a class="lch-link" href="#lc-table-block">Komplette Tabelle ansehen →</a>
+		</div>
+	</section>
+
+	<section class="lch-card">
+		<h4 class="lch-card__head">Formstärkste / Schwächste Teams</h4>
+		<div class="lch-card__body">
+			<div class="lch-form-section">
+				<h5>Formstärkste</h5>
+				{% for t in central.formteams|default([])|slice(0, 3) %}
+				<div class="lch-form-team">
+					<span class="lch-form-team__rank">{{ loop.index }}</span>
+					<a href="{{ env.getInternalUrl('team', 'id=' ~ t.team_id) }}">{{ t.team_name|e }}</a>
+					<span class="lch-form-circles">
+						{% for r in t.results|default([])|slice(0, 5) %}
+						<span class="lch-form-dot {% if r == 'W' %}is-w{% elseif r == 'D' %}is-d{% else %}is-l{% endif %}">{% if r == 'W' %}S{% elseif r == 'D' %}U{% else %}N{% endif %}</span>
+						{% endfor %}
+					</span>
+				</div>
+				{% else %}
+				<p class="muted">Noch keine Formdaten.</p>
+				{% endfor %}
+			</div>
+			<div class="lch-form-section">
+				<h5>Schwächste Form (Liga)</h5>
+				{% for t in central.weakFormTeams|default([]) %}
+				<div class="lch-form-team">
+					<span class="lch-form-team__rank">↓</span>
+					<a href="{{ env.getInternalUrl('team', 'id=' ~ t.team_id) }}">{{ t.team_name|e }}</a>
+					<span class="lch-form-circles">
+						{% for r in t.results|default([])|slice(0, 5) %}
+						<span class="lch-form-dot {% if r == 'W' %}is-w{% elseif r == 'D' %}is-d{% else %}is-l{% endif %}">{% if r == 'W' %}S{% elseif r == 'D' %}U{% else %}N{% endif %}</span>
+						{% endfor %}
+					</span>
+				</div>
+				{% else %}
+				<p class="muted">Noch keine Ligaspiele in der Formwertung.</p>
+				{% endfor %}
+			</div>
+		</div>
+	</section>
+
+	<section class="lch-card">
+		<h4 class="lch-card__head">Top-Statistiken</h4>
+		<div class="lch-card__body">
+			{% set ts = central.topScorers|default([])|first %}
+			<div class="lch-stat-block">
+				{% if ts.picture|default('')|length > 0 %}
+				<img class="lch-stat-pic" src="{{ ctx }}/uploads/player/{{ ts.picture|e('html_attr') }}" alt="" />
+				{% else %}
+				<div class="lch-stat-pic lch-stat-pic--fallback">⚽</div>
+				{% endif %}
+				<div>
+					<div class="lch-stat-label">Top-Torschütze</div>
+					<div class="lch-stat-name">{% if ts.player_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('player', 'id=' ~ ts.player_id) }}">{{ ts.display_name|default('—')|e }}</a>{% else %}{{ ts.display_name|default('—')|e }}{% endif %}</div>
+				</div>
+				<div class="lch-stat-num">{{ ts.goals|default(0) }}</div>
+			</div>
+			{% set ta = central.topAssists|default([])|first %}
+			<div class="lch-stat-block">
+				{% if ta.picture|default('')|length > 0 %}
+				<img class="lch-stat-pic" src="{{ ctx }}/uploads/player/{{ ta.picture|e('html_attr') }}" alt="" />
+				{% else %}
+				<div class="lch-stat-pic lch-stat-pic--fallback">🅰</div>
+				{% endif %}
+				<div>
+					<div class="lch-stat-label">Top-Vorlagen</div>
+					<div class="lch-stat-name">{% if ta.player_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('player', 'id=' ~ ta.player_id) }}">{{ ta.display_name|default('—')|e }}</a>{% else %}{{ ta.display_name|default('—')|e }}{% endif %}</div>
+				</div>
+				<div class="lch-stat-num">{{ ta.assists|default(0) }}</div>
+			</div>
+			{% set tk = central.topKeepers|default([])|first %}
+			<div class="lch-stat-block">
+				{% if tk.picture|default('')|length > 0 %}
+				<img class="lch-stat-pic" src="{{ ctx }}/uploads/player/{{ tk.picture|e('html_attr') }}" alt="" />
+				{% else %}
+				<div class="lch-stat-pic lch-stat-pic--fallback">🧤</div>
+				{% endif %}
+				<div>
+					<div class="lch-stat-label">Beste Torhüter</div>
+					<div class="lch-stat-name">{% if tk.player_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('player', 'id=' ~ tk.player_id) }}">{{ tk.display_name|default('—')|e }}</a>{% else %}{{ tk.display_name|default('—')|e }}{% endif %}</div>
+				</div>
+				<div class="lch-stat-num">{{ tk.clean_sheets|default(0) }}</div>
+			</div>
+			<div class="lch-stat-block lch-stat-block--compact">
+				<div class="lch-stat-pic lch-stat-pic--fallback">🥅</div>
+				<div>
+					<div class="lch-stat-label">Beste Offensive</div>
+					<div class="lch-stat-name">{{ hero.best_offense_name|default('—')|e }}</div>
+				</div>
+				<div class="lch-stat-num">{{ hero.best_offense_goals|default(0) }}</div>
+			</div>
+			<div class="lch-stat-block lch-stat-block--compact">
+				<div class="lch-stat-pic lch-stat-pic--fallback">🛡</div>
+				<div>
+					<div class="lch-stat-label">Beste Defensive</div>
+					<div class="lch-stat-name">{{ hero.best_defense_name|default('—')|e }}</div>
+				</div>
+				<div class="lch-stat-num">{{ hero.best_defense_goals|default(0) }}</div>
+			</div>
+			{% set fair = central.stats.team_comparisons.fair_play|default({}) %}
+			<div class="lch-stat-block lch-stat-block--compact">
+				<div class="lch-stat-pic lch-stat-pic--fallback">🤝</div>
+				<div>
+					<div class="lch-stat-label">Fairplay</div>
+					<div class="lch-stat-name">{{ fair.team_name|default('—')|e }}</div>
+				</div>
+				<div class="lch-stat-num">{{ fair.value|default(0) }}</div>
+			</div>
+		</div>
+		<div class="lch-card__foot">
+			<a class="lch-link" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=stats') }}">Alle Statistiken ansehen →</a>
+		</div>
+	</section>
+</div>
+
+<div class="lch-hub-row">
+	<section class="lch-card">
+		<h4 class="lch-card__head">Liga-News</h4>
+		<div class="lch-card__body">
+			{% for n in central.news|default([])|slice(0, 3) %}
+						<article class="lch-news-item">
+				<div class="lch-news-thumb">
+					{% set newsBg = n.bg_news_thumb|default(n.bg_news_hero|default('')) %}
+					{% if newsBg|length > 0 %}
+					<div class="lch-news-thumb__bg" style="background-image:url('{{ ctx }}/img/storylines/{{ newsBg|e('html_attr') }}')"></div>
+					{% elseif n.hero_player_picture|default('')|length > 0 %}
+					<img class="lch-news-thumb__player lch-news-thumb__player--cover" src="{{ ctx }}/uploads/player/{{ n.hero_player_picture|e('html_attr') }}" alt="" />
+					{% endif %}
+					{% if newsBg|length > 0 and n.hero_player_picture|default('')|length > 0 %}
+					<img class="lch-news-thumb__player" src="{{ ctx }}/uploads/player/{{ n.hero_player_picture|e('html_attr') }}" alt="" />
+					{% endif %}
+					{% if n.hero_team_logo|default('')|length > 0 %}
+					<img class="lch-news-thumb__club lch-news-thumb__club--1" src="{{ ctx }}/uploads/club/{{ n.hero_team_logo|e('html_attr') }}" alt="" />
+					{% endif %}
+					{% if n.hero_team_logo_2|default('')|length > 0 %}
+					<img class="lch-news-thumb__club lch-news-thumb__club--2" src="{{ ctx }}/uploads/club/{{ n.hero_team_logo_2|e('html_attr') }}" alt="" />
+					{% endif %}
+				</div>
+				<div>
+					<div class="lch-news-title">
+						{% if n.is_system|default(false) %}
+						{{ n.title|e }}
+						{% else %}
+						<a href="{{ env.getInternalUrl('league-news-details', 'id=' ~ n.id) }}">{{ n.title|e }}</a>
+						{% endif %}
+					</div>
+					<div class="lch-news-time">{{ n.time_label|default(n.created_at|date(env.getConfig("datetime_format")))|e }}</div>
+				</div>
+			</article>
+			{% else %}
+			<p class="muted">Noch keine Liga-News vorhanden.</p>
+			{% endfor %}
+		</div>
+		<div class="lch-card__foot">
+			<a class="lch-link" href="{{ env.getInternalUrl('league-news', 'id=' ~ league.league_id) }}">Alle News anzeigen →</a>
+		</div>
+	</section>
+
+	<section class="lch-card">
+		<h4 class="lch-card__head">TV-Vertrag &amp; Einnahmen</h4>
+		<div class="lch-card__body">
+			<div class="muted">Gesamt TV-Volumen</div>
+			<div class="lch-tv-total">{{ central.economy.tv.contract_annual_total|default(0)|number_format(0, ',', '.') }} €</div>
+			<div class="lch-tv-sub">
+				Ø pro Verein:
+				{% set teamCount = central.context.teams_count|default(0) %}
+				{% if teamCount > 0 %}{{ (central.economy.tv.clubs_total|default(0) / teamCount)|number_format(0, ',', '.') }} €{% else %}0 €{% endif %}
+			</div>
+			{% set tvRows = central.economy.tv_rows|default([])|slice(0, 5) %}
+			{% set maxTv = tvRows|first.amount|default(1) %}
+			{% for r in tvRows %}
+			<div class="lch-tv-row">
+				<span>
+					{% if r.team_logo|default('')|length > 0 %}
+					<img src="{{ ctx }}/uploads/club/{{ r.team_logo|e('html_attr') }}" alt="">
+					{% endif %}
+					{{ r.rank }}.
+				</span>
+				<span class="lch-bar"><span style="width:{% if maxTv > 0 %}{{ ((r.amount / maxTv) * 100)|round(0, 'floor') }}{% else %}0{% endif %}%;"></span></span>
+				<span>{{ r.amount|number_format(0, ',', '.') }} €</span>
+			</div>
+			{% else %}
+			<p class="muted">Noch keine TV-Auszahlungen für diese Saison vorhanden.</p>
+			{% endfor %}
+		</div>
+		<div class="lch-card__foot">
+			<a class="lch-link" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=economy') }}">Alle Einnahmen ansehen →</a>
+		</div>
+	</section>
+
+	<section class="lch-card">
+		<h4 class="lch-card__head">Liga-Rekorde</h4>
+		<div class="lch-card__body">
+			{% set rec = central.records|default({}) %}
+			{% set champ = rec.record_champion|default(null) %}
+			{% set topLeader = central.top5|default([])|first %}
+			<div class="lch-record-row lch-record-row--rich">
+				<span>Rekordmeister</span>
+				<strong class="lch-record-val">
+					{% set champId = champ.team_id|default(topLeader.id|default(0)) %}
+					{% set champName = champ.team_name|default(topLeader.name|default('—')) %}
+					{% set champLogo = champ.team_logo|default(topLeader.bild|default('')) %}
+					{% if champLogo|length > 0 %}
+					{% if champId > 0 %}<a href="{{ env.getInternalUrl('team', 'id=' ~ champId) }}" class="lch-record-logo-link">{% endif %}
+					<img class="lch-record-logo" src="{{ ctx }}/uploads/club/{{ champLogo|e('html_attr') }}" alt="{{ champName|e('html_attr') }}" />
+					{% if champId > 0 %}</a>{% endif %}
+					{% endif %}
+					<span>{% if champId > 0 %}<a class="lch-record-link" href="{{ env.getInternalUrl('team', 'id=' ~ champId) }}">{{ champName|e }}</a>{% else %}{{ champName|e }}{% endif %}{% if champ.titles|default(0) > 0 %} <small class="muted">({{ champ.titles }} Titel)</small>{% endif %}</span>
+				</strong>
+			</div>
+			{% set mgp = rec.most_goals_player|default({}) %}
+			<div class="lch-record-row lch-record-row--rich">
+				<span>Meiste Tore (Spieler)</span>
+				<strong class="lch-record-val lch-record-val--player">
+					{% if mgp.picture|default('')|length > 0 %}
+					{% if mgp.player_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('player', 'id=' ~ mgp.player_id) }}" class="lch-record-avatar-link">{% endif %}
+					<img class="lch-record-avatar" src="{{ ctx }}/uploads/player/{{ mgp.picture|e('html_attr') }}" alt="{{ mgp.display_name|default('')|e('html_attr') }}" />
+					{% if mgp.player_id|default(0) > 0 %}</a>{% endif %}
+					{% endif %}
+					<span>
+						<span class="lch-record-player">{% if mgp.player_id|default(0) > 0 %}<a class="lch-record-link" href="{{ env.getInternalUrl('player', 'id=' ~ mgp.player_id) }}">{{ mgp.display_name|default('—')|e }}</a>{% else %}{{ mgp.display_name|default('—')|e }}{% endif %}</span>
+						{% if mgp.team_name|default('')|length > 0 %}
+						<small class="lch-record-sub">
+							{% if mgp.team_logo|default('')|length > 0 %}
+							<img src="{{ ctx }}/uploads/club/{{ mgp.team_logo|e('html_attr') }}" alt="" />
+							{% endif %}
+							{% if mgp.team_id|default(0) > 0 %}<a class="lch-record-link" href="{{ env.getInternalUrl('team', 'id=' ~ mgp.team_id) }}">{{ mgp.team_name|e }}</a>{% else %}{{ mgp.team_name|e }}{% endif %}
+							· {{ mgp.goals|default(0) }} Tore
+						</small>
+						{% endif %}
+					</span>
+				</strong>
+			</div>
+			{% set hw = rec.highest_win|default(null) %}
+			<div class="lch-record-row lch-record-row--rich">
+				<span>Höchster Sieg</span>
+				<strong class="lch-record-val lch-record-val--score">
+					{% if hw %}
+					{% if hw.home_logo|default('')|length > 0 %}<img class="lch-record-logo" src="{{ ctx }}/uploads/club/{{ hw.home_logo|e('html_attr') }}" alt="" />{% endif %}
+					<span>{{ hw.home_tore }}:{{ hw.gast_tore }}</span>
+					{% if hw.guest_logo|default('')|length > 0 %}<img class="lch-record-logo" src="{{ ctx }}/uploads/club/{{ hw.guest_logo|e('html_attr') }}" alt="" />{% endif %}
+					{% else %}—{% endif %}
+				</strong>
+			</div>
+			{% set bk = rec.best_keeper|default({}) %}
+			<div class="lch-record-row lch-record-row--rich">
+				<span>Meiste Zu-Null</span>
+				<strong class="lch-record-val lch-record-val--player">
+					{% if bk.picture|default('')|length > 0 %}
+					{% if bk.player_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('player', 'id=' ~ bk.player_id) }}" class="lch-record-avatar-link">{% endif %}
+					<img class="lch-record-avatar" src="{{ ctx }}/uploads/player/{{ bk.picture|e('html_attr') }}" alt="{{ bk.display_name|default('')|e('html_attr') }}" />
+					{% if bk.player_id|default(0) > 0 %}</a>{% endif %}
+					{% endif %}
+					<span>
+						<span class="lch-record-player">{% if bk.player_id|default(0) > 0 %}<a class="lch-record-link" href="{{ env.getInternalUrl('player', 'id=' ~ bk.player_id) }}">{{ bk.display_name|default('—')|e }}</a>{% else %}{{ bk.display_name|default('—')|e }}{% endif %}</span>
+						{% if bk.team_name|default('')|length > 0 %}
+						<small class="lch-record-sub">
+							{% if bk.team_logo|default('')|length > 0 %}
+							<img src="{{ ctx }}/uploads/club/{{ bk.team_logo|e('html_attr') }}" alt="" />
+							{% endif %}
+							{% if bk.team_id|default(0) > 0 %}<a class="lch-record-link" href="{{ env.getInternalUrl('team', 'id=' ~ bk.team_id) }}">{{ bk.team_name|e }}</a>{% else %}{{ bk.team_name|e }}{% endif %}
+							· <b>{{ bk.clean_sheets|default(0) }}</b> Zu-Null
+						</small>
+						{% else %}
+						<small class="lch-record-sub"><b>{{ bk.clean_sheets|default(0) }}</b> Zu-Null</small>
+						{% endif %}
+					</span>
+				</strong>
+			</div>
+		</div>
+		<div class="lch-card__foot">
+			<a class="lch-link" href="{{ env.getInternalUrl('leagues', 'id=' ~ league.league_id ~ '&tab=records') }}">Alle Rekorde ansehen →</a>
+		</div>
+	</section>
+</div>
+
+

@@ -1,0 +1,49 @@
+{% macro label(article) %}
+  {{- article.article_type == 'transfer' ? 'Offiziell bestätigt' : (article.article_type == 'rumor' ? 'Transfergerücht' : (article.article_type == 'column' ? 'Kolumne' : (article.article_type == 'analysis' ? 'Analyse' : (article.article_type == 'interview' ? 'Interview' : (article.category == 'matches' ? 'Spielbericht' : (article.category == 'youth' ? 'Nachwuchs' : 'News')))))) -}}
+{% endmacro %}
+{% macro card(article, env, format) %}
+  {% import _self as self %}
+  {% set picture = article.visual_background_url ?: article.dashboard_background_url %}
+  <a class="rm-card rm-card--{{ format }}" href="{{ env.getInternalUrl('media-center','article=' ~ article.id) }}">
+    {% if picture %}<div class="rm-card-visual">
+      <img class="rm-picture" src="{{ picture }}" alt=""{% if format != 'hero' %} loading="lazy"{% endif %}>
+      {% if article.visual_player.picture_url|default('') and article.visual_asset_source != 'custom' %}
+        <img class="rm-portrait" src="{{ article.visual_player.picture_url }}" alt="" loading="lazy">
+      {% endif %}
+    </div>{% endif %}
+    <div class="rm-card-copy">
+      <span class="rm-tag rm-tag--{{ article.article_type }}">{{ self.label(article) }}</span>
+      <strong>{{ article.title }}</strong>
+      {% if article.subtitle %}<p>{{ article.subtitle }}</p>{% endif %}
+      {% if format == 'transfer' and article.visual_clubs %}
+        <span class="rm-crests">{% for club in article.visual_clubs %}
+          {% if not loop.first %}<span aria-hidden="true">→</span>{% endif %}
+          {% if club.logo_url %}<img src="{{ club.logo_url }}" alt="">{% endif %}{{ club.name }}
+        {% endfor %}</span>
+      {% endif %}
+      <small>{{ article.newsroom_name }} · {{ article.journalist_name }}{% if article.read_minutes %} · {{ article.read_minutes }} Min.{% endif %} · {{ article.time_rel|default(article.published_at|date('d.m.Y')) }}</small>
+    </div>
+  </a>
+{% endmacro %}
+{% macro ticker(ticker, env) %}
+  <div class="rm-link-list rm-ticker">{% for item in ticker %}
+    <a href="{{ env.getInternalUrl('media-center','article=' ~ item.article_id) }}"><time datetime="{{ item.event_time|date('c') }}">{{ item.event_time|date('d.m. H:i') }}</time><span>{{ item.text }}</span></a>
+  {% else %}<p class="rm-empty">Derzeit liegen keine Transfermeldungen vor.</p>{% endfor %}</div>
+{% endmacro %}
+
+{% macro local(article, env, source) %}
+  {% set club = source == 'club' %}
+  {% set url = env.getInternalUrl(club ? 'club-news-details' : 'league-news-details','id=' ~ article.id) %}
+  {% set competition = article.cup_pokalname ?: article.league_name %}
+  {% set mark = club ? article.logo_url : (article.cup_pokalname ? article.cup_logo : article.league_logo) %}
+  {% if mark and not club %}{% set mark = env.getConfig('context_root') ~ '/uploads/' ~ (article.cup_pokalname ? 'cup' : 'league') ~ '/' ~ mark|url_encode %}{% endif %}
+  <article class="mc-user-post rm-local-card">
+    {% if article.hero_image %}<a class="rm-local-cover" href="{{ url }}" tabindex="-1" aria-hidden="true"><img src="{{ article.hero_image }}" alt="" loading="lazy"></a>{% endif %}
+    <div class="mc-user-head">
+      {% if mark %}<img src="{{ mark }}" alt="" loading="lazy">{% endif %}
+      <div><b>{% if club %}<a href="{{ env.getInternalUrl('team','id=' ~ article.verein_id) }}">{{ article.verein_name }}</a>{% elseif article.liga_id %}<a href="{{ env.getInternalUrl('league-news','id=' ~ article.liga_id) }}">{{ competition }}</a>{% else %}{{ competition }}{% endif %}</b><span>{{ article.time_rel|default(article.created_at|date('d.m.Y')) }}</span></div>
+      <em>{{ club ? 'Vereinsnews' : (article.cup_pokalname ? 'Pokal' : 'Liga') }}</em>
+    </div>
+    <h3><a href="{{ url }}">{{ article.title }}</a></h3>{% if article.subtitle %}<p>{{ article.subtitle }}</p>{% endif %}
+  </article>
+{% endmacro %}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="credit_tab">Kredite</message>
+	<message id="credit_title">Kredit</message>
+	<message id="credit_take_title">Kredit aufnehmen</message>
+	<message id="credit_active_title">Aktiver Kredit</message>
+	<message id="credit_field_bank">Bank</message>
+	<message id="credit_field_amount">Betrag</message>
+	<message id="credit_field_interest">Zinssatz</message>
+	<message id="credit_field_duration">Laufzeit</message>
+	<message id="credit_field_remaining">Restschuld</message>
+	<message id="credit_field_remaining_matchdays">Rest-Spieltage</message>
+	<message id="credit_seasons_label">Saisons</message>
+	<message id="credit_due_end_hint">Hinweis: Die komplette Restschuld wird am Ende der Laufzeit abgebucht (Ballonrückzahlung).</message>
+	<message id="credit_take_button">Kredit aufnehmen</message>
+	<message id="credit_repay_button">Kredit komplett zurückzahlen</message>
+	<message id="credit_err_active_exists">Es ist bereits ein Kredit aktiv.</message>
+	<message id="credit_err_no_active">Kein aktiver Kredit vorhanden.</message>
+	<message id="credit_err_cooldown">Nach der Rückzahlung muss eine Saison gewartet werden.</message>
+	<message id="credit_err_bank_not_found">Bank nicht verfügbar.</message>
+	<message id="credit_err_amount_invalid">Ungültiger Kreditbetrag.</message>
+	<message id="credit_err_duration_invalid">Ungültige Laufzeit.</message>
+
+	<message id="credit_take_subject">Kreditaufnahme</message>
+	<message id="credit_installment_subject">Kreditrate</message>
+	<message id="credit_repay_subject">Kreditrückzahlung</message>
+</messages>
+

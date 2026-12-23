@@ -1,0 +1,83 @@
+{% set ctx = env.getConfig("context_root") %}
+{% set matches = live_matches|default([]) %}
+{% set defaultComp = live_match_default_competition|default('') %}
+{% set compOptions = live_match_competitions|default([]) %}
+
+<div class="hd-games-fragment" id="hdLiveMatches" data-home-live-available="{% if matches|length > 0 %}1{% else %}0{% endif %}">
+	<div class="hd-games-panel__tools">
+			{% if compOptions|length > 0 %}
+			<select class="hd-select" id="hdLiveCompSelect" aria-label="{{ i18n.getMessage("home_live_matches_filter_competition")|e }}">
+				<option value="">{{ i18n.getMessage("home_dashboard_filter_all") }}</option>
+				{% for c in compOptions %}
+				<option value="{{ c.id|e('html_attr') }}"{% if c.id == defaultComp %} selected{% endif %}>{{ c.label|e }}</option>
+				{% endfor %}
+			</select>
+			{% endif %}
+			<select class="hd-select" id="hdLiveLimitSelect" aria-label="{{ i18n.getMessage("home_dashboard_live_limit")|e }}">
+				<option value="6">6 {{ i18n.getMessage("home_dashboard_live_games_suffix") }}</option>
+				<option value="10">10 {{ i18n.getMessage("home_dashboard_live_games_suffix") }}</option>
+				<option value="0">{{ i18n.getMessage("home_dashboard_filter_all") }}</option>
+			</select>
+	</div>
+	<div class="hd-games-panel__body">
+		{% if matches|length > 0 %}
+		<div class="hd-today-list" id="hdLiveList">
+			{% for m in matches %}
+			{% set matchUrl = env.getInternalUrl("match", "id=" ~ m.match_id) %}
+			<a class="hd-match-line hd-live-row--filter" href="{{ matchUrl }}" data-live-comp="{{ m.filter_group_id|default('')|e('html_attr') }}"{% if defaultComp and m.filter_group_id|default('') != defaultComp %} style="display:none"{% endif %}>
+				<span class="hd-match-line__club hd-match-line__club--home">
+					<span class="hd-match-line__logo">
+						{% if m.home_picture|default('')|length > 0 %}
+						<img src="{{ ctx }}/uploads/club/{{ m.home_picture|e('html_attr') }}" alt="" />
+						{% endif %}
+					</span>
+					<span class="hd-match-line__name">{{ m.home_name|default('')|e }}</span>
+				</span>
+				<span class="hd-match-line__center">
+					<strong>{{ m.score_label|e }}</strong>
+					<small>{{ m.minute_label|e }}</small>
+				</span>
+				<span class="hd-match-line__club hd-match-line__club--guest">
+					<span class="hd-match-line__name">{{ m.guest_name|default('')|e }}</span>
+					<span class="hd-match-line__logo">
+						{% if m.guest_picture|default('')|length > 0 %}
+						<img src="{{ ctx }}/uploads/club/{{ m.guest_picture|e('html_attr') }}" alt="" />
+						{% endif %}
+					</span>
+				</span>
+			</a>
+			{% endfor %}
+		</div>
+		{% else %}
+		<p class="hd-empty">{{ i18n.getMessage("home_live_matches_none") }}</p>
+		{% endif %}
+	</div>
+</div>
+<script>
+(function () {
+	var list = document.getElementById('hdLiveList');
+	if (!list) return;
+	var compSel = document.getElementById('hdLiveCompSelect');
+	var limitSel = document.getElementById('hdLiveLimitSelect');
+	function applyFilters() {
+		var comp = compSel ? compSel.value : '';
+		var limit = limitSel ? parseInt(limitSel.value, 10) : 0;
+		var rows = list.querySelectorAll('.hd-live-row--filter');
+		var shown = 0;
+		for (var i = 0; i < rows.length; i++) {
+			var okComp = !comp || rows[i].getAttribute('data-live-comp') === comp;
+			var show = okComp;
+			if (show && limit > 0) {
+				shown++;
+				if (shown > limit) {
+					show = false;
+				}
+			}
+			rows[i].style.display = show ? '' : 'none';
+		}
+	}
+	if (compSel) compSel.addEventListener('change', applyFilters);
+	if (limitSel) limitSel.addEventListener('change', applyFilters);
+	applyFilters();
+})();
+</script>

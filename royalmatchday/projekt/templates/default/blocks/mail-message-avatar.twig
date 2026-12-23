@@ -1,0 +1,5 @@
+{% set icons = {medical:'medkit',sportcourt:'legal',training:'bar-chart',sponsors:'briefcase',finance:'credit-card',campus:'building',stadium:'building',fanshop:'shopping-cart',fans:'group',scouts:'search',board:'briefcase',staff:'group',transfers:'exchange',loans:'exchange',contracts:'file-text',match:'trophy',league:'trophy',cup:'trophy',competitions:'trophy',awards:'trophy',system:'cog',interviews:'microphone',rmdnews:'bullhorn',events:'info-sign',managers:'user',youth:'group',players:'user',federation:'flag'} %}
+<span class="{{ className }}">
+	{% if letter.inbox_avatar_file %}<img alt="" src="{{ env.getConfig('context_root') }}/uploads/{{ letter.inbox_avatar_folder }}/{{ letter.inbox_avatar_file|url_encode }}" loading="lazy"{% if letter.inbox_avatar_folder == 'player' %} class="mail-avatar-portrait"{% endif %}>
+	{% else %}<i class="icon-{{ icons[letter.inbox_bucket]|default('envelope') }}" aria-hidden="true"></i>{% endif %}
+</span>

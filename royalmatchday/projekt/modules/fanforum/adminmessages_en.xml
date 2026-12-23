@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="fanforum-admin_navlabel">Fan Forum</message>
+	<message id="community-forum-admin_navlabel">Forum Administration</message>
+
+	<!-- Settings labels (Admin -> Settings) -->
+	<message id="settings_label_fanforum_enabled">Enable fan forum</message>
+	<message id="settings_label_fanforum_debug">Enable debug logging</message>
+	<message id="settings_label_fanforum_after_match_enabled">Create threads after matches</message>
+	<message id="settings_label_fanforum_include_friendlies">Include friendlies</message>
+	<message id="settings_label_fanforum_event_engine_enabled">Enable event-based fan forum engine</message>
+	<message id="settings_label_fanforum_max_threads_per_match">Max new threads per match and club</message>
+	<message id="settings_label_fanforum_title_cooldown_days">Title repetition cooldown in days</message>
+	<message id="settings_label_fanforum_weekly_enabled">Enable weekly thread limit</message>
+	<message id="settings_label_fanforum_max_threads_per_week">Max threads per week (per club)</message>
+	<message id="settings_label_fanforum_ambient_enabled">Enable random forum threads (ambient)</message>
+	<message id="settings_label_fanforum_ambient_chance_pct">Ambient chance per match (%) per club</message>
+	<message id="settings_label_fanforum_ambient_max_per_week">Max ambient threads per week (per club)</message>
+	<message id="settings_label_fanforum_evolve_enabled">Evolve threads over time (follow-ups)</message>
+	<message id="settings_label_fanforum_evolve_min_delay_minutes">Min delay for follow-ups (minutes)</message>
+	<message id="settings_label_fanforum_evolve_bucket_minutes">Reply cadence per thread (minutes)</message>
+	<message id="settings_label_fanforum_evolve_lookback_days">Keep threads active for (days)</message>
+	<message id="settings_label_fanforum_evolve_max_posts_per_tick">Max follow-up posts per page view</message>
+	<message id="settings_label_fanforum_evolve_max_per_thread_per_week">Max follow-up posts per thread/week</message>
+	<message id="settings_label_fanforum_night_brake_enabled">Enable night brake</message>
+	<message id="settings_label_fanforum_night_start_hour">Night brake start hour (0-23)</message>
+	<message id="settings_label_fanforum_night_end_hour">Night brake end hour (0-23)</message>
+	<message id="settings_label_fanforum_night_activity_pct">Night activity during brake (%)</message>
+	<message id="settings_label_fanforum_posts_min">Min posts per thread</message>
+	<message id="settings_label_fanforum_posts_max">Max posts per thread</message>
+	<message id="settings_label_fanforum_fanpop_delta_max">Max fan popularity delta per thread</message>
+	<message id="settings_label_fanforum_toxicity_level">Toxicity level</message>
+	<message id="settings_label_fanforum_country_style_json">Country styles (JSON, optional)</message>
+	<message id="settings_label_fanforum_trend_negative_threshold">Trend threshold (negative, posts/10min)</message>
+	<message id="settings_label_fanforum_gpt_enabled">Enable GPT generation (optional)</message>
+	<message id="settings_label_fanforum_gpt_api_key">OpenAI API key</message>
+	<message id="settings_label_fanforum_gpt_model">GPT model</message>
+	<message id="settings_label_fanforum_gpt_temperature">GPT temperature</message>
+	<message id="settings_label_fanforum_tone">Writing style / tone</message>
+	<message id="settings_label_fanforum_emotion">Emotion level</message>
+</messages>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="transfer-negotiation-admin_navlabel">Transferverhandlungen</message>
+	<message id="settings_label_transferoffers_enabled">Direkttransfers erlauben: Benutzer dürfen ausserhalb des Transfermarketes direkt Transferangebote an andere Manager senden.</message> 
+	<message id="settings_label_transferoffers_transfer_stop_days">Wechselsperre</message> 
+	<message id="settings_label_transferoffers_transfer_stop_days_help">in Tagen. Spieler können innerhalb dieser Zeit nach dem letzten Transfer nicht den Verein wechseln.</message> 
+	<message id="settings_label_transferoffers_adminapproval_required">Ein vereinbarter Direkttransfer muss von einem Administrator genehmigt werden.</message> 
+	<message id="settings_label_transferoffers_club_acceptance_hours">Gültigkeit einer Vereinszusage in Stunden</message>
+	<message id="settings_label_transferoffers_contract_matches">Vertragslänge bei Direkttransfers</message> 
+	<message id="settings_label_transferoffers_contract_matches_help">in Anzahl Saisons</message> 
+	<message id="settings_label_woltlab_forum_base_url">Forum-Basis-URL</message>
+	<message id="settings_label_woltlab_forum_board_id">Forum-Board ID: Kader anbieten</message>
+	<message id="settings_label_woltlab_forum_board_id_transfer">Forum-Board ID: Bestätigte Transfers</message>
+	<message id="settings_label_woltlab_forum_board_id_transfer_loan">Forum-Board ID: Bestätigte Leihen</message>
+	<message id="settings_label_woltlab_forum_board_id_transfer_free">Forum-Board ID: Ablösefreie Spieler</message>
+	<message id="settings_label_woltlab_forum_api_endpoint">Forum-Bridge API-Endpunkt</message>
+	<message id="settings_label_woltlab_forum_api_key">Forum-Bridge API-Schlüssel</message>
+	<message id="settings_label_woltlab_forum_transfer_root_board_id">Forum-Root Board ID: Transfermarkt</message>
+	<message id="settings_label_woltlab_forum_transfer_root_title">Forum-Root Titel: Transfermarkt</message>
+	<message id="settings_label_woltlab_forum_transfer_visible_board_ids">Sichtbare Transfermarkt-Board-IDs</message>
+	<message id="settings_label_woltlab_forum_transfer_hidden_board_ids">Ausgeblendete Transfermarkt-Board-IDs</message>
+	<message id="settings_label_woltlab_forum_transfer_create_board_ids">Boards für neue WebSoccer-Threads</message>
+	<message id="settings_label_woltlab_forum_transfer_reply_board_ids">Boards für WebSoccer-Antworten</message>
+	
+	<message id="button_approve">Freigeben</message> 
+	
+	<message id="transferoffer_approval_success">Der Transfer wurde erfolgreich durchgeführt.</message> 
+</messages>

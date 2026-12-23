@@ -1,0 +1,181 @@
+{# card_mode: transfer | loan | free #}
+{% set mode = card_mode|default('transfer') %}
+{% set cs = player.card_stats|default({}) %}
+{% set tier = player.card_tier|default('average') %}
+{% set player_picture = player.player_picture|default(player.picture|default('')) %}
+{% set team_logo = player.team_logo|default(player.club_logo|default('')) %}
+{% set team_name = player.team_name|default('') %}
+
+<article class="tm-card tm-tier-{{ tier }}">
+	<div class="tm-card-grid">
+		<div class="tm-card-left">
+			<div class="tm-card-photo-wrap">
+				{% if player_picture|length > 0 %}
+				<img class="tm-card-photo" src="{{ env.getConfig("context_root") }}/uploads/player/{{ player_picture|e('html_attr') }}" alt="" />
+				{% else %}
+				<div class="tm-card-photo tm-card-photo--fallback" aria-hidden="true">{{ (player.firstname|default('')|slice(0,1)) ~ (player.lastname|default('')|slice(0,1)) }}</div>
+				{% endif %}
+			</div>
+			{% if team_logo|length > 0 %}
+			<div class="tm-club-emblem" title="{{ team_name|e('html_attr') }}">
+				<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ team_logo|e('html_attr') }}" alt="" />
+			</div>
+			{% elseif team_name|length > 0 %}
+			<div class="tm-club-emblem tm-club-emblem--fallback" title="{{ team_name|e('html_attr') }}">{{ team_name|slice(0, 2)|upper }}</div>
+			{% endif %}
+			{% set main_pos = player.position_main|default(player.player_position_main|default('')) %}
+			{% set second_pos = player.position_second|default(player.player_position_second|default('')) %}
+			{% set third_pos = player.position_third|default(player.player_position_third|default('')) %}
+			{% set sec_parts = [] %}
+			{% if second_pos|length > 0 and second_pos != main_pos %}
+				{% set sec_parts = sec_parts|merge([second_pos]) %}
+			{% endif %}
+			{% if third_pos|length > 0 and third_pos != main_pos and third_pos not in sec_parts %}
+				{% set sec_parts = sec_parts|merge([third_pos]) %}
+			{% endif %}
+			<div class="tm-card-left-below">
+				<div class="tm-ovr-badge" title="{{ i18n.getMessage('playertable_head_strength') }}">
+					<span class="tm-ovr-badge__n">{{ cs.ges|default(player.strength)|strength }}</span>
+					<span class="tm-ovr-badge__l">GES</span>
+				</div>
+				<div class="tm-pos-pill" title="{{ i18n.getMessage('playertable_head_position') }}">
+					{% if main_pos|length > 0 %}
+						{{ main_pos }}
+					{% else %}
+						{{ i18n.getMessage("player_position_" ~ player.position)|slice(0, 3) }}
+					{% endif %}
+				</div>
+				{% if sec_parts|length > 0 %}
+				<div class="tm-pos-secondary" title="{{ i18n.getMessage('transfermarket_secondary_positions_hint') }}">
+					{% for sec_pos in sec_parts %}
+					<span class="tm-pos-chip">{{ sec_pos }}</span>
+					{% endfor %}
+				</div>
+				{% endif %}
+			</div>
+		</div>
+
+		<div class="tm-card-mid">
+			<div class="tm-card-head">
+				<h3 class="tm-card-name">
+					<a href="{{ env.getInternalUrl("player", "id=" ~ player.id) }}">{% if player.pseudonym|default('')|length > 0 %}{{ player.pseudonym }}{% else %}{{ player.firstname }} {{ player.lastname }}{% endif %}</a>
+					{% if player.veteran_tier|default('')|length > 0 %}
+					<span class="tm-veteran-badge tm-veteran-badge--{{ player.veteran_tier }}" title="{{ i18n.getMessage(player.player_reputation.tier_label_key|default('veteran_tier_unknown')) }}">{{ i18n.getMessage(player.player_reputation.tier_label_key|default('veteran_tier_unknown')) }}</span>
+					{% endif %}
+				</h3>
+				<div class="tm-market-status tm-market-status--{{ mode }}">
+					{% if mode == 'loan' %}
+						Leihe
+					{% elseif mode == 'free' %}
+						Vertragslos
+					{% else %}
+						Transferliste
+					{% endif %}
+				</div>
+			</div>
+
+			<div class="tm-card-meta">
+				{% if mode == 'loan' or mode == 'transfer' %}
+					{% if player.team_id|default(0) > 0 and team_name|length > 0 %}
+					<span class="tm-club">
+						{% if team_logo|length > 0 %}
+						<img class="tm-club-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ team_logo|e('html_attr') }}" alt="" />
+						{% endif %}
+						<a href="{{ env.getInternalUrl("team", "id=" ~ player.team_id) }}">{{ team_name }}</a>
+					</span>
+					{% endif %}
+				{% endif %}
+				{% if player.nationality|default('')|length > 0 %}
+				<span class="tm-nat">
+					{% if player.player_nationality_filename|default('')|length > 0 %}
+					<img class="tm-flag" src="{{ skin.getImage("flags/players/" ~ player.player_nationality_filename ~ ".png") }}" alt="" />
+					{% endif %}
+					{% if i18n.hasMessage("option_" ~ player.nationality) %}
+						{{ i18n.getMessage("option_" ~ player.nationality) }}
+					{% else %}
+						{{ player.nationality }}
+					{% endif %}
+					{% if player.age is defined %} · {{ player.age }}{% endif %}
+				</span>
+				{% elseif player.age is defined %}
+				<span class="tm-nat">{{ player.age }} {{ i18n.getMessage("transfermarket_age_suffix") }}</span>
+				{% endif %}
+			</div>
+
+			{% if env.getConfig("hide_strength_attributes", 0) != "1" %}
+			<div class="tm-stat-grid">
+				{% set rows = [
+					['tem', 'TEM', cs.tem|default(0)],
+					['off', 'OFF', cs.off|default(0)],
+					['def', 'DEF', cs.def|default(0)],
+					['phy', 'PHY', cs.phy|default(0)]
+				] %}
+				{% for row in rows %}
+				{% set sk = row[0] %}
+				{% set val = row[2] > 100 ? 100 : (row[2] < 0 ? 0 : row[2]) %}
+				<div class="tm-stat-row">
+					<span class="tm-stat-k">{% if row[1]|slice(0, 15) == 'transfermarket_' %}{{ i18n.getMessage(row[1]) }}{% else %}{{ row[1] }}{% endif %}</span>
+					<div class="tm-bar"><span class="tm-bar-fill tm-bar-fill--{{ sk }}" style="width: {{ val }}%"></span></div>
+					<span class="tm-stat-v">{{ row[2] }}</span>
+				</div>
+				{% endfor %}
+			</div>
+			{% endif %}
+		</div>
+
+		<div class="tm-card-right">
+			<div class="tm-mv-block">
+				<div class="tm-mv-label">{{ i18n.getMessage('transfermarket_marketvalue') }}</div>
+				<div class="tm-mv-value">{{ format_market_value(player.marketvalue|default(0), env.getConfig("game_currency", "€"), ' ') }}</div>
+			</div>
+
+			{% if mode == 'loan' %}
+			<div class="tm-price-row">
+				<span class="tm-price-label">{{ i18n.getMessage("entity_player_lending_fee") }}</span>
+				<span class="tm-price-num">{{ player.lending_fee|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span>
+			</div>
+			{% else %}
+			<div class="tm-price-row">
+				<span class="tm-price-label">{% if player.team_id|default(0) > 0 %}{{ i18n.getMessage("transfermarket_min_bid") }}{% else %}{{ i18n.getMessage("transfer_bid_withoutfee") }}{% endif %}</span>
+				<span class="tm-price-num">
+				{% if player.highestbid.contract_matches is defined and player.highestbid.contract_matches > 0 %}
+					{% if player.team_id|default(0) > 0 %}
+					<a href="{{ env.getInternalUrl("transfer-bid", "id=" ~ player.id) }}">{{ player.highestbid.amount|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</a>
+					{% else %}
+					<a href="{{ env.getInternalUrl("transfer-bid", "id=" ~ player.id) }}">{{ i18n.getMessage("transfer_bid_withoutfee") }}</a>
+					{% endif %}
+				{% else %}
+					{% if player.team_id|default(0) > 0 %}
+					{% if player.min_bid|default(0) > 0 %}{{ player.min_bid|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}{% else %}Kein Mindestgebot{% endif %}
+					{% else %}
+					{{ i18n.getMessage("transfer_bid_withoutfee") }}
+					{% endif %}
+				{% endif %}
+				</span>
+			</div>
+			{% endif %}
+
+			<div class="tm-price-row">
+				<span class="tm-price-label">{{ i18n.getMessage("entity_player_vertrag_gehalt") }}</span>
+				<span class="tm-price-num">{{ player.contract_salary|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span>
+			</div>
+			{% if player.contract_matches is defined and player.contract_matches|default(0) > 0 %}
+			<div class="tm-price-row tm-price-row--muted">
+				<span class="tm-price-label">{{ i18n.getMessage("transfermarket_contract_remaining") }}</span>
+				<span class="tm-price-num">{{ player.contract_matches }} {{ i18n.getMessage("transfermarket_contract_matches_unit") }}</span>
+			</div>
+			{% endif %}
+
+			<div class="tm-card-actions">
+				{% if mode == 'loan' %}
+					<a class="btn btn-danger btn-block tm-btn-bid" href="{{ env.getInternalUrl("borrow-player", "id=" ~ player.id) }}">{{ i18n.getMessage("borrow-player_navlabel") }}</a>
+				{% elseif env.getUser().getClubId() != player.team_id|default(0) %}
+					<a class="btn btn-danger btn-block tm-btn-bid" href="{{ player.club_id|default(player.team_id|default(0)) > 0 ? env.getInternalUrl('transfer-negotiation','id='~player.id~'&offer_mode=buy&source=transfermarket') : env.getInternalUrl('transfer-bid','id='~player.id) }}">{{ i18n.getMessage("transfermarket_bid") }}</a>
+				{% else %}
+					<span class="btn btn-block disabled">{{ i18n.getMessage("transfer_bid_on_own_player") }}</span>
+				{% endif %}
+				<a class="tm-card-detail-link" href="{{ env.getInternalUrl("player", "id=" ~ player.id) }}">Details</a>
+			</div>
+		</div>
+	</div>
+</article>

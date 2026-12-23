@@ -1,0 +1,95 @@
+{% set currency = env.getConfig('game_currency','€') %}
+{% if data.player_change %}
+	{% set change = data.player_change %}
+	{% set difference = change.after - change.before %}
+	<section class="clubmail-impact" aria-label="Spielerentwicklung">
+		<h3>{{ change.label|e }}</h3>
+		{% for label,value in {'Vor dem Ereignis':change.before,'Nach dem Ereignis':change.after} %}
+			<div class="clubmail-meter"><span>{{ label }}</span><strong>{{ value }} %</strong><progress value="{{ value }}" max="100" aria-label="{{ label }}"></progress></div>
+		{% endfor %}
+		<strong class="{{ difference > 0 ? 'mail-value-up' : (difference < 0 ? 'mail-value-down' : '') }}">{{ difference > 0 ? '+' : '' }}{{ difference }} Punkte</strong>
+	</section>
+{% endif %}
+{% if data.finance_card %}
+	{% set finance = data.finance_card %}
+	<section class="clubmail-impact" aria-label="Finanzielle Auswirkung">
+		<h3>Finanzielle Auswirkung</h3>
+		<strong class="clubmail-impact-amount {{ finance.amount < 0 ? 'mail-value-down' : 'mail-value-up' }}">{{ finance.amount > 0 ? '+' : '' }}{{ finance.amount|number_format(0, ',', '.') }} {{ currency }}</strong>
+		{% if finance.before is defined and finance.after is defined %}<dl>{% for label,value in {'Budget vor Buchung':finance.before,'Budget nach Buchung':finance.after} %}
+			<div><dt>{{ label }}</dt><dd>{{ value|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+		{% endfor %}</dl>{% endif %}
+		<p>Bereits am {{ env.getFormattedDatetime(finance.at) }} verbucht.</p>
+	</section>
+{% endif %}
+{% if data.building_card %}
+	{% set building = data.building_card %}
+	<section class="clubmail-impact clubmail-building">
+		{% if building.image_id %}<img class="clubmail-building__image" src="{{ env.getConfig('context_root') }}/campus-image.php?id={{ building.image_id }}" alt="" loading="lazy">
+		{% elseif building.asset %}<img class="clubmail-building__image" src="{{ env.getConfig('context_root') }}/{{ building.asset|e('html_attr') }}" alt="" loading="lazy">
+		{% elseif building.stadium_picture %}<img class="clubmail-building__image" src="{{ env.getConfig('context_root') }}/uploads/stadium/{{ building.stadium_picture|url_encode }}" alt="" loading="lazy">{% endif %}
+		<h3>{{ building.name|e }}</h3>
+		<dl>
+			<div><dt>Status</dt><dd class="mail-value-up">Fertiggestellt</dd></div>
+			<div><dt>{{ building.date_label|default('Fertigstellung') }}</dt><dd>{{ env.getFormattedDatetime(building.completed) }}</dd></div>
+			{% if building.started %}<div><dt>Baubeginn</dt><dd>{{ env.getFormattedDatetime(building.started) }}</dd></div>{% endif %}
+			{% if building.cost is defined and building.cost is not null %}<div><dt>Gezahlte Baukosten</dt><dd>{{ building.cost|number_format(0, ',', '.') }} {{ currency }}</dd></div>{% endif %}
+			{% if building.level %}<div><dt>Ausbaustufe</dt><dd>{{ building.level }}</dd></div>{% endif %}
+			{% if building.capacity_delta %}<div><dt>Veränderung der Kapazität</dt><dd>{{ building.capacity_delta > 0 ? '+' : '' }}{{ building.capacity_delta|number_format(0, ',', '.') }} Plätze</dd></div>{% endif %}
+			{% if building.fan_effect %}<div><dt>Fanbeliebtheit</dt><dd>{{ building.fan_effect > 0 ? '+' : '' }}{{ building.fan_effect }} Punkte</dd></div>{% endif %}
+		</dl>
+		<progress value="100" max="100" aria-label="Baufortschritt"></progress>
+	</section>
+{% endif %}
+{% if data.stadium_offers or data.stadium_announced_count %}
+	{% set original = data.stadium_offers|default([]) %}
+	{% set listed = original ?: data.stadium_current_offers|default([]) %}
+	{% set stadiumStatus = {open:'Verfügbar',accepted:'Angenommen',declined:'Abgelehnt',expired:'Abgelaufen'} %}
+	{% set annual = 0 %}{% set earliest = null %}{% set longest = 0 %}
+	{% for offer in listed %}
+		{% if offer.guaranteed > annual %}{% set annual = offer.guaranteed %}{% endif %}
+		{% if earliest is null or offer.seasons < earliest %}{% set earliest = offer.seasons %}{% endif %}
+		{% if offer.seasons > longest %}{% set longest = offer.seasons %}{% endif %}
+	{% endfor %}
+	<section class="clubmail-impact clubmail-stadium-offers">
+		<h3>Stadionangebote</h3>
+		{% if data.stadium_picture %}<img class="clubmail-building__image" src="{{ env.getConfig('context_root') }}/uploads/stadium/{{ data.stadium_picture|url_encode }}" alt="" loading="lazy">{% endif %}
+		<div class="clubmail-facts">
+			<div><span>Damals gemeldete Angebote</span><strong>{{ data.stadium_announced_count|default(original|length) }}</strong></div>
+			{% if listed %}
+			<div><span>{{ original ? 'Höchstes ursprüngliches Angebot' : 'Höchstes aktuell verfügbares Angebot' }}</span><strong>{{ annual|number_format(0, ',', '.') }} {{ currency }} / Saison</strong></div>
+			<div><span>Laufzeiten</span><strong>{{ earliest == longest ? longest : earliest ~ '–' ~ longest }} Saison(en)</strong></div>
+			{% endif %}
+		</div>
+		{% if original %}<p>{{ data.stadium_offers_open|default(0) }} der ursprünglich gemeldeten Angebote sind verfügbar.</p>
+		{% elseif listed %}<p>Aktuell verfügbare Angebote. Die damaligen Konditionen sind nicht gespeichert.</p>{% endif %}
+		{% for offer in listed %}
+			<article class="clubmail-stadium-offer">
+				<span>{% if offer.logo %}<img src="{{ env.getConfig('context_root') }}/uploads/sponsor/{{ offer.logo|url_encode }}" alt="" loading="lazy">{% endif %}<strong>{{ offer.name|e }}</strong></span>
+				<span class="clubmail-status">{{ original ? stadiumStatus[offer.current]|default('Nicht mehr verfügbar') : 'Verfügbar' }}</span>
+				<small>{{ offer.slot == 'naming' ? 'Stadionnamensrechte' : 'Bandenwerbung' }} · {{ offer.seasons }} Saison(en)</small>
+				<strong class="mail-value-up">{{ offer.guaranteed|number_format(0, ',', '.') }} {{ currency }} / Saison</strong>
+				<small>{{ original ? 'Ursprüngliche Frist' : 'Frist' }} {{ env.getFormattedDatetime(offer.deadline) }}</small>
+				{% if offer.once %}<small>Einmalzahlung {{ offer.once|number_format(0, ',', '.') }} {{ currency }}</small>{% endif %}
+			</article>
+		{% endfor %}
+	</section>
+{% endif %}
+{% if data.impact.rows %}
+	<section class="clubmail-impact">
+		<h3>{{ data.impact.title|e }}</h3>
+		<dl>{% for row in data.impact.rows %}<div><dt>{{ row.label|e }}</dt><dd>{{ row.text|e }}</dd></div>{% endfor %}</dl>
+	</section>
+{% endif %}
+{% if data.shop_sales %}
+	<section class="clubmail-fixtures" aria-label="Verkaufte Produkte">
+		<h3>Verkaufte Produkte</h3>
+		<div class="clubmail-fixtures__scroll">
+			<table><thead><tr><th>Produkt</th><th>Verkauft</th><th>Umsatz</th><th>Restbestand</th></tr></thead>
+			<tbody>{% for product in data.shop_sales %}
+			<tr><td>{% if product.image %}{% set productPath = product.image starts with 'img/' or product.image starts with 'uploads/' ? product.image : 'uploads/fanshop_product/' ~ product.image|url_encode %}
+				<img class="clubmail-fixture-crest" src="{{ env.getConfig('context_root') }}/{{ productPath|e('html_attr') }}" alt="" loading="lazy">{% endif %}{{ product.name|e }}</td>
+				<td>{{ product.units }}</td><td>{{ product.revenue|number_format(0, ',', '.') }} {{ currency }}</td><td>{{ product.remaining }}</td></tr>
+			{% endfor %}</tbody></table>
+		</div>
+	</section>
+{% endif %}

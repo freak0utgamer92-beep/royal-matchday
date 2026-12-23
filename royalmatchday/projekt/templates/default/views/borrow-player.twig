@@ -1,0 +1,50 @@
+{% extends "base.twig" %}
+{% import "macros/formelements.twig" as formelements %}
+
+{% block page_title %}
+	{{ i18n.getMessage("borrow-player_navlabel") }}:
+	{% if player.player_pseudonym|length > 0  %}
+		{{ player.player_pseudonym }}
+	{% else %}
+		{{ player.player_firstname ~ " " ~ player.player_lastname }}
+	{% endif %}
+{% endblock %}
+
+{% block page_content %}
+
+<dl class="dl-horizontal">
+  <dt>{{ i18n.getMessage("entity_player_marktwert") }}</dt>
+  <dd>{{ format_market_value(player.player_marketvalue, env.getConfig("game_currency", "€")) }}</dd>
+  <dt>{{ i18n.getMessage("entity_player_vertrag_gehalt") }}</dt>
+  <dd>{{ player.player_contract_salary|number_format(0, ',', ' ')  }} {{ env.getConfig("game_currency", "€") }}</dd>
+  <dt>{{ i18n.getMessage("entity_player_vertrag_torpraemie") }}</dt>
+  <dd>{{ player.player_contract_goalbonus|number_format(0, ',', ' ')  }} {{ env.getConfig("game_currency", "€") }}</dd>
+  <dt>{{ i18n.getMessage("entity_player_vertrag_spiele") }}</dt>
+  <dd>{{ player.player_contract_matches }}</dd>
+</dl>
+
+<p style="margin-top: 30px"><i class="icon-arrow-right"></i> <a href="{{ env.getInternalUrl("player", "id=" ~ player.player_id) }}">{{ i18n.getMessage("player_navlabel") }}</a></p>
+
+{% set offerSeasons = player.lending_matches|default(0) %}
+{% set totalFee = offerSeasons * player.lending_fee %}
+
+<p>{{ i18n.getMessage("borrow-player_intro_fixed", offerSeasons)|raw }}</p>
+
+<form class="form-horizontal" method="post">
+	<p class="well well-small">
+		<strong>{{ i18n.getMessage("entity_player_lending_fee") }}:</strong>
+		{{ player.lending_fee|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }} / Saison<br/>
+		<strong>{{ i18n.getMessage("entity_player_lending_matches") }}:</strong>
+		{{ offerSeasons }}<br/>
+		<strong>{{ i18n.getMessage("lending_total_fee_label") }}:</strong>
+		{{ totalFee|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+	</p>
+	<div class="form-actions">
+		<button type="submit" class="btn btn-primary">{{ i18n.getMessage('lending_player_hire_button') }}</button>
+		<a href="{{ env.getInternalUrl("myteam") }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a>
+	</div>
+	<input type="hidden" name="page" value="borrow-player"/>
+	<input type="hidden" name="id" value="{{ env.getRequestParameter('id') }}"/>
+	<input type="hidden" name="action" value="borrow-player"/>
+</form>
+{% endblock %}

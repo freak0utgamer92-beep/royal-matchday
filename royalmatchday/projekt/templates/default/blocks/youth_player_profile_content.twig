@@ -1,0 +1,220 @@
+{% import "macros/playerlists.twig" as playerlists %}
+
+{% set currency = env.getConfig("game_currency", "€") %}
+{% set pic = player.portrait_url|default('') %}
+{% if pic|length < 1 and player.player_picture|default('')|length > 0 %}
+	{% set pic = env.getConfig("context_root") ~ "/uploads/player/" ~ player.player_picture %}
+{% endif %}
+{% set nationImgHero = ypp_nationality_filename|default('')|length ? skin.getImage("flags/players/" ~ ypp_nationality_filename ~ ".png") : '' %}
+{% if i18n.hasMessage("option_" ~ ypp_nationality_filename) %}
+	{% set countryLabelHero = i18n.getMessage("option_" ~ ypp_nationality_filename) %}
+{% elseif player.player_nationality|default('')|length > 0 %}
+	{% set countryLabelHero = player.player_nationality %}
+{% else %}
+	{% set countryLabelHero = ypp_nationality_filename|default('-') %}
+{% endif %}
+{% set ptab = env.getRequestParameter('tab')|default('overview') %}
+{% if ptab in ['general'] %}{% set ptab = 'overview' %}{% endif %}
+{% if ptab in ['statistic'] %}{% set ptab = 'statistics' %}{% endif %}
+{% if ptab in ['matchdata'] %}{% set ptab = 'season' %}{% endif %}
+{% if ptab in ['transferhistory'] %}{% set ptab = 'history' %}{% endif %}
+{% if ptab in ['injuryhistory'] %}{% set ptab = 'injuries' %}{% endif %}
+{% if ptab not in ['overview','attributes','contract','statistics','season','history','injuries','development'] %}{% set ptab = 'overview' %}{% endif %}
+{% set potentialLow = player.player_potenzial_band_min|default(0) %}
+{% set potentialHigh = player.player_potenzial_band_max|default(0) %}
+{% set ypp_potential_range = potentialLow > 0 and potentialHigh > potentialLow ? (potentialLow|strength) ~ '–' ~ (potentialHigh|strength) : (potentialLow > 0 ? potentialLow|strength : (player.player_potenzial|default(0)  > 0 ? player.player_potenzial|strength : '—')) %}
+{% set ypp_potential_trend = player.player_potenzial_trend|default(0) %}
+{% if ypp_potential_trend <= -2 %}
+	{% set ypp_potential_trend_label = 'kritisch fallend 🔻' %}
+	{% set ypp_potential_trend_class = 'bad' %}
+{% elseif ypp_potential_trend < 0 %}
+	{% set ypp_potential_trend_label = 'fallend 🔻' %}
+	{% set ypp_potential_trend_class = 'warn' %}
+{% elseif ypp_potential_trend > 0 %}
+	{% set ypp_potential_trend_label = 'steigend 🔺' %}
+	{% set ypp_potential_trend_class = 'good' %}
+{% else %}
+	{% set ypp_potential_trend_label = 'stabil ➖' %}
+	{% set ypp_potential_trend_class = 'neutral' %}
+{% endif %}
+{% set ypp_form_value = player.player_form_rating|default(0) %}
+{% set ypp_talent_factor = player.player_talent_factor|default(1) %}
+{% set ypp_development_rate = player.player_development_rate|default(100) %}
+{% set ypp_dev_total = youth_raw.dev_points_total|default(player.dev_points_total|default(0)) %}
+{% set ypp_dev_season = youth_raw.dev_points_season|default(player.dev_points_season|default(0)) %}
+{% set ypp_dev_last = youth_raw.dev_last_match_change|default(player.dev_last_match_change|default(0)) %}
+{% set ypp_dev_cap = env.getConfig('youth_dev_season_cap')|default(8) %}
+
+<div class="pp2-page pp2-page--youth">
+	<div class="pp2-breadcrumb">
+		<a href="{{ env.getInternalUrl("youth-team") }}">Kader</a>
+		<span>›</span>
+		<span>Spielerprofil</span>
+	</div>
+
+	<div class="pp2-shell">
+		<main class="pp2-main">
+			<section class="pp2-hero">
+				<div class="pp2-photo">
+					{% if pic|length > 0 %}
+						<img src="{{ pic|e }}" alt="{{ player.player_firstname }} {{ player.player_lastname }}" />
+					{% else %}
+						<span>{{ player.player_firstname|first }}{{ player.player_lastname|first }}</span>
+					{% endif %}
+				</div>
+
+				<div class="pp2-identity">
+					<div class="pp2-name">
+						<small>{{ player.player_firstname }}</small>
+						<strong>{{ player.player_lastname }}</strong>
+					</div>
+					{% if player.player_identity_full_name|default('') and player.player_identity_full_name != (player.player_firstname ~ ' ' ~ player.player_lastname)|trim %}
+					<p class="pp2-meta">{{ player.player_identity_full_name }}</p>
+					{% endif %}
+					<p class="pp2-position">
+						{{ i18n.getMessage("player_position_" ~ ypp_position_slug) }}
+						{% if player.player_position_main|default('')|length > 0 %} · {{ player.player_position_main }}{% endif %}
+					</p>
+					<p class="pp2-meta">
+						{% if nationImgHero %}<img src="{{ nationImgHero }}" alt="" />{% endif %}
+						{{ countryLabelHero }}
+						<span>•</span> {{ player.player_age }} Jahre
+						{% if player.player_groesse|default(0) > 0 %}<span>•</span>{{ player.player_groesse }} cm{% endif %}
+						{% if player.player_starker_fuss|default('')|length > 0 %}<span>•</span>{{ i18n.getMessage("option_" ~ player.player_starker_fuss) }}{% endif %}
+					</p>
+					{% if player.team_id > 0 and ypp_team_name|default('')|length > 0 %}
+						<a class="pp2-club" href="{{ env.getInternalUrl("team", "id=" ~ player.team_id) }}">
+							{% if pp_team_logo|default('')|length > 0 %}<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ pp_team_logo|e }}" alt="" />{% endif %}
+							{{ ypp_team_name }}
+						</a>
+					{% endif %}
+
+					<div class="pp2-status-row">
+						<span class="pp2-star">{{ i18n.getMessage("youth_profile_badge_youth")|default("Jugendspieler") }}</span>
+						{% set ptrait = player.player_potenzial_trait|default('') %}
+						{% if ptrait == 'wunderkind' %}
+							<span class="pp2-star pp2-star--gold">Talent</span>
+						{% elseif ptrait == 'late_bloomer' %}
+							<span class="pp2-star">Late Bloomer</span>
+						{% elseif ptrait == 'trainingsfaul' %}
+							<span class="pp2-star pp2-star--warning">Trainingsfaul</span>
+						{% endif %}
+						{% if player_reputation.has_reputation|default(false) %}
+							<span class="pp2-star">{{ i18n.getMessage(player_reputation.tier_label_key) }}</span>
+						{% endif %}
+					</div>
+
+					<div class="pp2-actions">
+						{% if env.getUser().getClubId() > 0 %}
+							<a href="{{ env.getInternalActionUrl('add-scouting-watchlist', 'id=' ~ player.player_id, 'player') }}" class="btn pp2-btn pp2-btn--secondary">
+								<i class="icon-star"></i> {{ i18n.getMessage("player_profile_watch_button") }}
+							</a>
+						{% endif %}
+						{% if ypp_is_own_player|default(false) %}
+							<a href="{{ env.getInternalUrl('youthplayer-makeprofessional', 'id=' ~ player.player_id) }}" class="btn pp2-btn">{{ i18n.getMessage("youthplayer_makeprofessional_button")|default("Als Profi verpflichten") }}</a>
+						{% elseif ypp_can_transfer_offer|default(false) or (env.getConfig('youth_enabled') and env.getConfig('transferoffers_enabled') and env.getUser().getClubId() and env.getUser().getClubId() != player.team_id) %}
+							<a href="{{ env.getInternalUrl('youth-directtransfer-offer', 'id=' ~ player.player_id ~ '&loadformdata=1&offer_mode=buy') }}" class="btn pp2-btn">
+								<i class="icon-comments"></i> Transferangebot machen
+							</a>
+						{% endif %}
+					</div>
+				</div>
+
+				<div class="pp2-keyfacts">
+					<div><span>Stärke</span><strong>{{ player.player_strength|default(0)|strength }}</strong></div>
+					<div><span>Potenzial</span><strong>{{ ypp_potential_range }}</strong></div>
+					<div><span>Frische</span><strong>{{ player.player_strength_freshness|default(50) }}</strong></div>
+					<div><span>Zufriedenheit</span><strong>{{ player.player_strength_satisfaction|default(50) }}</strong></div>
+				</div>
+			</section>
+
+			<nav class="pp2-tabs">
+				<a class="{% if ptab == 'overview' %}active{% endif %}" href="#overview" data-toggle="tab">Übersicht</a>
+				<a class="{% if ptab == 'attributes' %}active{% endif %}" href="#attributes" data-toggle="tab">Attribute</a>
+				<a class="{% if ptab == 'contract' %}active{% endif %}" href="#contract" data-toggle="tab">Vertrag</a>
+				<a class="{% if ptab == 'statistics' %}active{% endif %}" href="#statistics" data-toggle="tab">Statistiken</a>
+				<a class="{% if ptab == 'season' %}active{% endif %}" href="#season" data-toggle="tab">Saisonverlauf</a>
+				<a class="{% if ptab == 'history' %}active{% endif %}" href="#history" data-toggle="tab">Spielerhistorie</a>
+				<a class="{% if ptab == 'injuries' %}active{% endif %}" href="#injuries" data-toggle="tab">Verletzungshistorie</a>
+				<a class="{% if ptab == 'development' %}active{% endif %}" href="#development" data-toggle="tab">Entwicklung</a>
+			</nav>
+
+			<div class="tab-content pp2-tab-content">
+				<div id="overview" class="tab-pane {% if ptab == 'overview' %}active{% endif %}">
+					{% include "blocks/player_profile_overview_v2.twig" %}
+				</div>
+				<div id="attributes" class="tab-pane {% if ptab == 'attributes' %}active{% endif %}">{% include "blocks/player_profile_attributes_v2.twig" %}</div>
+				<div id="contract" class="tab-pane {% if ptab == 'contract' %}active{% endif %}">{% include "blocks/player_profile_contract_v2.twig" %}</div>
+				<div id="statistics" class="tab-pane pp-statistic-tab {% if ptab == 'statistics' %}active{% endif %}">
+					{% include "blocks/player_profile_statistic_tab.twig" with {
+						'iconBase': playerStatsIconBase|default(env.getConfig("context_root") ~ "/img/player-stats/"),
+						'uploadsLeagueBase': playerStatsLeagueUploadBase|default(env.getConfig("context_root") ~ "/uploads/league/"),
+						'isGk': profileStatsIsGk|default(false),
+						'seasonStats': profileSeasonStats|default({ "rows": [], "totals": {} }),
+						'careerStats': profileCareerStats|default({ "rows": [], "totals": {} }),
+						'grades': grades|default([]),
+						'mvChart': mvChart|default({}),
+						'hofAwardProfile': hofAwardProfile|default({}),
+						'halloffame_enabled': false
+					} %}
+				</div>
+				<div id="season" class="tab-pane {% if ptab == 'season' %}active{% endif %}">{% include "blocks/player_profile_evolution.twig" %}{% include "blocks/player_profile_matchdata_tab.twig" %}</div>
+				<div id="history" class="tab-pane {% if ptab == 'history' %}active{% endif %}">{% include "blocks/player_profile_transfer_tab.twig" %}</div>
+				<div id="injuries" class="tab-pane {% if ptab == 'injuries' %}active{% endif %}">{% include "blocks/player_profile_injury_tab.twig" %}</div>
+				<div id="development" class="tab-pane {% if ptab == 'development' %}active{% endif %}">
+					{% include "blocks/youth_player_profile_dev_section.twig" %}
+				</div>
+			</div>
+		</main>
+
+		<aside class="pp2-sidebar">
+			<section class="pp2-sidecard pp2-market">
+				<h3>Marktwert</h3>
+				<strong>{{ format_market_value(ypp_marketvalue|default(player.player_marketvalue|default(0)), currency) }}</strong>
+				{% if mvChart.has_data|default(false) %}
+					<div class="pp2-chart">{{ mvChart.chart_svg|raw }}</div>
+				{% else %}
+					<div class="pp2-chart-empty">Noch keine Marktwertentwicklung</div>
+				{% endif %}
+			</section>
+			<section class="pp2-sidecard">
+				<h3>Nächstes Spiel</h3>
+				{% if profileNextMatch.match_id|default(0) %}
+					<div class="pp2-next-meta"><span>{{ profileNextMatch.match_type|default('Spiel') }}</span><time>{{ profileNextMatch.match_date|date(env.getConfig('datetime_format')) }}</time></div>
+					<div class="pp2-next-match">
+						<a href="{{ env.getInternalUrl('team','id=' ~ profileNextMatch.match_home_id) }}"><i>{{ profileNextMatch.match_home_name|first }}</i><span>{{ profileNextMatch.match_home_name }}</span></a>
+						<b>VS</b>
+						<a href="{{ env.getInternalUrl('team','id=' ~ profileNextMatch.match_guest_id) }}"><i>{{ profileNextMatch.match_guest_name|first }}</i><span>{{ profileNextMatch.match_guest_name }}</span></a>
+					</div>
+				{% else %}
+					<p class="pp2-empty">Derzeit kein Spiel angesetzt.</p>
+				{% endif %}
+			</section>
+			<section class="pp2-sidecard">
+				<h3>Profil</h3>
+				<dl class="pp2-facts">
+					<div><dt>Spielertyp</dt><dd>{% if player.player_position_main|default('')|length > 0 %}{{ player.player_position_main }}{% else %}{{ i18n.getMessage("player_position_" ~ ypp_position_slug) }}{% endif %}</dd></div>
+					<div><dt>Größte Stärke</dt><dd>{{ profileAttributeSummary.strongest.label|default('—') }}</dd></div>
+					<div><dt>Schwächster Bereich</dt><dd>{{ profileAttributeSummary.weakest.label|default('—') }}</dd></div>
+					<div><dt>Form letzte 5</dt><dd class="pp2-form">{% for grade in grades|slice(-5,5) %}<span class="{% if grade <= 2.5 %}good{% elseif grade >= 4 %}bad{% endif %}">{{ grade|number_format(1,',','.') }}</span>{% else %}—{% endfor %}</dd></div>
+				</dl>
+			</section>
+			<section class="pp2-sidecard">
+				<h3>Karrierestatistik</h3>
+				<div class="pp2-career">
+					<div><strong>{{ profileCareerStats.totals.matches|default(0) }}</strong><span>Spiele</span></div>
+					<div><strong>{{ profileCareerStats.totals.goals|default(0) }}</strong><span>Tore</span></div>
+					<div><strong>{{ profileCareerStats.totals.assists|default(0) }}</strong><span>Vorlagen</span></div>
+				</div>
+			</section>
+			<section class="pp2-sidecard">
+				<h3>Verletzungsstatus</h3>
+				{% if player.player_matches_injured|default(0) > 0 %}
+					<p class="pp2-injury pp2-injury--bad">● Verletzt · noch {{ player.player_matches_injured }} Spiele</p>
+				{% else %}
+					<p class="pp2-injury">✓ Keine Verletzung</p>
+				{% endif %}
+			</section>
+		</aside>
+	</div>
+</div>

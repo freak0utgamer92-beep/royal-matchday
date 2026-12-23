@@ -1,0 +1,120 @@
+{% set mc_page = mc_page|default('match') %}
+{% set mc_all_matches_page = mc_all_matches_page|default('todaysmatches') %}
+{% set mc_league_table_page = mc_league_table_page|default('leagues') %}
+{% set ov = mc_overview|default({}) %}
+{% set ovGoals = ov.goals|default(goalEvents|default([])) %}
+{% set ovMatches = ov.matches|default([]) %}
+{% set ovTable = ov.table|default([]) %}
+{% set ovComp = ov.competition|default({}) %}
+{% set ctx = env.getConfig("context_root") %}
+{% set minutes = match.match_minutes|default(0) %}
+{% set isLiveMatch = not match.match_simulated and minutes > 0 %}
+{% set hasMatches = ovMatches|length > 0 %}
+{% set hasTable = ovTable|length > 0 %}
+{% set qs = mc_quick_stats|default({}) %}
+{% set goalCount = match.match_goals_home|default(0) + match.match_goals_guest|default(0) %}
+{% set cardCount = qs.cards_home|default(0) + qs.cards_guest|default(0) %}
+
+<!-- mc-overview-mockup -->
+<div class="mc-overview{% if not hasTable %} mc-overview--no-table{% endif %}{% if not hasMatches %} mc-overview--no-matches{% endif %}">
+	{% include "blocks/match_scorers_card.twig" with { ovGoals: ovGoals, isLiveMatch: isLiveMatch } %}
+
+	{% if hasMatches %}
+	<section class="mc-ov-card mc-ov-matches">
+		<header class="mc-ov-card__head mc-ov-card__head--split">
+			<div>
+				<h3 class="mc-ov-card__title">
+					{% if isLiveMatch %}<span class="mc-ov-live-pill">LIVE</span>{% endif %}
+					{{ i18n.getMessage("match_overview_matches_title") }}
+				</h3>
+			</div>
+			{% if ovComp.label|default('')|length %}
+			<div class="mc-ov-comp-filter">
+				<label class="mc-ov-comp-filter__label" for="mcOvCompFilter">{{ i18n.getMessage("match_overview_competition") }}</label>
+				<select id="mcOvCompFilter" class="mc-ov-comp-filter__select" disabled="disabled" title="{{ ovComp.label|e }}">
+					<option value="{{ ovComp.key|e('html_attr') }}" selected="selected">{{ ovComp.label|e }}</option>
+				</select>
+			</div>
+			{% endif %}
+		</header>
+		<div class="mc-ov-card__body">
+			<div class="mc-ov-matches-list" id="mcOvMatchesList">
+				{% for m in ovMatches %}
+				<a class="mc-ov-match-row{% if m.is_current %} mc-ov-match-row--current{% endif %}{% if m.is_live %} mc-ov-match-row--live{% endif %}"
+					href="{% if m.id > 0 %}{{ env.getInternalUrl(mc_page, "id=" ~ m.id) }}{% else %}#{% endif %}"
+					data-competition="{{ m.competition_key|e('html_attr') }}">
+					<div class="mc-ov-match-row__teams">
+						<div class="mc-ov-match-team mc-ov-match-team--home">
+							{% if m.home_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ m.home_team_picture|e('html_attr') }}" alt="" />{% endif %}
+						</div>
+						<div class="mc-ov-match-score">{{ m.home_goals }} : {{ m.guest_goals }}</div>
+						<div class="mc-ov-match-team mc-ov-match-team--away">
+							{% if m.guest_team_picture|length %}<img src="{{ ctx }}/uploads/club/{{ m.guest_team_picture|e('html_attr') }}" alt="" />{% endif %}
+						</div>
+					</div>
+				</a>
+				{% endfor %}
+			</div>
+		</div>
+		<footer class="mc-ov-card__foot">
+			<a class="mc-ov-btn mc-ov-btn--ghost" href="{{ env.getInternalUrl(mc_all_matches_page) }}">{{ i18n.getMessage("match_overview_all_matches") }}</a>
+		</footer>
+	</section>
+	{% endif %}
+
+	{% if hasTable %}
+	<section class="mc-ov-card mc-ov-table">
+		<header class="mc-ov-card__head">
+			<h3 class="mc-ov-card__title">
+				{% if isLiveMatch %}<span class="mc-ov-live-pill">LIVE</span>{% endif %}
+				{{ i18n.getMessage("match_overview_table_title") }}
+			</h3>
+		</header>
+		<div class="mc-ov-card__body mc-ov-card__body--flush">
+			<div class="mc-ov-table-wrap">
+				<table class="mc-ov-table-grid">
+					<thead>
+						<tr>
+							<th>#</th>
+							<th class="mc-ov-table-th-mov" aria-label="Trend"></th>
+							<th>{{ i18n.getMessage("match_details_overview_table_team") }}</th>
+							<th>{{ i18n.getMessage("match_overview_table_played") }}</th>
+							<th>{{ i18n.getMessage("match_details_overview_table_gd") }}</th>
+							<th>{{ i18n.getMessage("match_details_overview_table_points") }}</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for t in ovTable %}
+						<tr class="mc-ov-table-row mc-ov-table-row--{{ t.zone }}{% if t.is_match_home %} mc-ov-table-row--highlight-home{% elseif t.is_match_guest %} mc-ov-table-row--highlight-guest{% endif %}">
+							<td class="mc-ov-table-rank"><span class="mc-ov-zone-bar"></span>{{ t.rank }}</td>
+							<td class="mc-ov-table-mov">
+								<span class="mc-ov-mov mc-ov-mov--{{ t.movement|default('same') }}" title="{% if t.movement|default('same') == 'up' %}Platz auf{% elseif t.movement|default('same') == 'down' %}Platz ab{% else %}Unverändert{% endif %}">
+									{% if t.movement|default('same') == 'up' %}▲{% elseif t.movement|default('same') == 'down' %}▼{% else %}—{% endif %}
+								</span>
+							</td>
+							<td class="mc-ov-table-team">
+								{% if t.picture|length %}<img src="{{ ctx }}/uploads/club/{{ t.picture|e('html_attr') }}" alt="" />{% endif %}
+								<span>{{ t.name|e }}</span>
+							</td>
+							<td>{{ t.played }}</td>
+							<td>{% if t.goals_diff > 0 %}+{% endif %}{{ t.goals_diff }}</td>
+							<td><strong>{{ t.score }}</strong></td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+		{% if match.match_league_id|default(0) > 0 %}
+		<footer class="mc-ov-card__foot">
+			{% if mc_league_table_page == 'youth-league-table' %}
+			<a class="mc-ov-link" href="{{ env.getInternalUrl(mc_league_table_page, "id=" ~ match.match_league_id ~ (match.match_season_id|default(0) > 0 ? "&season=" ~ match.match_season_id : "")) }}">{{ i18n.getMessage("match_overview_full_table") }}</a>
+			{% else %}
+			<a class="mc-ov-link" href="{{ env.getInternalUrl(mc_league_table_page, "id=" ~ match.match_league_id ~ "&tab=overview") }}#lc-table-block">{{ i18n.getMessage("match_overview_full_table") }}</a>
+			{% endif %}
+		</footer>
+		{% endif %}
+	</section>
+	{% endif %}
+
+</div>

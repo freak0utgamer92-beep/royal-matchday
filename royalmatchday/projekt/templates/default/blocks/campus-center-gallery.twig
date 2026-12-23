@@ -1,0 +1,43 @@
+{% import 'views/stadiumenvironment.twig' as ui %}
+{% set edit=null %}{% for item in c.gallery if item.id == c.editImage %}{% set edit=item %}{% endfor %}
+<section id="cc-images" class="cc-panel"><h2><i class="fa fa-picture-o" aria-hidden="true"></i> Vereinsgalerie <span>{{ c.gallery|length }} Bilder</span></h2>
+{% if c.gallery %}
+<nav class="cc-pills" aria-label="Galeriestandorte">
+{% set galleryUrl=c.public ? env.getInternalUrl('campus-public','id=' ~ c.team.id) : env.getInternalUrl(page,q ~ 'gallery') %}
+<button type="button" aria-pressed="true" data-gallery-filter="">Alle</button>{% for key,label in c.siteTypes %}<button type="button" aria-pressed="false" data-gallery-filter="{{ key }}">{{ label }}</button>{% endfor %}
+</nav>
+<div class="cc-gallery">
+{% for photo in c.gallery %}
+<article class="cc-site" data-gallery-type="{{ photo.type }}">
+<a href="{{ root }}/campus-image.php?id={{ photo.id }}" target="_blank" rel="noopener"><img src="{{ root }}/campus-image.php?id={{ photo.id }}&amp;thumb=1" alt="{{ photo.title }}" loading="lazy" style="object-position:{{ photo.crop_x }}% {{ photo.crop_y }}%"></a>
+<div><h3>{{ photo.title }}</h3><p>{{ photo.site_name }}{% if not c.public %} · {{ photo.public ? 'Öffentlich bei sichtbarem Standort' : 'Privat' }}{% if photo.cover %} · Titelbild{% endif %}{% endif %}</p>
+{% if not c.public %}
+<a href="{{ env.getInternalUrl(page,q ~ 'gallery&edit_image=' ~ photo.id) }}#cc-photo-form">Bild bearbeiten</a>
+<form method="post" action="{{ env.getInternalUrl(page,q ~ 'gallery') }}">{{ ui.form(c.token,'remove-image') }}<input type="hidden" name="image_id" value="{{ photo.id }}"><button type="submit" class="cc-link" data-confirm="Dieses Bild dauerhaft entfernen?">{{ photo.cover ? 'Entfernen und Standardbild anzeigen' : 'Entfernen' }}</button></form>
+{% endif %}</div></article>
+{% endfor %}
+</div>
+{% else %}<p>Hier sind noch keine Bilder vorhanden.</p>{% endif %}
+{% if not c.public %}
+{% if c.sites %}
+<form class="cc-form" id="cc-photo-form" enctype="multipart/form-data" method="post" action="{{ env.getInternalUrl(page,q ~ 'gallery') }}" data-crop-form>
+{{ ui.form(c.token,'image') }}<input type="hidden" name="image_id" value="{{ edit.id|default(0) }}">
+<h3>{{ edit ? 'Bild bearbeiten' : 'Bild hinzufügen' }}</h3>
+<div class="cc-fields">
+<label>Titel<input name="title" required maxlength="90" value="{{ edit.title|default('') }}"></label>
+<label>Standort<select name="site_id">{% for site in c.sites %}<option value="{{ site.id }}"{{ edit.site_id == site.id ? ' selected' : '' }}>{{ site.name }}</option>{% endfor %}</select></label>
+<label>Einrichtung (optional)<select name="building_type"><option value="">Standortbild</option>{% for card in c.cards if card.current and card.allow_images %}<option value="{{ card.code }}"{{ edit.building_type == card.code ? ' selected' : '' }}>{{ card.label }}</option>{% endfor %}</select></label>
+<label>{{ edit ? 'Datei ersetzen (optional)' : 'Bilddatei' }}<input type="file" name="picture" accept="image/jpeg,image/png,image/webp" {{ not edit ? 'required' : '' }}></label>
+<label>Bildausschnitt horizontal<input type="range" name="crop_x" min="0" max="100" value="{{ edit.crop_x|default(50) }}"></label>
+<label>Bildausschnitt vertikal<input type="range" name="crop_y" min="0" max="100" value="{{ edit.crop_y|default(50) }}"></label>
+</div>
+<img class="cc-crop-preview" style="object-position:{{ edit.crop_x|default(50) }}% {{ edit.crop_y|default(50) }}%" data-crop-preview {% if edit %}src="{{ root }}/campus-image.php?id={{ edit.id }}&amp;thumb=1"{% else %}hidden{% endif %} alt="Vorschau des Bildausschnitts">
+<label class="cc-check"><input type="checkbox" name="cover" value="1" {{ edit.cover ? 'checked' : '' }}> Als Titelbild für den Standort verwenden</label>
+<label class="cc-check"><input type="checkbox" name="public" value="1" {{ edit.public ? 'checked' : '' }}> Bei öffentlichem Standort auch in der Vereinsansicht zeigen</label>
+<p>JPG, PNG oder WebP bis {{ env.getConfig('campus_v3_max_image_mb',10) }} MB. Lade nur Bilder hoch, für die du die erforderlichen Nutzungsrechte besitzt.</p>
+<button class="cc-btn cc-primary-btn">Bild speichern</button>
+</form>
+{% else %}<a class="cc-btn cc-primary-btn" href="{{ env.getInternalUrl(page,q ~ 'gallery&edit_site=-1') }}#cc-site-form">Standort für den ersten Upload anlegen</a>{% endif %}
+{% endif %}
+</section>
+

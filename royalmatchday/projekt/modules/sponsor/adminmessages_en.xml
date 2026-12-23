@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_sponsor_matches">Sponsor Contracts: Match days</message>
+	<message id="settings_label_sponsor_matches_help">Sponsor contract duration in match days.</message>
+
+	<message id="settings_label_sponsor_earliest_matchday">Sponsor offers: Earliest match day</message>
+	<message id="settings_label_sponsor_earliest_matchday_help">A manager can choose a new sponsor only from this match day of a season.</message>
+	<message id="settings_label_sponsor_slot_main">Main sponsor slots</message>
+	<message id="settings_label_sponsor_slot_chest">Chest sponsor slots</message>
+	<message id="settings_label_sponsor_slot_outfitter">Outfitter slots</message>
+	<message id="settings_label_sponsor_slot_premium">Premium sponsor slots</message>
+	<message id="settings_label_sponsor_slot_side">Side sponsor slots</message>
+	<message id="settings_label_sponsor_offer_duration_days">Offer duration in days</message>
+	<message id="settings_label_sponsor_offer_duration_days_help">How long a generated sponsor offer remains valid.</message>
+	<message id="settings_label_sponsor_decline_cooldown_days">Cooldown after declining in days</message>
+	<message id="settings_label_sponsor_decline_cooldown_days_help">After this period the same sponsor may submit another offer.</message>
+	<message id="settings_label_sponsor_negotiation_max_rounds">Maximum negotiation rounds</message>
+	<message id="settings_label_sponsor_negotiation_max_rounds_help">After the final round the sponsor presents its final counteroffer.</message>
+	<message id="sponsor-bulk-import_navlabel">Sponsor bulk import</message>
+	<message id="sponsor_bulk_intro">Import sponsors via copy &amp; paste. Default values (category, league, country/global) can be set above and overridden per block.</message>
+	<message id="sponsor_bulk_label_default_type">Default category</message>
+	<message id="sponsor_bulk_label_default_league">Default league</message>
+	<message id="sponsor_bulk_label_all_leagues">All leagues (liga_id = 0)</message>
+	<message id="sponsor_bulk_label_default_country">Default country code</message>
+	<message id="sponsor_bulk_label_default_global">Default: globally available</message>
+	<message id="sponsor_bulk_label_update_existing">Update existing sponsors with same name</message>
+	<message id="sponsor_bulk_label_payload">Input text</message>
+	<message id="sponsor_bulk_label_template">Copy/paste template</message>
+	<message id="sponsor_bulk_submit">Start import</message>
+	<message id="sponsor_bulk_result">Import finished: New %d, updated %d, skipped %d.</message>
+	<message id="sponsor_bulk_error">Import error: %s</message>
+    <message id="sponsor_preseason_days">Sponsor market before the first league match (days)</message>
+    <message id="sponsor_offers_per_category">Offers per sponsor category</message>
+</messages>

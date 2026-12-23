@@ -1,0 +1,19 @@
+<aside class="award-portal-sidebar">
+    <details class="award-menu" open data-award-menu>
+        <summary><i class="icon-trophy" aria-hidden="true"></i> RMD Awards</summary>
+        <nav class="award-portal-nav" aria-label="Royal Matchday Awards">
+            {% set activeSection = section == 'detail' ? 'results' : section %}
+            {% set icons = {overview:'home',league:'trophy',golden:'star',ballots:'check',nominees:'group',results:'list-ol',jury:'comment',lineups:'sitemap',hall:'shield',records:'bar-chart',galas:'film'} %}
+            {% for key,item in portalSections|default({}) %}
+                <a href="{{ env.getInternalUrl(item.page,item.query ~ previewQuery) }}"{% if activeSection == key %} aria-current="page"{% endif %}>
+                    <i class="icon-{{ icons[key]|default('trophy') }}" aria-hidden="true"></i><span>{{ item.label }}</span>
+                </a>
+            {% endfor %}
+        </nav>
+        {% set next = awardNextGolden|default(portalOverview.next.global|default(goldenEvent|default(null))) %}
+        <a class="award-sidebar-gala" href="{{ env.getInternalUrl('halloffame','section=golden' ~ previewQuery) }}">
+            <strong>The Golden Night</strong>
+            <small>{{ next and next.scheduled_at ? next.scheduled_at|date('d.m.Y · H:i') : 'Gala und Programm' }}</small>
+        </a>
+    </details>
+</aside>

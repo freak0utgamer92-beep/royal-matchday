@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="datacenter_navlabel">Datencenter</message>
+	<message id="datacenter_title">Datencenter</message>
+	<message id="datacenter_subtitle">Zahlen. Rekorde. Legenden.</message>
+</messages>

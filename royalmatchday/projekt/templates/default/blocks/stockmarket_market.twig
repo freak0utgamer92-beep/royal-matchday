@@ -1,0 +1,65 @@
+{% import 'views/stockmarket.twig' as sm %}
+<dl class="sm-kpis">
+    {{ sm.line('Gesamter Börsenwert',sm.amount(market.cap,0,cur)) }}
+    {{ sm.line('Börsennotierte Vereine',market.clubs|length) }}
+    {{ sm.line('Wertvollster Verein',market.best ? market.best.team_name : '–') }}
+    {{ sm.line('Tagesgewinner',market.winner ? market.winner.team_name ~ ' ' ~ sm.change(market.winner.analytics.change_24h) : '–') }}
+    {{ sm.line('Tagesverlierer',market.loser ? market.loser.team_name ~ ' ' ~ sm.change(market.loser.analytics.change_24h) : '–') }}
+</dl>
+<div class="sm-columns sm-market-grid" data-market>
+    <section class="sm-card">
+        <header class="sm-card-head"><h2>Börsennotierte Vereine</h2></header>
+        <div class="sm-filters sm-card-body">
+            <label>Verein<input type="search" data-market-filter="search" placeholder="Verein suchen"></label>
+            <label>Land<select data-market-filter="country"><option value="">Alle Länder</option>{% for value in market.countries %}<option>{{ value }}</option>{% endfor %}</select></label>
+            <label>Liga<select data-market-filter="league"><option value="">Alle Ligen</option>{% for id,label in market.leagues %}<option value="{{ id }}">{{ label }}</option>{% endfor %}</select></label>
+            <label>Bewertung<select data-market-filter="valuation"><option value="">Alle Bewertungen</option><option value="over">Überbewertet</option><option value="under">Unterbewertet</option><option value="fair">Fair bewertet</option></select></label>
+            <label>Sortierung<select data-market-sort>
+                {% for key,value in {cap:'Börsenwert',price:'Aktienkurs',day:'Tagesentwicklung',season:'Saisonentwicklung',float:'Externe Anteile',valuation:'Bewertungsaufschlag'} %}<option value="{{ key }}">{{ value }}</option>{% endfor %}
+            </select></label>
+        </div>
+        <p class="sm-muted sm-index" aria-live="polite">
+            <strong data-index-label>RMD Börsenindex</strong> <b data-market-index>–</b>
+            <span data-index-coverage></span>
+        </p>
+        <div class="sm-scroll" tabindex="0" role="region" aria-label="Börsentabelle">
+            <table><thead><tr><th>Rang</th><th>Verein</th><th>Land / Liga</th><th>Kurs</th><th>24 Std.</th><th>Börsenwert</th><th>Extern</th><th>Saison</th><th>Bewertung</th><th>30 Tage</th></tr></thead>
+            <tbody data-market-rows>
+                {% for c in market.clubs %}
+                    <tr data-market-club="{{ c.team_id }}" data-name="{{ c.team_name|lower }}" data-country="{{ c.country_name }}" data-league="{{ c.liga_id }}"
+                        data-cap="{{ c.market_cap }}" data-cap-baseline="{{ c.market_cap_24h_baseline }}" data-price="{{ c.last_price }}" data-day="{{ c.analytics.change_24h }}"
+                        data-season="{{ c.analytics.change_season }}" data-float="{{ c.listed_percent }}" data-valuation="{{ c.analytics.valuation_premium_pct }}"
+                        data-valuation-group="{{ c.analytics.valuation.key in ['over','strong-over','bubble'] ? 'over' : (c.analytics.valuation.key in ['under','strong-under'] ? 'under' : c.analytics.valuation.key) }}">
+                        <td data-market-position>{{ loop.index }}</td>
+                        <th scope="row"><a class="sm-club" href="{{ env.getInternalUrl('stockmarket','stock_club=' ~ c.team_id) }}">{{ sm.crest(root,c.team_logo,c.team_name) }}<span>{{ c.team_name }}</span></a></th>
+                        <td>{% if c.flag %}<svg class="sm-flag" viewBox="0 0 4 3" aria-hidden="true"><use href="{{ c.flag }}"></use></svg>{% endif %} {{ c.country_name }}<br>
+                            {% if c.league_logo %}<img class="sm-flag" src="{{ root }}/uploads/league/{{ c.league_logo }}" alt="" loading="lazy">{% endif %} {{ c.league_name }}</td>
+                        <td>{{ sm.number(c.last_price,0,cur) }}</td><td>{{ sm.change(c.analytics.change_24h) }}</td>
+                        <td>{{ sm.number(c.market_cap,0,cur) }}</td><td>{{ sm.number(c.listed_percent,2,'%') }}</td>
+                        <td>{{ sm.change(c.analytics.change_season) }}</td><td>{{ c.analytics.valuation.label }}</td>
+                        <td>{% if c.sparkline %}<svg class="sm-spark {{ c.sparkline.change < 0 ? 'sm-down' : 'sm-up' }}" viewBox="0 0 96 24" role="img" aria-label="Kursverlauf für {{ c.team_name }}"><polyline points="{{ c.sparkline.points }}"/></svg>{% else %}–{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody></table>
+        </div>
+        <p data-market-empty class="sm-empty"{% if market.clubs %} hidden{% endif %}>Keine Vereine für diese Auswahl.</p>
+    </section>
+    <section class="sm-card">
+        <header class="sm-card-head"><h2>Ranglisten</h2></header>
+        <div class="sm-card-body">
+            <label>Rangliste<select data-market-rank-select>{% for key,list in market.rankings %}<option value="{{ key }}">{{ list.label }}</option>{% endfor %}</select></label>
+            {% for key,list in market.rankings %}
+                <ol class="sm-rank" data-market-rank="{{ key }}"{% if not loop.first %} hidden{% endif %}>
+                    {% for c in list.rows %}<li data-ranked-club="{{ c.team_id }}"><a class="sm-club" href="{{ env.getInternalUrl('stockmarket','stock_club=' ~ c.team_id) }}">
+                        {{ sm.crest(root,c.team_logo,c.team_name) }} <span>{{ c.team_name }}</span></a>
+                        <strong>{% if key=='capitalization' %}{{ sm.number(c.market_cap,0,cur) }}{% elseif key=='freefloat' %}{{ sm.number(c.listed_percent,2,'%') }}
+                        {% elseif key=='pressure' %}{{ sm.number(c.analytics.pressure_pct,0,'%') }}
+                        {% elseif key in ['winners','losers'] %}{{ sm.change(c.analytics.change_season) }}{% else %}{{ sm.change(c.analytics.valuation_premium_pct) }}{% endif %}</strong>
+                    </li>{% endfor %}
+                </ol>
+            {% endfor %}
+            <p class="sm-muted" data-ranked-empty hidden>Für diese Rangliste liegen keine passenden Vergleichswerte vor.</p>
+            <button type="button" class="sm-button" data-market-full>Vollständige Rangliste anzeigen</button>
+        </div>
+    </section>
+</div>

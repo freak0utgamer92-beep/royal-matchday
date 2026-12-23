@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="nationalteam_navlabel">Nationalmannschaft</message>
+    <message id="nationalteam_u19_navlabel">Nationalmannschaft U19</message>
+    <message id="nationalteam-u19_navlabel">Nationalmannschaft U19</message>
+    <message id="nationalmatches_navlabel">Spiele</message>
+    <message id="nationalmatches_u19_navlabel">U19-Spiele</message>
+    <message id="nationalmatches-u19_navlabel">U19-Spiele</message>
+    <message id="nationalformation-u19_navlabel">U19-Aufstellung</message>
+    <message id="nominate-national-players_navlabel">Spieler nominieren</message>
+    <message id="nominate-national-players-u19_navlabel">U19-Spieler nominieren</message>
+    <message id="nationalteams_user_requires_team">Sie müssen Manager eines Nationalteams sein, um diese Funktion nutzen zu können.</message>
+    <message id="nationalteams_no_players">Sie haben noch keine Spieler einberufen.</message>
+    <message id="nationalteams_addplayer">Nominieren</message>
+    <message id="nationalteams_addplayer_err_alreadyinteam">Der Spieler ist bereits in Ihrem Team.</message>
+    <message id="nationalteams_addplayer_err_toomanyplayer">Sie dürfen höchstens %d Spieler für die Nationalmannschaft nominieren.</message>
+    <message id="nationalteams_u19_age_error">Für die U19 können nur Spieler im Alter von 16 bis 19 Jahren nominiert werden.</message>
+    <message id="nationalteams_u19_goalkeeper_min">Die U19 muss mindestens 3 Torhüter im 23er-Kader haben.</message>
+    <message id="nationalteams_goalkeeper_min_wm_em">Für WM/EM müssen im 26er-Kader mindestens %d Torhüter nominiert sein.</message>
+    <message id="nationalteams_wm_em_rules_text">WM/EM-Regel: maximal 26 nominierte Spieler, davon mindestens 3 Torhüter.</message>
+    <message id="ntc_position_Torwart">Torhüter</message>
+    <message id="ntc_position_Abwehr">Verteidiger</message>
+    <message id="ntc_position_Mittelfeld">Mittelfeld</message>
+    <message id="ntc_position_Sturm">Stürmer</message>
+    <message id="ntc_position_goaly">Torhüter</message>
+    <message id="ntc_position_defense">Verteidiger</message>
+    <message id="ntc_position_midfield">Mittelfeld</message>
+    <message id="ntc_position_striker">Stürmer</message>
+    <message id="nationalteams_u19_rules_title">U19-Kaderregeln</message>
+    <message id="nationalteams_u19_rules_text">Maximal 23 Spieler, davon mindestens 3 Torhüter. Zulässig sind nur Spieler von 16 bis 19 Jahren.</message>
+    <message id="nationalteams_u19_suggest_talent">Vorschlag: Beste Talente (Top 20)</message>
+    <message id="nationalteams_u19_suggest_form">Vorschlag: In Form (Top 20)</message>
+    <message id="nationalteams_u19_suggest_market">Vorschlag: Höchster Marktwerttrend (Top 20)</message>
+    <message id="nationalteams_nomination_locked_tournament">Während des laufenden Turniers (%s) sind keine Kaderänderungen mehr möglich.</message>
+    <message id="nationalteams_addplayer_success">Der Spieler wurde erfolgreich zum Team hinzugefügt.</message>
+    <message id="nationalteams_remove_from_team">Entfernen</message>
+    <message id="nationalteams_removeplayer_success">Der Spieler wurde erfolgreich aus dem Team entfernt.</message>
+    <message id="nationalteams_batch_success">%d Spieler wurden automatisch nominiert.</message>
+    <message id="nationalteams_batch_nothing">%d Spieler wurden nominiert. Der Kader ist bereits voll oder es gibt keine passenden verfügbaren Spieler.</message>
+    <message id="nationalteams_team_label">Nationalmannschaft</message>
+    <message id="nationalmatches_title">Spiele der Nationalmannschaft</message>
+    <message id="nationalmatches_next_title">Nächste Spiele</message>
+    <message id="nationalmatches_results_title">Ergebnisse</message>
+
+    <message id="nationalmatches_nextmatch_title">Nächstes Länderspiel</message>
+    <message id="nationalteam-tournaments_navlabel">Turniere (WM/EM)</message>
+	<message id="fifa-world-ranking_navlabel">FIFA-Weltrangliste</message>
+    <message id="nationalteam-tournaments-u19_navlabel">U19-Turniere (WM/EM)</message>
+    <message id="nationalteam_tournaments_title">Nationalmannschafts-Turniere</message>
+    <message id="nationalteam_tournaments_ranking_title">Weltrangliste (FIFA)</message>
+    <message id="nationalteam_tournaments_schedule_title">Turnier-Spielplan</message>
+    <message id="nationalteam_tournaments_no_data">Keine Turnierdaten vorhanden.</message>
+    <message id="nationalteam_tournaments_archive_title">Saisonarchiv</message>
+</messages>

@@ -1,0 +1,1005 @@
+/* Managerwelt — Phase 1 */
+
+.mw-page {
+	margin-bottom: 20px;
+}
+
+/* Tabs — wie Finanzen/Transfermarkt (#contentArea .nav-tabs) */
+.mw-page > .nav-tabs {
+	margin-bottom: 0;
+	border-bottom: 1px solid rgba(255, 170, 90, 0.28);
+}
+
+.mw-page > .nav-tabs > li {
+	margin-bottom: -1px;
+}
+
+.mw-page > .nav-tabs > li > a {
+	margin-right: 4px;
+	padding: 8px 16px;
+	border-radius: 6px 6px 0 0;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	background: rgba(24, 10, 10, 0.65) !important;
+	border: 1px solid rgba(255, 170, 90, 0.25) !important;
+	border-bottom-color: transparent !important;
+	color: #ead8c3 !important;
+}
+
+.mw-page > .nav-tabs > li > a:hover,
+.mw-page > .nav-tabs > li > a:focus {
+	background: rgba(80, 18, 18, 0.5) !important;
+	color: #ffce9a !important;
+	border-color: rgba(255, 190, 120, 0.35) !important;
+}
+
+.mw-page > .nav-tabs > li.active > a,
+.mw-page > .nav-tabs > li.active > a:hover,
+.mw-page > .nav-tabs > li.active > a:focus {
+	background: rgba(120, 20, 20, 0.55) !important;
+	color: #fff0dc !important;
+	border-color: rgba(255, 190, 120, 0.4) !important;
+	border-bottom-color: rgba(14, 6, 6, 0.88) !important;
+}
+
+.mw-tab-panel {
+	margin-top: 14px;
+}
+
+.mw-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14px;
+}
+
+.mw-card {
+	flex: 1 1 320px;
+	background: rgba(14, 6, 6, 0.88);
+	border: 1px solid rgba(212, 175, 55, 0.35);
+	border-radius: 6px;
+	padding: 14px 16px;
+}
+
+.mw-card__title {
+	margin: 0 0 10px;
+	font-size: 13px;
+	font-weight: 800;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #f0d080;
+}
+
+.mw-profile-line {
+	margin: 0 0 12px;
+	color: #fff8f0;
+}
+
+.mw-grid--stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	margin: 1rem 0;
+}
+
+.mw-referral-link {
+	margin-bottom: 1rem;
+}
+
+.mw-referral-link label {
+	display: block;
+	margin-bottom: 0.35rem;
+	font-weight: 600;
+}
+
+.mw-main-club-modal {
+	margin-bottom: 1rem;
+}
+
+.mw-main-club-list {
+	list-style: none;
+	margin: 0 0 1rem;
+	padding: 0;
+}
+
+.mw-main-club-item {
+	margin-bottom: 0.5rem;
+}
+
+.mw-legacy-club-badge {
+	margin-bottom: 0.75rem;
+}
+
+.mw-mission-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 12px;
+}
+
+.mw-mission-card {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	padding: 12px;
+	border: 1px solid rgba(255, 223, 170, 0.2);
+	border-radius: 8px;
+	background: rgba(0, 0, 0, 0.2);
+}
+
+.mw-mission-card--done {
+	opacity: 0.85;
+	border-color: rgba(120, 200, 120, 0.4);
+}
+
+.mw-mission-card__icon {
+	font-size: 22px;
+	color: #ffdfaa;
+	min-width: 28px;
+}
+
+.mw-mission-card__body {
+	flex: 1;
+}
+
+.mw-mission-card__body h4 {
+	margin: 0 0 4px;
+	font-size: 14px;
+}
+
+.mw-mission-card__progress {
+	font-size: 11px;
+	margin: 4px 0;
+}
+
+.mw-mission-card__reward {
+	font-size: 12px;
+	color: #ffdfaa;
+	margin: 0;
+}
+
+.mw-mission-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 12px 0 16px;
+}
+
+.mw-mission-filter {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 223, 170, 0.25);
+	background: rgba(0, 0, 0, 0.25);
+	color: #ffdfaa;
+	font-size: 12px;
+	text-decoration: none;
+}
+
+.mw-mission-filter:hover,
+.mw-mission-filter.is-active {
+	background: rgba(140, 40, 50, 0.55);
+	border-color: rgba(255, 223, 170, 0.45);
+	color: #fff;
+}
+
+.mw-mission-filter__count {
+	display: inline-block;
+	min-width: 18px;
+	padding: 0 5px;
+	border-radius: 999px;
+	background: rgba(255, 223, 170, 0.2);
+	font-size: 11px;
+	text-align: center;
+}
+
+.mw-card--featured {
+	border-color: rgba(255, 200, 80, 0.35);
+}
+
+.mw-subtitle {
+	margin: 14px 0 6px;
+	font-size: 14px;
+	color: #ffdfaa;
+}
+
+.mw-mission-card--bonus {
+	border-color: rgba(255, 180, 60, 0.45);
+	box-shadow: 0 0 0 1px rgba(255, 180, 60, 0.15);
+}
+
+.mw-tier-badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 4px;
+	font-size: 10px;
+	font-weight: 600;
+	vertical-align: middle;
+}
+
+.mw-tier-badge--bronze {
+	background: rgba(180, 120, 60, 0.35);
+	color: #e8c89a;
+}
+
+.mw-tier-badge--silver {
+	background: rgba(160, 170, 180, 0.35);
+	color: #e8eef5;
+}
+
+.mw-tier-badge--gold {
+	background: rgba(200, 160, 40, 0.4);
+	color: #ffe9a8;
+}
+
+.mw-tier-badge--bonus {
+	background: rgba(200, 80, 40, 0.45);
+	color: #ffd4c0;
+}
+
+.mw-card--recent {
+	border-color: rgba(120, 200, 120, 0.35);
+}
+
+.mw-recent-missions {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.mw-recent-missions__item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 6px 12px;
+	padding: 8px 0;
+	border-bottom: 1px solid rgba(255, 223, 170, 0.12);
+}
+
+.mw-recent-missions__item:last-child {
+	border-bottom: none;
+}
+
+.mw-recent-missions__item a {
+	color: #ffdfaa;
+	text-decoration: none;
+}
+
+.mw-recent-missions__item a:hover strong {
+	text-decoration: underline;
+}
+
+.mw-recent-missions__reward {
+	margin-left: 8px;
+	color: #c8e6c9;
+	font-size: 12px;
+}
+
+.mw-stat-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-bottom: 10px;
+}
+
+.mw-stat {
+	flex: 1 1 100px;
+	min-width: 90px;
+}
+
+.mw-stat__label {
+	display: block;
+	font-size: 10px;
+	text-transform: uppercase;
+	color: #c9b49f;
+	letter-spacing: 0.05em;
+}
+
+.mw-stat__value {
+	display: block;
+	font-size: 18px;
+	font-weight: 800;
+	color: #ffdfaa;
+}
+
+.mw-hint {
+	font-size: 11px;
+	margin-bottom: 10px;
+}
+
+.mw-thresholds {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.mw-tier {
+	font-size: 11px;
+	font-weight: 700;
+	padding: 4px 10px;
+	border-radius: 4px;
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	color: #ddd;
+}
+
+.mw-tier.is-active {
+	border-color: rgba(212, 175, 55, 0.7);
+	color: #f0d080;
+	box-shadow: 0 0 8px rgba(212, 175, 55, 0.25);
+}
+
+.mw-tier--bronze.is-active { background: rgba(180, 120, 60, 0.25); }
+.mw-tier--silver.is-active { background: rgba(160, 160, 180, 0.2); }
+.mw-tier--gold.is-active { background: rgba(212, 175, 55, 0.2); }
+
+.mw-cats .label {
+	margin-right: 6px;
+	background: rgba(90, 18, 18, 0.9);
+	border: 1px solid rgba(212, 175, 55, 0.3);
+	color: #f0d080;
+}
+
+.mw-event-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.mw-event-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.mw-event-list li:last-child {
+	border-bottom: none;
+}
+
+.mw-event-list__type {
+	flex: 1 1 auto;
+	font-weight: 700;
+	color: #fff8f0;
+}
+
+.mw-event-list__pts {
+	color: #7cff9a;
+	font-weight: 800;
+}
+
+.mw-event-list__time {
+	font-size: 11px;
+}
+
+.mw-ranking-table .mw-rank-badge {
+	font-size: 10px;
+	font-weight: 800;
+	border: 1px solid rgba(212, 175, 55, 0.45);
+}
+
+.mw-rank-badge--elite,
+.mw-rank-badge--world_class,
+.mw-rank-badge--club_legend,
+.mw-rank-badge--hall_of_fame {
+	background: rgba(212, 175, 55, 0.25);
+	color: #f0d080;
+}
+
+.mw-legacy-hero {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	padding: 14px 16px;
+	margin-bottom: 14px;
+	background: rgba(14, 6, 6, 0.88);
+	border: 1px solid rgba(212, 175, 55, 0.35);
+	border-radius: 6px;
+}
+
+.mw-legacy-hero__main h2 {
+	margin: 0 0 6px;
+	color: #f0d080;
+}
+
+.mw-legacy-rank-line {
+	margin: 8px 0 0;
+}
+
+.mw-legacy-hero__stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	flex: 1 1 280px;
+}
+
+.mw-career-list,
+.mw-title-badges,
+.mw-breakdown,
+.mw-records {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.mw-career-list li {
+	padding: 10px 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.mw-career-list li:last-child {
+	border-bottom: none;
+}
+
+.mw-title-badges li {
+	padding: 6px 0;
+}
+
+.mw-title-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 4px;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.mw-title-badge--league { background: rgba(124, 255, 154, 0.15); color: #7cff9a; }
+.mw-title-badge--cup { background: rgba(212, 175, 55, 0.2); color: #f0d080; }
+.mw-title-badge--intl { background: rgba(120, 180, 255, 0.2); color: #a8d4ff; }
+
+.mw-subhead {
+	margin: 14px 0 8px;
+	font-size: 12px;
+	color: #c9b49f;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.mw-breakdown li,
+.mw-records li {
+	padding: 4px 0;
+}
+
+.mw-award-filter {
+	margin: 0 0 14px;
+}
+
+.mw-award-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.mw-award-list--compact li {
+	padding: 4px 0;
+	font-size: 12px;
+}
+
+.mw-award-card {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	margin-bottom: 8px;
+	background: rgba(14, 6, 6, 0.88);
+	border: 1px solid rgba(212, 175, 55, 0.3);
+	border-radius: 6px;
+}
+
+.mw-award-card__badge {
+	font-size: 10px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	padding: 2px 8px;
+	border-radius: 4px;
+	background: rgba(212, 175, 55, 0.2);
+	color: #f0d080;
+}
+
+.mw-award-card__stat {
+	font-size: 12px;
+	color: #c9b49f;
+}
+
+.mw-award-card__bonus {
+	font-size: 11px;
+	font-weight: 700;
+	color: #7cff9a;
+}
+
+.mw-trophy-grid {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.mw-trophy {
+	flex: 0 1 100px;
+	text-align: center;
+	padding: 10px 6px;
+	border-radius: 6px;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	background: rgba(0, 0, 0, 0.25);
+	opacity: 0.45;
+	filter: grayscale(1);
+}
+
+.mw-trophy--unlocked {
+	opacity: 1;
+	filter: none;
+	border-color: rgba(212, 175, 55, 0.45);
+	background: rgba(212, 175, 55, 0.1);
+}
+
+.mw-trophy i {
+	display: block;
+	font-size: 22px;
+	color: #c9b49f;
+	margin-bottom: 4px;
+}
+
+.mw-trophy--unlocked i {
+	color: #f0d080;
+}
+
+.mw-trophy__label {
+	display: block;
+	font-size: 9px;
+	line-height: 1.25;
+	color: #c9b49f;
+}
+
+.mw-compare-form {
+	margin-bottom: 16px;
+}
+
+.mw-compare-pick {
+	list-style: none;
+	margin: 0 0 16px;
+	padding: 0;
+}
+
+.mw-compare-pick li {
+	padding: 4px 0;
+}
+
+.mw-compare-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 16px;
+	margin: 16px 0;
+	padding: 14px;
+	background: rgba(14, 6, 6, 0.88);
+	border: 1px solid rgba(212, 175, 55, 0.35);
+	border-radius: 6px;
+}
+
+.mw-compare-manager {
+	flex: 1 1 200px;
+	text-align: center;
+}
+
+.mw-compare-avatar {
+	width: 48px;
+	height: 48px;
+	border-radius: 4px;
+	margin-bottom: 6px;
+}
+
+.mw-compare-vs {
+	font-size: 18px;
+	font-weight: 800;
+	color: #f0d080;
+	letter-spacing: 0.1em;
+}
+
+.mw-compare-score {
+	text-align: center;
+	font-size: 13px;
+}
+
+.mw-compare-table th.mw-compare-col-a,
+.mw-compare-table td.mw-compare-col-a {
+	text-align: right;
+	width: 35%;
+}
+
+.mw-compare-table th.mw-compare-col-b,
+.mw-compare-table td.mw-compare-col-b {
+	text-align: left;
+	width: 35%;
+}
+
+.mw-compare-win {
+	background: rgba(124, 255, 154, 0.08) !important;
+}
+
+.mw-compare-link {
+	margin-left: 6px;
+	opacity: 0.75;
+	font-size: 12px;
+	text-decoration: none;
+}
+
+.mw-compare-link:hover {
+	opacity: 1;
+	color: #ffce9a !important;
+}
+
+.mw-legacy-links {
+	margin: 8px 0 0;
+	font-size: 12px;
+}
+
+.mw-dynasty-summary {
+	padding: 14px 16px;
+	margin-bottom: 16px;
+	background: rgba(14, 6, 6, 0.88);
+	border: 1px solid rgba(212, 175, 55, 0.35);
+	border-radius: 6px;
+}
+
+.mw-dynasty-summary h2 {
+	margin: 0 0 8px;
+	color: #f0d080;
+}
+
+.mw-dynasty-career-tag {
+	margin: 0 0 10px;
+}
+
+.mw-dynasty-career-badge {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 4px;
+	font-size: 11px;
+	font-weight: 800;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	background: rgba(212, 175, 55, 0.22);
+	color: #f0d080;
+	border: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+.mw-dynasty-timeline {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 0 8px;
+	border-left: 2px solid rgba(212, 175, 55, 0.35);
+}
+
+.mw-dynasty-chapter {
+	position: relative;
+	padding: 0 0 20px 20px;
+}
+
+.mw-dynasty-chapter:last-child {
+	padding-bottom: 0;
+}
+
+.mw-dynasty-chapter__marker {
+	position: absolute;
+	left: -9px;
+	top: 6px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: rgba(120, 20, 20, 0.9);
+	border: 2px solid rgba(212, 175, 55, 0.6);
+}
+
+.mw-dynasty-chapter--current .mw-dynasty-chapter__marker {
+	background: rgba(212, 175, 55, 0.9);
+	box-shadow: 0 0 8px rgba(212, 175, 55, 0.5);
+}
+
+.mw-dynasty-chapter__body {
+	background: rgba(14, 6, 6, 0.88);
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 6px;
+	padding: 12px 14px;
+}
+
+.mw-dynasty-chapter--current .mw-dynasty-chapter__body {
+	border-color: rgba(212, 175, 55, 0.45);
+}
+
+.mw-dynasty-chapter__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 4px;
+}
+
+.mw-dynasty-story {
+	font-size: 10px;
+	font-weight: 800;
+	text-transform: uppercase;
+	padding: 2px 7px;
+	border-radius: 3px;
+	background: rgba(255, 255, 255, 0.06);
+	color: #c9b49f;
+}
+
+.mw-dynasty-story--current,
+.mw-dynasty-story--dynasty,
+.mw-dynasty-story--champion,
+.mw-dynasty-story--golden_era {
+	background: rgba(212, 175, 55, 0.2);
+	color: #f0d080;
+}
+
+.mw-dynasty-dates {
+	margin: 0 0 6px;
+	font-size: 11px;
+}
+
+.mw-dynasty-text {
+	margin: 0 0 8px;
+	font-size: 12px;
+	line-height: 1.45;
+	color: #e8d4c0;
+}
+
+.mw-dynasty-stats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	font-size: 11px;
+	color: #c9b49f;
+}
+
+/* Managerwelt 2.0 — einheitliches Blau/Gold */
+.mw-page > .nav-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	border-bottom-color: rgba(65, 116, 181, 0.5);
+}
+
+.mw-page > .nav-tabs > li {
+	margin-bottom: 0;
+}
+
+.mw-page > .nav-tabs > li > a {
+	margin-right: 0;
+	background: linear-gradient(180deg, rgba(13, 39, 70, 0.96), rgba(7, 25, 48, 0.96)) !important;
+	border-color: rgba(73, 126, 186, 0.45) !important;
+	color: #dbe8f5 !important;
+}
+
+.mw-page > .nav-tabs > li > a:hover,
+.mw-page > .nav-tabs > li > a:focus {
+	background: rgba(24, 62, 104, 0.96) !important;
+	color: #f5cc4f !important;
+	border-color: rgba(222, 174, 43, 0.55) !important;
+}
+
+.mw-page > .nav-tabs > li.active > a,
+.mw-page > .nav-tabs > li.active > a:hover,
+.mw-page > .nav-tabs > li.active > a:focus {
+	background: linear-gradient(135deg, #b78919, #e0b63d) !important;
+	border-color: #e3bd4e !important;
+	color: #071a31 !important;
+}
+
+.mw-card,
+.mw-legacy-hero,
+.mw-compare-header,
+.mw-dynasty-summary,
+.mw-dynasty-chapter__body,
+.mw-award-card {
+	background: linear-gradient(145deg, rgba(9, 32, 59, 0.97), rgba(5, 23, 44, 0.97));
+	border-color: rgba(70, 121, 177, 0.5);
+}
+
+.mw-community-hero,
+.mw-reputation {
+	margin-bottom: 14px;
+	padding: 18px;
+	border: 1px solid rgba(70, 121, 177, 0.55);
+	border-radius: 8px;
+	background:
+		radial-gradient(circle at 90% 0, rgba(225, 179, 55, 0.14), transparent 34%),
+		linear-gradient(145deg, rgba(10, 38, 70, 0.98), rgba(5, 23, 44, 0.98));
+}
+
+.mw-community-hero {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.mw-community-hero span,
+.mw-reputation__head > div > span {
+	color: #e0b63d;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+}
+
+.mw-community-hero h2,
+.mw-reputation__head h3 {
+	margin: 3px 0 6px;
+	color: #f4f7fb;
+}
+
+.mw-community-hero p {
+	margin: 0;
+	color: #b8c8d9;
+}
+
+.mw-community-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.mw-community-stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 10px;
+	margin-bottom: 14px;
+}
+
+.mw-community-stats > div {
+	padding: 12px 14px;
+	border: 1px solid rgba(70, 121, 177, 0.42);
+	border-radius: 7px;
+	background: rgba(8, 31, 58, 0.9);
+}
+
+.mw-community-stats span {
+	display: block;
+	color: #9fb3c9;
+	font-size: 10px;
+	text-transform: uppercase;
+}
+
+.mw-community-stats strong {
+	display: block;
+	margin-top: 4px;
+	color: #e0b63d;
+	font-size: 22px;
+}
+
+.mw-community-ranking,
+.mw-community-feed {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.mw-community-ranking li,
+.mw-community-feed li {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	gap: 9px;
+	align-items: center;
+	padding: 9px 0;
+	border-bottom: 1px solid rgba(80, 126, 176, 0.2);
+}
+
+.mw-community-feed li {
+	grid-template-columns: auto 1fr;
+}
+
+.mw-community-feed small {
+	grid-column: 2;
+	color: #8096ad;
+}
+
+.mw-reputation__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.mw-reputation__head p {
+	margin: 0;
+	color: #aebfd0;
+}
+
+.mw-reputation__head p strong {
+	color: #e0b63d;
+}
+
+.mw-reputation__grid {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 9px;
+	margin-top: 12px;
+}
+
+.mw-reputation__item {
+	position: relative;
+	padding: 11px;
+	border: 1px solid rgba(70, 121, 177, 0.4);
+	border-radius: 7px;
+	background: rgba(4, 20, 39, 0.72);
+	overflow: hidden;
+}
+
+.mw-reputation__item > div:first-child {
+	min-height: 52px;
+}
+
+.mw-reputation__item strong,
+.mw-reputation__item span {
+	display: block;
+}
+
+.mw-reputation__item strong {
+	color: #f2f6fa;
+}
+
+.mw-reputation__item span {
+	margin-top: 3px;
+	color: #91a7bd;
+	font-size: 10px;
+}
+
+.mw-reputation__item > b {
+	display: block;
+	margin-top: 8px;
+	color: #e0b63d;
+	font-size: 22px;
+}
+
+.mw-reputation__bar {
+	height: 4px;
+	margin-top: 6px;
+	border-radius: 99px;
+	background: rgba(80, 113, 148, 0.28);
+}
+
+.mw-reputation__bar i {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: linear-gradient(90deg, #3f77bd, #e0b63d);
+}
+
+.mw-reputation__item--elite {
+	border-color: rgba(224, 182, 61, 0.68);
+	box-shadow: inset 0 0 20px rgba(224, 182, 61, 0.08);
+}
+
+.mw-reputation__note {
+	margin: 10px 0 0;
+	font-size: 10px;
+}
+
+@media (max-width: 1100px) {
+	.mw-reputation__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 700px) {
+	.mw-community-stats,
+	.mw-reputation__grid {
+		grid-template-columns: 1fr;
+	}
+}

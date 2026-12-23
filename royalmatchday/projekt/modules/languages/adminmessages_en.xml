@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_tab_language">Language Skills</message>
+
+	<message id="settings_label_language_courses_enabled">Enable language courses</message>
+	<message id="settings_label_language_courses_enabled_help">Switches the language course system on/off.</message>
+
+	<message id="settings_label_language_course_cost_per_week">Course cost per week</message>
+	<message id="settings_label_language_course_cost_per_week_help">Fixed fee deducted weekly for an active course.</message>
+
+	<message id="settings_label_language_course_weeks_0_to_1">Course duration 0->1 (weeks)</message>
+	<message id="settings_label_language_course_weeks_0_to_1_help">Weeks needed to advance from level 0 to 1.</message>
+	<message id="settings_label_language_course_weeks_1_to_2">Course duration 1->2 (weeks)</message>
+	<message id="settings_label_language_course_weeks_1_to_2_help">Weeks needed to advance from level 1 to 2.</message>
+	<message id="settings_label_language_course_weeks_2_to_3">Course duration 2->3 (weeks)</message>
+	<message id="settings_label_language_course_weeks_2_to_3_help">Weeks needed to advance from level 2 to 3.</message>
+
+	<message id="settings_label_language_course_active_in_land_bonus_pct">Active-in-language learning bonus (%)</message>
+	<message id="settings_label_language_course_active_in_land_bonus_pct_help">Extra learning speed when the player is active in the league language environment (MVP: at least 1 season match).</message>
+
+	<message id="settings_label_language_translator_learning_bonus_pct">Translator learning bonus (%)</message>
+	<message id="settings_label_language_translator_learning_bonus_pct_help">Accelerates language courses when a translator is active. Example: 20 = +20% speed.</message>
+
+	<message id="settings_label_language_mismatch_penalty_pct">Language mismatch penalty (%)</message>
+	<message id="settings_label_language_mismatch_penalty_pct_help">Performance deduction if the player can not understand the league language (default -5%).</message>
+
+	<message id="settings_label_language_mismatch_penalty_with_translator_pct">Penalty with translator (%)</message>
+	<message id="settings_label_language_mismatch_penalty_with_translator_pct_help">Performance deduction if a translator is active (default -2%).</message>
+
+	<message id="settings_label_language_elite_strength_threshold">Elite-player strength threshold</message>
+	<message id="settings_label_language_elite_strength_threshold_help">Strength >= this threshold increases the probability that a player already has stronger communication skills in a foreign environment.</message>
+</messages>
+

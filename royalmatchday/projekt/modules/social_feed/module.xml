@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <admin>
+        <adminpage id="social-feed-reports" permissionrole="r_admin" navcategory="website" filename="social-feed-reports" />
+        <adminpage id="rumorjournalist" entity="rumorjournalist" navcategory="website" permissionrole="r_admin" >
+            <entity dbtable="social_feed_journalist AS J">
+                <overview delete="true" edit="true">
+                    <column id="entity_rumorjournalist_name" field="J.name" type="text" sort="true" filter="true" />
+                    <column id="entity_rumorjournalist_credibility" field="J.credibility" type="number" sort="true" />
+                    <column id="entity_rumorjournalist_activity" field="J.activity" type="number" sort="true" />
+                    <column id="entity_rumorjournalist_speciality_scope" field="J.speciality_scope" type="text" sort="true" />
+                    <column id="entity_rumorjournalist_speciality_value" field="J.speciality_value" type="text" />
+                    <column id="entity_rumorjournalist_source_type" field="J.source_type" type="text" />
+                    <column id="entity_rumorjournalist_enabled" field="J.enabled" type="boolean" sort="true" />
+                </overview>
+                <editform>
+                    <field id="name" type="text" required="true" />
+                    <field id="picture" type="file" required="false" />
+                    <field id="credibility" type="number" required="true" />
+                    <field id="activity" type="number" required="true" />
+                    <field id="speciality_scope" type="select" selection="all,league,country" required="true" />
+                    <field id="speciality_value" type="text" required="false" />
+                    <field id="source_type" type="select" selection="insider,mixed,boulevard" required="true" />
+                    <field id="enabled" type="boolean" required="false" />
+                </editform>
+            </entity>
+        </adminpage>
+        <adminpage id="rumortemplate" entity="rumortemplate" navcategory="website" permissionrole="r_admin" >
+            <entity dbtable="social_feed_rumor_template AS RT">
+                <overview delete="true" edit="true">
+                    <column id="entity_rumortemplate_rumor_type" field="RT.rumor_type" type="text" sort="true" filter="true" />
+                    <column id="entity_rumortemplate_template_text" field="RT.template_text" type="text" filter="true" />
+                    <column id="entity_rumortemplate_enabled" field="RT.enabled" type="boolean" sort="true" />
+                </overview>
+                <editform>
+                    <field id="rumor_type" type="select" selection="transfer,loan,free,uncertain,hit_offer,hit_offer_insider,hit_offer_normal,hit_offer_spec,hit_talks,hit_talks_insider,hit_talks_normal,hit_talks_spec,hit_near_done,hit_herewego,transfer_failed,loan_failed,player_rejected,talks_delayed,contract_failed" required="true" />
+                    <field id="template_text" type="textarea" required="true" />
+                    <field id="enabled" type="boolean" required="false" />
+                </editform>
+            </entity>
+        </adminpage>
+    </admin>
+
+    <dependencies>
+        <dependency module="clubs" version="1.0.0" />
+        <dependency module="users" version="1.0.0" />
+    </dependencies>
+
+    <settings>
+        <setting id="social_feed_wordblock" category="frontend" type="textarea"
+            default=""
+            />
+        <setting id="social_feed_rumor_halfseason_matches" category="frontend" type="number"
+            default="8"
+            />
+        <setting id="social_feed_rumor_fullseason_matches" category="frontend" type="number"
+            default="16"
+            />
+        <setting id="social_feed_profile_mixed_success_pct" category="frontend" type="number" default="40" />
+        <setting id="social_feed_profile_mixed_failed_pct" category="frontend" type="number" default="35" />
+        <setting id="social_feed_profile_mixed_delayed_pct" category="frontend" type="number" default="15" />
+        <setting id="social_feed_profile_mixed_rejected_pct" category="frontend" type="number" default="10" />
+        <setting id="social_feed_profile_mixed_quality_insider_pct" category="frontend" type="number" default="55" />
+        <setting id="social_feed_profile_mixed_quality_normal_pct" category="frontend" type="number" default="30" />
+        <setting id="social_feed_profile_mixed_quality_spec_pct" category="frontend" type="number" default="15" />
+
+        <setting id="social_feed_profile_insider_success_pct" category="frontend" type="number" default="55" />
+        <setting id="social_feed_profile_insider_failed_pct" category="frontend" type="number" default="25" />
+        <setting id="social_feed_profile_insider_delayed_pct" category="frontend" type="number" default="12" />
+        <setting id="social_feed_profile_insider_rejected_pct" category="frontend" type="number" default="8" />
+        <setting id="social_feed_profile_insider_quality_insider_pct" category="frontend" type="number" default="72" />
+        <setting id="social_feed_profile_insider_quality_normal_pct" category="frontend" type="number" default="22" />
+        <setting id="social_feed_profile_insider_quality_spec_pct" category="frontend" type="number" default="6" />
+
+        <setting id="social_feed_profile_boulevard_success_pct" category="frontend" type="number" default="25" />
+        <setting id="social_feed_profile_boulevard_failed_pct" category="frontend" type="number" default="45" />
+        <setting id="social_feed_profile_boulevard_delayed_pct" category="frontend" type="number" default="20" />
+        <setting id="social_feed_profile_boulevard_rejected_pct" category="frontend" type="number" default="10" />
+        <setting id="social_feed_profile_boulevard_quality_insider_pct" category="frontend" type="number" default="30" />
+        <setting id="social_feed_profile_boulevard_quality_normal_pct" category="frontend" type="number" default="30" />
+        <setting id="social_feed_profile_boulevard_quality_spec_pct" category="frontend" type="number" default="40" />
+    </settings>
+
+    <pages>
+        <page
+            id="social-feed"
+            model="SocialFeedModel"
+            template="social-feed"
+            navitem="false"
+            navweight="4"
+            role="guest,user"
+            parentItem="leagues" />
+    </pages>
+
+    <actions>
+        <action id="social-feed-post" controller="SocialFeedPostController" role="user">
+            <param id="text" type="text" required="true" min="1" max="500" />
+            <param id="link_url" type="text" required="false" min="0" max="512" />
+            <param id="link_label" type="text" required="false" min="0" max="120" />
+			<param id="return_page" type="text" required="false" min="0" max="32" />
+			<param id="feed_category" type="text" required="false" min="0" max="24" />
+        </action>
+        <action id="social-feed-comment" controller="SocialFeedCommentController" role="user">
+            <param id="post_id" type="number" required="true" min="1" max="2000000000" />
+            <param id="text" type="text" required="true" min="1" max="500" />
+        </action>
+        <action id="social-feed-club-reply" controller="SocialFeedClubReplyController" role="user">
+            <param id="comment_id" type="number" required="true" min="1" max="2000000000" />
+            <param id="text" type="text" required="true" min="1" max="500" />
+        </action>
+        <action id="social-feed-like-toggle" controller="SocialFeedLikeToggleController" role="user">
+            <param id="post_id" type="number" required="true" min="1" max="2000000000" />
+            <param id="return_page" type="text" required="false" min="0" max="32" />
+        </action>
+        <action id="social-feed-follow-toggle" controller="SocialFeedFollowToggleController" role="user">
+            <param id="verein_id" type="number" required="true" min="1" max="2000000000" />
+        </action>
+        <action id="social-feed-delete-post" controller="SocialFeedDeletePostController" role="user">
+            <param id="post_id" type="number" required="true" min="1" max="2000000000" />
+        </action>
+        <action id="social-feed-delete-comment" controller="SocialFeedDeleteCommentController" role="admin">
+            <param id="comment_id" type="number" required="true" min="1" max="2000000000" />
+        </action>
+        <action id="social-feed-report-comment" controller="SocialFeedReportCommentController" role="user">
+            <param id="comment_id" type="number" required="true" min="1" max="2000000000" />
+        </action>
+        <action id="social-feed-admin-ban-user" controller="SocialFeedAdminBanUserController" role="admin">
+            <param id="user_id" type="number" required="true" min="1" max="2000000000" />
+            <param id="hours" type="number" required="false" min="1" max="8760" />
+        </action>
+    </actions>
+
+</module>

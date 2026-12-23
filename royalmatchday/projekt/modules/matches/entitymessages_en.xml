@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="entity_match">Match</message>
+	<message id="entity_match_spieltag">Match Day</message>
+	
+	<message id="entity_match_datum">Date</message>
+	<message id="entity_match_home_verein">Home Team</message>
+	<message id="entity_match_gast_verein">Guest Team</message>
+	
+	<message id="entity_match_saison_id">Season</message>
+	<message id="entity_match_pokalname">Cup</message>
+	<message id="entity_match_pokalrunde">Cup Round</message>
+	<message id="entity_match_pokalgruppe">Cup Group</message>
+	<message id="entity_match_berechnet">Is simulated</message>
+	
+		<message id="entity_match_spieltyp">Type</message>
+	<message id="entity_match_referee">Referee</message>
+	<message id="entity_match_referee_id">Referee</message>
+	<message id="entity_match_elfmeter">Penalty shooting on draw</message>
+	<message id="entity_match_home_tore">Goals (Home)</message>
+	<message id="entity_match_gast_tore">Goals (Guest)</message>
+	<message id="entity_match_zuschauer">Audience</message>
+	<message id="entity_match_bericht">Match Report</message>
+	<message id="entity_match_bericht_help">Must be specified only when the automatically generated report shall not be displayed.</message>
+	
+	<message id="entity_match_soldout">sold out</message>
+	<message id="entity_match_blocked">Is blocked for simulation. If this option has not been enabled manually, the match is either currently under simulation or an error happened while simulating it. Disable the checkbox only if the match shall be simulated at the next possibility.</message>
+	
+	<message id="option_Ligaspiel">League Match</message>
+	<message id="option_Pokalspiel">Cup Match</message>
+	<message id="option_Freundschaft">Friendly Match</message>
+	
+	<message id="entity_matchtext">Match Report Message</message>
+	<message id="entity_matchtext_aktion">Action Type</message>
+	<message id="entity_matchtext_aktion_help">Enter the technical action key (up to 191 characters: letters, digits, underscore). The match engine randomly picks one row per event among all rows with the same key. The selection combines categories from the match engine, the bundled text pack, and existing database texts. Database migration 202607310001 installs the complete bundled standard pack; runtime checks are only an additional safeguard. Unknown custom keys are not generated automatically and remain visible in the live ticker diagnostics.</message>
+	<message id="entity_matchtext_nachricht">Message</message>
+	<message id="entity_matchtext_nachricht_help">Can be also only a message key. The messages can be translated by adding the translation to a messages configuration file. For an example, see <em>/modules/matches/messages_en.xml</em>.</message>
+	<message id="entity_matchtext_competition_type">Competition (text filter)</message>
+	<message id="entity_matchtext_competition_type_help">“all” is the global fallback. Other values match only when auto-detected (see CompetitionContextService).</message>
+	<message id="entity_matchtext_competition_phase">Phase (text filter)</message>
+	<message id="entity_matchtext_competition_phase_help">“all” ignores phase. Phases are derived from cup round, group, and matchday.</message>
+
+	<message id="entity_matchpreviewtext">Match preview (text snippets)</message>
+	<message id="entity_matchpreviewtext_snippet_category">Category</message>
+	<message id="entity_matchpreviewtext_snippet_category_help">Snippet type. The preview picks rows by context (league, cup, form, etc.).</message>
+	<message id="entity_matchpreviewtext_competition_type">Competition (filter)</message>
+	<message id="entity_matchpreviewtext_competition_type_help">“all” is the fallback. More specific rows win when the detected competition matches.</message>
+	<message id="entity_matchpreviewtext_competition_phase">Phase (filter)</message>
+	<message id="entity_matchpreviewtext_competition_phase_help">“all” matches any phase. group/ko/final etc. narrow the pick (see CompetitionContextService).</message>
+	<message id="entity_matchpreviewtext_message_text">Preview text</message>
+	<message id="entity_matchpreviewtext_message_text_help">Placeholders: {ma1}/{ma2} teams (home/away or favourite/underdog per snippet), {form1}/{form2} and {serie1}/{serie2}, {club}/{opp} club in focus and opponent (manager situation).</message>
+	<message id="entity_matchpreviewtext_enabled">Enabled</message>
+	<message id="entity_matchpreviewtext_sort_order">Sort order</message>
+	<message id="entity_matchpreviewtext_sort_order_help">Optional: lower values first when multiple rows tie.</message>
+
+	<message id="option_all">all</message>
+	<message id="option_friendly">Friendly</message>
+	<message id="option_league">League</message>
+	<message id="option_cup">National cup</message>
+	<message id="option_cl">Champions League</message>
+	<message id="option_el">Europa League</message>
+	<message id="option_national">National team match</message>
+	<message id="option_wm">World Cup</message>
+	<message id="option_em">European Championship</message>
+	<message id="option_none">no phase</message>
+	<message id="option_group">Group stage</message>
+	<message id="option_ko">Knock-out</message>
+	<message id="option_quarter">Quarter-final</message>
+	<message id="option_semi">Semi-final</message>
+	<message id="option_final">Final</message>
+
+	<message id="option_general_long">General preview (long)</message>
+	<message id="option_favorite">Favorite / stronger team</message>
+	<message id="option_form_positive">Positive form</message>
+	<message id="option_form_negative">Negative form</message>
+	<message id="option_manager_pressure">Manager / pressure</message>
+	<message id="option_coach_change">Manager change</message>
+	<message id="option_tone_friendly">Tone: friendly</message>
+	<message id="option_tone_cup">Tone: cup</message>
+	<message id="option_tone_cl">Tone: Champions League</message>
+	<message id="option_tone_el">Tone: Europa League</message>
+	<message id="option_tone_wm_em_group">Tone: WC/EC group stage</message>
+	<message id="option_tone_wm_em_ko">Tone: WC/EC knock-out</message>
+	<message id="option_tone_final">Tone: final</message>
+
+	<message id="option_msit_pressure">Manager situation: pressure</message>
+	<message id="option_msit_dismissal">Manager situation: near dismissal</message>
+	<message id="option_msit_new_coach">Manager situation: new coach</message>
+	<message id="option_msit_positive">Manager situation: success</message>
+	<message id="option_msit_cross_fav_pressure">Story: favourite under pressure (short)</message>
+	<message id="option_msit_story_combo_pressure">Story: favourite under pressure (long)</message>
+	<message id="option_story_competition">Match story: competition &amp; phase</message>
+	<message id="option_story_long_main">Match story (long)</message>
+	<message id="option_story_series_stats">Match story: streaks &amp; stats</message>
+	<message id="option_playtype_favorite">Match type: favourite</message>
+	<message id="option_playtype_even">Match type: even</message>
+	<message id="option_playtype_upset">Match type: upset risk</message>
+	
+	<message id="option_Tor">Goal</message>
+	<message id="option_Auswechslung">Substitution</message>
+	<message id="option_Zweikampf_gewonnen">Tackle: won</message>
+	<message id="option_Zweikampf_verloren">Tackle: lost</message>
+	<message id="option_Pass_daneben">Pass: missed</message>
+	<message id="option_Torschuss_daneben">Unsuccessful shot: above goal</message>
+	<message id="option_Torschuss_auf_Tor">Unsuccessful shot: on goal</message>
+	<message id="option_Karte_gelb">Yellow card</message>
+	<message id="option_Karte_rot">Red card</message>
+	<message id="option_Karte_gelb_rot">Yellow-red card</message>
+	<message id="option_Verletzung">Injury</message>
+	<message id="option_Elfmeter_erfolg">Penaty: hit</message>
+	<message id="option_Elfmeter_verschossen">Penalty: failed</message>
+	<message id="option_Taktikaenderung">Manager changes tactic</message>
+	<message id="option_Ecke">Corner</message>
+	<message id="option_Freistoss_daneben">Free kick: missed</message>
+	<message id="option_Freistoss_treffer">Free kick: Goal</message>
+	<message id="option_Tor_mit_vorlage">Goal with assist</message>
+	
+	<message id="entity_match_matchreportitems">Match report</message>
+	
+	<message id="entity_match_stadion_id">Stadium</message>
+	<message id="entity_match_stadion_id_help">If no stadium is selected, the match will take place at the home team's stadium. If any stadium is selected, the home team will neither get ticket sales income, nor any extra benefit.</message>
+
+	<!-- Competition logos (admin entity) -->
+	<message id="entity_competitionlogo">Competition logos</message>
+	<message id="entity_competitionlogo_match_type">Competition</message>
+	<message id="entity_competitionlogo_name">Name</message>
+	<message id="entity_competitionlogo_logo">Logo</message>
+	<message id="option_competitionlogo_match_type_cl">Champions League</message>
+	<message id="option_competitionlogo_match_type_el">Europa League</message>
+	<message id="option_competitionlogo_match_type_ecl">Conference League</message>
+	<message id="option_competitionlogo_match_type_national">Domestic cup / federation competition</message>
+	<message id="option_competitionlogo_match_type_wm">World Cup</message>
+	<message id="option_competitionlogo_match_type_em">European Championship</message>
+</messages>

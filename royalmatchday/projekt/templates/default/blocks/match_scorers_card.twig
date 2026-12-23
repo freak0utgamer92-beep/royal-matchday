@@ -1,0 +1,64 @@
+{% set ctx = env.getConfig("context_root") %}
+{% set mc_player_uploads = mc_player_uploads|default('player') %}
+{% set goals = ovGoals|default([]) %}
+<section class="mc-ov-card mc-ov-scorers">
+	<header class="mc-ov-card__head mc-ov-card__head--scorers">
+		<h3 class="mc-ov-card__title">
+			{% if isLiveMatch|default(false) %}<span class="mc-ov-live-pill">LIVE</span>{% endif %}
+			⚽ Tore im Spiel
+		</h3>
+	</header>
+	<div class="mc-ov-card__body mc-ov-card__body--scorers">
+		{% if goals|length > 0 %}
+		<div class="mc-ov-scorers-list">
+			{% for g in goals %}
+			<div class="mc-ov-goal-row{% if loop.first %} mc-ov-goal-row--latest{% endif %}{% if g.is_home %} mc-ov-goal-row--home{% else %} mc-ov-goal-row--guest{% endif %}">
+				<div class="mc-ov-goal-time">
+					<span class="mc-ov-min-badge">{{ g.minute }}'</span>
+					<span class="mc-ov-goal-ball" aria-hidden="true">⚽</span>
+				</div>
+				<div class="mc-ov-goal-main">
+					<div class="mc-ov-goal-photo-wrap">
+						{% if loop.first %}<span class="mc-ov-goal-latest" aria-hidden="true">◆</span>{% endif %}
+						{% set goalUploads = g.player_uploads|default(mc_player_uploads) %}
+						{% if g.player_picture|default('')|length > 0 %}
+							<img class="mc-ov-goal-photo" src="{{ ctx }}/uploads/{{ goalUploads }}/{{ g.player_picture|e('html_attr') }}" alt="" />
+						{% else %}
+							<span class="mc-ov-goal-photo mc-ov-goal-photo--ph" aria-hidden="true">⚽</span>
+						{% endif %}
+					</div>
+					<div class="mc-ov-goal-text">
+						<strong class="mc-ov-goal-name"><span class="mc-ov-goal-kind">⚽</span> {{ g.scorer|default('-')|e }}</strong>
+						<span class="mc-ov-goal-club">{{ g.club_name|e }}</span>
+						{% if g.assist|default('')|length > 0 %}
+						<span class="mc-ov-goal-assist">{{ i18n.getMessage("match_details_overview_assist") }}: {{ g.assist|e }}</span>
+						{% endif %}
+					</div>
+				</div>
+				<div class="mc-ov-goal-result">
+					{% set homePic = g.home_picture|default(match.match_home_picture|default('')) %}
+					{% set guestPic = g.guest_picture|default(match.match_guest_picture|default('')) %}
+					{% if homePic|length %}
+						<img src="{{ ctx }}/uploads/club/{{ homePic|e('html_attr') }}" alt="{{ match.match_home_name|default('Heimteam')|e }}" class="mc-ov-club-logo" />
+					{% endif %}
+					<span class="mc-ov-goal-scoreline">{{ g.score|e }}</span>
+					{% if guestPic|length %}
+						<img src="{{ ctx }}/uploads/club/{{ guestPic|e('html_attr') }}" alt="{{ match.match_guest_name|default('Gastteam')|e }}" class="mc-ov-club-logo" />
+					{% endif %}
+				</div>
+			</div>
+			{% endfor %}
+		</div>
+		{% else %}
+		<p class="muted mc-ov-empty">{{ i18n.getMessage("match_details_overview_no_goals") }}</p>
+		{% endif %}
+	</div>
+	{% if goals|length > 0 %}
+	<footer class="mc-ov-card__foot mc-ov-card__foot--scorers">
+		<a class="mc-ov-btn-show-all" href="#live" data-mc-tab="live">
+			<span>{{ i18n.getMessage("match_overview_all_goals")|upper }}</span>
+			<span class="mc-ov-btn-show-all__chev" aria-hidden="true">›</span>
+		</a>
+	</footer>
+	{% endif %}
+</section>

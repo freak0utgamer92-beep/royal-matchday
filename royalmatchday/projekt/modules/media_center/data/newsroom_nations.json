@@ -1,0 +1,330 @@
+[
+  {
+    "names": [
+      "Matthias Kronberg",
+      "Daniel Westermann",
+      "Leon Falkner",
+      "Marcel Steinbach",
+      "Dennis Wiegand",
+      "Julian Bergmann",
+      "Tobias Winter",
+      "Sebastian Hartwig",
+      "Florian Eberhardt",
+      "Alexander Voss",
+      "Katharina Lindner",
+      "Felix Brandner",
+      "Lukas Feldkamp",
+      "Jonas Albrecht",
+      "Philipp Hagedorn",
+      "Martin Feldmann",
+      "Sarah König",
+      "Laura Steinmetz",
+      "Benjamin Adler",
+      "Patrick Rosenberg",
+      "Nico Bergfeld",
+      "Christian Dorn",
+      "Jan Weiß",
+      "Tobias Klein"
+    ],
+    "people": 48,
+    "brands": [
+      "Fußballreport",
+      "Revierkurve",
+      "TransferInsider DE",
+      "Bundesliga Direkt",
+      "Taktikwerk",
+      "Nachwuchsreport",
+      "Fußballwoche",
+      "Stadionstimme",
+      "LigaJournal",
+      "Fußballwirtschaft",
+      "Die Spielanalyse",
+      "Fußball Inside"
+    ],
+    "country": "Deutschland"
+  },
+  {
+    "names": [
+      "Oliver Whitmore",
+      "James Ashford",
+      "Daniel Hargreaves",
+      "Ethan Fletcher",
+      "Jack Redford",
+      "Thomas Blackwell",
+      "Henry Collins",
+      "Emily Harrington",
+      "William Prescott",
+      "Sophie Langford",
+      "George Westwood",
+      "Charlie Benson",
+      "Samuel Hartley",
+      "Matthew Kingsley",
+      "Harry Beckford",
+      "Edward Lawson"
+    ],
+    "people": 48,
+    "brands": [
+      "The Football Chronicle",
+      "The Touchline",
+      "Deadline Football",
+      "The Tactical Room",
+      "Beyond the Pitch",
+      "English Football Journal",
+      "The Matchday Post",
+      "Football Confidential",
+      "The Transfer Desk",
+      "Premier Football Review",
+      "The Academy Report",
+      "Football Business UK"
+    ],
+    "country": "England"
+  },
+  {
+    "names": [
+      "Alejandro Valverde",
+      "Diego Salazar",
+      "Javier Montoro",
+      "Sergio Castañeda",
+      "Pablo Ferreras",
+      "Álvaro Medina",
+      "Lucía Navarro",
+      "Marcos Beltrán",
+      "Nicolás Serrano",
+      "Mateo Villalba",
+      "Daniel Ortega",
+      "Adrián Molina",
+      "Carlos Benavides",
+      "Elena Fuentes"
+    ],
+    "people": 40,
+    "brands": [
+      "Fútbol Nacional",
+      "El Balón",
+      "Mercado Deportivo",
+      "La Pizarra",
+      "Cantera Hoy",
+      "Fútbol Ibérico",
+      "Diario del Estadio",
+      "Zona de Fútbol",
+      "Fútbol Confidencial",
+      "La Tribuna Deportiva"
+    ],
+    "country": "Spanien"
+  },
+  {
+    "names": [
+      "Lorenzo Bellandi",
+      "Marco Ventresca",
+      "Matteo Rinaldeschi",
+      "Alessandro Ferrante",
+      "Andrea Moretti",
+      "Luca Benedetti",
+      "Federico Lombardi",
+      "Giulia Marchetti",
+      "Davide Bellucci",
+      "Riccardo Mancini",
+      "Stefano Valenti",
+      "Francesco Rinaldi",
+      "Antonio Morelli",
+      "Sofia Bellini"
+    ],
+    "people": 40,
+    "brands": [
+      "Calcio Centrale",
+      "Mercato Italia",
+      "Il Calcio Quotidiano",
+      "Zona Tattica",
+      "Futuro Calcio",
+      "Calcio Dentro",
+      "La Tribuna Italiana",
+      "Calcio Mercato News",
+      "Football Italia Report",
+      "Il Diario del Pallone"
+    ],
+    "country": "Italien"
+  },
+  {
+    "names": [
+      "Antoine Delacroix",
+      "Julien Beaumont",
+      "Maxime Delaunay",
+      "Hugo Vautrin",
+      "Thomas Charpentier",
+      "Camille Laurent",
+      "Nicolas Moreau",
+      "Émilie Renard",
+      "Alexandre Dubois",
+      "Gabriel Mercier",
+      "Louis Fontaine",
+      "Mathieu Perrin"
+    ],
+    "people": 32,
+    "brands": [
+      "Le Football National",
+      "Mercato France",
+      "Le Vestiaire",
+      "Football Tactique",
+      "Tribune Football",
+      "Le Journal du Ballon",
+      "Génération Football",
+      "Football Hexagone"
+    ],
+    "country": "Frankreich"
+  },
+  {
+    "names": [
+      "Miguel Faria",
+      "João Valente",
+      "Ricardo Sequeira",
+      "Tiago Monteiro",
+      "André Cardoso",
+      "Inês Ferreira",
+      "Pedro Almeida",
+      "Diogo Moreira",
+      "Luís Correia",
+      "Rafael Teixeira"
+    ],
+    "people": 24,
+    "brands": [
+      "Futebol Agora",
+      "Mercado Lusitano",
+      "Talentos de Portugal",
+      "Futebol Nacional",
+      "Bola em Jogo",
+      "Futebol por Dentro"
+    ],
+    "country": "Portugal"
+  },
+  {
+    "names": [
+      "Daan Vermeer",
+      "Lars van Dijk",
+      "Ruben de Graaf",
+      "Milan Veldhuis",
+      "Joris van Leeuwen",
+      "Eva de Groot",
+      "Bram van der Meer",
+      "Thomas Bakker",
+      "Sven de Jong",
+      "Lucas Meijer"
+    ],
+    "people": 24,
+    "brands": [
+      "Voetbal Vandaag",
+      "Transfer Oranje",
+      "De Voetbalschool",
+      "Nederlands Voetbalblad",
+      "Voetbal Binnen",
+      "Oranje Analyse"
+    ],
+    "country": "Niederlande"
+  },
+  {
+    "names": [
+      "Thomas Verhaegen",
+      "Lucas Peeters",
+      "Nicolas Dumont",
+      "Mathieu Delvaux",
+      "Simon Claes",
+      "Emma Vermeulen",
+      "Victor Lambert",
+      "Louis Maes"
+    ],
+    "people": 20,
+    "brands": [
+      "Belgian Football Report",
+      "Mercato Belgique",
+      "Next Generation Belgium",
+      "Voetbal België",
+      "Tribune Belge"
+    ],
+    "country": "Belgien"
+  },
+  {
+    "names": [
+      "Emre Karahan",
+      "Burak Demirel",
+      "Kerem Aydın",
+      "Mert Yalçın",
+      "Can Özdemir",
+      "Selin Kaya",
+      "Deniz Aksoy",
+      "Arda Şahin",
+      "Ozan Yıldırım",
+      "Barış Erdem"
+    ],
+    "people": 24,
+    "brands": [
+      "Futbol Gündemi",
+      "Transfer Merkezi",
+      "Futbol Analiz",
+      "Türkiye Futbol",
+      "Futbol Dünyası",
+      "Spor Tribünü"
+    ],
+    "country": "Türkei"
+  },
+  {
+    "names": [
+      "Stefan Leitner",
+      "Manuel Gruber",
+      "Andreas Berger",
+      "Patrick Moser",
+      "Florian Aigner",
+      "Michael Steiner",
+      "Thomas Eder",
+      "Julia Wagner"
+    ],
+    "people": 20,
+    "brands": [
+      "Alpenfußball",
+      "Fußballblick Österreich",
+      "LigaReport Austria",
+      "Österreich Fußballjournal",
+      "Stadionkurier"
+    ],
+    "country": "Österreich"
+  },
+  {
+    "names": [
+      "Nicolas Bühler",
+      "Fabian Keller",
+      "Adrian Frei",
+      "Luca Baumann",
+      "Simon Meier",
+      "Marco Schmid",
+      "David Huber",
+      "Nina Weber"
+    ],
+    "people": 20,
+    "brands": [
+      "Helvetic Football",
+      "Schweizer Fußballreport",
+      "Super League Journal",
+      "AlpenSport Schweiz",
+      "Swiss Football Inside"
+    ],
+    "country": "Schweiz"
+  },
+  {
+    "names": [
+      "Callum McKenzie",
+      "Fraser Campbell",
+      "Ewan Robertson",
+      "Ross MacLeod",
+      "Angus Stewart",
+      "Liam Douglas",
+      "Connor Murray",
+      "Jamie Wallace"
+    ],
+    "people": 20,
+    "brands": [
+      "Scottish Football Post",
+      "Highland Football",
+      "Scottish Matchday",
+      "The Glasgow Football Journal",
+      "Scotland Transfer Report"
+    ],
+    "country": "Schottland"
+  }
+]

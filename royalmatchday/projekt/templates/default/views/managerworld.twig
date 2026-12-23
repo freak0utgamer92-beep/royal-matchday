@@ -1,0 +1,804 @@
+{% extends "base.twig" %}
+{% import "macros/paginator.twig" as pagination %}
+
+{% block page_title %}{{ i18n.getMessage("managerworld_title") }}{% endblock %}
+
+{% block page_content %}
+<div class="mw-page">
+	{% if not mw_enabled|default(false) %}
+	<p class="alert alert-info">{{ i18n.getMessage("managerworld_disabled") }}</p>
+	{% else %}
+
+	{% if mw_needs_main_club|default(false) and mw_main_club_choices|default([])|length > 0 %}
+	<div class="mw-main-club-modal alert alert-warning">
+		<h3>{{ i18n.getMessage("manager_main_club_modal_title") }}</h3>
+		<p>{{ i18n.getMessage("manager_main_club_modal_intro") }}</p>
+		<form method="post" class="mw-main-club-form">
+			<input type="hidden" name="action" value="set-main-club" />
+			<ul class="mw-main-club-list">
+				{% for c in mw_main_club_choices %}
+				<li class="mw-main-club-item">
+					<label>
+						<input type="radio" name="club_id" value="{{ c.id }}" required />
+						<strong>{{ c.name|e }}</strong>
+						{% if c.league_name|default('')|length %}<span class="muted"> · {{ c.league_name|e }}</span>{% endif %}
+						{% if c.land|default('')|length %}<span class="muted"> ({{ c.land|e }})</span>{% endif %}
+					</label>
+				</li>
+				{% endfor %}
+			</ul>
+			<button type="submit" class="btn btn-primary">{{ i18n.getMessage("manager_main_club_submit") }}</button>
+		</form>
+	</div>
+	{% elseif mw_legacy_club.club_id|default(0) > 0 %}
+	<p class="mw-legacy-club-badge muted">
+		⭐ {{ i18n.getMessage("manager_main_club_current") }}: <strong>{{ mw_legacy_club.club_name|e }}</strong>
+		{% if mw_legacy_club.league_name|default('')|length %}<span> · {{ mw_legacy_club.league_name|e }}</span>{% endif %}
+	</p>
+	{% endif %}
+
+	<ul class="nav nav-tabs">
+		<li{% if mw_tab|default('legacy') == 'legacy' %} class="active"{% endif %}>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=legacy" ~ (mw_is_own_profile|default(true) ? '' : '&userid=' ~ mw_profile_user_id)) }}">{{ i18n.getMessage("managerworld_tab_legacy") }}</a>
+		</li>
+		<li{% if mw_tab == 'activity' %} class="active"{% endif %}>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=activity") }}">{{ i18n.getMessage("managerworld_tab_activity") }}</a>
+		</li>
+		<li{% if mw_tab == 'community' %} class="active"{% endif %}>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=community") }}">{{ i18n.getMessage("managerworld_tab_community") }}</a>
+		</li>
+		<li{% if mw_tab == 'ranking' %} class="active"{% endif %}>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=ranking") }}">{{ i18n.getMessage("managerworld_tab_ranking") }}</a>
+		</li>
+		<li{% if mw_tab == 'dynasties' %} class="active"{% endif %}>
+			{% set mw_dyn_link_uid = mw_dynasty_user_id|default(0) > 0 ? mw_dynasty_user_id : mw_profile_user_id|default(mw_viewer_id|default(0)) %}
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=dynasties" ~ (mw_dyn_link_uid > 0 and mw_dyn_link_uid != mw_viewer_id|default(0) ? '&userid=' ~ mw_dyn_link_uid : '')) }}">{{ i18n.getMessage("managerworld_tab_dynasties") }}</a>
+		</li>
+		<li{% if mw_tab == 'hof' %} class="active"{% endif %}>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=hof") }}">{{ i18n.getMessage("managerworld_tab_hof") }}</a>
+		</li>
+		<li{% if mw_tab == 'awards' %} class="active"{% endif %}>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=awards") }}">{{ i18n.getMessage("managerworld_tab_awards") }}</a>
+		</li>
+		<li{% if mw_tab == 'compare' %} class="active"{% endif %}>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=compare") }}">{{ i18n.getMessage("managerworld_tab_compare") }}</a>
+		</li>
+		{% if mw_missions_enabled|default(false) and mw_viewer_id|default(0) > 0 %}
+		<li{% if mw_tab == 'missions' %} class="active"{% endif %}>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=missions&mw_mcat=featured") }}">{{ i18n.getMessage("managerworld_tab_missions") }}</a>
+		</li>
+		{% endif %}
+		{% if mw_referral_enabled|default(false) and mw_viewer_id|default(0) > 0 %}
+		<li{% if mw_tab == 'referral' %} class="active"{% endif %}>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=referral") }}">{{ i18n.getMessage("managerworld_tab_referral") }}</a>
+		</li>
+		{% endif %}
+	</ul>
+
+	<div class="mw-tab-panel">
+	{% if mw_tab|default('legacy') == 'activity' %}
+	{% set w = mw_weekly|default({}) %}
+	<div class="mw-grid">
+		<section class="mw-card">
+			<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_week_label", w.week_key|default('')) }}</h3>
+			{% if mw_my_rank|default(null) %}
+			<p class="muted">{{ i18n.getMessage("managerworld_my_legacy_rank", mw_my_rank) }}</p>
+			{% endif %}
+			<div class="mw-stat-row">
+				<div class="mw-stat">
+					<span class="mw-stat__label">{{ i18n.getMessage("managerworld_points") }}</span>
+					<span class="mw-stat__value">{{ w.points|default(0) }}</span>
+				</div>
+				<div class="mw-stat">
+					<span class="mw-stat__label">{{ i18n.getMessage("managerworld_legacy_points") }}</span>
+					<span class="mw-stat__value">{{ mw_legacy.legacy_points|default(0) }}</span>
+				</div>
+				<div class="mw-stat">
+					<span class="mw-stat__label">{{ i18n.getMessage("managerworld_tier_reward") }}</span>
+					<span class="mw-stat__value">
+						{% if w.tier|default('') == 'gold' %}{{ i18n.getMessage("managerworld_tier_gold") }}{% elseif w.tier == 'silver' %}{{ i18n.getMessage("managerworld_tier_silver") }}{% elseif w.tier == 'bronze' %}{{ i18n.getMessage("managerworld_tier_bronze") }}{% else %}{{ i18n.getMessage("managerworld_tier_none") }}{% endif %}
+						{% if w.tier_reward|default(0) > 0 %} · {{ w.tier_reward|number_format(0, ',', '.') }} €{% endif %}
+					</span>
+				</div>
+			</div>
+			<p class="muted mw-hint">{{ i18n.getMessage("managerworld_categories_hint", w.min_categories|default(3)) }}</p>
+			<div class="mw-thresholds">
+				<span class="mw-tier mw-tier--bronze{% if w.tier == 'bronze' %} is-active{% endif %}">Bronze {{ w.bronze_threshold|default(5) }}</span>
+				<span class="mw-tier mw-tier--silver{% if w.tier == 'silver' %} is-active{% endif %}">Silber {{ w.silver_threshold|default(15) }}</span>
+				<span class="mw-tier mw-tier--gold{% if w.tier == 'gold' %} is-active{% endif %}">Gold {{ w.gold_threshold|default(25) }}</span>
+			</div>
+		</section>
+		<section class="mw-card">
+			<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_recent") }}</h3>
+			{% if mw_recent|default([])|length > 0 %}
+			<ul class="mw-event-list">
+				{% for ev in mw_recent %}
+				<li>
+					<span class="mw-event-list__type">{{ i18n.getMessage("manager_activity_event_" ~ ev.event_type) }}</span>
+					<span class="mw-event-list__pts">+{{ ev.points_awarded }}</span>
+					<span class="mw-event-list__time muted">{{ env.getFormattedDatetime(ev.created_at) }}</span>
+				</li>
+				{% endfor %}
+			</ul>
+			{% else %}
+			<p class="muted">{{ i18n.getMessage("managerworld_no_events") }}</p>
+			{% endif %}
+		</section>
+	</div>
+
+	{% elseif mw_tab == 'community' %}
+	{% set community = mw_community|default({}) %}
+	<div class="mw-community-hero">
+		<div>
+			<span>{{ i18n.getMessage("managerworld_community_kicker") }}</span>
+			<h2>{{ i18n.getMessage("managerworld_community_title") }}</h2>
+			<p>{{ i18n.getMessage("managerworld_community_intro") }}</p>
+		</div>
+		<div class="mw-community-actions">
+			<a class="btn btn-primary" href="{{ env.getInternalUrl("freeclubs") }}">{{ i18n.getMessage("managerworld_community_freeclubs") }}</a>
+			<a class="btn" href="{{ env.getInternalUrl("highscore") }}">{{ i18n.getMessage("highscore_navlabel") }}</a>
+			<a class="btn" href="{{ env.getInternalUrl("managerworld", "mw_tab=compare") }}">{{ i18n.getMessage("managerworld_tab_compare") }}</a>
+		</div>
+	</div>
+	<div class="mw-community-stats">
+		<div><span>{{ i18n.getMessage("managerworld_community_free_clubs") }}</span><strong>{{ community.free_clubs|default(0) }}</strong></div>
+		<div><span>{{ i18n.getMessage("managerworld_community_free_nationalteams") }}</span><strong>{{ community.free_nationalteams|default(0) }}</strong></div>
+		<div><span>{{ i18n.getMessage("managerworld_community_ranked") }}</span><strong>{{ community.top_managers|default([])|length }}</strong></div>
+	</div>
+	<div class="mw-grid">
+		<section class="mw-card">
+			<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_community_top") }}</h3>
+			{% if community.top_managers|default([])|length > 0 %}
+			<ol class="mw-community-ranking">
+				{% for row in community.top_managers %}
+				<li>
+					<strong>#{{ row.rank|default(loop.index) }}</strong>
+					<a href="{{ env.getInternalUrl("managerworld", "mw_tab=legacy&userid=" ~ row.user_id) }}">{{ row.nick|e }}</a>
+					<span>{{ row.legacy_points|default(0)|number_format(0, ',', '.') }} LP</span>
+				</li>
+				{% endfor %}
+			</ol>
+			{% else %}
+			<p class="muted">{{ i18n.getMessage("managerworld_ranking_empty") }}</p>
+			{% endif %}
+		</section>
+		<section class="mw-card">
+			<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_community_recent") }}</h3>
+			{% if community.recent_activity|default([])|length > 0 %}
+			<ul class="mw-community-feed">
+				{% for ev in community.recent_activity %}
+				<li>
+					<a href="{{ env.getInternalUrl("managerworld", "mw_tab=legacy&userid=" ~ ev.user_id) }}"><strong>{{ ev.nick|e }}</strong></a>
+					<span>{{ i18n.getMessage("manager_activity_event_" ~ ev.event_type) }}</span>
+					<small>{{ env.getFormattedDatetime(ev.created_at) }}</small>
+				</li>
+				{% endfor %}
+			</ul>
+			{% else %}
+			<p class="muted">{{ i18n.getMessage("managerworld_no_events") }}</p>
+			{% endif %}
+		</section>
+	</div>
+
+	{% elseif mw_tab == 'ranking' %}
+	<p class="muted">{{ i18n.getMessage("managerworld_ranking_intro") }}
+		<a href="{{ env.getInternalUrl("highscore") }}">{{ i18n.getMessage("highscore_navlabel") }}</a>
+	</p>
+	{% if mw_ranking_users|default([])|length > 0 %}
+	<table class="table table-striped mw-ranking-table">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>{{ i18n.getMessage("managerworld_col_manager") }}</th>
+				<th>{{ i18n.getMessage("entity_club") }}</th>
+				<th>{{ i18n.getMessage("managerworld_legacy_points") }}</th>
+				<th>{{ i18n.getMessage("managerworld_col_rank") }}</th>
+				<th>{{ i18n.getMessage("managerworld_col_titles") }}</th>
+				<th>{{ i18n.getMessage("highscore_score") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for row in mw_ranking_users %}
+		<tr>
+			<td><strong>{{ row.rank }}</strong></td>
+			<td>
+				<a href="{{ env.getInternalUrl("managerworld", "mw_tab=legacy&userid=" ~ row.user_id) }}">{{ row.nick|e }}</a>
+				{% if mw_viewer_id|default(0) > 0 and row.user_id != mw_viewer_id %}
+				<a href="{{ env.getInternalUrl("managerworld", "mw_tab=compare&user_a=" ~ mw_viewer_id ~ "&user_b=" ~ row.user_id) }}" class="mw-compare-link" title="{{ i18n.getMessage("managerworld_compare_with_me") }}">⚖</a>
+				{% endif %}
+			</td>
+			<td>{% if row.team_id|default(0) > 0 %}<a href="{{ env.getInternalUrl("team", "id=" ~ row.team_id) }}">{{ row.team_name|e }}</a>{% else %}—{% endif %}</td>
+			<td><strong>{{ row.legacy_points|number_format(0, ',', '.') }}</strong></td>
+			<td><span class="label mw-rank-badge mw-rank-badge--{{ row.rank_key|e('html_attr') }}">{{ row.rank_label|e }}</span></td>
+			<td>{{ row.titles_total|default(0) }}</td>
+			<td class="muted"><a href="{{ env.getInternalUrl("highscore") }}">{{ row.highscore|default(0)|number_format(0, ',', '.') }}</a></td>
+		</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% if mw_paginator %}{{ pagination.paginator(mw_paginator) }}{% endif %}
+	{% else %}
+	<p class="alert">{{ i18n.getMessage("managerworld_ranking_empty") }}</p>
+	{% endif %}
+
+	{% elseif mw_tab == 'compare' %}
+	<p class="muted">{{ i18n.getMessage("managerworld_compare_intro") }}</p>
+
+	<form method="get" action="{{ env.getInternalUrl("managerworld") }}" class="form-horizontal mw-compare-form">
+		<input type="hidden" name="page" value="managerworld" />
+		<input type="hidden" name="mw_tab" value="compare" />
+		<div class="control-group">
+			<label class="control-label" for="user_a">{{ i18n.getMessage("managerworld_compare_manager_a") }}</label>
+			<div class="controls">
+				<input type="number" class="input-small" name="user_a" id="user_a" min="1" value="{{ mw_compare_user_a|default(mw_viewer_id) }}" />
+				<span class="help-inline muted">{{ i18n.getMessage("managerworld_compare_user_id_hint") }}</span>
+			</div>
+		</div>
+		<div class="control-group">
+			<label class="control-label" for="user_b">{{ i18n.getMessage("managerworld_compare_manager_b") }}</label>
+			<div class="controls">
+				<input type="number" class="input-small" name="user_b" id="user_b" min="1" value="{{ mw_compare_user_b|default(0) }}" />
+				<span class="help-inline">{{ i18n.getMessage("managerworld_compare_or_nick") }}</span>
+				<input type="text" class="input-medium" name="compare_nick" placeholder="{{ i18n.getMessage("managerworld_compare_nick_placeholder") }}" />
+			</div>
+		</div>
+		<div class="form-actions">
+			<button type="submit" class="btn btn-primary">{{ i18n.getMessage("managerworld_compare_submit") }}</button>
+		</div>
+	</form>
+
+	{% if mw_compare_error|default('') == 'same_user' %}
+	<p class="alert alert-warning">{{ i18n.getMessage("managerworld_compare_same_user") }}</p>
+	{% elseif mw_compare_error|default('') == 'nick_not_found' %}
+	<p class="alert alert-warning">{{ i18n.getMessage("managerworld_compare_nick_not_found") }}</p>
+	{% endif %}
+
+	{% if mw_compare_search|default([])|length > 0 %}
+	<p><strong>{{ i18n.getMessage("managerworld_compare_search_results") }}</strong></p>
+	<ul class="mw-compare-pick">
+		{% for u in mw_compare_search %}
+		<li><a href="{{ env.getInternalUrl("managerworld", "mw_tab=compare&user_a=" ~ mw_compare_user_a|default(mw_viewer_id) ~ "&user_b=" ~ u.id) }}">{{ u.nick|e }}</a></li>
+		{% endfor %}
+	</ul>
+	{% endif %}
+
+	{% set cmp = mw_compare|default(null) %}
+	{% if cmp %}
+	{% set ua = cmp.user_a %}
+	{% set ub = cmp.user_b %}
+	<div class="mw-compare-header">
+		<div class="mw-compare-manager mw-compare-manager--a">
+			{% if ua.picture|default('')|length %}<img src="{{ ua.picture }}" alt="" class="mw-compare-avatar" />{% endif %}
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=legacy&userid=" ~ ua.user_id) }}"><strong>{{ ua.nick|e }}</strong></a>
+			{% if ua.club_name|default('')|length %}<span class="muted">{{ ua.club_name|e }}</span>{% endif %}
+			<span class="label mw-rank-badge mw-rank-badge--{{ ua.rank_key|default('amateur') }}">{{ ua.rank_label|e }}</span>
+		</div>
+		<div class="mw-compare-vs">VS</div>
+		<div class="mw-compare-manager mw-compare-manager--b">
+			{% if ub.picture|default('')|length %}<img src="{{ ub.picture }}" alt="" class="mw-compare-avatar" />{% endif %}
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=legacy&userid=" ~ ub.user_id) }}"><strong>{{ ub.nick|e }}</strong></a>
+			{% if ub.club_name|default('')|length %}<span class="muted">{{ ub.club_name|e }}</span>{% endif %}
+			<span class="label mw-rank-badge mw-rank-badge--{{ ub.rank_key|default('amateur') }}">{{ ub.rank_label|e }}</span>
+		</div>
+	</div>
+	<p class="mw-compare-score muted">{{ i18n.getMessage("managerworld_compare_score", [cmp.score_a, cmp.score_b]) }}</p>
+	<table class="table table-striped mw-compare-table">
+		<thead>
+			<tr>
+				<th class="mw-compare-col-a">{{ ua.nick|e }}</th>
+				<th>{{ i18n.getMessage("managerworld_compare_metric") }}</th>
+				<th class="mw-compare-col-b">{{ ub.nick|e }}</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for row in cmp.rows %}
+		<tr>
+			<td class="mw-compare-col-a{% if row.winner == 'a' %} mw-compare-win{% endif %}"><strong>{{ row.value_a|e }}</strong></td>
+			<td class="muted">{{ row.label|e }}</td>
+			<td class="mw-compare-col-b{% if row.winner == 'b' %} mw-compare-win{% endif %}"><strong>{{ row.value_b|e }}</strong></td>
+		</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% elseif mw_compare_user_b|default(0) > 0 and mw_compare_user_a|default(0) > 0 %}
+	<p class="alert">{{ i18n.getMessage("managerworld_compare_no_data") }}</p>
+	{% endif %}
+
+	{% elseif mw_tab == 'dynasties' %}
+	{% set dyn = mw_dynasties|default(null) %}
+	{% if mw_dynasty_user_id|default(0) < 1 and mw_viewer_id|default(0) < 1 %}
+	<p class="alert alert-info">{{ i18n.getMessage("managerworld_legacy_login") }}</p>
+	{% elseif dyn %}
+	{% set ds = dyn.summary %}
+	<div class="mw-dynasty-summary">
+		<h2>{{ dyn.nick|e }}{% if mw_dynasty_user_id|default(0) > 0 and mw_dynasty_user_id != mw_viewer_id|default(0) %} <span class="muted">({{ i18n.getMessage("managerworld_foreign_profile") }})</span>{% endif %}</h2>
+		<p class="mw-dynasty-career-tag"><span class="mw-dynasty-career-badge">{{ ds.story_label|e }}</span></p>
+		<div class="mw-stat-row">
+			<div class="mw-stat"><span class="mw-stat__label">{{ i18n.getMessage("managerworld_career_clubs") }}</span><span class="mw-stat__value">{{ ds.clubs }}</span></div>
+			<div class="mw-stat"><span class="mw-stat__label">{{ i18n.getMessage("managerworld_col_titles") }}</span><span class="mw-stat__value">{{ ds.titles }}</span></div>
+			<div class="mw-stat"><span class="mw-stat__label">{{ i18n.getMessage("managerworld_career_matches") }}</span><span class="mw-stat__value">{{ ds.matches }}</span></div>
+			<div class="mw-stat"><span class="mw-stat__label">{{ i18n.getMessage("manager_dynasty_career_years") }}</span><span class="mw-stat__value">{{ ds.years }}</span></div>
+		</div>
+		<p class="muted">{{ i18n.getMessage("managerworld_dynasties_intro") }}</p>
+	</div>
+
+	{% if dyn.chapters|default([])|length > 0 %}
+	<ol class="mw-dynasty-timeline">
+		{% for ch in dyn.chapters %}
+		<li class="mw-dynasty-chapter{% if ch.is_current %} mw-dynasty-chapter--current{% endif %}">
+			<div class="mw-dynasty-chapter__marker"></div>
+			<div class="mw-dynasty-chapter__body">
+				<div class="mw-dynasty-chapter__head">
+					<a href="{{ env.getInternalUrl("team", "id=" ~ ch.team_id) }}"><strong>{{ ch.team_name|e }}</strong></a>
+					{% if ch.league_name|default('')|length %}<span class="muted"> · {{ ch.league_name|e }}</span>{% endif %}
+					<span class="mw-dynasty-story mw-dynasty-story--{{ ch.story_key|e('html_attr') }}">{{ ch.story_label|e }}</span>
+				</div>
+				<p class="muted mw-dynasty-dates">
+					{{ env.getFormattedDate(ch.date_from) }} – {% if ch.is_current %}{{ i18n.getMessage("career_present") }}{% else %}{{ env.getFormattedDate(ch.date_to) }}{% endif %}
+					· {{ ch.duration_label|e }}
+				</p>
+				<p class="mw-dynasty-text">{{ ch.story_text|e }}</p>
+				<div class="mw-dynasty-stats">
+					<span>{{ ch.matches }} {{ i18n.getMessage("managerworld_career_matches_short") }}</span>
+					<span>{{ ch.win_rate }}% {{ i18n.getMessage("managerworld_career_wins_short") }}</span>
+					{% if ch.titles > 0 %}<span>{{ ch.titles }} {{ i18n.getMessage("managerworld_col_titles") }}</span>{% endif %}
+					{% if ch.club_strength|default(0) > 0 %}<span class="muted">{{ i18n.getMessage("manager_dynasty_club_strength") }}: {{ ch.club_strength|strength }}</span>{% endif %}
+				</div>
+			</div>
+		</li>
+		{% endfor %}
+	</ol>
+	{% else %}
+	<p class="alert">{{ i18n.getMessage("managerworld_dynasties_empty") }}</p>
+	{% endif %}
+	{% endif %}
+
+	{% elseif mw_tab == 'awards' %}
+	<p class="muted">{{ i18n.getMessage("managerworld_awards_intro") }}</p>
+	{% if mw_award_seasons|default([])|length > 0 %}
+	<form method="get" action="{{ env.getInternalUrl("managerworld") }}" class="form-inline mw-award-filter">
+		<input type="hidden" name="page" value="managerworld" />
+		<input type="hidden" name="mw_tab" value="awards" />
+		<label for="award_season">{{ i18n.getMessage("managerworld_awards_season") }}</label>
+		<select name="award_season" id="award_season" class="input-medium" onchange="this.form.submit()">
+			{% for s in mw_award_seasons %}
+			<option value="{{ s.id }}"{% if s.id == mw_award_season_id|default(0) %} selected{% endif %}>{{ s.name|e }}</option>
+			{% endfor %}
+		</select>
+	</form>
+	{% if mw_season_awards|default([])|length > 0 %}
+	<ul class="mw-award-list">
+		{% for a in mw_season_awards %}
+		<li class="mw-award-card">
+			<span class="mw-award-card__badge">{{ a.award_label|e }}</span>
+			<a href="{{ env.getInternalUrl("managerworld", "mw_tab=legacy&userid=" ~ a.user_id) }}"><strong>{{ a.nick|e }}</strong></a>
+			{% if a.team_name|default('')|length %}<span class="muted"> · {{ a.team_name|e }}</span>{% endif %}
+			{% if a.league_name|default('')|length %}<span class="muted"> ({{ a.league_name|e }})</span>{% endif %}
+			<span class="mw-award-card__stat">{{ a.stat_line|e }}</span>
+			{% if a.legacy_bonus|default(0) > 0 %}<span class="mw-award-card__bonus">+{{ a.legacy_bonus }} LP</span>{% endif %}
+		</li>
+		{% endfor %}
+	</ul>
+	{% else %}
+	<p class="alert">{{ i18n.getMessage("managerworld_awards_empty_season") }}</p>
+	{% endif %}
+	{% else %}
+	<p class="alert">{{ i18n.getMessage("managerworld_awards_empty") }}</p>
+	{% endif %}
+
+	{% elseif mw_tab == 'missions' %}
+	{% if not mw_missions_enabled|default(false) %}
+	<p class="alert alert-info">{{ i18n.getMessage("managerworld_missions_disabled") }}</p>
+	{% elseif mw_needs_main_club|default(false) %}
+	<p class="alert alert-warning">{{ i18n.getMessage("managerworld_missions_need_main_club") }}</p>
+	{% else %}
+	{% set md = mw_missions|default({}) %}
+	{% set db = md.daily_bonus|default({}) %}
+	<section class="mw-card">
+		<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_missions_daily_title") }}</h3>
+		<div class="mw-stat-row">
+			<div class="mw-stat">
+				<span class="mw-stat__label">{{ i18n.getMessage("managerworld_missions_streak") }}</span>
+				<span class="mw-stat__value">{{ db.streak|default(0) }} / {{ db.week_target|default(7) }}</span>
+			</div>
+			<div class="mw-stat">
+				<span class="mw-stat__label">{{ i18n.getMessage("managerworld_missions_daily_amount") }}</span>
+				<span class="mw-stat__value">{{ db.daily_amount|default(0)|number_format(0, ',', '.') }} €</span>
+			</div>
+			<div class="mw-stat">
+				<span class="mw-stat__label">{{ i18n.getMessage("managerworld_missions_today") }}</span>
+				<span class="mw-stat__value">{% if db.today_claimed|default(false) %}{{ i18n.getMessage("managerworld_missions_claimed") }}{% else %}{{ i18n.getMessage("managerworld_missions_pending") }}{% endif %}</span>
+			</div>
+		</div>
+		<p class="muted">{{ i18n.getMessage("managerworld_missions_daily_hint") }}</p>
+		{% if db.month_target|default(0) > 0 %}
+		<div class="mw-stat-row" style="margin-top:12px;">
+			<div class="mw-stat">
+				<span class="mw-stat__label">{{ i18n.getMessage("managerworld_missions_month_days") }}</span>
+				<span class="mw-stat__value">{{ db.month_days|default(0) }} / {{ db.month_target|default(30) }}</span>
+			</div>
+			<div class="mw-stat">
+				<span class="mw-stat__label">{{ i18n.getMessage("managerworld_missions_month_title") }}</span>
+				<span class="mw-stat__value">{% if db.month_paid|default(false) %}{{ i18n.getMessage("managerworld_missions_claimed") }}{% else %}{{ db.month_amount|default(0)|number_format(0, ',', '.') }} €{% endif %}</span>
+			</div>
+		</div>
+		{% endif %}
+	</section>
+
+	{% if md.recent_completed|default([])|length > 0 %}
+	<section class="mw-card mw-card--recent">
+		<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_missions_recent_title") }}</h3>
+		<ul class="mw-recent-missions">
+			{% for r in md.recent_completed %}
+			<li class="mw-recent-missions__item">
+				<a href="{{ env.getInternalUrl("managerworld", "mw_tab=missions&mw_mcat=" ~ r.goal_type|default('all')) }}">
+					<strong>{{ r.title|e }}</strong>
+					<span class="mw-recent-missions__reward">{{ r.reward|e }}</span>
+				</a>
+				<small class="muted">{{ env.getFormattedDateTime(r.completed_at|default(0)) }}</small>
+			</li>
+			{% endfor %}
+		</ul>
+	</section>
+	{% endif %}
+
+	{% if mw_loyalty.tier_label|default('')|length > 0 %}
+	<section class="mw-card">
+		<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_missions_loyalty_title") }}</h3>
+		<div class="mw-stat-row">
+			<div class="mw-stat">
+				<span class="mw-stat__label">{{ i18n.getMessage("managerworld_missions_loyalty_seasons") }}</span>
+				<span class="mw-stat__value">{{ mw_loyalty.seasons|default(0) }}</span>
+			</div>
+			<div class="mw-stat">
+				<span class="mw-stat__label">{{ i18n.getMessage("managerworld_missions_loyalty_multiplier") }}</span>
+				<span class="mw-stat__value">{{ mw_loyalty.tier_label|e }} (×{{ mw_loyalty.multiplier|default(1) }})</span>
+			</div>
+		</div>
+	</section>
+	{% endif %}
+
+	{% macro mission_cards(list) %}
+	{% for m in list|default([]) %}
+	<article class="mw-mission-card{% if m.completed %} mw-mission-card--done{% endif %}{% if m.is_bonus|default(false) %} mw-mission-card--bonus{% endif %}">
+		<div class="mw-mission-card__icon"><i class="fa {{ m.icon|default('fa-trophy') }}"></i></div>
+		<div class="mw-mission-card__body">
+			<h4>{{ m.title|e }}
+				{% if m.is_bonus|default(false) %}<span class="mw-tier-badge mw-tier-badge--bonus">{{ i18n.getMessage("managerworld_missions_bonus_badge") }}</span>{% endif %}
+				{% if m.tier_label|default('')|length > 0 %}<span class="mw-tier-badge mw-tier-badge--{{ m.tier|default('') }}">{{ m.tier_label|e }}</span>{% endif %}
+			</h4>
+			<p class="muted">{{ m.description|e }}</p>
+			<div class="progress progress-striped">
+				<div class="bar" style="width: {{ m.percent|default(0) }}%;"></div>
+			</div>
+			<p class="mw-mission-card__progress">{{ m.progress|default(0) }} / {{ m.target|default(1) }}</p>
+			<p class="mw-mission-card__reward">
+				{% if m.reward_money|default(0) > 0 %}{{ m.reward_money|number_format(0, ',', '.') }} €{% endif %}
+				{% if m.reward_legacy|default(0) > 0 %}{% if m.reward_money|default(0) > 0 %} · {% endif %}+{{ m.reward_legacy }} LP{% endif %}
+			</p>
+		</div>
+		{% if m.completed %}<span class="label label-success">{{ i18n.getMessage("managerworld_missions_done") }}</span>{% endif %}
+	</article>
+	{% endfor %}
+	{% endmacro %}
+
+	{% macro mission_section(title, hint, list) %}
+	{% import _self as mwmacros_inner %}
+	{% if list|default([])|length > 0 %}
+	<section class="mw-card">
+		<h3 class="mw-card__title">{{ title }}</h3>
+		{% if hint|default('')|length > 0 %}<p class="muted">{{ hint }}</p>{% endif %}
+		<div class="mw-mission-grid">{{ mwmacros_inner.mission_cards(list) }}</div>
+	</section>
+	{% endif %}
+	{% endmacro %}
+	{% import _self as mwmacros %}
+
+	{% set mcat = mw_mission_cat|default('featured') %}
+	{% set fc = md.filter_counts|default({}) %}
+	{% if md.club_tier_label|default('')|length > 0 %}
+	<p class="muted">{{ i18n.getMessage("managerworld_missions_club_tier_hint")|replace({"{tier}": md.club_tier_label}) }}</p>
+	{% endif %}
+	<p class="muted">{{ i18n.getMessage("managerworld_missions_tier_lp_hint") }}</p>
+
+	<nav class="mw-mission-filters" aria-label="{{ i18n.getMessage("managerworld_tab_missions") }}">
+		{% set mission_filters = [
+			{'key': 'featured', 'msg': 'managerworld_missions_filter_featured'},
+			{'key': 'activity', 'msg': 'managerworld_missions_activity_title'},
+			{'key': 'development', 'msg': 'managerworld_missions_development_title'},
+			{'key': 'performance', 'msg': 'managerworld_missions_performance_title'},
+			{'key': 'event', 'msg': 'managerworld_missions_event_title'},
+			{'key': 'weekly', 'msg': 'managerworld_missions_weekly_title'},
+			{'key': 'season', 'msg': 'managerworld_missions_season_title'},
+			{'key': 'permanent', 'msg': 'managerworld_missions_permanent_title'},
+			{'key': 'all', 'msg': 'managerworld_missions_filter_all'}
+		] %}
+		{% for f in mission_filters %}
+		{% set fkey = f.key %}
+		{% set fmsg = f.msg %}
+		{% set fcnt = attribute(fc, fkey)|default(0) %}
+		{% if fkey == 'featured' or fcnt > 0 %}
+		<a href="{{ env.getInternalUrl("managerworld", "mw_tab=missions&mw_mcat=" ~ fkey) }}"
+			class="mw-mission-filter{% if mcat == fkey %} is-active{% endif %}">
+			{{ i18n.getMessage(fmsg) }}{% if fcnt > 0 %} <span class="mw-mission-filter__count">{{ fcnt }}</span>{% endif %}
+		</a>
+		{% endif %}
+		{% endfor %}
+	</nav>
+
+	{% if mcat == 'featured' or mcat == 'all' %}
+		{% if md.weekly_random|default([])|length > 0 or md.weekly_bonus|default([])|length > 0 %}
+		<section class="mw-card mw-card--featured">
+			<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_missions_weekly_pick_title") }}</h3>
+			<p class="muted">{{ i18n.getMessage("managerworld_missions_weekly_pick_hint") }}</p>
+			{% if md.weekly_random|default([])|length > 0 %}
+			<div class="mw-mission-grid">{{ mwmacros.mission_cards(md.weekly_random) }}</div>
+			{% endif %}
+			{% if md.weekly_bonus|default([])|length > 0 %}
+			<h4 class="mw-subtitle">{{ i18n.getMessage("managerworld_missions_bonus_pick_title") }}</h4>
+			<p class="muted">{{ i18n.getMessage("managerworld_missions_bonus_pick_hint") }}</p>
+			<div class="mw-mission-grid">{{ mwmacros.mission_cards(md.weekly_bonus) }}</div>
+			{% endif %}
+		</section>
+		{% endif %}
+	{% endif %}
+
+	{% if mcat == 'activity' or mcat == 'all' %}
+	{% set _ms_title = i18n.getMessage("managerworld_missions_activity_title") %}
+	{% set _ms_hint = i18n.getMessage("managerworld_missions_activity_hint") %}
+	{{ mwmacros.mission_section(_ms_title, _ms_hint, md.activity) }}
+	{% endif %}
+	{% if mcat == 'development' or mcat == 'all' %}
+	{% set _ms_title = i18n.getMessage("managerworld_missions_development_title") %}
+	{% set _ms_hint = i18n.getMessage("managerworld_missions_development_hint") %}
+	{{ mwmacros.mission_section(_ms_title, _ms_hint, md.development) }}
+	{% endif %}
+	{% if mcat == 'performance' or mcat == 'all' %}
+	{% set _ms_title = i18n.getMessage("managerworld_missions_performance_title") %}
+	{% set _ms_hint = i18n.getMessage("managerworld_missions_performance_hint") %}
+	{{ mwmacros.mission_section(_ms_title, _ms_hint, md.performance) }}
+	{% endif %}
+	{% if mcat == 'event' or mcat == 'all' %}
+	{% set _ms_title = i18n.getMessage("managerworld_missions_event_title") %}
+	{{ mwmacros.mission_section(_ms_title, null, md.event) }}
+	{% endif %}
+	{% if mcat == 'season' or mcat == 'all' %}
+	{% set _ms_title = i18n.getMessage("managerworld_missions_season_title") %}
+	{{ mwmacros.mission_section(_ms_title, null, md.season) }}
+	{% endif %}
+	{% if mcat == 'weekly' or mcat == 'all' %}
+	{% set _ms_title = i18n.getMessage("managerworld_missions_weekly_title") %}
+	{{ mwmacros.mission_section(_ms_title, null, md.weekly) }}
+	{% endif %}
+	{% if mcat == 'permanent' or mcat == 'all' %}
+	{% set _ms_title = i18n.getMessage("managerworld_missions_permanent_title") %}
+	{{ mwmacros.mission_section(_ms_title, null, md.permanent) }}
+	{% endif %}
+	{% endif %}
+
+	{% elseif mw_tab == 'referral' %}
+	{% if not mw_referral_enabled|default(false) %}
+	<p class="alert alert-info">{{ i18n.getMessage("managerworld_referral_disabled") }}</p>
+	{% elseif mw_viewer_id|default(0) < 1 %}
+	<p class="alert alert-info">{{ i18n.getMessage("managerworld_referral_login") }}</p>
+	{% else %}
+	{% set ref = mw_referral|default({}) %}
+	<section class="mw-card">
+		<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_referral_title") }}</h3>
+		<p class="muted">{{ i18n.getMessage("managerworld_referral_intro") }}</p>
+		<div class="mw-referral-link">
+			<label for="mw-ref-link">{{ i18n.getMessage("managerworld_referral_link_label") }}</label>
+			<div class="input-append" style="max-width:100%;">
+				<input type="text" class="input-xxlarge" id="mw-ref-link" readonly value="{{ ref.link|default('')|e('html_attr') }}" onclick="this.select();" />
+				<span class="add-on muted">{{ i18n.getMessage("managerworld_referral_code") }}: <strong>{{ ref.code|default('')|e }}</strong></span>
+			</div>
+		</div>
+	</section>
+
+	<div class="mw-grid mw-grid--stats">
+		<div class="mw-stat">
+			<span class="mw-stat__value">{{ ref.stats.total|default(0) }}</span>
+			<span class="mw-stat__label">{{ i18n.getMessage("managerworld_referral_stat_total") }}</span>
+		</div>
+		<div class="mw-stat">
+			<span class="mw-stat__value">{{ ref.stats.pending|default(0) }}</span>
+			<span class="mw-stat__label">{{ i18n.getMessage("manager_referral_status_pending") }}</span>
+		</div>
+		<div class="mw-stat">
+			<span class="mw-stat__value">{{ ref.stats.qualified|default(0) + ref.stats.rewarded|default(0) }}</span>
+			<span class="mw-stat__label">{{ i18n.getMessage("managerworld_referral_stat_success") }}</span>
+		</div>
+	</div>
+
+	<section class="mw-card">
+		<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_referral_list_title") }}</h3>
+		{% if ref.referrals|default([])|length > 0 %}
+		<table class="table table-striped table-condensed">
+			<thead>
+				<tr>
+					<th>{{ i18n.getMessage("managerworld_col_manager") }}</th>
+					<th>{{ i18n.getMessage("managerworld_referral_col_status") }}</th>
+					<th>{{ i18n.getMessage("managerworld_referral_col_date") }}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for r in ref.referrals %}
+				<tr>
+					<td>{{ r.referred_nick|e }}</td>
+					<td>{{ r.status_label|e }}</td>
+					<td>{{ env.getFormattedDate(r.created_at) }}</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+		{% else %}
+		<p class="muted">{{ i18n.getMessage("managerworld_referral_list_empty") }}</p>
+		{% endif %}
+	</section>
+	{% endif %}
+
+	{% elseif mw_tab == 'hof' %}
+	<p class="muted">{{ i18n.getMessage("managerworld_hof_intro") }}</p>
+	{% if mw_hof_users|default([])|length > 0 %}
+	<table class="table table-striped mw-ranking-table">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>{{ i18n.getMessage("managerworld_col_manager") }}</th>
+				<th>{{ i18n.getMessage("entity_club") }}</th>
+				<th>{{ i18n.getMessage("managerworld_legacy_points") }}</th>
+				<th>{{ i18n.getMessage("managerworld_col_rank") }}</th>
+				<th>{{ i18n.getMessage("managerworld_col_titles") }}</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for row in mw_hof_users %}
+		<tr>
+			<td><strong>{{ loop.index }}</strong></td>
+			<td><a href="{{ env.getInternalUrl("managerworld", "mw_tab=legacy&userid=" ~ row.user_id) }}">{{ row.nick|e }}</a></td>
+			<td>{% if row.team_id|default(0) > 0 %}<a href="{{ env.getInternalUrl("team", "id=" ~ row.team_id) }}">{{ row.team_name|e }}</a>{% else %}—{% endif %}</td>
+			<td><strong>{{ row.legacy_points|number_format(0, ',', '.') }}</strong></td>
+			<td><span class="label mw-rank-badge mw-rank-badge--{{ row.rank_key|e('html_attr') }}">{{ row.rank_label|e }}</span></td>
+			<td>{{ row.titles_total|default(0) }}</td>
+		</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% else %}
+	<p class="alert">{{ i18n.getMessage("managerworld_hof_empty") }}</p>
+	{% endif %}
+
+	{% else %}
+	{% set lp = mw_legacy|default({}) %}
+	{% if lp.user_id|default(0) < 1 %}
+	<p class="alert alert-info">{{ i18n.getMessage("managerworld_legacy_login") }}</p>
+	{% else %}
+	<div class="mw-legacy-hero">
+		<div class="mw-legacy-hero__main">
+			<h2>{{ lp.nick|e }}{% if not mw_is_own_profile|default(true) %} <span class="muted">({{ i18n.getMessage("managerworld_foreign_profile") }})</span>{% endif %}</h2>
+			{% if lp.club_name|default('')|length %}<p class="muted">{{ lp.club_name|e }}</p>{% endif %}
+			<p class="mw-legacy-rank-line">
+				<span class="label mw-rank-badge mw-rank-badge--{{ lp.rank_key|default('amateur') }}">{{ lp.rank_label|e }}</span>
+				<strong>{{ lp.legacy_points|default(0)|number_format(0, ',', '.') }}</strong> {{ i18n.getMessage("managerworld_legacy_points") }}
+			</p>
+			<p class="mw-legacy-links">
+				<a href="{{ env.getInternalUrl("managerworld", "mw_tab=dynasties" ~ (not mw_is_own_profile|default(true) ? '&userid=' ~ lp.user_id : '')) }}">{{ i18n.getMessage("managerworld_tab_dynasties") }} →</a>
+			</p>
+		</div>
+		<div class="mw-legacy-hero__stats">
+			<div class="mw-stat"><span class="mw-stat__label">{{ i18n.getMessage("managerworld_career_matches") }}</span><span class="mw-stat__value">{{ lp.matches_total|default(0) }}</span></div>
+			<div class="mw-stat"><span class="mw-stat__label">{{ i18n.getMessage("managerworld_career_wins") }}</span><span class="mw-stat__value">{{ lp.wins_total|default(0) }} ({{ lp.win_rate|default(0) }}%)</span></div>
+			<div class="mw-stat"><span class="mw-stat__label">{{ i18n.getMessage("managerworld_career_goals") }}</span><span class="mw-stat__value">{{ lp.goals_for|default(0) }}:{{ lp.goals_against|default(0) }}</span></div>
+			<div class="mw-stat"><span class="mw-stat__label">{{ i18n.getMessage("managerworld_col_titles") }}</span><span class="mw-stat__value">{{ lp.titles_total|default(0) }}</span></div>
+		</div>
+	</div>
+
+	{% set reputation = mw_reputation|default({}) %}
+	{% if reputation.dimensions|default([])|length > 0 %}
+	<section class="mw-reputation">
+		<div class="mw-reputation__head">
+			<div>
+				<span>{{ i18n.getMessage("managerworld_reputation_kicker") }}</span>
+				<h3>{{ i18n.getMessage("managerworld_reputation_title") }}</h3>
+			</div>
+			<p>{{ i18n.getMessage("managerworld_reputation_primary") }} <strong>{{ reputation.primary_label|e }}</strong></p>
+		</div>
+		<div class="mw-reputation__grid">
+			{% for dimension in reputation.dimensions %}
+			<article class="mw-reputation__item mw-reputation__item--{{ dimension.level_key|e('html_attr') }}">
+				<div>
+					<strong>{{ dimension.label|e }}</strong>
+					<span>{{ dimension.level_label|e }} · {{ dimension.fact|e }}</span>
+				</div>
+				<b>{{ dimension.score }}</b>
+				<div class="mw-reputation__bar"><i style="width:{{ dimension.score }}%"></i></div>
+			</article>
+			{% endfor %}
+		</div>
+		<p class="muted mw-reputation__note">{{ i18n.getMessage("managerworld_reputation_note") }}</p>
+	</section>
+	{% endif %}
+
+	<div class="mw-grid">
+		<section class="mw-card">
+			<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_career_clubs") }}</h3>
+			{% if lp.career_clubs|default([])|length > 0 %}
+			<ul class="mw-career-list">
+				{% for c in lp.career_clubs %}
+				<li>
+					<a href="{{ env.getInternalUrl("team", "id=" ~ c.team_id) }}">{{ c.team_name|e }}</a>
+					<span class="muted">{{ env.getFormattedDate(c.date_from) }} – {% if c.date_to %}{{ env.getFormattedDate(c.date_to) }}{% else %}{{ i18n.getMessage("career_present") }}{% endif %}</span>
+					<span>{{ c.matches }} {{ i18n.getMessage("managerworld_career_matches_short") }}, {{ c.win_rate }}% {{ i18n.getMessage("managerworld_career_wins_short") }}{% if c.titles > 0 %}, {{ c.titles }} {{ i18n.getMessage("managerworld_col_titles") }}{% endif %}</span>
+				</li>
+				{% endfor %}
+			</ul>
+			{% else %}
+			<p class="muted">{{ i18n.getMessage("managerworld_career_empty") }}</p>
+			{% endif %}
+		</section>
+
+		<section class="mw-card">
+			<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_titles_section") }}</h3>
+			{% if lp.title_badges|default([])|length > 0 %}
+			<ul class="mw-title-badges">
+				{% for t in lp.title_badges %}
+				<li><span class="mw-title-badge mw-title-badge--{{ t.type }}">{{ t.label|e }}{% if t.count > 1 %} ×{{ t.count }}{% endif %}</span> <span class="muted">+{{ t.points }} LP</span></li>
+				{% endfor %}
+			</ul>
+			{% else %}
+			<p class="muted">{{ i18n.getMessage("managerworld_titles_empty") }}</p>
+			{% endif %}
+
+			<h4 class="mw-subhead">{{ i18n.getMessage("managerworld_points_breakdown") }}</h4>
+			<ul class="mw-breakdown">
+				<li>{{ i18n.getMessage("managerworld_pts_titles") }}: <strong>{{ lp.title_points_total|default(0) }}</strong></li>
+				<li>{{ i18n.getMessage("managerworld_pts_activity") }}: <strong>{{ lp.activity_points_total|default(0) }}</strong></li>
+				<li>{{ i18n.getMessage("managerworld_pts_highscore") }}: <strong>{{ lp.highscore_contrib|default(0) }}</strong>
+					<span class="muted">(<a href="{{ env.getInternalUrl("highscore") }}">{{ i18n.getMessage("highscore_score") }}</a>: {{ lp.highscore|default(0) }})</span></li>
+				{% if lp.season_award_bonus|default(0) > 0 %}
+				<li>{{ i18n.getMessage("managerworld_pts_season_awards") }}: <strong>{{ lp.season_award_bonus }}</strong></li>
+				{% endif %}
+			</ul>
+
+			{% if mw_profile_awards|default([])|length > 0 %}
+			<h4 class="mw-subhead">{{ i18n.getMessage("managerworld_user_awards") }}</h4>
+			<ul class="mw-award-list mw-award-list--compact">
+				{% for a in mw_profile_awards %}
+				<li><span class="mw-award-card__badge">{{ a.award_label|e }}</span> {{ a.season_name|e }}{% if a.legacy_bonus|default(0) > 0 %} <span class="muted">+{{ a.legacy_bonus }} LP</span>{% endif %}</li>
+				{% endfor %}
+			</ul>
+			{% endif %}
+		</section>
+
+		{% if mw_trophies|default([])|length > 0 %}
+		<section class="mw-card">
+			<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_trophy_cabinet") }}</h3>
+			<ul class="mw-trophy-grid">
+				{% for t in mw_trophies %}
+				<li class="mw-trophy{% if t.unlocked %} mw-trophy--unlocked{% endif %}" title="{{ t.label|e }}">
+					<i class="{{ t.icon }}"></i>
+					<span class="mw-trophy__label">{{ t.label|e }}</span>
+				</li>
+				{% endfor %}
+			</ul>
+		</section>
+		{% endif %}
+
+		{% if lp.records|default([])|length > 0 %}
+		<section class="mw-card">
+			<h3 class="mw-card__title">{{ i18n.getMessage("managerworld_records") }}</h3>
+			<ul class="mw-records">
+				{% for rec in lp.records %}
+				<li>{{ i18n.getMessage("managerworld_record_" ~ rec.key) }}: <strong>{{ rec.value|e }}</strong></li>
+				{% endfor %}
+			</ul>
+		</section>
+		{% endif %}
+	</div>
+	{% endif %}
+	{% endif %}
+
+	</div>
+	{% endif %}
+</div>
+{% endblock %}

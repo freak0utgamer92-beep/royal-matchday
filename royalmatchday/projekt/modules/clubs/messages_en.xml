@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="team_navlabel">Team Details</message>
+    
+    <message id="team_details_tab_general">Summary</message>
+    <message id="team_details_tab_statistic">Statistics</message>
+    <message id="team_details_tab_victories">Titles and successes</message>
+    <message id="team_details_tab_players">Players</message>
+    <message id="team_details_tab_reserveplayers">Reserve squad</message>
+    
+    <message id="team_details_manager">Manager</message>
+    
+    <message id="team_details_statistic_season">This Season</message>
+    <message id="team_details_statistic_total">Total</message>
+    
+        <message id="team_details_statistic_goals">Goals</message>
+	<message id="team_details_statistic_againsts">Goals received</message>
+	<message id="team_details_statistic_matches">Matches</message>
+	<message id="team_details_statistic_wins">Wins</message>
+	<message id="team_details_statistic_losses">Losses</message>
+	<message id="team_details_statistic_draws">Draws</message>
+	<message id="team_details_statistic_score">Score</message>
+	
+	<message id="team_details_noleaguevictories">No titles or entries yet — league titles come from season completion, national cups from cup finals, international titles from configured competitions.</message>
+	
+	<message id="team_titles_page_heading">Titles and successes</message>
+	<message id="team_titles_page_intro">Overview by league, national cup, international cups and team awards (Hall of Fame). League champion and national cup images per league: Admin → HoF: Award images, or files under img/verein_titel/.</message>
+	<message id="team_titles_sum_league">League</message>
+	<message id="team_titles_sum_pokal">Cup</message>
+	<message id="team_titles_sum_cl">UCL</message>
+	<message id="team_titles_sum_el">UEL</message>
+	<message id="team_titles_sum_sc">Super Cup</message>
+	<message id="team_titles_sum_wm">World Cup</message>
+	<message id="team_titles_sum_em">EURO</message>
+	<message id="team_titles_section_national">National successes</message>
+	<message id="team_titles_section_international">International successes</message>
+	<message id="team_titles_subsection_hof_global">Global awards</message>
+	<message id="team_titles_subsection_hof_team">Team awards (Hall of Fame)</message>
+	<message id="team_titles_row_meister">League championship</message>
+	<message id="team_titles_row_pokal">Domestic cup winner</message>
+	<message id="team_titles_row_cl">Champions League</message>
+	<message id="team_titles_row_el">Europa League</message>
+	<message id="team_titles_row_sc">Super Cup</message>
+	<message id="team_titles_row_wm">World Cup</message>
+	<message id="team_titles_row_em">European Championship</message>
+	<message id="team_titles_word_titel">titles</message>
+	<message id="team_titles_col_final">Final</message>
+	<message id="team_titles_col_detail">Details</message>
+	<message id="team_titles_col_stat">Performance / note</message>
+	<message id="team_titles_timeline_heading">Success timeline</message>
+	
+	<message id="team_details_season_place">Place %d</message>
+	<message id="team_details_manager_overview_heading">Manager history (club)</message>
+	<message id="team_details_manager_overview_empty">No manager history available.</message>
+	<message id="team_details_manager_table_rank">League rank</message>
+	<message id="team_details_manager_cup_round">Cup round</message>
+	<message id="team_details_manager_international">International competition</message>
+	<message id="team_details_manager_titles">Titles</message>
+	<message id="team_details_manager_from">From</message>
+	<message id="team_details_manager_to">To</message>
+	<message id="team_details_manager_present">Present</message>
+	<message id="team_details_manager_details">Details</message>
+	<message id="team_details_manager_less">Less</message>
+	<message id="team_details_manager_league_only">league only</message>
+	<message id="team_details_manager_competition">Competition</message>
+
+	<message id="team_results_intro">Latest results grouped by competition.</message>
+	<message id="team_results_last_match">Latest match</message>
+	<message id="team_results_form_label">Form</message>
+	<message id="team_results_suffix_league">(Place %d, %d pts.)</message>
+	<message id="team_results_suffix_cup_round">(%s)</message>
+	<message id="team_results_suffix_cup_group">(%s)</message>
+	<message id="team_results_suffix_cup_round_group">(%s · %s)</message>
+
+	<message id="board_takeover_banned">After a board dismissal you cannot take over a new club for a while. Blocked until: %s</message>
+	<message id="board_takeover_after_resign_cooldown">After your resignation, taking over a new team is temporarily blocked. Blocked until: %s</message>
+	<message id="board_takeover_after_resign_season_lock">After a voluntary resignation, you can only take over a new team again next season.</message>
+</messages>

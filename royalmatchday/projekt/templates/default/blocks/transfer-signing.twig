@@ -1,0 +1,123 @@
+{% set signing = negotiation_signing %}
+{% set finished = negotiation_archive.status|default('') == 'completed' %}
+{% set departure = not negotiation_show_contract %}
+{% set presentation = negotiation_signing_view|default(false) %}
+{% set reversed = negotiation_reversed|default(false) %}
+{% set pending = o.admin_status|default('') == 'pending' %}
+{% set declined = o.admin_status|default('') == 'declined' %}
+{% set currency = env.getConfig('game_currency','€') %}
+{% set t = signing.club_terms|default(negotiation_terms) %}
+{% set target = env.getInternalUrl('transfer-negotiation','offer_id='~o.id~padQuery) %}
+{% set heroImage = negotiation_stadium|default('') ?: 'img/stadium-bg.webp' %}
+{% set amount = t.loan ? t.loan_fee : t.amount %}
+{% set instalments = t.installments|default(1) > 0 ? t.installments : 1 %}
+{% set repeatPayment = (amount / instalments)|round(0,'floor') %}
+{% set immediatePayment = t.loan ? amount : amount - repeatPayment * (instalments - 1) %}
+<link rel="stylesheet" href="{{ctx}}/css/transfer-signing.css?v=200">
+<main class="tn-wrap tn-workspace ce-room sd">
+  <nav class="tn-crumb" aria-label="Transfernavigation">
+    <a target="_top" href="{{ env.getInternalUrl('transferoffers','tab=completed') }}">← Transferzentrale</a>
+    {% if presentation %}<a href="{{target}}">Signing Day</a>{% endif %}
+    <strong>{{ presentation ? (departure ? 'Abschied' : 'Spielerpräsentation') : (finished ? 'Signing Day' : 'Abschlussprüfung') }}</strong>
+  </nav>
+
+  <header class="sd-hero {{ finished ? 'sd-hero--finished' : '' }}">
+    {% if finished %}<img class="sd-stadium" src="{{ctx}}/{{heroImage}}" alt="">{% endif %}
+    {% if player.player_picture|default('') %}
+      <img class="sd-portrait" src="{{ctx}}/uploads/player/{{player.player_picture}}" alt="">
+    {% else %}
+      <span class="sd-portrait sd-monogram" aria-hidden="true">{{pname|trim|slice(0,1)|upper}}</span>
+    {% endif %}
+    <div class="sd-hero-text">
+      <p class="sd-eyebrow">{{ reversed ? 'Transfer rückabgewickelt' : (presentation ? (departure ? 'Spielerabgang' : (t.loan ? 'Neuzugang auf Leihbasis' : 'Willkommen bei ' ~ buyer.name)) : (finished ? 'Transfer erfolgreich abgeschlossen' : 'Abschlussprüfung und Unterzeichnung')) }}</p>
+      <h1>{{pname}}</h1>
+      {% if presentation and departure %}<p>Ein Kapitel bei {{seller.name}} geht zu Ende.</p>{% endif %}
+      {% set positions = [player.player_position_main|default(''),player.player_position_second|default(''),player.player_position_third|default('')]|filter(p => p) %}
+      <p>{{ positions|join(' / ') }}{% if player.player_nationality|default('') %} · {{player.player_nationality}}{% endif %}{% if player.player_age|default(0) %} · {{player.player_age}} Jahre{% endif %}{% if player.player_strength is defined %} · Stärke {{player.player_strength|strength}}{% endif %}{% if not finished and player.player_marketvalue is defined %} · {{format_market_value(player.player_marketvalue,currency)}}{% endif %}</p>
+      <div class="sd-clubs">
+        {% for club in [seller,buyer] %}
+          {% if loop.last %}<span aria-hidden="true">→</span>{% endif %}
+          {% if club.bild|default('') %}<img src="{{ctx}}/uploads/club/{{club.bild}}" alt="">{% endif %}<span>{{club.name}}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </header>
+
+  {% if not finished %}
+    <ol class="tn-progress" aria-label="Verhandlungsfortschritt">
+      {% for label in ['Kontakt','Verein','Spieler','Prüfung','Abschluss'] %}
+        <li class="{{loop.index < 4 ? 'done' : (loop.index == 4 ? 'active' : '')}}" {% if loop.index == 4 %}aria-current="step"{% endif %}><b aria-hidden="true">{{loop.index < 4 ? '✓' : loop.index}}</b><span>{{label}}</span></li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+
+  <div class="sd-facts">
+    <div><small>{{ t.loan ? 'Leihgebühr' : 'Ablöse' }}</small><strong>{{amount|number_format(0,',','.')}} {{currency}}</strong></div>
+    <div><small>{{ t.loan ? 'Leihdauer' : 'Transferart' }}</small><strong>{{ t.loan ? t.loan_seasons ~ ' Saison(en)' : 'Festtransfer' }}</strong></div>
+    {% if not departure and signing.player_required and o.contract_matches|default(0) and o.contract_salary|default(0) %}
+      <div><small>{{ t.loan ? 'Anschlussvertrag' : 'Vertragslaufzeit' }}</small><strong>{{o.contract_matches}} {{o.contract_matches == 1 ? 'Saison' : 'Saisons'}}</strong></div>
+      <div><small>Saisongehalt</small><strong>{{o.contract_salary|number_format(0,',','.')}} {{currency}}</strong></div>
+    {% endif %}
+    <div><small>Wechseltermin</small><strong>{{ signing.executed_at|default(0) ? env.getFormattedDate(signing.executed_at) : 'Bei Vollzug' }}</strong></div>
+  </div>
+
+  {% if presentation %}
+    {% include 'blocks/transfer-signing-effects.twig' %}
+  {% else %}
+  <div class="sd-grid {{ departure or not signing.player_required ? 'sd-grid--two' : '' }}">
+    {% include 'blocks/negotiation-documents.twig' with {signing_document_phase:'club_offer'} %}
+    {% if signing.player_required and not departure %}
+      {% include 'blocks/negotiation-documents.twig' with {signing_document_phase:'player_contract'} %}
+    {% endif %}
+    <section class="tn-card">
+      <h2 class="tn-head">{{finished ? 'Abschlussstatus' : 'Bestätigung der Beteiligten'}}</h2>
+      <div class="tn-body sd-approvals">
+        <dl class="ce-facts">
+          <dt>{{seller.name}}</dt><dd>{{signing.club_accepted ? 'Vereinsfreigabe erteilt' : 'Ausstehend'}}{% if signing.seller_at %}<small>{{env.getFormattedDatetime(signing.seller_at)}}</small>{% endif %}</dd>
+          <dt>{{buyer.name}}</dt><dd>{{signing.signed_at ? 'Verbindlich bestätigt' : (finished ? 'Abgewickelt' : 'Unterzeichnung ausstehend')}}{% if signing.signed_at %}<small>{{env.getFormattedDatetime(signing.signed_at)}}</small>{% endif %}</dd>
+          {% if signing.player_required %}<dt>{{pname}}</dt><dd>{{signing.player_accepted ? 'Vertrag angenommen' : 'Ausstehend'}}{% if not departure and signing.player_at %}<small>{{env.getFormattedDatetime(signing.player_at)}}</small>{% endif %}</dd>{% endif %}
+          {% if pending or declined or o.admin_status|default('') == 'approved' %}<dt>Transferkomitee</dt><dd>{{declined ? 'Freigabe verweigert' : (pending and not finished ? 'In Prüfung' : 'Freigegeben')}}</dd>{% endif %}
+        </dl>
+        <section class="sd-check">
+          <h3>Abschließende Systemprüfung</h3>
+          {% if reversed %}<p>Dieser Wechsel wurde administrativ rückabgewickelt.</p>
+          {% elseif declined %}<p>Die Administration hat die Freigabe verweigert.</p>
+          {% elseif finished %}<p>✓ {{t.loan ? 'Leihe vollzogen' : 'Transfer vollzogen'}}</p><small>Transferreferenz {{signing.transfer_id|default('–')}}</small>
+          {% elseif signing.issues|default([]) %}<ul>{% for issue in signing.issues %}<li>{{issue}}</li>{% endfor %}</ul>
+          {% else %}<p>{{pending ? 'Die Freigabe steht aus.' : 'Deckung, Verfügbarkeit und Transferberechtigung werden serverseitig beim Abschluss geprüft.'}}</p>{% endif %}
+        </section>
+        {% if finished and not reversed %}
+          <a class="tn-ok" href="{{target}}&amp;presentation=1">{{ departure ? 'Zur Abschiedspräsentation' : 'Zur Spielerpräsentation' }}</a>
+        {% elseif is_buyer and not pending and not signing.issues|default([]) %}
+          <form method="post" class="sd-sign-form">
+            <input type="hidden" name="page" value="transfer-negotiation">
+            <input type="hidden" name="id" value="{{o.id}}">
+            <input type="hidden" name="offer_id" value="{{o.id}}">
+            <input type="hidden" name="action" value="directtransfer-complete">
+            <input type="hidden" name="negotiation_csrf" value="{{negotiation_csrf}}">
+            <input type="hidden" name="club_revision" value="{{negotiation_club_revision}}">
+            <input type="hidden" name="player_revision" value="{{negotiation_player_revision}}">
+            {% if padQuery %}<input type="hidden" name="fmpad_room" value="1">{% endif %}
+            <p>Bei Vollzug fällig: <strong>{{immediatePayment|number_format(0,',','.')}} {{currency}}</strong>{% if not t.loan and instalments > 1 %} · danach {{instalments - 1}} × {{repeatPayment|number_format(0,',','.')}} {{currency}} je Folgesaison{% endif %}.</p>
+            <label><input type="checkbox" required name="fmpad_reviewed" value="1"> Ich habe die Konditionen geprüft und bestätige diese Fassung verbindlich.</label>
+            <button type="submit" class="tn-submit">Unterzeichnen &amp; Transfer abschließen</button>
+          </form>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+  <details class="tn-card sd-history">
+    <summary class="tn-head">Gesprächsverlauf</summary>
+    <div class="tn-body">{% for m in negotiation_messages %}<article><small>{{env.getFormattedDatetime(m.created_at)}}</small><p>{{m.rendered_text}}</p></article>{% endfor %}</div>
+  </details>
+  <details class="tn-card sd-history">
+    <summary class="tn-head">Dokumentenhistorie</summary>
+    {% include 'blocks/negotiation-documents.twig' with {document_namespace:'archive-'} %}
+  </details>
+  {% endif %}
+  <nav class="sd-links" aria-label="Weiterführende Links">
+    <a target="_top" href="{{env.getInternalUrl('player','id='~player.player_id)}}">Zum Spielerprofil ↗</a>
+    {% if padQuery %}<a target="_top" href="{{env.getInternalUrl('transfer-negotiation','offer_id='~o.id~(presentation ? '&presentation=1' : ''))}}">Vollständige Ansicht öffnen ↗</a>{% endif %}
+  </nav>
+</main>
+<script defer src="{{ctx}}/js/transfer-signing.js?v=200"></script>

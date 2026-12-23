@@ -1,0 +1,91 @@
+<section class="smr" data-currency="{{ env.getConfig('game_currency', '€')|e('html_attr') }}">
+	<header class="smr-head">
+		<div class="smr-head-main">
+			<div class="smr-head-title">
+				<span class="smr-head-icon"><i class="icon-user"></i></span>
+				<div><h1>Mein Mitarbeiterstab</h1><p>Dein Team hinter dem Team.</p></div>
+			</div>
+			<div class="smr-kpis">
+				<div><i class="icon-group"></i><strong>{{ activeStaffSummary.occupied|default(0) }} / {{ activeStaffSummary.totalSlots|default(0) }}</strong><span>Stellen besetzt</span></div>
+				<div><i class="icon-money"></i><strong>{{ activeStaffSummary.salarySeason|default(0)|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</strong><span>Gehalt / Saison</span></div>
+				<div><i class="icon-star"></i><strong>{{ activeStaffSummary.averageStrength|default(0) }}</strong><span>Ø Stärke</span></div>
+				<div><i class="icon-certificate"></i><strong>{{ activeStaffSummary.averageExperience|default(0) }}</strong><span>Ø Erfahrung</span></div>
+			</div>
+		</div>
+		<aside class="smr-slots">
+			<h2>Stab-Übersicht</h2>
+			<div class="smr-slot-list">
+			{% for slot in staffSlotOverview|default([]) %}
+				<div class="{% if slot.occupied %}is-filled{% else %}is-open{% endif %}"><i class="{% if slot.occupied %}icon-ok-sign{% else %}icon-exclamation-sign{% endif %}"></i><span>{{ slot.label }}</span><b>{{ slot.current }}/{{ slot.maximum }}</b></div>
+			{% endfor %}
+			</div>
+			<a href="{{ env.getInternalUrl('mitarbeiter') }}&market_tab=1#market"><i class="icon-search"></i> Mitarbeiter suchen</a>
+		</aside>
+	</header>
+
+	<nav class="smr-groups" aria-label="Mitarbeiterbereiche">
+		<button class="is-active" type="button" data-roster-group=""><span>Alle Mitarbeiter</span><b>{{ activeStaffGroupCounts.all|default(0) }}</b></button>
+		<button type="button" data-roster-group="trainer"><span>Trainer</span><b>{{ activeStaffGroupCounts.trainer|default(0) }}</b></button>
+		<button type="button" data-roster-group="scouts"><span>Scouts</span><b>{{ activeStaffGroupCounts.scouts|default(0) }}</b></button>
+		<button type="button" data-roster-group="medical"><span>Medizinisches Team</span><b>{{ activeStaffGroupCounts.medical|default(0) }}</b></button>
+		<button type="button" data-roster-group="analysts"><span>Analysten</span><b>{{ activeStaffGroupCounts.analysts|default(0) }}</b></button>
+		<button type="button" data-roster-group="other"><span>Sonstige</span><b>{{ activeStaffGroupCounts.other|default(0) }}</b></button>
+	</nav>
+
+	<div class="smr-filter">
+		<label><span>Position</span><select id="smr-position"><option value="">Alle</option>{% for posKey, _ in positions|default([]) %}{% set posMsg = 'mitarbeiter_position_' ~ posKey %}<option value="{{ posKey|e('html_attr') }}">{{ i18n.hasMessage(posMsg) ? i18n.getMessage(posMsg) : positionLabels[posKey]|default(positionLabelsFallback[posKey]|default(posKey)) }}</option>{% endfor %}</select></label>
+		<label><span>Bereich</span><select id="smr-area"><option value="">Alle</option><option value="trainer">Trainer</option><option value="scouts">Scouts</option><option value="medical">Medizinisches Team</option><option value="analysts">Analysten</option><option value="other">Sonstige</option></select></label>
+		<label><span>Nationalität</span><select id="smr-nationality"><option value="">Alle</option>{% for nat in activeStaffNationalities|default([]) %}<option value="{{ nat|e('html_attr') }}">{{ nat }}</option>{% endfor %}</select></label>
+		<label><span>Vertrag</span><select id="smr-contract"><option value="">Alle</option><option value="1">1 Saison</option><option value="2">2 Saisons</option><option value="3">3+ Saisons</option></select></label>
+		<label><span>Spezialgebiet</span><select id="smr-specialization"><option value="">Alle</option>{% for specialization in activeStaffSpecializations|default([]) %}<option value="{{ specialization|e('html_attr') }}">{{ specialization }}</option>{% endfor %}</select></label>
+		<label class="smr-search"><span>Suche</span><i class="icon-search"></i><input id="smr-search" type="search" placeholder="Mitarbeiter suchen ..." autocomplete="off" /></label>
+	</div>
+
+	<div class="smr-layout">
+		<div class="smr-main">
+			<div class="smr-result"><strong><span id="smr-count">{{ activeStaffList|default([])|length }}</span> Mitarbeiter</strong><button id="smr-reset" type="button"><i class="icon-refresh"></i> Filter zurücksetzen</button></div>
+			<div class="smr-cards" id="smr-cards">
+			{% for staff in activeStaffList|default([]) %}
+				{% set posMsg = 'mitarbeiter_position_' ~ staff.position %}
+				{% set roleLabel = i18n.hasMessage(posMsg) ? i18n.getMessage(posMsg) : positionLabels[staff.position]|default(positionLabelsFallback[staff.position]|default(staff.position)) %}
+				<article class="smr-card" tabindex="0"
+					data-staff-id="{{ staff.id }}" data-position="{{ staff.position|e('html_attr') }}" data-position-label="{{ roleLabel|e('html_attr') }}" data-group="{{ staff.marketGroup|e('html_attr') }}"
+					data-name="{{ staff.name|e('html_attr') }}" data-nationality="{{ staff.nationality|e('html_attr') }}" data-region="{{ staff.regionLabel|e('html_attr') }}"
+					data-age="{{ staff.age|default(0) }}" data-contract="{{ staff.contract_seasons_remaining|default(0) }}" data-strength="{{ staff.strength|default(0) }}" data-experience="{{ staff.experience|default(0) }}" data-tactics="{{ staff.tactics|default(50) }}"
+					data-quality="{{ staff.qualityLabel|e('html_attr') }}" data-specialization="{{ staff.specializationLabel|e('html_attr') }}" data-personality="{{ staff.personalityLabel|e('html_attr') }}"
+					data-salary="{{ staff.salary_season|default(0) }}" data-dismiss-compensation="{{ staff.dismiss_compensation|default(0) }}" data-portrait="{{ staff.portraitIndex|default(0) }}" data-dismiss-disabled="{{ staff.dismissal_used_this_season ? '1' : '0' }}">
+					<button class="smr-favorite" type="button" title="Mitarbeiter markieren"><i class="icon-star-empty"></i></button>
+					<div class="smr-card-head"><div class="smr-portrait smv2-portrait--{{ staff.portraitIndex|default(0) }}"></div><div><span class="smr-role smr-role--{{ staff.marketGroup }}">{{ roleLabel }}</span><h3>{{ staff.name }}</h3><p>{% if staff.flagKey|default('') %}<img src="{{ skin.getImage('flags/players/' ~ staff.flagKey ~ '.png') }}" alt="" />{% endif %}{{ staff.nationality }}</p><small>Alter: {{ staff.age|default('–') }} Jahre</small><small>Vertrag: {{ staff.contract_seasons_remaining }} {% if staff.contract_seasons_remaining == 1 %}Saison{% else %}Saisons{% endif %}</small></div></div>
+					<div class="smr-rating"><span>{% for star in 1..5 %}<i class="{% if star <= staff.qualityStars %}is-on{% endif %}">★</i>{% endfor %}</span><b>{{ staff.strength }}</b><small>{{ staff.qualityLabel }}</small></div>
+					<div class="smr-attributes">{% for attribute in staff.marketAttributes|default([]) %}<div class="smr-attribute" data-label="{{ attribute.label|e('html_attr') }}" data-value="{{ attribute.value }}"><span>{{ attribute.label }}</span><div><i style="width:{{ attribute.value }}%"></i></div><b>{{ attribute.value }}</b></div>{% endfor %}</div>
+					<div class="smr-specialty"><small>Spezialgebiet</small><strong>{{ staff.specializationLabel }}</strong></div>
+					<footer><div><small>Gehalt / Saison</small><strong>{{ staff.salary_season|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</strong></div><span class="smr-status"><i class="icon-ok-sign"></i> Vertrag aktiv</span><button class="smr-details" type="button">Details</button></footer>
+					<ul class="smr-effect-source" hidden>{% for effect in staff.effects|default([]) %}<li>{{ effect }}</li>{% endfor %}</ul>
+				</article>
+			{% else %}
+				<div class="smr-empty">Dein Verein beschäftigt derzeit keine Mitarbeiter.</div>
+			{% endfor %}
+			</div>
+			<div id="smr-empty" class="smr-empty" hidden>Für diese Filter wurden keine Mitarbeiter gefunden.</div>
+		</div>
+
+		<aside class="smr-detail">
+			<h2>Ausgewählter Mitarbeiter</h2>
+			<div class="smr-detail-head"><div id="smr-detail-portrait" class="smr-detail-portrait smv2-portrait--0"></div><div><h3 id="smr-detail-name">Mitarbeiter auswählen</h3><span id="smr-detail-role" class="smr-role">Mitarbeiter</span><p id="smr-detail-nationality">–</p><small id="smr-detail-meta">Details aus der Liste auswählen</small></div></div>
+			<div class="smr-detail-values"><div><span>Stärke</span><b id="smr-detail-strength">–</b></div><div><span>Erfahrung</span><b id="smr-detail-experience">–</b></div><div><span>Taktik</span><b id="smr-detail-tactics">–</b></div><div><span>Qualität</span><b id="smr-detail-quality">–</b></div></div>
+			<div class="smr-detail-row"><span>Spezialgebiet</span><strong id="smr-detail-specialty">–</strong></div>
+			<div class="smr-detail-row"><span>Vertrag</span><strong id="smr-detail-contract">–</strong></div>
+			<div class="smr-detail-row"><span>Gehalt / Saison</span><strong id="smr-detail-salary">–</strong></div>
+			<section class="smr-effects"><h3>Aktuelle Wirkung</h3><ul id="smr-detail-effects"><li>Mitarbeiter auswählen, um die Wirkung zu sehen.</li></ul></section>
+			<button id="smr-fire" type="button" class="smr-fire is-disabled" disabled><i class="icon-trash"></i> Mitarbeiter kündigen</button>
+			<p id="smr-fire-note" class="smr-fire-note"></p>
+			<form id="smr-fire-form" method="post" action="{{ env.getInternalActionUrl('fire-staff', '', 'mitarbeiter') }}" hidden>
+				<input id="smr-fire-position" type="hidden" name="position" value="">
+				<input type="hidden" name="confirm" value="1">
+			</form>
+		</aside>
+	</div>
+
+	<footer class="smr-tip"><i class="icon-lightbulb"></i><strong>Tipp</strong><span>Ein ausgewogener Mitarbeiterstab verbessert Training, Scouting, Medizin und taktische Entscheidungen.</span></footer>
+
+</section>

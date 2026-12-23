@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="training_navlabel">Training Center</message>
+    <message id="training_no_trainers_available">There are no trainers available at the moment.</message>
+    <message id="training_choose_trainer">Choose a Trainer</message>
+	
+    <message id="trainer-details_navlabel">Choose Trainer</message>
+    <message id="training_choose_trainer_title">Hire This Trainer</message>
+    <message id="training_choose_trainer_units">Number of Training Units</message>
+    
+    <message id="training_choose_trainer_err_existing_units">You still have open training units. They must be executed first before you hire a new trainer.</message>
+    <message id="training_choose_trainer_err_too_expensive">This trainer is too expensive for you at the moment.</message>
+
+	<message id="training_trainer_salary_subject">Fee for booked training units</message>
+	
+	<message id="training_units_count">Open Training Units</message>
+	<message id="training_last_execution">Last Training Session</message>
+	
+	<message id="training_trainer_details">Booked Trainer</message>
+	<message id="training_execute_training_title">Train Team Now</message>
+	<message id="training_execute_button">Execute training</message>
+	
+	<message id="training_execute_focus">Focus</message>
+    <message id="training_execute_focus_technique">Technique</message>
+    <message id="training_execute_focus_stamina">Stamina</message>
+    <message id="training_execute_focus_motivation">Motivation</message>
+    <message id="training_execute_focus_regeneration">Regeneration</message>
+    
+    <message id="training_execute_intensity">Intensity</message>
+    <message id="training_execute_training_note">You can execute another training unit every %d hours.</message>
+    
+    <message id="training_execute_success">The team got trained.</message>
+    <message id="training_execute_err_already_executed">The training unit has been already executed. Refresh the page and try it again.</message>
+    
+    <message id="training_execute_err_too_early">The time break after the last training session is too short. The next training unit may be executed: %s</message>
+
+	<message id="training_execute_err_match_simulating">Your team is currently at a match. The players can train only after the match has completed again.</message>
+
+	<message id="training_execute_effects_title">Effects of this training unit</message>
+	
+	<message id="training_execute_err_team_in_training_camp">The team is currently at a training camp and therefore ordinary training units cannot be executed.</message>
+	<message id="individual_training_navlabel">Individual Training</message>
+	<message id="individual-training_navlabel">Individual Training</message>
+	<message id="individual_training_title">Individual Training (Set Pieces)</message>
+	<message id="individual_training_rules_hint">Individual training lasts up to %d days. After completion, a cooldown of %d days applies per player.</message>
+	<message id="individual_training_start_title">Start individual training</message>
+	<message id="individual_training_type">Training Type</message>
+	<message id="individual_training_duration">Duration (days)</message>
+	<message id="individual_training_intensity">Intensity</message>
+	<message id="individual_training_type_corner">Corners</message>
+	<message id="individual_training_type_freekick">Free Kicks</message>
+	<message id="individual_training_type_penalty">Penalties</message>
+	<message id="individual_training_intensity_light">Light</message>
+	<message id="individual_training_intensity_normal">Normal</message>
+	<message id="individual_training_intensity_hard">Hard</message>
+	<message id="individual_training_start_button">Start Individual Training</message>
+	<message id="individual_training_start_success">%d players were sent to individual training.</message>
+	<message id="individual_training_err_no_players">Please select at least one player.</message>
+	<message id="individual_training_err_invalid_type">Invalid training type.</message>
+	<message id="individual_training_err_invalid_intensity">Invalid intensity.</message>
+	<message id="individual_training_status_active">In individual training</message>
+	<message id="individual_training_status_available">Available</message>
+	<message id="individual_training_status_injured">Injured</message>
+	<message id="individual_training_status_cooldown">Cooldown until %s</message>
+	<message id="individual_training_err_none_eligible">None of the selected players are eligible.</message>
+	<message id="individual_training_err_budget">Not enough budget for this individual training.</message>
+	<message id="individual_training_duration_hint">min. %d / max. %d days</message>
+	<message id="individual_training_preview_allplayers">Cost preview (full squad)</message>
+	<message id="individual_training_preview_selected">Cost preview (selected)</message>
+	<message id="individual_training_unavailable_hint"></message>
+	<message id="individual_training_active_title">Active Individual Training</message>
+	<message id="individual_training_days_left">Days remaining</message>
+	<message id="individual_training_days">days</message>
+	<message id="individual_training_end">End</message>
+	<message id="individual_training_cost_subject">Individual training cost (%s)</message>
+	<message id="individual_training_progress_days">Progress (days)</message>
+	<message id="individual_training_standards">Set pieces</message>
+	<message id="status">Status</message>
+	<message id="individual_training_team_type_first">First Team</message>
+	<message id="individual_training_team_type_reserve">Reserve</message>
+	<message id="individual_training_team_type_u19">Youth (U19)</message>
+	<message id="individual_training_cancel_one_button">Recall player</message>
+	<message id="individual_training_cancel_all_button">Recall all from individual training</message>
+	<message id="individual_training_cancel_confirm_one">Recall this player from individual training? Progress will be discarded and costs refunded.</message>
+	<message id="individual_training_cancel_confirm_all">Recall all players from individual training? Progress will be discarded and costs refunded.</message>
+	<message id="individual_training_cancel_success_one">Player was recalled from individual training.</message>
+	<message id="individual_training_cancel_success_all">%d players were recalled from individual training.</message>
+	<message id="individual_training_cancel_not_found_title">No active individual training found.</message>
+	<message id="individual_training_cancel_not_found_message">The entry was already finished or already recalled.</message>
+	<message id="individual_training_refund_success">Refund: %d %s.</message>
+	<message id="individual_training_refund_subject">Individual training refund</message>
+	<message id="individual_training_refund_sender_user">Individual Training Manager</message>
+	<message id="individual_training_refund_sender_admin">Admin Center</message>
+	<message id="individual_training_refund_sender_default">System</message>
+
+	<message id="team_training_title">Team Training (Match Boost)</message>
+	<message id="team_training_week_tab_0">This week</message>
+	<message id="team_training_week_tab_1">+1 week</message>
+	<message id="team_training_week_tab_2">+2 weeks</message>
+	<message id="team_training_week_tab_3">+3 weeks</message>
+	<message id="team_training_week_future_hint">You are viewing a future calendar week. Scheduled league and cup fixtures appear in the grid. Cup ties without a fixed date can be planned once they exist in the schedule.</message>
+	<message id="team_training_week_select_label">Schedule:</message>
+	<message id="team_training_err_matchday_slot">On a matchday only unit 1 is available for short preparation.</message>
+	<message id="team_training_err_matchday_prep_only">On a matchday only allowed preparation units in unit 1 — or pause to clear.</message>
+	<message id="team_training_hint_matchday_prep">Matchday: In unit 1 you can pick short preparation (classic units plus extra matchday options). Units 2 and 3 stay locked.</message>
+	<message id="team_training_mental_hint">Tactics, regeneration and set-piece sessions slightly lift squad satisfaction; a few players gain a short self-confidence boost (see player profile).</message>
+	<message id="team_training_next_match">Applies to the next match: %s</message>
+	<message id="team_training_choose_hint">Select training units up to +%d match strength (next official match only).</message>
+	<message id="team_training_rules_hint">Up to %d units per day. Total cap: +%d match strength.</message>
+	<message id="team_training_facility_hint">Facility bonuses active – training: +%d, injury reduction: %d.</message>
+	<message id="team_training_selected_label">Selected:</message>
+	<message id="team_training_used_units">Units today: %d / %d</message>
+	<message id="team_training_fitness_label">Fitness</message>
+	<message id="team_training_freshness_label">Freshness</message>
+	<message id="team_training_standards_label">Set pieces</message>
+	<message id="team_training_cap_label">Current total bonus: +%s / +%d</message>
+	<message id="team_training_success_selected">Team training saved. Applies to the next match.</message>
+	<message id="team_training_success_preset">Preset &quot;%s&quot; applied (%d units).</message>
+	<message id="team_training_pause_selected">Rest slot set. No direct effects applied.</message>
+	<message id="team_training_err_no_next_match">No upcoming match found.</message>
+	<message id="team_training_err_disabled">Team training is disabled.</message>
+	<message id="team_training_err_daily_limit">Daily limit reached: maximum %d units.</message>
+	<message id="team_training_err_matchday">Team training is unavailable on matchdays.</message>
+
+	<message id="team_training_type_offense">Offense</message>
+	<message id="team_training_type_defense">Defense</message>
+	<message id="team_training_type_stamina">Stamina</message>
+	<message id="team_training_type_fitness">Fitness / Gym</message>
+	<message id="team_training_type_tactics">Tactics</message>
+	<message id="team_training_type_pressing">Pressing</message>
+	<message id="team_training_type_possession">Possession</message>
+	<message id="team_training_type_transition">Transition play</message>
+	<message id="team_training_type_intensity">Intensity</message>
+	<message id="team_training_type_regeneration">Recovery / Rest</message>
+	<message id="team_training_type_standards">Set Pieces</message>
+	<message id="team_training_type_teamchemistry">Team chemistry</message>
+	<message id="team_training_type_free">Free training</message>
+	<message id="team_training_type_pause">Rest</message>
+	<message id="team_training_type_goalkeeper">Goalkeeper training</message>
+	<message id="team_training_type_prep_warm">Warm-up</message>
+	<message id="team_training_type_prep_scout">Opponent analysis</message>
+	<message id="team_training_type_prep_tbreef">Tactics briefing</message>
+	<message id="team_training_type_prep_plan">Align match plan</message>
+	<message id="team_training_type_prep_talk">Team talk</message>
+	<message id="team_training_type_prep_moti">Motivation session</message>
+	<message id="team_training_type_prep_focus">Concentration drills</message>
+	<message id="team_training_type_prep_offhi">Intense offensive drill</message>
+	<message id="team_training_type_prep_offlo">Light finishing practice</message>
+	<message id="team_training_type_prep_match">Match preparation</message>
+	<message id="team_training_help_goalkeeper">GK-focused session: slight defense and set-piece boost, costs some stamina.</message>
+	<message id="team_training_help_prep_warm">Activation before the match — fitness and freshness.</message>
+	<message id="team_training_help_prep_scout">Scouting the opponent — tactics and defense, slight freshness cost.</message>
+	<message id="team_training_help_prep_tbreef">Short tactical sync — team/tactics boost, slight freshness cost.</message>
+	<message id="team_training_help_prep_plan">Walk through routines — tactics and set pieces.</message>
+	<message id="team_training_help_prep_talk">Leadership words — strong freshness/mental lift (mapped to team/tactics).</message>
+	<message id="team_training_help_prep_moti">Sharpen mindset — tactics and freshness.</message>
+	<message id="team_training_help_prep_focus">Defensive and mental sharpness — tactics, defense, freshness.</message>
+	<message id="team_training_help_prep_offhi">Heavy offensive load — big attack boost, high freshness cost.</message>
+	<message id="team_training_help_prep_offlo">Light shooting drills — moderate attack boost.</message>
+	<message id="team_training_help_prep_match">Classic short prep — tactics plus a freshness bump.</message>
+	<message id="team_training_catalog_prep_title">Matchday preparation (unit 1)</message>
+	<message id="team_training_help_offense">Boosts attack and chance quality, but costs stamina.</message>
+	<message id="team_training_help_defense">Boosts defending and duels, but costs stamina.</message>
+	<message id="team_training_help_tactics">Improves team understanding and balance, with slight freshness loss.</message>
+	<message id="team_training_help_fitness">Increases stamina; overtraining can increase injury risk.</message>
+	<message id="team_training_help_regeneration">Recovery: strong freshness gain, no direct strength boost.</message>
+	<message id="team_training_help_standards">Improves impact of corners/free kicks in the next official match.</message>
+	<message id="team_training_help_pause">No training in this slot.</message>
+	<message id="team_training_injury_risk">+%d%% injury risk</message>
+	<message id="team_training_week_range">Week: %s - %s</message>
+	<message id="team_training_slot">Unit %d</message>
+	<message id="team_training_matchday">Matchday</message>
+	<message id="team_training_home">Home</message>
+	<message id="team_training_away">Away</message>
+	<message id="team_training_select_option">Please choose...</message>
+	<message id="team_training_live_title">Current training effects (next match)</message>
+	<message id="team_training_live_attack">Attack</message>
+	<message id="team_training_live_defense">Defense</message>
+	<message id="team_training_live_tactics">Team (tactics)</message>
+	<message id="team_training_live_total">Total boost</message>
+	<message id="team_training_live_status">Fitness &amp; freshness</message>
+	<message id="team_training_injury_risk_label">Injury risk</message>
+	<message id="team_training_warning_high_load">WARNING: High training load! Freshness drops and injury risk rises.</message>
+	<message id="team_training_next_game_title">Next match</message>
+	<message id="team_training_quick_balanced">Balanced</message>
+	<message id="team_training_quick_offense">Offense</message>
+	<message id="team_training_quick_defense">Defense</message>
+	<message id="team_training_quick_regeneration">Recovery</message>
+	<message id="team_training_no_match_hint">No upcoming official match scheduled. You can still prepare training - it will be applied to the next official match.</message>
+	<message id="team_training_catalog_title">Training catalog</message>
+	<message id="team_training_feedback_title">Training impact (last match)</message>
+	<message id="team_training_camp_active_title">Training camp active</message>
+	<message id="team_training_camp_active_values">Training +%s%% | Form +%s%% | Freshness load +%s%% | Injury risk +%s%%</message>
+	<message id="individual_training_notification_completed">Individual training for <strong>{player}</strong> has finished.</message>
+</messages>

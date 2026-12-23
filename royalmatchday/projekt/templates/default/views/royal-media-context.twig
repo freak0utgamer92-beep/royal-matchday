@@ -1,0 +1,23 @@
+{% set menus = {
+ 'overview': {'overview':'Alle Meldungen','overview&scope=personal':'Für dich','overview&scope=club':'Mein Verein','overview&scope=league':'Meine Liga','overview&scope=following':'Gefolgt'},
+ 'articles': {'articles':'Alle Nachrichten','top':'Top-News','clubnews':'Vereinsnews','history':'Archiv'},
+ 'transfer-center': {'transfer-center':'Übersicht','ticker':'Transfer-Ticker','rumors':'Transfergerüchte','transfers':'Bestätigte Transfers'},
+ 'magazine': {'magazine':'Alle Magazinbeiträge','analyses':'Analysen','columns':'Kolumnen','interviews':'Interviews','background':'Hintergrundberichte'},
+ 'newsrooms': {'newsrooms':'Alle Redaktionen','journalists':'Journalisten','statistics':'Statistiken'},
+ 'leaguenews': {'leaguenews':'Alle Meldungen','leaguenews&competition_kind=league':'Liga-News','leaguenews&competition_kind=cup':'Pokalnachrichten'}
+} %}
+{% set topics = menus[active]|default({}) %}
+{% if topics or active == 'social' %}
+<nav class="rm-context rm-panel" aria-label="Ressortnavigation">
+  {% for section,label in topics if '&scope=' not in section or media_user_id %}
+    <a href="{{ env.getInternalUrl('media-center','section=' ~ section) }}"{% if section == media_section ~ (media_scope ? '&scope=' ~ media_scope : '') ~ (media_competition_kind ? '&competition_kind=' ~ media_competition_kind : '') %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+  {% if active == 'social' %}
+    <a href="{{ env.getInternalUrl('media-center','section=social') }}"{% if not sf_tab_following and not sf_club_filter_id and not sf_tab_saved and not media_discover and not sf_post %} aria-current="page"{% endif %}>Für dich</a>
+    {% if sf_user_id %}<a href="{{ env.getInternalUrl('media-center','section=social&tab=following') }}"{% if sf_tab_following %} aria-current="page"{% endif %}>Gefolgt</a>{% endif %}
+    {% if sf_club_id %}<a href="{{ env.getInternalUrl('media-center','section=social&club_id=' ~ sf_club_id) }}"{% if sf_club_filter_id == sf_club_id %} aria-current="page"{% endif %}>Mein Verein</a>{% endif %}
+    <a href="{{ env.getInternalUrl('social-feed') }}"{% if media_discover and not sf_post %} aria-current="page"{% endif %}>Entdecken</a>
+    {% if sf_bookmarks_available %}<a href="{{ env.getInternalUrl('media-center','section=social&tab=saved') }}"{% if sf_tab_saved %} aria-current="page"{% endif %}>Merkliste</a>{% endif %}
+  {% endif %}
+</nav>
+{% endif %}

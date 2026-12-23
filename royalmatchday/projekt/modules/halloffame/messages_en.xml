@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="halloffame_navlabel">Hall of Fame</message>
+	<message id="halloffame_title">Hall of Fame and Awards</message>
+	<message id="halloffame_intro">Season awards per league and globally: players, clubs and managers.</message>
+	<message id="halloffame_player_awards_minutes_hint">Note: Automatic player awards (Ballon d’Or, Golden Shoe, goalkeeper, U21, PPI, etc.) require enough minutes in competitive matches (default about 450 minutes per player; configurable as halloffame_min_minutes_grade under game settings). Short or test seasons with few matches often only get club awards such as Club of the Year. Manager of the Year is manual in the admin only.</message>
+	<message id="halloffame_disabled">This feature is currently disabled.</message>
+	<message id="halloffame_filter_season">Season</message>
+	<message id="halloffame_filter_league">League</message>
+	<message id="halloffame_filter_competition">Competition</message>
+	<message id="halloffame_tab_league">League awards</message>
+	<message id="halloffame_tab_global">Global awards</message>
+	<message id="halloffame_tab_categories">Awards by category</message>
+	<message id="halloffame_tab_international">International competitions</message>
+	<message id="halloffame_intro_international">Awards per competition (Champions League, Europa League, World Cup, European Championship) – only matches of that cup in this season. Created when global Hall of Fame is run after the season.</message>
+	<message id="halloffame_international_no_data_hint">No international Hall of Fame entries for this season yet. Requires calculated cup matches and running “Execute global awards” in the admin.</message>
+	<message id="halloffame_tab_history">History and records</message>
+	<message id="halloffame_empty">No entries for this selection yet.</message>
+	<message id="halloffame_categories_no_data_hint">No Hall of Fame entries are stored for this season yet. League awards are created when you complete a season in the admin. Global awards (e.g. Club of the Year) must be run once per season under Hall of Fame in the admin. Some awards (e.g. Manager of the Year) are manual only. Automatic awards also need enough competitive matches and minimum minutes played.</message>
+	<message id="halloffame_empty_global">Global awards are computed after the season (admin: run global awards).</message>
+	<message id="halloffame_history_intro">Pick a season above or jump directly:</message>
+	<message id="halloffame_history_hint">View Hall of Fame</message>
+	<message id="halloffame_records_title">Database overview</message>
+	<message id="halloffame_records_intro">Number of stored winners per award (all leagues and seasons).</message>
+	<message id="halloffame_records_entries">entries</message>
+	<message id="halloffame_scope_global">Global</message>
+	<message id="halloffame_player_profile_awards_heading">Awards (Hall of Fame)</message>
+	<message id="halloffame_player_profile_awards_intro">Grouped by category. Per award you see how many times it was won; use the arrow for seasons and clubs.</message>
+	<message id="halloffame_player_profile_awards_empty">No Hall of Fame awards for this player yet.</message>
+	<message id="halloffame_player_profile_col_award">Award</message>
+	<message id="halloffame_player_profile_col_season">Season</message>
+	<message id="halloffame_player_profile_col_scope">League / global</message>
+	<message id="halloffame_player_profile_col_stat">Performance</message>
+	<message id="halloffame_profile_section_global">Global awards</message>
+	<message id="halloffame_profile_section_league">League awards</message>
+	<message id="halloffame_profile_section_international">International competition</message>
+	<message id="halloffame_profile_section_wm_em">World Cup / EURO</message>
+	<message id="halloffame_profile_col_won">Won</message>
+	<message id="halloffame_profile_col_season_detail">Season</message>
+	<message id="halloffame_profile_col_club">Club</message>
+	<message id="halloffame_profile_section_empty">No awards in this category yet.</message>
+	<message id="halloffame_profile_expand_hint">Show or hide seasons and clubs</message>
+	<message id="halloffame_notify_manager_award">You have won “{award}” ({season}).</message>
+	<message id="halloffame_notify_club_player_award">“{award}” ({season}): {player} was honoured.</message>
+	<message id="halloffame_notify_club_award">“{award}” ({season}): {club}</message>
+	<message id="halloffame_news_website_title">Hall of Fame: {award} ({season})</message>
+	<message id="halloffame_news_website_body">{winner} – {award} ({season}).</message>
+	<message id="halloffame_news_league_title">Hall of Fame: {award} ({season})</message>
+	<message id="halloffame_news_league_body">{winner} was honoured with “{award}” ({season}).</message>
+</messages>

@@ -1,0 +1,43 @@
+{% set h = transfer_hype %}
+{% set ctx = env.getConfig('context_root') %}
+<style>
+.tc-hero{min-height:360px;padding:12px 24px 0}.tc-kicker{font-size:25px}.tc-hero h1{font-size:43px}.tc-stage{grid-template-columns:1fr 32px minmax(155px,205px) 32px 1fr;gap:7px;min-height:178px}.tc-club{gap:6px;font-size:16px}.tc-club img,.tc-club>span{width:82px;height:82px}.tc-player{height:174px}.tc-player img{max-height:174px}.tc-player>span{height:160px}.tc-arrow{font-size:43px}.tc-contract{margin:0 -24px}.tc-contract div{padding:8px}.tc-contract strong{margin:2px;font-size:20px}.tc-media article{grid-template-columns:112px 1fr;align-items:center;gap:10px;padding:12px 14px}.tc-media__brand{min-height:34px;display:flex;align-items:center;gap:6px;color:var(--media-color,#efbc54)}.tc-media__brand img{display:block;max-width:104px;max-height:34px;object-fit:contain}.tc-media__brand span{display:none}.tc-media__brand b{color:inherit}.tc-number-effect{display:block;margin:8px 0;color:#76d987;font-weight:700}
+@media(max-width:760px){.tc-hero{min-height:0;padding:12px 16px 0}.tc-hero h1{font-size:32px}.tc-stage{grid-template-columns:1fr 25px 1fr;min-height:240px}.tc-player{height:160px}.tc-player img{max-height:160px}.tc-contract{margin:0 -16px}}
+</style>
+<div class="tc-loader" id="tc-loader"><div class="tc-loader__ball">⚽</div><strong>Transfer wird abgeschlossen …</strong></div>
+<main class="tc-page" id="tc-page" data-next="{{ transfer_overview_url }}">
+  <div class="tc-layout">
+    <div class="tc-main">
+      <section class="tc-hero">
+        <div class="tc-confetti"></div>
+        <p class="tc-kicker">Transfer abgeschlossen</p><p class="tc-sub">Ein neuer Start trägt jetzt unser Trikot!</p>
+        <h1>{{ h.player_name }}</h1>
+        <div class="tc-stage">
+          <div class="tc-club">{% if h.old_club.logo %}<img src="{{ctx}}/uploads/club/{{h.old_club.logo}}" alt="">{% else %}<span>{{h.old_club.name|slice(0,2)|upper}}</span>{% endif %}<b>{{h.old_club.name}}</b></div>
+          <div class="tc-arrow">›</div>
+          <div class="tc-player">{% if h.player_picture %}<img src="{{ctx}}/uploads/player/{{h.player_picture}}" alt="{{h.player_name}}">{% else %}<span>{{h.player_name|slice(0,1)}}</span>{% endif %}</div>
+          <div class="tc-arrow">›</div>
+          <div class="tc-club">{% if h.new_club.logo %}<img src="{{ctx}}/uploads/club/{{h.new_club.logo}}" alt="">{% else %}<span>{{h.new_club.name|slice(0,2)|upper}}</span>{% endif %}<b>{{h.new_club.name}}</b></div>
+        </div>
+        <div class="tc-contract"><div><small>Ablöse</small><strong>{{h.fee|number_format(0,',','.')}} €</strong></div><div><small>Vertragslaufzeit</small><strong>{{h.contract_seasons}} Saison{{h.contract_seasons != 1 ? 's' : ''}}</strong></div><div><small>Gehalt</small><strong>{{h.salary|number_format(0,',','.')}} €</strong><em>pro Saison</em></div></div>
+      </section>
+      <section class="tc-panel"><h2>Sofortige Auswirkungen <span>Transfer-Hype {{h.hype_score}}/100</span></h2><div class="tc-effects">
+        <article class="{{h.fan_popularity_delta < 0 ? 'negative' : ''}}"><i>♥</i><small>Fanbeliebtheit</small><strong data-count="{{h.fan_popularity_delta}}" data-signed="1">{{h.fan_popularity_delta}}</strong><span>Prozentpunkte</span></article>
+        <article><i>♟</i><small>Neue Fans</small><strong data-count="{{h.new_fans}}" data-signed="1">{{h.new_fans}}</strong><span>dauerhaft gewonnen</span></article>
+        <article><i>🛒</i><small>Fanshop</small><strong data-count="{{h.jersey_preorders}}" data-signed="1">{{h.jersey_preorders}}</strong><span>Trikot-Prognose</span></article>
+        <article><i>↗</i><small>Vereinswert-Effekt</small><strong data-count="{{h.club_value_effect}}" data-money="1" data-signed="1">{{h.club_value_effect}}</strong><span>durch Spieler & Reichweite</span></article>
+        <article><i>🤝</i><small>Sponsorinteresse</small><strong data-count="{{h.sponsor_bonus}}" data-money="1" data-signed="1">{{h.sponsor_bonus}}</strong><span>{{h.sponsor_bonus > 0 ? 'sofortiger Bonus' : 'noch kein Bonus'}}</span></article>
+      </div></section>
+      <section class="tc-panel"><h2>Fanreaktionen <span>{{h.fan_reactions|length}} Stimmen</span></h2><div class="tc-reactions">{% for r in h.fan_reactions %}<article class="{{r.sentiment}}"><div>{{r.name|slice(0,1)}}</div><p><b>{{r.name}}</b><span>{{r.text}}</span></p><i>{{r.sentiment == 'positive' ? '☺' : (r.sentiment == 'negative' ? '✕' : '–')}}</i></article>{% endfor %}</div></section>
+      <button class="tc-continue" id="tc-continue" disabled data-label="Weiter">Präsentation wird vorbereitet …</button>
+    </div>
+    <aside class="tc-side">
+      <section class="tc-panel"><h2>Medienreaktionen</h2><div class="tc-media">{% for m in h.media_reactions %}<article><div class="tc-media__brand" style="--media-color:{{m.color|default('#d6a342')}}">{% if m.logo|default('') %}<img src="{{m.logo_is_url ? m.logo : ctx~m.logo_path}}" alt="{{m.outlet}}"><span>{{m.outlet}}</span>{% else %}<b>{{m.outlet}}</b>{% endif %}</div><p>{{m.text}}</p></article>{% endfor %}</div></section>
+      <section class="tc-panel tc-merch"><h2>Merchandising</h2><small>Erste 24 Stunden</small><p>Vorbestellungen Trikots</p><strong data-count="{{h.jersey_preorders}}">{{h.jersey_preorders}}</strong><div class="tc-shirt">{{h.player_name|split(' ')|last|upper}}<span>{{h.shirt_number|default(h.player_id)}}</span></div>{% if h.shirt_number_effect|default('') %}<small class="tc-number-effect">{{h.shirt_number_effect}} erhöht die Trikotnachfrage.</small>{% endif %}<p>Prognose Fanshop-Umsatz</p><strong data-count="{{h.fanshop_revenue}}" data-money="1" data-signed="1">{{h.fanshop_revenue}}</strong></section>
+      <section class="tc-panel"><h2>Internationale Reichweite</h2><div class="tc-world">◎</div><div class="tc-reach"><div><small>{{h.country}}</small><strong>+{{h.country_fans|number_format(0,',','.')}} Fans</strong></div><div><small>{{h.region}}</small><strong>+{{h.region_fans|number_format(0,',','.')}} Fans</strong></div></div></section>
+    </aside>
+  </div>
+</main>
+<script>
+(function(){var loader=document.getElementById('tc-loader'),page=document.getElementById('tc-page'),button=document.getElementById('tc-continue');if(!loader||!page||!button)return;function fmt(n,m){if(m&&Math.abs(n)>=1000000)return (n/1000000).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mio. €';if(m)return Math.round(n).toLocaleString('de-DE')+' €';return Math.round(n).toLocaleString('de-DE')}setTimeout(function(){loader.classList.add('is-done');page.classList.add('is-ready');button.disabled=false;button.textContent=button.dataset.label;document.querySelectorAll('[data-count]').forEach(function(el){var target=Number(el.dataset.count||0),start=null;function tick(t){if(start===null)start=t;var p=Math.min(1,(t-start)/1100),v=target*(1-Math.pow(1-p,3));el.textContent=(el.dataset.signed&&v>=0?'+':'')+fmt(v,el.dataset.money);if(p<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)});},2000);button.addEventListener('click',function(){location.href=page.dataset.next;});})();
+</script>

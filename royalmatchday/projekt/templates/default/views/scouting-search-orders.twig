@@ -1,0 +1,550 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("scouting-search-orders_title") }}
+{% endblock %}
+
+{% block page_content %}
+<div class="scouting-page scouting-orders-page">
+        <div class="scouting-titlebar">
+                <h2>SCOUTING</h2>
+                <span class="scouting-title-caret"><i class="icon-chevron-down"></i></span>
+        </div>
+
+        {% include "views/scouting-navigation.twig" %}
+
+        <section class="scout-kpis">
+                {% for kpi in scouting_kpis %}
+                <article class="scout-kpi scout-kpi--{{ kpi.tone }}">
+                        <span class="scout-kpi-icon"><i class="{{ kpi.icon }}"></i></span>
+                        <div>
+                                <span class="scout-kpi-label">{{ kpi.label }}</span>
+                                <strong>{{ kpi.value }}</strong>
+                                <small>{{ kpi.hint }}</small>
+                        </div>
+                </article>
+                {% endfor %}
+        </section>
+
+        <div class="scout-orders-grid">
+                <main class="scout-orders-main">
+                        <section class="scout-orders-card">
+                                <header class="scout-orders-head">
+                                        <div>
+                                                <h3>Aktive Suchaufträge</h3>
+                                                <span>{{ scouting_order_slots_used }} / {{ scouting_order_slots_max }} belegt</span>
+                                        </div>
+                                        <a class="btn btn-primary" href="#new-order"><i class="icon-plus"></i> Neuer Suchauftrag</a>
+                                </header>
+
+                                {% if scouting_search_orders|length < 1 %}
+                                        <div class="scout-empty-state scout-empty-state--compact">
+                                                <h3>Keine aktiven Suchaufträge</h3>
+                                                <p>Legen Sie rechts den ersten Suchauftrag an. Mit eigenen Scouts entstehen daraus Fortschritt und spätere Berichte.</p>
+                                        </div>
+                                {% endif %}
+
+                                {% for order in scouting_search_orders %}
+                                        <article class="scout-order-row scout-order-row--{{ order.priority }}">
+                                                <div class="scout-order-id">
+                                                        <i class="icon-screenshot"></i>
+                                                        <strong>#{{ order.id }}</strong>
+                                                </div>
+                                                <div class="scout-order-body">
+                                                        <h4>{{ order.title }}</h4>
+                                                        <p>{{ order.meta }}</p>
+                                                        <small>{{ order.market }}</small>
+                                                        {% if order.source_labels|length > 0 %}
+                                                        <small>Quellen: {{ order.source_labels|join(', ') }}</small>
+                                                        {% endif %}
+                                                        <span>Scout: {{ order.scout }}</span>
+                                                </div>
+                                                <div class="scout-order-meter">
+                                                        <span>Fortschritt</span>
+                                                        <div class="scout-progress"><span style="width: {{ order.progress }}%;"></span></div>
+                                                        <strong>{{ order.progress }}%</strong>
+                                                </div>
+                                                <div class="scout-order-hits">
+                                                        <span>Treffer</span>
+                                                        <strong>{{ order.hits }}</strong>
+                                                        <small>{{ order.pool_hits }} Pool / {{ order.ws_hits }} Verein</small>
+                                                        {% if order.pool_hits < 1 and not order.has_pool_source %}
+                                                        <small>Externe Pool-Datenbank nicht aktiv</small>
+                                                        {% endif %}
+                                                </div>
+                                                <div class="scout-order-priority">{{ order.priority_label }}</div>
+                                                <div class="scout-order-actions">
+                                                        <details>
+                                                                <summary>Anpassen</summary>
+                                                                <form method="post" class="scout-order-edit" action="{{ env.getInternalActionUrl("update-scouting-search-order", "", "scouting-search-orders") }}">
+                                                                        <input type="hidden" name="id" value="{{ order.id }}" />
+                                                                        <input type="hidden" name="countries_json" class="js-countries-json" value="{{ order.raw.countries|default('{}') }}" />
+                                                                        <input type="hidden" name="leagues_json" class="js-leagues-json" value="{{ order.raw.leagues|default('{}') }}" />
+                                                                        <div class="scout-form-two">
+                                                                                <label>Position
+                                                                                        <select name="position_general">
+                                                                                                <option value="alle"{{ order.raw.position_general == 'alle' ? ' selected' : '' }}>Alle</option>
+                                                                                                <option value="torwart"{{ order.raw.position_general == 'torwart' ? ' selected' : '' }}>Torwart</option>
+                                                                                                <option value="abwehr"{{ order.raw.position_general == 'abwehr' ? ' selected' : '' }}>Abwehr</option>
+                                                                                                <option value="mittelfeld"{{ order.raw.position_general == 'mittelfeld' ? ' selected' : '' }}>Mittelfeld</option>
+                                                                                                <option value="sturm"{{ order.raw.position_general == 'sturm' ? ' selected' : '' }}>Sturm</option>
+                                                                                        </select>
+                                                                                </label>
+                                                                                <label>Spezifisch
+                                                                                        <select name="position_specific">
+                                                                                                <option value="">Alle</option>
+                                                                                                <option value="TW"{{ order.raw.position == 'TW' ? ' selected' : '' }}>Torwart</option>
+                                                                                                <option value="IV"{{ order.raw.position == 'IV' ? ' selected' : '' }}>Innenverteidiger</option>
+                                                                                                <option value="LV"{{ order.raw.position == 'LV' ? ' selected' : '' }}>Linksverteidiger</option>
+                                                                                                <option value="RV"{{ order.raw.position == 'RV' ? ' selected' : '' }}>Rechtsverteidiger</option>
+                                                                                                <option value="DM"{{ order.raw.position == 'DM' ? ' selected' : '' }}>Defensives MF</option>
+                                                                                                <option value="ZM"{{ order.raw.position == 'ZM' ? ' selected' : '' }}>Zentrales Mittelfeld</option>
+                                                                                                <option value="OM"{{ order.raw.position == 'OM' ? ' selected' : '' }}>Offensives MF</option>
+                                                                                                <option value="LA"{{ order.raw.position == 'LA' ? ' selected' : '' }}>Linksaußen</option>
+                                                                                                <option value="RA"{{ order.raw.position == 'RA' ? ' selected' : '' }}>Rechtsaußen</option>
+                                                                                                <option value="ST"{{ order.raw.position == 'ST' ? ' selected' : '' }}>Mittelstürmer</option>
+                                                                                        </select>
+                                                                                </label>
+                                                                        </div>
+                                                                        <div class="scout-form-two">
+                                                                                <label>Alter von<input type="number" name="age_min" value="{{ order.raw.age_min }}" min="15" max="40" /></label>
+                                                                                <label>bis<input type="number" name="age_max" value="{{ order.raw.age_max }}" min="15" max="40" /></label>
+                                                                        </div>
+                                                                        <div class="scout-form-two">
+                                                                                <label>Mindeststärke<input type="number" name="min_strength" value="{{ order.raw.min_strength }}" min="1" max="99" /></label>
+									<label>Potential
+										<select name="potential_min">
+											<option value="102"{{ order.raw.potential_min == 102 ? ' selected' : '' }}>Potential +50</option>
+											<option value="101"{{ order.raw.potential_min == 101 ? ' selected' : '' }}>Potential +20</option>
+											<option value="95"{{ order.raw.potential_min == 95 ? ' selected' : '' }}>95+</option>
+											<option value="90"{{ order.raw.potential_min == 90 ? ' selected' : '' }}>90+</option>
+											<option value="85"{{ order.raw.potential_min == 85 ? ' selected' : '' }}>85+</option>
+                                                                                                <option value="80"{{ order.raw.potential_min == 80 ? ' selected' : '' }}>80+</option>
+                                                                                                <option value="75"{{ order.raw.potential_min == 75 ? ' selected' : '' }}>75+</option>
+                                                                                                <option value="70"{{ order.raw.potential_min == 70 ? ' selected' : '' }}>70+</option>
+                                                                                        </select>
+                                                                                </label>
+                                                                        </div>
+                                                                        <div class="scout-form-two">
+                                                                                <label>Marktwert max. Mio<input type="text" name="market_value_max" class="js-money-input" value="{{ (order.raw.market_value_max / 1000000)|number_format(1, ',', '.') }}" /></label>
+                                                                                <label>Dauer
+                                                                                        <select name="duration_days">
+                                                                                                {% for day in scouting_duration_options %}
+                                                                                                <option value="{{ day }}"{{ order.raw.duration_days == day ? ' selected' : '' }}>{{ day }} {{ day == 1 ? 'Tag' : 'Tage' }}</option>
+                                                                                                {% endfor %}
+                                                                                        </select>
+                                                                                </label>
+                                                                        </div>
+                                                                        <label>Scout
+                                                                                <select name="scout_id">
+                                                                                        <option value="0">Automatisch zuweisen</option>
+                                                                                        {% for scout in scouting_scouts %}
+                                                                                        <option value="{{ scout.id }}"{{ order.raw.scout_id == scout.id ? ' selected' : '' }}>{{ scout.name }}</option>
+                                                                                        {% endfor %}
+                                                                                </select>
+                                                                        </label>
+                                                                        <div class="scout-priority">
+                                                                                <label><input type="radio" name="priority" value="low"{{ order.priority == 'low' ? ' checked' : '' }} /> Niedrig</label>
+                                                                                <label><input type="radio" name="priority" value="medium"{{ order.priority == 'medium' ? ' checked' : '' }} /> Mittel</label>
+                                                                                <label><input type="radio" name="priority" value="high"{{ order.priority == 'high' ? ' checked' : '' }} /> Hoch</label>
+                                                                        </div>
+                                                                        <div class="scout-edit-checks">
+                                                                                <label class="scout-check"><input type="checkbox" name="source_pro" value="1"{{ 'pro' in order.raw.sources ? ' checked' : '' }} /> Profivereine</label>
+                                                                                <label class="scout-check"><input type="checkbox" name="source_youth" value="1"{{ 'youth' in order.raw.sources ? ' checked' : '' }} /> Jugendteams</label>
+                                                                                <label class="scout-check"><input type="checkbox" name="source_reserve" value="1"{{ 'reserve' in order.raw.sources ? ' checked' : '' }} /> Reserve</label>
+                                                                                <label class="scout-check"><input type="checkbox" name="source_pool" value="1"{{ 'pool' in order.raw.sources ? ' checked' : '' }} /> Externe Pool-Datenbank</label>
+                                                                        </div>
+
+                                                                        <fieldset class="scout-location-fieldset scout-location-fieldset--edit">
+                                                                                <legend>Länder und Ligen</legend>
+                                                                                <div class="scout-geo-builder js-geo-builder"
+                                                                                        data-regions="{{ scouting_regions|json_encode }}"
+                                                                                        data-geo="{{ scouting_geo_options|json_encode }}"
+                                                                                        data-country-leagues="{{ scouting_country_leagues_map|json_encode }}">
+                                                                                        <div class="scout-geo-add-row">
+                                                                                                <select class="js-geo-region-sel">
+                                                                                                        <option value="">— Region —</option>
+                                                                                                        {% for region in scouting_regions %}
+                                                                                                        <option value="{{ region.key }}">{{ region.label }}</option>
+                                                                                                        {% endfor %}
+                                                                                                </select>
+                                                                                                <select class="js-geo-country-sel" disabled>
+                                                                                                        <option value="">— Land —</option>
+                                                                                                </select>
+                                                                                                <select class="js-geo-league-sel" disabled>
+                                                                                                        <option value="">— Liga (optional) —</option>
+                                                                                                </select>
+                                                                                                <button type="button" class="btn js-geo-add-btn">+ Hinzufügen</button>
+                                                                                        </div>
+                                                                                        <ul class="scout-geo-tags js-geo-tags"></ul>
+                                                                                </div>
+                                                                        </fieldset>
+
+                                                                        <fieldset>
+                                                                                <legend>Nationalität</legend>
+                                                                                <label>Land
+                                                                                        <select name="nationality_country" class="js-nationality-country">
+                                                                                                <option value="">Beliebig</option>
+                                                                                                {% for nat in scouting_nationality_options %}
+                                                                                                <option value="{{ nat }}"{{ order.raw.nationality_country == nat ? ' selected' : '' }}>{{ nat }}</option>
+                                                                                                {% endfor %}
+                                                                                        </select>
+                                                                                </label>
+                                                                        </fieldset>
+
+                                                                        <button type="submit" class="btn btn-primary">Speichern</button>
+                                                                </form>
+                                                        </details>
+                                                        <form method="post" action="{{ env.getInternalActionUrl("delete-scouting-search-order", "", "scouting-search-orders") }}" onsubmit="return confirm('Suchauftrag wirklich löschen?');">
+                                                                <input type="hidden" name="id" value="{{ order.id }}" />
+                                                                <button type="submit" class="btn scout-danger-btn">Löschen</button>
+                                                        </form>
+                                                </div>
+                                        </article>
+                                {% endfor %}
+                        </section>
+
+                        <section class="scout-orders-card">
+                                <header class="scout-orders-head">
+                                        <div>
+                                                <h3>Abgeschlossene Suchaufträge</h3>
+                                                <span>0 Berichte</span>
+                                        </div>
+                                        <i class="icon-chevron-down"></i>
+                                </header>
+                                <p class="scout-panel-empty">Noch keine abgeschlossenen Suchaufträge vorhanden.</p>
+                        </section>
+                </main>
+
+                <aside class="scout-order-form-card" id="new-order">
+                        <h3>Neuen Suchauftrag erstellen</h3>
+                        <form method="post" action="{{ env.getInternalActionUrl("create-scouting-search-order", "", "scouting-search-orders") }}">
+                                {# Hidden JSON fields — populated by JS, avoids PHP trim()-on-array error #}
+                                <input type="hidden" name="countries_json" class="js-countries-json" value="{}" />
+                                <input type="hidden" name="leagues_json" class="js-leagues-json" value="{}" />
+
+                                <div class="scout-form-grid">
+                                        <fieldset>
+                                                <legend><i class="icon-user"></i> Spielerprofil</legend>
+                                                <label>Position
+                                                        <select name="position_general" id="position_general">
+                                                                <option value="alle">Alle</option>
+                                                                <option value="torwart">Torwart</option>
+                                                                <option value="abwehr">Abwehr</option>
+                                                                <option value="mittelfeld">Mittelfeld</option>
+                                                                <option value="sturm">Sturm</option>
+                                                        </select>
+                                                </label>
+                                                <label>Spezifische Position
+                                                        <select name="position_specific" id="position_specific">
+                                                                <option value="">Alle</option>
+                                                                <option value="TW">Torwart</option>
+                                                                <option value="IV">Innenverteidiger</option>
+                                                                <option value="LV">Linksverteidiger</option>
+                                                                <option value="RV">Rechtsverteidiger</option>
+                                                                <option value="DM">Defensives MF</option>
+                                                                <option value="ZM">Zentrales Mittelfeld</option>
+                                                                <option value="OM">Offensives MF</option>
+                                                                <option value="LA">Linksaußen</option>
+                                                                <option value="RA">Rechtsaußen</option>
+                                                                <option value="ST">Mittelstürmer</option>
+                                                        </select>
+                                                </label>
+                                                <div class="scout-form-two">
+                                                        <label>Alter von<input type="number" name="age_min" value="17" min="15" max="40" /></label>
+                                                        <label>bis<input type="number" name="age_max" value="22" min="15" max="40" /></label>
+                                                </div>
+                                        </fieldset>
+
+                                        <fieldset>
+                                                <legend>Qualitätsanforderungen</legend>
+                                                <label>Mindeststärke<input type="number" name="min_strength" value="75" min="1" max="99" /></label>
+							<label>Potential
+								<select name="potential_min">
+									<option value="102">Potential +50</option>
+									<option value="101">Potential +20</option>
+									<option value="95">95+</option>
+									<option value="90">90+</option>
+									<option value="85" selected>85+</option>
+                                                                <option value="80">80+</option>
+                                                                <option value="75">75+</option>
+                                                                <option value="70">70+</option>
+                                                        </select>
+                                                </label>
+                                                <label>Marktwert max. Mio. {{ env.getConfig("game_currency", "€") }}
+                                                        <input type="text" name="market_value_max" class="js-money-input" value="10" />
+                                                </label>
+                                        </fieldset>
+
+                                        <fieldset>
+                                                <legend><i class="icon-folder-open"></i> Quelle</legend>
+                                                <label class="scout-check"><input type="checkbox" name="source_pro" value="1" checked /> Profivereine</label>
+                                                <label class="scout-check"><input type="checkbox" name="source_youth" value="1" checked /> Jugendteams</label>
+                                                <label class="scout-check"><input type="checkbox" name="source_reserve" value="1" checked /> Reserve</label>
+                                                <label class="scout-check"><input type="checkbox" name="source_pool" value="1" checked /> Externe Pool-Datenbank</label>
+                                                <label class="scout-check"><input type="checkbox" name="source_free" value="1" /> Vertragslose Spieler</label>
+                                        </fieldset>
+
+                                        <fieldset class="scout-location-fieldset">
+                                                <legend><i class="icon-globe"></i> Länder und Ligen</legend>
+                                                <p class="scout-form-note">Wähle Region → Land → Liga und klicke <strong>+ Hinzufügen</strong>. Du kannst mehrere Einträge hinzufügen.</p>
+                                                <div class="scout-geo-builder js-geo-builder"
+                                                        data-regions="{{ scouting_regions|json_encode }}"
+                                                        data-geo="{{ scouting_geo_options|json_encode }}"
+                                                        data-country-leagues="{{ scouting_country_leagues_map|json_encode }}">
+                                                        <div class="scout-geo-add-row">
+                                                                <select class="js-geo-region-sel">
+                                                                        <option value="">— Region —</option>
+                                                                        {% for region in scouting_regions %}
+                                                                        <option value="{{ region.key }}">{{ region.label }}</option>
+                                                                        {% endfor %}
+                                                                </select>
+                                                                <select class="js-geo-country-sel" disabled>
+                                                                        <option value="">— Land —</option>
+                                                                </select>
+                                                                <select class="js-geo-league-sel" disabled>
+                                                                        <option value="">— Liga (optional) —</option>
+                                                                </select>
+                                                                <button type="button" class="btn js-geo-add-btn">+ Hinzufügen</button>
+                                                        </div>
+                                                        <ul class="scout-geo-tags js-geo-tags"></ul>
+                                                </div>
+                                        </fieldset>
+
+                                        <fieldset>
+                                                <legend>Nationalität</legend>
+                                                <label>Land
+                                                        <select name="nationality_country" class="js-nationality-country">
+                                                                <option value="">Beliebig</option>
+                                                                {% for nat in scouting_nationality_options %}
+                                                                <option value="{{ nat }}">{{ nat }}</option>
+                                                                {% endfor %}
+                                                        </select>
+                                                </label>
+                                        </fieldset>
+
+                                        <fieldset>
+                                                <legend>Priorität und Dauer</legend>
+                                                <div class="scout-priority">
+                                                        <label><input type="radio" name="priority" value="low" /> Niedrig</label>
+                                                        <label><input type="radio" name="priority" value="medium" checked /> Mittel</label>
+                                                        <label><input type="radio" name="priority" value="high" /> Hoch</label>
+                                                </div>
+                                                <label>Dauer
+                                                        <select name="duration_days">
+                                                                {% for day in scouting_duration_options %}
+                                                                <option value="{{ day }}"{{ day == 7 ? ' selected' : '' }}>{{ day }} {{ day == 1 ? 'Tag' : 'Tage' }}</option>
+                                                                {% endfor %}
+                                                        </select>
+                                                </label>
+                                        </fieldset>
+                                </div>
+
+                                <fieldset class="scout-assign">
+                                        <legend>Scout zuweisen</legend>
+                                        <label>Scout
+                                                <select name="scout_id">
+                                                        <option value="0">Automatisch zuweisen</option>
+                                                        {% for scout in scouting_scouts %}
+                                                        <option value="{{ scout.id }}">{{ scout.name }} - {{ scout.specialization }}</option>
+                                                        {% endfor %}
+                                                </select>
+                                        </label>
+                                        {% if scouting_scouts|length < 1 %}
+                                        <p class="scout-form-note">Noch keine eigenen Scouts vorhanden. Im Tab Scouts können Sie Personal verpflichten.</p>
+                                        {% endif %}
+                                </fieldset>
+
+                                <button type="submit" class="btn btn-primary scout-start-btn"><i class="icon-screenshot"></i> Suchauftrag starten</button>
+                                <p class="scout-form-note">Suchaufträge können jederzeit angepasst oder gelöscht werden.</p>
+                        </form>
+                </aside>
+        </div>
+</div>
+
+<style>
+.scout-geo-builder { margin-top: 8px; }
+.scout-geo-add-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+.scout-geo-add-row select { flex: 1 1 130px; min-width: 110px; }
+.scout-geo-add-row .btn { flex-shrink: 0; white-space: nowrap; }
+.scout-geo-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.scout-geo-tag { display: flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; padding: 3px 8px; font-size: 0.82em; }
+.scout-geo-tag button { background: none; border: none; color: inherit; cursor: pointer; opacity: 0.7; padding: 0 2px; font-size: 1em; }
+.scout-geo-tag button:hover { opacity: 1; }
+</style>
+
+<script>
+(function() {
+        function formatMoneyInput(input) {
+                var value = (input.value || '').replace(/[^\d,]/g, '');
+                if (!value) return;
+                if (value.indexOf(',') !== -1) {
+                        var parts = value.split(',');
+                        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                        input.value = parts[0] + ',' + parts.slice(1).join('').substring(0, 2);
+                        return;
+                }
+                input.value = value.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+        document.querySelectorAll('.js-money-input').forEach(function(input) {
+                input.addEventListener('input', function() { formatMoneyInput(input); });
+        });
+
+        /**
+         * Geo Builder — cascading Region → Land → Liga dropdowns with tag list.
+         * Serialises selections into JSON hidden fields (countries_json, leagues_json)
+         * so the server never receives PHP arrays and the trim() crash is avoided.
+         */
+        function initGeoBuilder(builder) {
+                var form = builder.closest('form');
+                if (!form) return;
+
+                var geoData    = JSON.parse(builder.getAttribute('data-geo') || '{}');
+                var clMap      = JSON.parse(builder.getAttribute('data-country-leagues') || '{}');
+                var regionSel  = builder.querySelector('.js-geo-region-sel');
+                var countrySel = builder.querySelector('.js-geo-country-sel');
+                var leagueSel  = builder.querySelector('.js-geo-league-sel');
+                var addBtn     = builder.querySelector('.js-geo-add-btn');
+                var tagList    = builder.querySelector('.js-geo-tags');
+                var countriesInput = form.querySelector('.js-countries-json');
+                var leaguesInput   = form.querySelector('.js-leagues-json');
+
+                // State: array of {region, country, league}
+                var entries = [];
+
+                // Pre-populate from existing hidden field values
+                function loadExisting() {
+                        var cMap = {};
+                        var lMap = {};
+                        try { cMap = JSON.parse(countriesInput ? countriesInput.value : '{}') || {}; } catch(e){}
+                        try { lMap = JSON.parse(leaguesInput  ? leaguesInput.value  : '{}') || {}; } catch(e){}
+                        var allRegions = Object.keys(cMap).concat(Object.keys(lMap));
+                        var seen = {};
+                        allRegions.forEach(function(region) {
+                                var countries = [].concat(cMap[region] || []);
+                                var leagues   = [].concat(lMap[region] || []);
+                                var maxLen = Math.max(countries.length, leagues.length, 1);
+                                for (var i = 0; i < maxLen; i++) {
+                                        var key = region + '|' + (countries[i]||'') + '|' + (leagues[i]||'');
+                                        if (seen[key]) continue;
+                                        seen[key] = true;
+                                        entries.push({region: region, country: countries[i]||'', league: leagues[i]||''});
+                                }
+                        });
+                        renderTags();
+                }
+
+                function populateCountries() {
+                        var region = regionSel.value;
+                        countrySel.innerHTML = '<option value="">— Land —</option>';
+                        leagueSel.innerHTML  = '<option value="">— Liga (optional) —</option>';
+                        countrySel.disabled  = true;
+                        leagueSel.disabled   = true;
+                        if (!region || !geoData[region]) return;
+                        var countries = (geoData[region].countries || []).slice().sort();
+                        countries.forEach(function(c) {
+                                var opt = document.createElement('option');
+                                opt.value = c; opt.textContent = c;
+                                countrySel.appendChild(opt);
+                        });
+                        countrySel.disabled = (countries.length === 0);
+                }
+
+                function populateLeagues() {
+                        var country = countrySel.value;
+                        leagueSel.innerHTML = '<option value="">— Liga (optional) —</option>';
+                        leagueSel.disabled  = true;
+                        if (!country) return;
+                        var leagues = (clMap[country] || []).slice().sort();
+                        // Fallback: load from geo region if no country→league mapping
+                        if (!leagues.length) {
+                                var region = regionSel.value;
+                                if (region && geoData[region]) {
+                                        leagues = (geoData[region].leagues || []).slice().sort();
+                                }
+                        }
+                        leagues.forEach(function(l) {
+                                var opt = document.createElement('option');
+                                opt.value = l; opt.textContent = l;
+                                leagueSel.appendChild(opt);
+                        });
+                        leagueSel.disabled = (leagues.length === 0);
+                }
+
+                function addEntry() {
+                        var region  = regionSel.value;
+                        var country = countrySel.value;
+                        var league  = leagueSel.value;
+                        if (!region) { alert('Bitte zuerst eine Region wählen.'); return; }
+                        if (!country && !league) { alert('Bitte mindestens ein Land auswählen.'); return; }
+                        // Prevent duplicates
+                        for (var i = 0; i < entries.length; i++) {
+                                if (entries[i].region === region && entries[i].country === country && entries[i].league === league) return;
+                        }
+                        entries.push({region: region, country: country, league: league});
+                        renderTags();
+                        serialise();
+                }
+
+                function removeEntry(idx) {
+                        entries.splice(idx, 1);
+                        renderTags();
+                        serialise();
+                }
+
+                function regionLabel(key) {
+                        var labels = {europe:'Europa', southamerica:'Südamerika', africa:'Afrika', asia:'Asien', northamerica:'Nordamerika', oceania:'Ozeanien'};
+                        return labels[key] || key;
+                }
+
+                function renderTags() {
+                        tagList.innerHTML = '';
+                        entries.forEach(function(e, idx) {
+                                var li = document.createElement('li');
+                                li.className = 'scout-geo-tag';
+                                var label = regionLabel(e.region);
+                                if (e.country) label += ' › ' + e.country;
+                                if (e.league)  label += ' › ' + e.league;
+                                li.innerHTML = '<span>' + escHtml(label) + '</span><button type="button" title="Entfernen">&times;</button>';
+                                li.querySelector('button').addEventListener('click', function() { removeEntry(idx); });
+                                tagList.appendChild(li);
+                        });
+                }
+
+                function serialise() {
+                        var cMap = {}, lMap = {};
+                        entries.forEach(function(e) {
+                                if (e.country) {
+                                        if (!cMap[e.region]) cMap[e.region] = [];
+                                        if (cMap[e.region].indexOf(e.country) < 0) cMap[e.region].push(e.country);
+                                }
+                                if (e.league) {
+                                        if (!lMap[e.region]) lMap[e.region] = [];
+                                        if (lMap[e.region].indexOf(e.league) < 0) lMap[e.region].push(e.league);
+                                }
+                        });
+                        if (countriesInput) countriesInput.value = JSON.stringify(cMap);
+                        if (leaguesInput)   leaguesInput.value   = JSON.stringify(lMap);
+                }
+
+                function escHtml(s) {
+                        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+                }
+
+                regionSel.addEventListener('change', populateCountries);
+                countrySel.addEventListener('change', populateLeagues);
+                addBtn.addEventListener('click', addEntry);
+
+                // Ensure JSON is up-to-date on form submit
+                var f = builder.closest('form');
+                if (f) {
+                        f.addEventListener('submit', function() { serialise(); });
+                }
+
+                loadExisting();
+        }
+
+        document.querySelectorAll('.js-geo-builder').forEach(initGeoBuilder);
+})();
+</script>
+{% endblock %}

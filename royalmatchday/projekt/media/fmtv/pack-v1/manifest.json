@@ -1,0 +1,518 @@
+{
+  "projekt": "Royal Matchday · fmTV",
+  "studio": {
+    "width": 1600,
+    "height": 900,
+    "format": "WebP"
+  },
+  "anordnung_vorschau": {
+    "einheit": "Pixel auf der 1600 × 900 Bühne, Koordinaten sind Mitte unten",
+    "moderator": {
+      "x": 1200,
+      "y": 812,
+      "max": [
+        465,
+        635
+      ]
+    },
+    "desk": {
+      "x": 915,
+      "y": 900,
+      "max": [
+        1135,
+        295
+      ]
+    },
+    "bowl": {
+      "x": 812,
+      "y": 711,
+      "max": [
+        310,
+        205
+      ]
+    }
+  },
+  "shared": {
+    "moderator": "shared/moderator/moderator.png",
+    "bowl": "shared/bowls/lostopf-leer.png",
+    "ball-closed": "shared/balls/kugel-geschlossen.png",
+    "ball-open": "shared/balls/kugel-geoeffnet.png",
+    "ball-top": "shared/balls/kugel-haelfte-oben.png",
+    "ball-bottom": "shared/balls/kugel-haelfte-unten.png",
+    "paper-front": "shared/papers/zettel-vorderseite.png",
+    "paper-back": "shared/papers/zettel-rueckseite.png",
+    "desk": "shared/overlays/studiopult.png",
+    "fmtv-logo": "shared/overlays/fmtv-logo.png",
+    "live-badge": "shared/overlays/live-badge.png",
+    "kopfzeile": "shared/overlays/kopfzeile.png",
+    "bauchbinde": "shared/overlays/bauchbinde.png"
+  },
+  "competitions": [
+    {
+      "id": "dfb-pokal",
+      "name": "DFB-Pokal",
+      "land": "Deutschland",
+      "akzentfarbe": "#008c58",
+      "beispielrunde": "2. Runde",
+      "position_trophaee": {
+        "x": 220,
+        "y": 643,
+        "max": [
+          276,
+          500
+        ]
+      },
+      "assets": {
+        "studio": "competitions/dfb-pokal/studio.webp",
+        "trophy": "competitions/dfb-pokal/trophy.png",
+        "logo": "competitions/dfb-pokal/competition-logo.png"
+      },
+      "farbvorlage": "https://www.dfb.de/news/neuer-markenauftritt-fuer-den-dfb-pokal/",
+      "projektlogos": [
+        "uploads/cup/ftg_dfb_pokal.png",
+        "uploads/competitionlogo/ftg_dfb_pokal.png",
+        "img/verein_titel/cup_deutschland.png",
+        "media/fmtv/pack-v1/competitions/dfb-pokal/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 968,
+        "y": 369,
+        "max": [
+          224,
+          203
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/dfb-pokal/projektlogo.png",
+      "logoquelle": "Vorhandene Wettbewerbsgrafik aus dem FTG-Projekt"
+    },
+    {
+      "id": "fa-cup",
+      "name": "FA Cup",
+      "land": "England",
+      "akzentfarbe": "#d71920",
+      "beispielrunde": "3. Runde",
+      "position_trophaee": {
+        "x": 320,
+        "y": 510,
+        "max": [
+          276,
+          411
+        ]
+      },
+      "assets": {
+        "studio": "competitions/fa-cup/studio.webp",
+        "trophy": "competitions/fa-cup/trophy.png",
+        "logo": "competitions/fa-cup/competition-logo.png"
+      },
+      "farbvorlage": "https://www.thefa.com/competitions/thefacup",
+      "projektlogos": [
+        "uploads/cup/ftg_fa_cup.png",
+        "uploads/competitionlogo/ftg_fa_cup.png",
+        "media/fmtv/pack-v1/competitions/fa-cup/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 848,
+        "y": 374,
+        "max": [
+          288,
+          225
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/fa-cup/sendelogo.png",
+      "logoquelle": "https://www.thefa.com/-/media/thefacom-new/files/competitions/2026-27/emirates-fa-cup/emirates-fa-cup-where-to-watch---first-round-proper.ashx"
+    },
+    {
+      "id": "coupe-de-france",
+      "name": "Coupe de France",
+      "land": "Frankreich",
+      "akzentfarbe": "#0a3480",
+      "beispielrunde": "Sechzehntelfinale",
+      "position_trophaee": {
+        "x": 328,
+        "y": 592,
+        "max": [
+          276,
+          493
+        ]
+      },
+      "assets": {
+        "studio": "competitions/coupe-de-france/studio.webp",
+        "trophy": "competitions/coupe-de-france/trophy.png",
+        "logo": "competitions/coupe-de-france/competition-logo.png"
+      },
+      "farbvorlage": "https://lbfc.fff.fr/simple/nouvelle-charte-coupe-de-france-credit-agricole/",
+      "projektlogos": [
+        "uploads/cup/ftg_coupe_de_france.png",
+        "uploads/competitionlogo/ftg_coupe_de_france.png",
+        "media/fmtv/pack-v1/competitions/coupe-de-france/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 808,
+        "y": 374,
+        "max": [
+          288,
+          221
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/coupe-de-france/projektlogo.png",
+      "logoquelle": "Vorhandene Wettbewerbsgrafik aus dem FTG-Projekt"
+    },
+    {
+      "id": "coppa-italia",
+      "name": "Coppa Italia",
+      "land": "Italien",
+      "akzentfarbe": "#cc173d",
+      "beispielrunde": "Achtelfinale",
+      "position_trophaee": {
+        "x": 340,
+        "y": 525,
+        "max": [
+          276,
+          426
+        ]
+      },
+      "assets": {
+        "studio": "competitions/coppa-italia/studio.webp",
+        "trophy": "competitions/coppa-italia/trophy.png",
+        "logo": "competitions/coppa-italia/competition-logo.png"
+      },
+      "farbvorlage": "https://images.legaseriea.it/image/private/fl_attachment/prd/aegoankwttfmjaamki5o.pdf#page=95",
+      "projektlogos": [
+        "uploads/cup/ftg_coppa_italia.png",
+        "uploads/competitionlogo/ftg_coppa_italia.png",
+        "media/fmtv/pack-v1/competitions/coppa-italia/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 816,
+        "y": 369,
+        "max": [
+          288,
+          216
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/coppa-italia/projektlogo.png",
+      "logoquelle": "Vorhandene Wettbewerbsgrafik aus dem FTG-Projekt"
+    },
+    {
+      "id": "copa-del-rey",
+      "name": "Copa del Rey",
+      "land": "Spanien",
+      "akzentfarbe": "#ba142b",
+      "beispielrunde": "Achtelfinale",
+      "position_trophaee": {
+        "x": 308,
+        "y": 608,
+        "max": [
+          276,
+          500
+        ]
+      },
+      "assets": {
+        "studio": "competitions/copa-del-rey/studio.webp",
+        "trophy": "competitions/copa-del-rey/trophy.png",
+        "logo": "competitions/copa-del-rey/competition-logo.png"
+      },
+      "farbvorlage": "https://rfef.es/en/noticias/mapfre-to-sponsor-the-copa-del-rey-and-final-of-copa-de-la-reina",
+      "projektlogos": [
+        "uploads/cup/ftg_copa_del_rey.png",
+        "uploads/competitionlogo/ftg_copa_del_rey.png",
+        "media/fmtv/pack-v1/competitions/copa-del-rey/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 800,
+        "y": 374,
+        "max": [
+          320,
+          225
+        ],
+        "beleuchtet": true
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/copa-del-rey/projektlogo.png",
+      "logoquelle": "Vorhandene Wettbewerbsgrafik aus dem FTG-Projekt"
+    },
+    {
+      "id": "knvb-beker",
+      "name": "KNVB Beker",
+      "land": "Niederlande",
+      "akzentfarbe": "#ed8b00",
+      "beispielrunde": "3. Runde",
+      "position_trophaee": {
+        "x": 300,
+        "y": 488,
+        "max": [
+          276,
+          389
+        ]
+      },
+      "assets": {
+        "studio": "competitions/knvb-beker/studio.webp",
+        "trophy": "competitions/knvb-beker/trophy.png",
+        "logo": "competitions/knvb-beker/competition-logo.png"
+      },
+      "farbvorlage": "https://www.knvb.nl/competities/eurojackpot-knvb-beker",
+      "projektlogos": [
+        "uploads/cup/ftg_knvb_beker.png",
+        "uploads/competitionlogo/ftg_knvb_beker.png",
+        "media/fmtv/pack-v1/competitions/knvb-beker/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 840,
+        "y": 383,
+        "max": [
+          304,
+          225
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/knvb-beker/projektlogo.png",
+      "logoquelle": "Vorhandene Wettbewerbsgrafik aus dem FTG-Projekt"
+    },
+    {
+      "id": "turkiye-kupasi",
+      "name": "Türkiye Kupası",
+      "land": "Türkei",
+      "akzentfarbe": "#e32636",
+      "beispielrunde": "4. Runde",
+      "position_trophaee": {
+        "x": 328,
+        "y": 529,
+        "max": [
+          276,
+          430
+        ]
+      },
+      "assets": {
+        "studio": "competitions/turkiye-kupasi/studio.webp",
+        "trophy": "competitions/turkiye-kupasi/trophy.png",
+        "logo": "competitions/turkiye-kupasi/competition-logo.png"
+      },
+      "farbvorlage": "https://www.tff.org/default.aspx?pageID=1314",
+      "projektlogos": [
+        "uploads/cup/ftg_turkiye_kupasi.png",
+        "uploads/competitionlogo/ftg_turkiye_kupasi.png",
+        "media/fmtv/pack-v1/competitions/turkiye-kupasi/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 784,
+        "y": 369,
+        "max": [
+          320,
+          225
+        ],
+        "beleuchtet": true
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/turkiye-kupasi/projektlogo.png",
+      "logoquelle": "Vorhandene Wettbewerbsgrafik aus dem FTG-Projekt"
+    },
+    {
+      "id": "schweizer-cup",
+      "name": "Schweizer Cup",
+      "land": "Schweiz",
+      "akzentfarbe": "#e7002a",
+      "beispielrunde": "Viertelfinale",
+      "position_trophaee": {
+        "x": 296,
+        "y": 516,
+        "max": [
+          276,
+          417
+        ]
+      },
+      "assets": {
+        "studio": "competitions/schweizer-cup/studio.webp",
+        "trophy": "competitions/schweizer-cup/trophy.png",
+        "logo": "competitions/schweizer-cup/competition-logo.png"
+      },
+      "farbvorlage": "https://org.football.ch/portaldata/28/Resources/Dokumente/DE/03_01_Hilfsmittel_und_weitere_Dokumente/04_Logos/SC_DesignGuidelines_2025-26.pdf",
+      "projektlogos": [
+        "uploads/cup/ftg_schweizer_cup.png",
+        "uploads/competitionlogo/ftg_schweizer_cup.png"
+      ],
+      "position_logo": {
+        "x": 800,
+        "y": 374,
+        "max": [
+          384,
+          180
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/schweizer-cup/sendelogo.png",
+      "logoquelle": "https://fcwinterthur.ch/news/2026-07/cup-auftakt-gegen-zuercher-quartierverein"
+    },
+    {
+      "id": "oefb-cup",
+      "name": "ÖFB-Cup",
+      "land": "Österreich",
+      "akzentfarbe": "#c8102e",
+      "beispielrunde": "Viertelfinale",
+      "position_trophaee": {
+        "x": 336,
+        "y": 593,
+        "max": [
+          276,
+          494
+        ]
+      },
+      "assets": {
+        "studio": "competitions/oefb-cup/studio.webp",
+        "trophy": "competitions/oefb-cup/trophy.png",
+        "logo": "competitions/oefb-cup/competition-logo.png"
+      },
+      "farbvorlage": "https://www.oefb.at/cup",
+      "projektlogos": [
+        "uploads/cup/ftg_oefb_cup.png",
+        "uploads/competitionlogo/ftg_oefb_cup.png"
+      ],
+      "position_logo": {
+        "x": 848,
+        "y": 374,
+        "max": [
+          288,
+          234
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/oefb-cup/sendelogo.png",
+      "logoquelle": "https://www.oefb.at/oefb/Verband/Oesterreichischer-Fussball-Bund/Bestimmungen-Regulativ"
+    },
+    {
+      "id": "taca-de-portugal",
+      "name": "Taça de Portugal",
+      "land": "Portugal",
+      "akzentfarbe": "#008451",
+      "beispielrunde": "Achtelfinale",
+      "position_trophaee": {
+        "x": 328,
+        "y": 596,
+        "max": [
+          276,
+          497
+        ]
+      },
+      "assets": {
+        "studio": "competitions/taca-de-portugal/studio.webp",
+        "trophy": "competitions/taca-de-portugal/trophy.png",
+        "logo": "competitions/taca-de-portugal/competition-logo.png"
+      },
+      "farbvorlage": "https://www.fpf.pt/DownloadDocument.ashx?id=26804",
+      "projektlogos": [
+        "uploads/cup/ftg_taca_de_portugal.png",
+        "uploads/competitionlogo/ftg_taca_de_portugal.png",
+        "media/fmtv/pack-v1/competitions/taca-de-portugal/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 816,
+        "y": 369,
+        "max": [
+          352,
+          216
+        ],
+        "beleuchtet": true
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/taca-de-portugal/projektlogo.png",
+      "logoquelle": "Vorhandene Wettbewerbsgrafik aus dem FTG-Projekt"
+    },
+    {
+      "id": "champions-league",
+      "name": "Champions League",
+      "land": "International",
+      "akzentfarbe": "#2348db",
+      "beispielrunde": "Ligaphase",
+      "position_trophaee": {
+        "x": 212,
+        "y": 684,
+        "max": [
+          276,
+          500
+        ]
+      },
+      "assets": {
+        "studio": "competitions/champions-league/studio.webp",
+        "trophy": "competitions/champions-league/trophy.png",
+        "logo": "competitions/champions-league/competition-logo.png"
+      },
+      "farbvorlage": "https://www.uefa.com/uefachampionsleague/news/0290-1badd36e73b2-c3e5755b7fae-1000--uefa-unveils-new-uefa-champions-league-brand-identity/",
+      "projektlogos": [
+        "img/verein_titel/cl.png",
+        "media/fmtv/pack-v1/competitions/champions-league/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 808,
+        "y": 374,
+        "max": [
+          304,
+          216
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/champions-league/sendelogo.png",
+      "logoquelle": "https://www.uefa.com/news-media/mediaservices/mediadownloads/"
+    },
+    {
+      "id": "europa-league",
+      "name": "Europa League",
+      "land": "International",
+      "akzentfarbe": "#f56c15",
+      "beispielrunde": "Ligaphase",
+      "position_trophaee": {
+        "x": 236,
+        "y": 664,
+        "max": [
+          276,
+          500
+        ]
+      },
+      "assets": {
+        "studio": "competitions/europa-league/studio.webp",
+        "trophy": "competitions/europa-league/trophy.png",
+        "logo": "competitions/europa-league/competition-logo.png"
+      },
+      "farbvorlage": "https://www.uefa.com/news-media/news/0245-0e98db67b64d-69c3929b7a02-1000--uefa-europa-league-launches-edgier-brand-identity/",
+      "projektlogos": [
+        "img/verein_titel/el.png",
+        "media/fmtv/pack-v1/competitions/europa-league/projektlogo.png"
+      ],
+      "position_logo": {
+        "x": 832,
+        "y": 378,
+        "max": [
+          304,
+          225
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/europa-league/projektlogo.png",
+      "logoquelle": "Vorhandene Wettbewerbsgrafik aus dem FTG-Projekt"
+    },
+    {
+      "id": "conference-league",
+      "name": "Conference League",
+      "land": "International",
+      "akzentfarbe": "#00a65e",
+      "beispielrunde": "Ligaphase",
+      "position_trophaee": {
+        "x": 256,
+        "y": 664,
+        "max": [
+          276,
+          500
+        ]
+      },
+      "assets": {
+        "studio": "competitions/conference-league/studio.webp",
+        "trophy": "competitions/conference-league/trophy.png",
+        "logo": "competitions/conference-league/competition-logo.png"
+      },
+      "farbvorlage": "https://www.uefa.com/news-media/news/0269-125a0aba2e7d-70c90c0830b7-1000--europa-conference-league-trophy/",
+      "projektlogos": [
+        "uploads/competitionlogo/ftg_conference_league.png"
+      ],
+      "position_logo": {
+        "x": 816,
+        "y": 378,
+        "max": [
+          320,
+          216
+        ]
+      },
+      "sendelogo": "media/fmtv/pack-v1/competitions/conference-league/sendelogo.png",
+      "logoquelle": "https://www.uefa.com/newsfiles/uefaeuropaconferenceleague/2026/2046357_FR.pdf"
+    }
+  ]
+}

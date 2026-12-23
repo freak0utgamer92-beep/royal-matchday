@@ -1,0 +1,73 @@
+{% set rep = player_reputation|default({}) %}
+{% if rep.has_reputation|default(false) %}
+<div class="pp-profile-grid">
+	<div class="pp-card pp-reputation-card">
+		<div class="pp-card__head">
+			<h3 class="pp-card__title">{{ i18n.getMessage("player_reputation_tab_title") }}</h3>
+			{% set vTier = rep.reputation_tier|default('unknown') %}
+			{% if vTier != 'unknown' %}
+			<span class="pp-badge pp-badge--veteran pp-badge--veteran-{{ vTier }}">{{ i18n.getMessage(rep.tier_label_key) }}</span>
+			{% endif %}
+		</div>
+		<div class="pp-card__body">
+			<div class="pp-reputation-meter">
+				<div class="pp-reputation-meter__bar" style="width: {{ rep.career_reputation|default(0) }}%;"></div>
+				<span class="pp-reputation-meter__value">{{ rep.career_reputation|default(0) }}/100</span>
+			</div>
+			<div class="pp-kv-grid">
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_career_score") }}</span>
+					<span class="pp-kv__v"><strong>{{ rep.career_reputation|default(0) }}</strong></span>
+				</div>
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_mentor_value") }}</span>
+					<span class="pp-kv__v">{{ rep.mentor_value|default(0) }}</span>
+				</div>
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_fan_pull") }}</span>
+					<span class="pp-kv__v">{{ rep.fan_pull|default(0) }}</span>
+				</div>
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_media_pull") }}</span>
+					<span class="pp-kv__v">{{ rep.media_pull|default(0) }}</span>
+				</div>
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_leadership") }}</span>
+					<span class="pp-kv__v">{{ rep.leadership_score|default(0) }}</span>
+				</div>
+				{% if rep.tm_clubs_count|default(0) > 0 %}
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_tm_clubs") }}</span>
+					<span class="pp-kv__v">{{ rep.tm_clubs_count }}</span>
+				</div>
+				{% endif %}
+				{% if rep.tm_national_caps|default(0) > 0 %}
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_tm_caps") }}</span>
+					<span class="pp-kv__v">{{ rep.tm_national_caps }}</span>
+				</div>
+				{% endif %}
+				{% if rep.tm_career_mv_eur|default(0) > 0 %}
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_tm_mv") }}</span>
+					<span class="pp-kv__v">{{ rep.tm_career_mv_eur|number_format(0, ',', ' ') }} €</span>
+				</div>
+				{% endif %}
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_source") }}</span>
+					<span class="pp-kv__v muted">{{ rep.source|default('computed') }}</span>
+				</div>
+				{% if rep.tm_synced_at|default(0) > 0 %}
+				<div class="pp-kv">
+					<span class="pp-kv__l">{{ i18n.getMessage("player_reputation_tm_synced") }}</span>
+					<span class="pp-kv__v muted">{{ rep.tm_synced_at|date("d.m.Y H:i") }}</span>
+				</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+</div>
+{% else %}
+<p class="muted">{{ i18n.getMessage("veteran_tier_unknown") }}</p>
+{% endif %}
+

@@ -1,0 +1,31 @@
+<?php
+// Included only by the authenticated, CSRF-protected native forum administration.
+if(!isset($admin['r_admin'])||!$admin['r_admin'])return;
+$scope=max(0,(int)($_GET['scope_board']??$_POST['scope_board']??0));
+$settings=array();$savedColors=array();
+$r=cfaq($cx,"SELECT setting_key,setting_value FROM forum_setting WHERE setting_key='category_view' OR setting_key='category_roles' OR setting_key LIKE 'category_view_%'");
+while($setting=$r->fetch_assoc())$settings[$setting['setting_key']]=json_decode($setting['setting_value'],true);
+$config=CommunityForumViewConfig::sanitize($settings['category_view']??array());
+$hasOverride=isset($settings['category_view_'.$scope]);
+if($scope)$config=CommunityForumViewConfig::sanitize($settings['category_view_'.$scope]??array(),$config);
+$savedColors=$settings['category_roles']??array();
+echo '<h2>Kategorieansicht</h2><p>Globale Vorgaben oder eigene Einstellungen für ein Forum. Rechte werden weiterhin separat unter Berechtigungen geprüft.</p>';
+echo '<form method="get" class="cfa-card"><input type="hidden" name="site" value="community-forum-admin"><input type="hidden" name="tab" value="category-view"><label>Geltungsbereich<select name="scope_board"><option value="0">Alle Foren – globale Vorgaben</option>';
+foreach($boards as $b)echo '<option value="'.(int)$b['id'].'"'.($scope===(int)$b['id']?' selected':'').'>'.cfae($b['category_title'].' › '.$b['title']).'</option>';
+echo '</select></label><button class="btn">Einstellungen laden</button></form>';
+echo '<form method="post" class="cfa-card"><input type="hidden" name="csrf" value="'.$csrf.'"><input type="hidden" name="action" value="save-category-view"><input type="hidden" name="scope_board" value="'.$scope.'"><h3>Anzeigeelemente</h3><div class="cfa-grid">';
+foreach(CommunityForumViewConfig::labels() as $key=>$label)echo '<label><input style="width:auto" type="checkbox" name="view['.cfae($key).']" value="1"'.($config[$key]?' checked':'').'> '.cfae($label).'</label>';
+echo '</div><div class="cfa-row"><section><h3>Standardwerte</h3><label>Themen pro Seite<select name="view[per_page]">';
+foreach(array(10,20,30,50) as $value)echo '<option'.($config['per_page']===$value?' selected':'').'>'.$value.'</option>';
+echo '</select></label><label>Ansicht<select name="view[layout]">';
+foreach(array('list'=>'Liste','tiles'=>'Kacheln') as $key=>$label)echo '<option value="'.$key.'"'.($config['layout']===$key?' selected':'').'>'.$label.'</option>';
+echo '</select></label><label>Sortierung<select name="view[sort]">';
+foreach(array('activity'=>'Letzte Aktivität','newest'=>'Neueste zuerst','oldest'=>'Älteste zuerst','replies'=>'Meiste Antworten','views'=>'Meiste Aufrufe','title'=>'Titel A–Z') as $key=>$label)echo '<option value="'.$key.'"'.($config['sort']===$key?' selected':'').'>'.$label.'</option>';
+echo '</select></label><label><input style="width:auto" type="checkbox" name="view[keep_pinned]" value="1"'.($config['keep_pinned']?' checked':'').'> Angepinnte Themen auch bei anderer Sortierung oben halten</label></section><section><h3>Banner und Farben</h3><label>Icon<select name="view[icon]">';
+foreach(array(''=>'Icon des Forums','bullhorn'=>'Megafon','sitemap'=>'Taktiktafel','exchange'=>'Transferpfeile','child'=>'Jugend','trophy'=>'Pokal','comments'=>'Diskussion','shield'=>'Schild') as $key=>$label)echo '<option value="'.$key.'"'.($config['icon']===$key?' selected':'').'>'.$label.'</option>';
+echo '</select></label><label>Akzentfarbe<input type="color" name="view[accent]" value="'.cfae($config['accent']).'"></label><label>Bannerbild (Projektpfad)<input name="view[banner_image]" value="'.cfae($config['banner_image']).'" placeholder="img/forum-stadium-bg.webp"></label><p>Lokale PNG-, JPEG- und WebP-Dateien unter img/ oder uploads/. Leer = Stadion-Standard.</p></section></div>';
+echo '<h3>Benutzergruppen – Farben</h3><div class="cfa-grid">';
+foreach($groups as $g)echo '<label>'.cfae($g['name']).'<input type="color" name="role_colors['.(int)$g['id'].']" value="'.cfae($savedColors[$g['id']]??'#159A59').'"></label>';
+echo '</div>';
+if($scope)echo '<label><input style="width:auto" type="checkbox" name="inherit" value="1"> Eigene Einstellungen entfernen und globale Vorgaben übernehmen</label><p>'.($hasOverride?'Eigene Einstellungen aktiv.':'Dieses Forum übernimmt derzeit die globalen Vorgaben.').'</p>';
+echo '<button class="btn btn-primary">Kategorieansicht speichern</button></form>';

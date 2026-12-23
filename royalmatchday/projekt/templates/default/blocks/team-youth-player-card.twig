@@ -1,0 +1,37 @@
+{% set posKey = player.line_key|default('midfield') %}
+{% set str = player.strength|default(0) %}
+
+<article class="tm-card msq-card thub-youth-card">
+	<div class="msq-card-row msq-card-row--head thub-youth-card__head">
+		<div class="msq-head-photo">
+			<div class="tm-card-photo-wrap msq-head-photo-wrap">
+				{% if player.picture|default('')|length > 0 %}
+				<img class="tm-card-photo" src="{{ env.getConfig("context_root") }}/uploads/youthplayer/{{ player.picture|e('html_attr') }}" alt="" />
+				{% else %}
+				<div class="tm-card-photo tm-card-photo--fallback" aria-hidden="true">{{ (player.firstname|default('')|slice(0,1)) ~ (player.lastname|default('')|slice(0,1)) }}</div>
+				{% endif %}
+			</div>
+		</div>
+		<div class="msq-head-main">
+			<h3 class="tm-card-name msq-card-title">
+				<a href="{{ env.getInternalUrl('youthplayer', 'id=' ~ player.id) }}">{{ player.firstname }} {{ player.lastname }}</a>
+			</h3>
+			<div class="thub-youth-card__meta">
+				<span class="thub-youth-pos">{{ i18n.getMessage("player_position_" ~ posKey) }}{% if player.position_main|default('')|length > 0 %} · {{ player.position_main }}{% endif %}</span>
+				{% if player.player_nationality_filename|default('')|length > 0 %}
+				<img class="tm-flag thub-youth-flag" src="{{ skin.getImage("flags/players/" ~ player.player_nationality_filename ~ ".png") }}" alt="" />
+				{% endif %}
+				<span class="msq-age">{{ player.age|default(0) }} {{ i18n.getMessage("myteam_squad_age_suffix") }}</span>
+			</div>
+		</div>
+		<div class="msq-head-mv thub-youth-strength">
+			<div class="tm-ovr-badge" title="{{ i18n.getMessage('playertable_head_strength') }}">
+				<span class="tm-ovr-badge__n">{{ str }}</span>
+				<span class="tm-ovr-badge__l">GES</span>
+			</div>
+		</div>
+	</div>
+	{% if player.transfer_fee|default(0) > 0 %}
+	<p class="thub-youth-transfer muted small">{{ i18n.getMessage("youthplayer_transfer_listed")|default("Transferliste") }}</p>
+	{% endif %}
+</article>

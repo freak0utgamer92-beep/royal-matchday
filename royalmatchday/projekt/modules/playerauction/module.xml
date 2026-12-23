@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="transfermarket" version="1.0.0"/>
+		<dependency module="players" version="1.0.0"/>
+		<dependency module="clubs" version="1.0.0"/>
+		<dependency module="users" version="1.0.0"/>
+	</dependencies>
+
+	<settings>
+		<setting id="playerauction_enabled" category="transfermarket" type="boolean" default="1"/>
+		<setting id="playerauction_default_min_bid" category="transfermarket" type="number" default="100000"/>
+		<setting id="playerauction_default_max_bid" category="transfermarket" type="number" default="500000"/>
+		<setting id="playerauction_max_squad_players" category="transfermarket" type="number" default="40"/>
+	</settings>
+
+	<admin>
+		<adminpage id="player-auction-create" permissionrole="r_daten" navcategory="league" filename="player-auction-create"/>
+		<adminpage id="player-auction-bid-audit" permissionrole="r_daten" navcategory="league" filename="player-auction-bid-audit"/>
+		<adminpage id="player_auction" entity="player_auction" navcategory="league" permissionrole="r_daten">
+			<entity dbtable="player_auction AS PA">
+				<overview delete="true" edit="true" add="true">
+					<column id="entity_player_auction_id" field="PA.id" type="number" sort="true"/>
+					<column id="entity_player_auction_player_id" field="CONCAT(P.vorname, ' ', P.nachname)" type="text" sort="true" filter="true"/>
+					<column id="entity_player_auction_auction_type" field="PA.auction_type" type="select" selection="standard,deadline,hold24,undercover" sort="true" filter="true"/>
+					<column id="entity_player_auction_is_highlight" field="PA.is_highlight" type="boolean" sort="true" filter="true"/>
+					<column id="entity_player_auction_show_in_studio" field="PA.show_in_studio" type="boolean" sort="true" filter="true"/>
+					<column id="entity_player_auction_status" field="PA.status" type="select" selection="scheduled,active,paused,processed,ended_unsold,cancelled" sort="true" filter="true"/>
+					<column id="entity_player_auction_start_ts" field="PA.start_ts" type="timestamp" sort="true"/>
+					<column id="entity_player_auction_end_ts" field="PA.end_ts" type="timestamp" sort="true"/>
+					<column id="entity_player_auction_winner_amount" field="PA.winner_amount" type="number" sort="true"/>
+					<join type="INNER" jointable="spieler AS P" joincondition="PA.player_id = P.id"/>
+				</overview>
+				<editform>
+					<field id="player_id" type="foreign_key" entity="player" jointable="spieler" labelcolumns="vorname,nachname" required="true"/>
+					<field id="picture" type="file" required="false"/>
+					<field id="auction_type" type="select" selection="standard,deadline,hold24,undercover" required="true" default="standard"/>
+					<field id="is_highlight" type="boolean" required="true" default="0"/>
+					<field id="show_in_studio" type="boolean" required="true" default="1"/>
+					<field id="hold_hours" type="number" required="true" min="1" max="72" default="24"/>
+					<field id="reveal_nation_hours" type="number" required="true" min="0" max="168" default="48"/>
+					<field id="reveal_club_hours" type="number" required="true" min="0" max="168" default="24"/>
+					<field id="reveal_strength_hours" type="number" required="true" min="0" max="168" default="12"/>
+					<field id="reveal_player_hours" type="number" required="true" min="0" max="168" default="6"/>
+					<field id="start_ts" type="timestamp" required="true"/>
+					<field id="end_ts" type="timestamp" required="true"/>
+					<field id="min_bid" type="number" required="true" default="0"/>
+					<field id="max_bid" type="number" required="true" default="0"/>
+					<field id="contract_matches" type="number" required="true" min="1" max="5" default="3"/>
+					<field id="contract_salary" type="number" required="true"/>
+					<field id="contract_goalbonus" type="number" required="true"/>
+					<field id="contract_appearance_bonus" type="number" required="true"/>
+					<field id="contract_assist_bonus" type="number" required="true"/>
+					<field id="contract_title_bonus" type="number" required="true"/>
+					<field id="contract_clean_sheet_bonus" type="number" required="true"/>
+					<field id="contract_release_clause" type="number" required="true"/>
+					<field id="status" type="select" selection="scheduled,active,paused,processed,ended_unsold,cancelled" required="true"/>
+					<field id="admin_note" type="textarea" required="false"/>
+				</editform>
+			</entity>
+		</adminpage>
+		<adminpage id="player_auction_template" entity="player_auction_template" navcategory="league" permissionrole="r_daten">
+			<entity dbtable="player_auction_template AS PAT">
+				<overview delete="true" edit="true" add="true">
+					<column id="entity_player_auction_template_id" field="PAT.id" type="number" sort="true"/>
+					<column id="entity_player_auction_template_name" field="PAT.name" type="text" sort="true" filter="true"/>
+					<column id="entity_player_auction_auction_type" field="PAT.auction_type" type="select" selection="standard,deadline,hold24,undercover" sort="true" filter="true"/>
+					<column id="entity_player_auction_template_duration_hours" field="PAT.duration_hours" type="number" sort="true"/>
+					<column id="entity_player_auction_template_active" field="PAT.active" type="boolean" sort="true" filter="true"/>
+				</overview>
+				<editform>
+					<field id="name" type="text" required="true"/>
+					<field id="auction_type" type="select" selection="standard,deadline,hold24,undercover" required="true" default="standard"/>
+					<field id="duration_hours" type="number" required="true" min="1" max="720" default="72"/>
+					<field id="min_bid" type="number" required="true" min="0" default="100000"/>
+					<field id="max_bid" type="number" required="true" min="0" default="500000"/>
+					<field id="hold_hours" type="number" required="true" min="1" max="72" default="24"/>
+					<field id="reveal_nation_hours" type="number" required="true" min="0" max="168" default="48"/>
+					<field id="reveal_club_hours" type="number" required="true" min="0" max="168" default="24"/>
+					<field id="reveal_strength_hours" type="number" required="true" min="0" max="168" default="12"/>
+					<field id="reveal_player_hours" type="number" required="true" min="0" max="168" default="6"/>
+					<field id="is_highlight" type="boolean" required="true" default="0"/>
+					<field id="show_in_studio" type="boolean" required="true" default="1"/>
+					<field id="active" type="boolean" required="true" default="1"/>
+				</editform>
+			</entity>
+		</adminpage>
+		<adminpage id="player_auction_bid" entity="player_auction_bid" navcategory="league" permissionrole="r_daten">
+			<entity dbtable="player_auction_bid AS PB">
+				<overview add="false" delete="false" edit="false">
+					<column id="entity_player_auction_bid_id" field="PB.id" type="number" sort="true"/>
+					<column id="entity_player_auction_bid_auction_id" field="PB.auction_id" type="number" sort="true" filter="true"/>
+					<column id="entity_player_auction_bid_team_id" field="V.name" type="text" sort="true" filter="true"/>
+					<column id="entity_player_auction_bid_user_id" field="U.nick" type="text" sort="true" filter="true"/>
+					<column id="entity_player_auction_bid_amount" field="PB.amount" type="number" sort="true"/>
+					<column id="entity_player_auction_bid_created_ts" field="PB.created_ts" type="timestamp" sort="true"/>
+					<join type="LEFT" jointable="verein AS V" joincondition="PB.team_id = V.id"/>
+					<join type="LEFT" jointable="user AS U" joincondition="PB.user_id = U.id"/>
+				</overview>
+			</entity>
+		</adminpage>
+	</admin>
+
+	<pages>
+		<page
+			id="transfer-auctions"
+			template="player-auctions"
+			model="PlayerAuctionsModel"
+			role="user"
+			navitem="true"
+			navweight="3"
+			parentItem="transfermarket"
+			navitemOnlyForConfigEnabled="playerauction_enabled">
+			<css file="transfermarket-cards.css?v=2" />
+			<css file="player-auctions.css?v=6" />
+			<script file="player-auctions.js?v=5" />
+			<page
+				id="transfer-auction-detail"
+				template="player-auction-detail"
+				model="PlayerAuctionDetailModel"
+				role="user">
+				<css file="player-auctions.css?v=6" />
+				<css file="player-auction-detail.css?v=5" />
+				<script file="player-auction-detail.js?v=9" />
+			</page>
+		</page>
+	</pages>
+
+	<actions>
+		<action id="player-auction-bid" controller="PlayerAuctionBidController" role="user" log="true">
+			<param id="auction_id" type="number" required="true" min="1" max="1000000000"/>
+			<param id="amount" type="number" required="true" min="1" max="1000000000"/>
+		</action>
+		<action id="player-auction-poll" controller="PlayerAuctionPollController" role="user">
+			<param id="auction_ids" type="text" required="false"/>
+		</action>
+		<action id="player-auction-bid-history" controller="PlayerAuctionBidHistoryController" role="user">
+			<param id="auction_id" type="number" required="true" min="1" max="1000000000"/>
+		</action>
+	</actions>
+
+</module>

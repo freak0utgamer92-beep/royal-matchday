@@ -1,0 +1,232 @@
+{% set ih = injuryHistoryProfile|default({}) %}
+{% set _ctxRoot = env.getConfig("context_root") %}
+{% set sum = ih.summary|default({}) %}
+{% set timeline = ih.timeline|default([]) %}
+{% set stats = ih.stats|default({}) %}
+{% set zones = ih.body_zones|default({}) %}
+{% set health = ih.health|default({}) %}
+{% set istate = ih.injury_state|default({}) %}
+
+<div class="pp-injury-tab">
+	<div class="pp-injury-summary">
+		<div class="pp-card pp-injury-summary-card">
+			<div class="pp-card__body">
+				<i class="icon-medkit pp-injury-summary-card__icon {{ sum.status_class|default('is-fit') }}"></i>
+				<span class="pp-injury-summary-card__n {{ sum.status_class|default('is-fit') }}">{{ sum.status_label|default('Fit')|e }}</span>
+				<span class="pp-injury-summary-card__l">Aktueller Status</span>
+				{% if istate.is_injured|default(false) and istate.remaining_matches|default(0) > 0 %}
+				<span class="pp-injury-summary-card__sub">Noch {{ istate.remaining_matches }} Spieltage</span>
+				{% endif %}
+			</div>
+		</div>
+		<div class="pp-card pp-injury-summary-card">
+			<div class="pp-card__body">
+				<span class="pp-injury-summary-card__n">{{ sum.injury_count|default(0) }}</span>
+				<span class="pp-injury-summary-card__l">Verletzungen (Karriere)</span>
+			</div>
+		</div>
+		<div class="pp-card pp-injury-summary-card">
+			<div class="pp-card__body">
+				<span class="pp-injury-summary-card__n">{{ sum.missed_matches|default(0) }}</span>
+				<span class="pp-injury-summary-card__l">Verpasste Spiele</span>
+			</div>
+		</div>
+		<div class="pp-card pp-injury-summary-card">
+			<div class="pp-card__body">
+				<span class="pp-injury-summary-card__n">{{ sum.total_days_label|default('0 Tage') }}</span>
+				<span class="pp-injury-summary-card__l">Ausfallzeit gesamt</span>
+			</div>
+		</div>
+		<div class="pp-card pp-injury-summary-card pp-injury-summary-card--risk">
+			<div class="pp-card__body">
+				<i class="icon-heart pp-injury-summary-card__icon {{ sum.proneness_class|default('is-low') }}"></i>
+				<span class="pp-injury-summary-card__n {{ sum.proneness_class|default('is-low') }}">{{ sum.proneness_label|default('Niedrig')|e }}</span>
+				<span class="pp-injury-summary-card__l">Verletzungsanfälligkeit</span>
+				<span class="pp-injury-summary-card__sub">Risiko: {{ sum.risk_pct|default(0) }}%</span>
+			</div>
+		</div>
+		{% if sum.max_days|default(0) > 0 %}
+		<div class="pp-card pp-injury-summary-card pp-injury-summary-card--meta">
+			<div class="pp-card__body">
+				<span class="pp-injury-summary-card__n">{{ sum.max_days|default(0) }} Tage</span>
+				<span class="pp-injury-summary-card__l">Längste Ausfallzeit</span>
+				{% if sum.max_injury_label|default('')|length > 0 %}
+				<span class="pp-injury-summary-card__sub">{{ sum.max_injury_label|e }}</span>
+				{% endif %}
+			</div>
+		</div>
+		{% endif %}
+	</div>
+
+	{% if ih.has_items|default(false) %}
+	<div class="pp-card pp-injury-timeline-wrap">
+		<div class="pp-card__head"><h3 class="pp-card__title">Verletzungshistorie</h3></div>
+		<div class="pp-card__body pp-injury-timeline">
+			{% for ev in timeline %}
+			<article class="pp-injury-event {{ ev.severity_class|default('') }}">
+				<div class="pp-injury-event__rail"><span class="pp-injury-event__dot"></span></div>
+				<div class="pp-injury-event__card">
+					<div class="pp-injury-event__left">
+						<div class="pp-injury-event__date">{{ ev.date_label|e }}</div>
+						{% if ev.season_label|default('')|length > 0 %}
+						<div class="pp-injury-event__season">{{ ev.season_label|e }}</div>
+						{% endif %}
+					</div>
+					<div class="pp-injury-event__main">
+						<div class="pp-injury-event__icon-wrap">
+							<i class="{{ ev.body_icon|default('icon-medkit') }}"></i>
+							<span class="pp-injury-body-dot {{ ev.body_zone|default('sonstige') }}"></span>
+						</div>
+						<div class="pp-injury-event__diag">
+							<strong class="pp-injury-event__name">{{ ev.injury_name|e }}</strong>
+							<span class="pp-injury-event__zone">{{ ev.body_zone_label|default('—')|e }}</span>
+							<span class="pp-injury-event__cat">{{ ev.category|default('—')|e }}</span>
+							<span class="pp-injury-event__severity {{ ev.severity_class|default('') }}">{{ ev.severity_label|default('—')|e }}</span>
+						</div>
+					</div>
+					<div class="pp-injury-event__facts">
+						<div class="pp-injury-event__fact"><span class="pp-injury-event__fact-l">Ausfallzeit</span><span class="pp-injury-event__fact-v">{{ ev.days_out_label|e }}</span></div>
+						<div class="pp-injury-event__fact"><span class="pp-injury-event__fact-l">Verpasste Spiele</span><span class="pp-injury-event__fact-v">{{ ev.missed_label|e }}</span></div>
+						<div class="pp-injury-event__fact"><span class="pp-injury-event__fact-l">Ursache</span><span class="pp-injury-event__fact-v">{{ ev.source_label|e }}</span></div>
+						<div class="pp-injury-event__fact"><span class="pp-injury-event__fact-l">Behandlung</span><span class="pp-injury-event__fact-v">{{ ev.treatment_label|e }}</span></div>
+						<div class="pp-injury-event__fact"><span class="pp-injury-event__fact-l">Rückkehr</span><span class="pp-injury-event__fact-v">{{ ev.return_label|e }}</span></div>
+					</div>
+				</div>
+			</article>
+			{% endfor %}
+		</div>
+	</div>
+
+	<div class="pp-injury-stats-row">
+		<div class="pp-card pp-injury-stats">
+			<div class="pp-card__head"><h3 class="pp-card__title">Verletzungsstatistik</h3></div>
+			<div class="pp-card__body">
+				<div class="pp-injury-stat-item">
+					<i class="icon-resize-vertical"></i>
+					<div>
+						<span class="pp-injury-stat-item__label">Häufigste Verletzungsart</span>
+						<strong>{{ stats.top_category.name|default('—')|e }}</strong>
+						<small>{{ stats.top_category.count|default(0) }}× · {{ stats.top_category.pct|default(0) }}%</small>
+					</div>
+				</div>
+				<div class="pp-injury-stat-item">
+					<i class="icon-circle"></i>
+					<div>
+						<span class="pp-injury-stat-item__label">Meiste Ausfalltage</span>
+						<strong>{{ stats.top_zone.label|default('—')|e }}</strong>
+						<small>{{ stats.top_zone.days|default(0) }} Tage · {{ stats.top_zone.pct|default(0) }}%</small>
+					</div>
+				</div>
+				<div class="pp-injury-stat-item">
+					<i class="icon-calendar"></i>
+					<div>
+						<span class="pp-injury-stat-item__label">Ø Ausfallzeit</span>
+						<strong>{{ stats.avg_days_label|default('—')|e }}</strong>
+					</div>
+				</div>
+				{% if stats.season_chart|default([])|length > 0 %}
+				<div class="pp-injury-season-chart">
+					<span class="pp-injury-season-chart__title">Verletzungen pro Saison</span>
+					<div class="pp-injury-season-chart__bars">
+						{% for bar in stats.season_chart %}
+						<div class="pp-injury-season-chart__col" title="{{ bar.label|e }}: {{ bar.count }}">
+							<div class="pp-injury-season-chart__bar" style="height: {{ bar.pct|default(0) }}%;"></div>
+							<span class="pp-injury-season-chart__lbl">{{ bar.label|replace({'Saison ': ''})|e }}</span>
+						</div>
+						{% endfor %}
+					</div>
+				</div>
+				{% endif %}
+			</div>
+		</div>
+
+		<div class="pp-card pp-injury-zones">
+			<div class="pp-card__head"><h3 class="pp-card__title">Verletzungszonen</h3></div>
+			<div class="pp-card__body pp-injury-zones__body">
+				<div class="pp-injury-body" aria-hidden="true">
+					<svg class="pp-injury-body__scan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 420" role="img" aria-hidden="true" focusable="false">
+						<defs>
+							<linearGradient id="ppInjuryBodyGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+								<stop offset="0%" stop-color="#8ec5ff" stop-opacity="0.55"/>
+								<stop offset="100%" stop-color="#3a7bd5" stop-opacity="0.15"/>
+							</linearGradient>
+							<filter id="ppInjurySoftGlow" x="-20%" y="-20%" width="140%" height="140%">
+								<feGaussianBlur stdDeviation="2" result="blur"/>
+								<feMerge>
+									<feMergeNode in="blur"/>
+									<feMergeNode in="SourceGraphic"/>
+								</feMerge>
+							</filter>
+						</defs>
+						<g fill="none" stroke="url(#ppInjuryBodyGlow)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#ppInjurySoftGlow)">
+							<circle cx="100" cy="34" r="22"/>
+							<path d="M100 56 L100 95"/>
+							<path d="M72 72 L128 72"/>
+							<path d="M72 72 L58 150 M128 72 L142 150"/>
+							<path d="M58 150 L52 230 M142 150 L148 230"/>
+							<path d="M82 95 L118 95 L112 175 L88 175 Z"/>
+							<path d="M88 175 L78 260 M112 175 L122 260"/>
+							<path d="M78 260 L70 340 M122 260 L130 340"/>
+							<path d="M70 340 L62 400 M130 340 L138 400"/>
+							<path d="M88 175 L112 175 L108 248 L92 248 Z" opacity="0.35"/>
+							<ellipse cx="100" cy="210" rx="18" ry="28" opacity="0.25"/>
+						</g>
+						<g fill="url(#ppInjuryBodyGlow)" opacity="0.12">
+							<circle cx="100" cy="34" r="18"/>
+							<rect x="86" y="95" width="28" height="80" rx="8"/>
+							<rect x="82" y="175" width="14" height="85" rx="6"/>
+							<rect x="104" y="175" width="14" height="85" rx="6"/>
+						</g>
+					</svg>
+					{% for z in zones.zones|default([]) %}
+						{% if z.hits|default(0) > 0 %}
+						<span class="pp-injury-body__marker {{ z.css|default('zone-other') }} level-{{ z.level|default('none') }}" title="{{ z.label|e }} ({{ z.hits }})"></span>
+						{% endif %}
+					{% endfor %}
+				</div>
+				<ul class="pp-injury-zones-legend">
+					<li><span class="dot level-high"></span> Häufig</li>
+					<li><span class="dot level-mid"></span> Gelegentlich</li>
+					<li><span class="dot level-low"></span> Selten</li>
+				</ul>
+				<p class="pp-injury-zones__assessment {{ zones.assessment_class|default('') }}">
+					Medizinische Einschätzung: <strong>{{ zones.assessment|default('—')|e }}</strong>
+				</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="pp-injury-health">
+		<div class="pp-card pp-injury-health-card">
+			<div class="pp-card__body">
+				<span class="pp-injury-health-card__l">Gesundheitszustand</span>
+				<span class="pp-injury-health-card__v {{ health.condition_class|default('') }}">{{ health.condition_label|default('—')|e }}</span>
+			</div>
+		</div>
+		<div class="pp-card pp-injury-health-card">
+			<div class="pp-card__body">
+				<span class="pp-injury-health-card__l">Belastbarkeit</span>
+				<span class="pp-injury-health-card__v">{{ health.load_pct|default(0) }}%</span>
+				<div class="pp-meter"><span class="pp-meter__fill" style="width: {{ health.load_pct|default(0) }}%;"></span></div>
+			</div>
+		</div>
+		<div class="pp-card pp-injury-health-card">
+			<div class="pp-card__body">
+				<span class="pp-injury-health-card__l">Fitnessindex</span>
+				<span class="pp-injury-health-card__v is-good">{{ health.fitness_index|default(0) }} / 100</span>
+			</div>
+		</div>
+		<div class="pp-card pp-injury-health-card pp-injury-health-card--wide">
+			<div class="pp-card__body">
+				<span class="pp-injury-health-card__l">Langfristige Einschätzung</span>
+				<span class="pp-injury-health-card__v">{{ health.robust_label|default('—')|e }}</span>
+			</div>
+		</div>
+	</div>
+
+	{% else %}
+	<div class="pp-card">
+		<div class="pp-card__body"><p class="pp-stats-empty">Keine Verletzungshistorie vorhanden.</p></div>
+	</div>
+	{% endif %}
+</div>

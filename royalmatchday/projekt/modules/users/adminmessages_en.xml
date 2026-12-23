@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="settings_tab_users">Users</message> 
+    
+	<message id="popup_user_inactivity_total">Total</message>
+	<message id="popup_user_inactivity_title_action">Measured Action</message>
+	
+	<message id="settings_label_highscore_win">Highscore per Win</message>
+	<message id="settings_label_highscore_loss">Highscore per Loss</message>
+	<message id="settings_label_highscore_draw">Highscore per Draw</message>
+	
+	<message id="settings_label_user_picture_upload_enabled">Users may upload their own profile picture.</message>
+	
+	<message id="settings_label_user_picture_upload_maxsize_kb">Picture upload: Maximum size</message>
+	<message id="settings_label_user_picture_upload_maxsize_kb_help">in KBytes</message>
+	<message id="user-career-admin_navlabel">User Career</message>
+	<message id="user_career_admin_intro">Edit and correct career stations (club/national team) with from/to dates.</message>
+	<message id="user_career_admin_user">User</message>
+	<message id="user_career_admin_sync_btn">Sync with current team assignments</message>
+	<message id="user_career_admin_sync_ok">Career has been synchronized with current team assignments.</message>
+	<message id="user_career_admin_list">Entries</message>
+	<message id="user_career_admin_edit">Create / edit entry</message>
+	<message id="user_career_admin_id_hint">0 = new entry, otherwise overwrite existing ID</message>
+	<message id="user_career_admin_saved">Career entry saved.</message>
+	<message id="user_career_admin_deleted">Career entry deleted.</message>
+	<message id="user_career_admin_err_required">Please provide team and from date.</message>
+	<message id="user_career_admin_err_range">To date must not be before from date.</message>
+	
+</messages>

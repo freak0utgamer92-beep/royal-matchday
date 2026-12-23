@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="youth-academy-admin_navlabel">Youth Academy 2.0 Settings</message>
+	
+	<message id="settings_tab_youth">Youth Teams</message> 
+	
+	<message id="settings_label_youth_enabled">Enable youth teams. Users can scout for new youth players and hire them for their professional team.</message>
+	<message id="settings_label_youth_scouting_enabled">Users can scout for new talents.</message>
+	<message id="settings_label_youth_matchrequests_enabled">Users can post and accept match requests.</message>
+	<message id="settings_label_youth_league_enabled">Enable youth leagues (standings and automatic schedule generation).</message>
+	<message id="settings_label_youth_league_promotion_enabled">Youth leagues: promotion/relegation between levels (per country) when a season is completed in the admin.</message>
+	<message id="settings_label_youth_league_promotion_teams">Youth leagues: default promoted/relegated teams per level pair. Override per league (relegation/promotion fields on the youth league).</message>
+	
+	<message id="settings_label_youth_salary_per_strength">Salary per strength point</message>
+	<message id="settings_label_youth_salary_per_strength_help">Amount of salary per match and per strength point.</message>
+	
+	<message id="settings_label_youth_min_age_professional">Minimum age for professional team</message>
+	<message id="settings_label_youth_contract_offer_min_age">Minimum age for youth direct offers (fee + contract)</message>
+	<message id="settings_label_youth_contract_offer_min_age_help">From this age onward, instant purchase is disabled; buyers use the same offer form as professional direct transfers.</message>
+	
+	<message id="settings_label_youth_scouting_break_hours">Break between scouting executions</message>
+	<message id="settings_label_youth_scouting_break_hours_help">in hours; Only after this many hours after a scouting execution, a user can execute another scouting. 0 for no break.</message>
+
+	<message id="settings_label_youth_professionalmove_matches">Professional contract matches</message>
+	<message id="settings_label_youth_professionalmove_matches_help">Number of contract matches when a youth player is moved to professional team.</message>
+	
+	<message id="settings_label_youth_professionalmove_technique">Professional strength: Technique</message>
+	<message id="settings_label_youth_professionalmove_technique_help">%; when a youth player is moved to professional team.</message>
+	
+	<message id="settings_label_youth_professionalmove_stamina">Professional strength: Stamina</message>
+	<message id="settings_label_youth_professionalmove_stamina_help">%</message>
+	
+	<message id="settings_label_youth_professionalmove_freshness">Professional strength: Freshness</message>
+	<message id="settings_label_youth_professionalmove_freshness_help">%</message>
+	
+	<message id="settings_label_youth_professionalmove_satisfaction">Professional strength: Satisfaction</message>
+	<message id="settings_label_youth_professionalmove_satisfaction_help">%</message>
+	
+	<message id="settings_label_youth_scouting_success_probability">Scouting: Chance of success</message>
+	<message id="settings_label_youth_scouting_success_probability_help">per cent; Probability that a scout will find any new talent (indeoendent from player strength).</message>
+	
+	<message id="settings_label_youth_scouting_min_strength">Scouting: Minimum player strength</message>
+	<message id="settings_label_youth_scouting_min_strength_help">per cent; How strong a scouted player must be at least.</message>
+	
+	<message id="settings_label_youth_scouting_max_strength">Scouting: Höchstspielerstärke</message>
+	<message id="settings_label_youth_scouting_max_strength_help">per cent; How strong a scouted player must be at maximum.</message>
+	
+	<message id="settings_label_youth_scouting_standard_deviation">Scouting: Standard deviation</message>
+	<message id="settings_label_youth_scouting_standard_deviation_help">per cent; How much the actual player strength shall deviate from the calculated strength. 0 for no deviation.</message>
+
+	<message id="settings_label_youth_scouting_min_age">Scouting: Minimum age</message>
+	<message id="settings_label_youth_scouting_expertise_potential_factor">Scouting: expertise influence on potential</message>
+	<message id="settings_label_youth_scouting_wondertalent_probability">Scouting: wondertalent chance (%)</message>
+	<message id="settings_label_youth_scouting_archetype_rohdiamant_pct">Scouting: raw-diamond spawn rate (%)</message>
+	<message id="settings_label_youth_scouting_archetype_soforthilfe_pct">Scouting: ready-now spawn rate (%)</message>
+	<message id="settings_label_youth_scouting_archetype_fehleinschaetzung_pct">Scouting: misjudged spawn rate (%)</message>
+	<message id="settings_label_youth_scouting_report_error_min">Scouting report: min error (strength)</message>
+	<message id="settings_label_youth_scouting_report_error_max">Scouting report: max error (strength)</message>
+	<message id="settings_label_youth_scouting_region_bonus_pct">Scouting: favorite-region bonus (%)</message>
+	<message id="settings_label_youth_scouting_always_find_player">Scouting: always return at least 1 result (on miss = weak player)</message>
+	<message id="settings_label_youth_scouting_days_short">Scouting: short duration (days)</message>
+	<message id="settings_label_youth_scouting_days_medium">Scouting: medium duration (days)</message>
+	<message id="settings_label_youth_scouting_days_long">Scouting: long duration (days)</message>
+	<message id="settings_label_youth_scouting_days_intensive">Scouting: intensive duration (days)</message>
+	<message id="settings_label_youth_scouting_intensive_min_finds">Intensive scouting: minimum talents</message><message id="settings_label_youth_scouting_intensive_max_finds">Intensive scouting: maximum talents</message>
+	<message id="settings_label_youth_scouting_short_min_finds">Scouting: short min finds</message>
+	<message id="settings_label_youth_scouting_short_max_finds">Scouting: short max finds</message>
+	<message id="settings_label_youth_scouting_medium_min_finds">Scouting: medium min finds</message>
+	<message id="settings_label_youth_scouting_medium_max_finds">Scouting: medium max finds</message>
+	<message id="settings_label_youth_scouting_long_min_finds">Scouting: long min finds</message>
+	<message id="settings_label_youth_scouting_long_max_finds">Scouting: long max finds</message>
+	
+	<message id="settings_label_youth_matchrequest_max_open_requests">Match requests: Max. number per team</message>
+	<message id="settings_label_youth_matchrequest_max_open_requests_help">Maximum number of unanswered open match requests per team.</message>
+	
+	<message id="settings_label_youth_matchrequest_max_futuredays">Match requests: Days in future</message>
+	<message id="settings_label_youth_matchrequest_max_futuredays_help">Up to how many days in future a match request can be placed.</message>
+	
+	<message id="settings_label_youth_matchrequest_allowedtimes">Match requests: Allowed times</message>
+	<message id="settings_label_youth_matchrequest_allowedtimes_help">separated by comma (e.g. '14:00,17:00'). In order to prevent overstressing of the server if there were also league matches at the same time.</message>
+
+	<message id="settings_label_youth_matchrequest_accept_hours_in_advance">Match requests: Latest approval</message>
+	<message id="settings_label_youth_matchrequest_accept_hours_in_advance_help">in hours; Up to how many hours in advance a match request can be approved. Shall give the opportunity to participants to set their tactics.</message>
+	
+	<message id="settings_label_youth_match_maxperday">Max. number of allowed matches per day per team</message>
+	
+	<message id="settings_label_youth_strengthchange_verygood">Strength change: Very good performance</message>
+	<message id="settings_label_youth_strengthchange_verygood_help">Change of player strength in points if mark in match is 1.3 or better.</message>
+	
+	<message id="settings_label_youth_strengthchange_good">Strength change: Good performance</message>
+	<message id="settings_label_youth_strengthchange_good_help">Change of player strength in points if mark in match is between 1.4 and 2.3.</message>
+	
+	<message id="settings_label_youth_strengthchange_bad">Strength change: Bad performance</message>
+	<message id="settings_label_youth_strengthchange_bad_help">Change of player strength in points if mark in match is between 4.3 and 5.</message>
+	
+	<message id="settings_label_youth_strengthchange_verybad">Strength change: Very bad performance</message>
+	<message id="settings_label_youth_strengthchange_verybad_help">Change of player strength in points if mark in match is worse than 5.</message>
+	<message id="settings_label_youth_dev_enabled">Enable Youth Development 2.0</message>
+	<message id="settings_label_youth_dev_match_cap">Youth development: max plus per match</message>
+	<message id="settings_label_youth_dev_season_cap">Youth development: max plus per season</message>
+	<message id="settings_label_youth_dev_min_minutes_for_gain">Youth development: minimum minutes for full progression path</message>
+	<message id="settings_label_youth_dev_no_play_penalty">Youth development: penalty without appearance</message>
+	<message id="settings_label_youth_dev_talent_surge_pct">Youth development: talent surge chance (%)</message>
+	<message id="settings_label_youth_dev_form_drop_pct">Youth development: form dip chance (%)</message>
+	<message id="settings_label_youth_dev_camp_bonus_per_camp_pct">Youth development: camp bonus per camp (%)</message>
+	<message id="settings_label_youth_dev_camp_bonus_max_pct">Youth development: max camp bonus (%)</message>
+	<message id="settings_label_youth_dev_weight_skill_pct">Youth development: weight player values (%)</message>
+	<message id="settings_label_youth_dev_weight_potential_pct">Youth development: weight potential (%)</message>
+	<message id="settings_label_youth_dev_weight_tactic_pct">Youth development: weight tactic/fit (%)</message>
+	<message id="settings_label_youth_dev_weight_random_pct">Youth development: weight randomness (%)</message>
+	<message id="settings_label_youth_dev_minutes_low_cap">Youth development: partial-match minute threshold (up to)</message>
+	<message id="settings_label_youth_dev_minutes_full_cap">Youth development: full-match minute threshold (from)</message>
+	<message id="settings_label_youth_dev_softcap_from_strength">Youth development: softcap from strength</message>
+	<message id="settings_label_youth_dev_softcap_factor_pct">Youth development: softcap factor (%)</message>
+	<message id="settings_label_youth_dev_decay_window_days">Youth development: anti-spam window (days)</message>
+	<message id="settings_label_youth_dev_decay_threshold_matches">Youth development: anti-spam free matches in window</message>
+	<message id="settings_label_youth_dev_decay_per_extra_match_pct">Youth development: anti-spam reduction per extra match (%)</message>
+	<message id="settings_label_youth_dev_wonderkid_pct">Youth development: wonderkid event chance (%)</message>
+	<message id="settings_label_youth_dev_wonderkid_potential_boost">Youth development: wonderkid potential boost</message>
+	<message id="settings_label_youth_camp_enabled">Enable youth camp system</message>
+	<message id="settings_label_youth_camp_max_active">Youth camp: max active camps per manager</message>
+	<message id="settings_label_youth_camp_build_days">Youth camp: construction time (days)</message>
+	<message id="settings_label_youth_camp_generate_days">Youth camp: talent generation interval (days)</message>
+	<message id="settings_label_youth_camp_offer_days">Youth camp: offer duration per talent (days)</message>
+	<message id="settings_label_youth_academy_player_daily_cost">Youth academy: maintenance per player and day</message>
+	<message id="settings_label_youth_academy_level2_cost">Youth academy: level 2 upgrade cost</message>
+	<message id="settings_label_youth_academy_level3_cost">Youth academy: level 3 upgrade cost</message>
+
+	<message id="settings_label_youth_season_end_auto_promote">Season end: auto-promote youth to first team / reserve</message>
+	<message id="settings_label_youth_season_end_auto_promote_help">When a player hits the maximum youth age after the season age bump, create them as a senior (first team or reserve). Off = legacy delete-only behavior.</message>
+	<message id="settings_label_youth_season_end_pro_min_marktwert_eur">Season end: minimum market value for first team (EUR)</message>
+	<message id="settings_label_youth_season_end_pro_min_marktwert_eur_help">If market value OR strength reaches the configured thresholds, the player joins the professional squad; otherwise reserve (if a reserve club exists).</message>
+	<message id="settings_label_youth_season_end_pro_min_strength">Season end: minimum strength for first team</message>
+	<message id="settings_label_youth_season_end_pro_min_strength_help">Used together with minimum market value (OR logic).</message>
+
+	<message id="season_complete_label_youthplayers_age_delete">Youth players' maximum age</message>
+	<message id="season_complete_label_youthplayers_age_delete_help">After the season age increment: players at or above this age are auto-promoted (youth settings) or deleted. Default 20 lets U19-eligible players finish the season at age 19.</message>
+
+	<message id="youth_league_generator_navlabel">Generate youth league schedule</message>
+	<message id="youth_league_generator_intro">Creates all league fixtures (round robin) for one youth league and season. Default is home and away rounds. If the league has no clubs for the selected season, the first run randomly assigns eligible clubs from the league country (max 8).</message>
+	<message id="youth_league_generator_submit">Create schedule</message>
+	<message id="youth_league_generator_success">Created %d matches (%d matchdays per round, %d rounds).</message>
+	<message id="youth_league_generator_err_league">Please select a youth league.</message>
+	<message id="youth_league_generator_err_season">Please enter a valid season ID.</message>
+	<message id="youth_league_generator_err_rounds">Rounds must be between 1 and 4.</message>
+	<message id="youth_league_generator_err_timebreak">Days between matchdays must be between 1 and 30.</message>
+	<message id="youth_league_generator_err_timebreakrounds">Break days between rounds must be between 0 and 120.</message>
+	<message id="youth_league_generator_err_firstdate">Please enter a valid first matchday date/time.</message>
+	<message id="youth_league_generator_err_noteams">Not enough clubs are assigned for this league/season (minimum 2).</message>
+	<message id="youth_league_generator_err_exists">League fixtures already exist for this league/season. Enable overwrite to regenerate.</message>
+	<message id="youth_league_generator_label_youth_league_id">Youth league</message>
+	<message id="youth_league_generator_label_season_id">Season ID (optional)</message>
+	<message id="youth_league_generator_label_season_id_help">Leave empty: uses the open professional season for the youth league country (liga.land → saison).</message>
+	<message id="youth_league_generator_label_rounds">Rounds</message>
+	<message id="youth_league_generator_label_rounds_help">1 = single round robin, 2 = home and away.</message>
+	<message id="youth_league_generator_label_firstmatchday">First matchday (date/time)</message>
+	<message id="youth_league_generator_label_timebreak">Days between matchdays</message>
+	<message id="youth_league_generator_label_timebreak_rounds">Break days between rounds</message>
+	<message id="youth_league_generator_label_overwrite_existing">Overwrite existing league fixtures for this league/season</message>
+
+	<message id="youth_league_membership_bulk_navlabel">Youth league – bulk assignment</message>
+	<message id="youth_league_membership_bulk_intro">Assign many U19 clubs to a youth league at once (no duplicates). Default: all U19 clubs from the youth league country.</message>
+	<message id="youth_league_membership_bulk_submit">Assign</message>
+	<message id="youth_league_membership_bulk_label_youth_league_id">Youth league</message>
+	<message id="youth_league_membership_bulk_label_season_id">Season ID (optional)</message>
+	<message id="youth_league_membership_bulk_label_season_id_help">Leave empty to use the current open season.</message>
+	<message id="youth_league_membership_bulk_label_mode">Mode</message>
+	<message id="youth_league_membership_bulk_mode_land_u19">Assign all U19 clubs of this country</message>
+	<message id="youth_league_membership_bulk_label_limit">Limit (optional)</message>
+	<message id="youth_league_membership_bulk_label_limit_help">0 = no limit. Useful for very large datasets.</message>
+	<message id="youth_league_membership_bulk_rebuild_standings">Rebuild standings (re-apply already simulated youth league matches for this season)</message>
+	<message id="youth_league_membership_bulk_rebuild_done">Standings rebuilt: processed %d matches.</message>
+	<message id="youth_league_membership_bulk_result">%d new assignments created, %d already existed.</message>
+	<message id="youth_league_membership_bulk_err_league">Please select a youth league.</message>
+	
+	<message id="youth_league_rebuild_navlabel">Youth league – rebuild standings</message>
+	<message id="youth_league_rebuild_intro">Rebuilds youth league standings for a given league/season from already simulated youth league matches. Useful when memberships were corrected later or matchday 1 already ran.</message>
+	<message id="youth_league_rebuild_no_leagues">No youth leagues found.</message>
+	<message id="youth_league_rebuild_label_league">Youth league</message>
+	<message id="youth_league_rebuild_label_season">Season ID</message>
+	<message id="youth_league_rebuild_label_matchdays">Matchday range (optional)</message>
+	<message id="youth_league_rebuild_hint_matchdays">0 = all. Example: 1–1 rebuilds only matchday 1.</message>
+	<message id="youth_league_rebuild_hint_counts">%d teams assigned · %d scheduled matches</message>
+	<message id="youth_league_rebuild_hint_open_season">open season: %d</message>
+	<message id="youth_league_rebuild_hint_member_season">memberships exist in season: %d</message>
+	<message id="youth_league_rebuild_submit">Rebuild standings</message>
+	<message id="youth_league_rebuild_done">Processed %d matches.</message>
+	<message id="youth_league_rebuild_schedule_missing_title">No schedule found</message>
+	<message id="youth_league_rebuild_schedule_missing_body">Teams are assigned for this youth league/season, but no league fixtures exist yet. You can generate the missing home/away schedule directly here.</message>
+	<message id="youth_league_rebuild_schedule_generate">Generate missing schedule</message>
+	<message id="youth_league_rebuild_schedule_done">Created %d league fixtures.</message>
+	<message id="youth_league_rebuild_diag_title">Diagnostics: flagged youth leagues</message>
+	<message id="youth_league_rebuild_diag_intro">This list highlights leagues without fixtures and leagues where simulated games were not fully reflected in standings yet.</message>
+	<message id="youth_league_rebuild_diag_col_league">League</message>
+	<message id="youth_league_rebuild_diag_col_season">Season</message>
+	<message id="youth_league_rebuild_diag_col_teams">Teams</message>
+	<message id="youth_league_rebuild_diag_col_sched">Fixtures</message>
+	<message id="youth_league_rebuild_diag_col_sched_per_team">Fixtures per team (actual/expected)</message>
+	<message id="youth_league_rebuild_diag_col_sim">Simulated</message>
+	<message id="youth_league_rebuild_diag_col_played">Standings P (actual/expected)</message>
+	<message id="youth_league_rebuild_diag_col_status">Status</message>
+	<message id="youth_league_rebuild_diag_status_missing_schedule">Missing schedule</message>
+	<message id="youth_league_rebuild_diag_status_season_mismatch">Season mismatch</message>
+	<message id="youth_league_rebuild_diag_status_schedule_invalid">Schedule invalid</message>
+	<message id="youth_league_rebuild_diag_status_stale">Standings stale</message>
+	<message id="youth_league_rebuild_diag_open">Open</message>
+	<message id="youth_league_rebuild_bulk_fix_btn">Auto-fix all invalid schedules</message>
+	<message id="youth_league_rebuild_bulk_today_btn">Rebuild all tables with today's U19 matches</message>
+	<message id="youth_league_rebuild_bulk_today_tomorrow_btn">Rebuild all tables with today+tomorrow U19 matches</message>
+	<message id="youth_league_rebuild_bulk_align_btn">Auto-fix season mismatches + rebuild standings (ALL leagues)</message>
+	<message id="youth_league_rebuild_bulk_fix_done">Fixed schedules for %d leagues, skipped %d.</message>
+	<message id="youth_league_rebuild_bulk_today_done">Updated standings for %d leagues, processed %d matches.</message>
+	<message id="youth_league_rebuild_bulk_today_tomorrow_done">Updated standings for %d leagues, processed %d matches.</message>
+	<message id="youth_league_rebuild_bulk_align_done">Aligned seasons for %d leagues, rebuilt %d tables, processed %d matches.</message>
+
+	<message id="youth-skills-backfill_navlabel">Youth: PA/PS &amp; global attributes</message>
+	<message id="youth_skills_backfill_intro">Backfills missing potential/playstyle fields and global attributes (ga_*) for youth players—useful after updates or with legacy data. Processing happens in ID windows; if you have many players, run again or raise “Max passes”.</message>
+	<message id="youth_skills_backfill_submit">Run backfill</message>
+	<message id="youth_skills_backfill_label_chunk">IDs per pass</message>
+	<message id="youth_skills_backfill_help_chunk">50–5000. Use smaller values if PHP time limits are tight.</message>
+	<message id="youth_skills_backfill_label_passes">Max passes</message>
+	<message id="youth_skills_backfill_help_passes">Upper bound for consecutive windows (timeout protection).</message>
+	<message id="youth_skills_backfill_result">Updated %d youth players (%d IDs scanned, %d passes).</message>
+	<message id="youth_skills_backfill_warn_incomplete">Note: The pass limit was reached—run again if needed until all IDs are covered.</message>
+	<message id="youth_skills_backfill_err_service">YouthPlayersDataService is not available.</message>
+	<message id="youth_skills_backfill_err_disabled">Youth is disabled in settings.</message>
+	<message id="u19-senior-backfill_navlabel">U19: market value/strength backfill</message>
+	<message id="u19_senior_backfill_intro">Cleans existing U19 players in `spieler` (team_type=u19 or U19 club) and in `youthplayer`: missing market value (&lt;=0) or legacy auto-value gets replaced by a youth baseline; strength/technique/stamina and attributes are capped to youth range (max. 40).</message>
+	<message id="u19_senior_backfill_submit">Run backfill</message>
+	<message id="u19_senior_backfill_label_chunk">IDs per pass</message>
+	<message id="u19_senior_backfill_help_chunk">50–5000. Use smaller values if PHP time limits are tight.</message>
+	<message id="u19_senior_backfill_label_passes">Max passes</message>
+	<message id="u19_senior_backfill_help_passes">Upper bound for consecutive windows (timeout protection).</message>
+	<message id="u19_senior_backfill_result">Updated %d U19 players, including %d with new market value; capped legacy values: %d, capped attribute values: %d (%d IDs scanned, %d passes).</message>
+	<message id="u19_senior_backfill_warn_incomplete">Note: The pass limit was reached—run again if needed until all IDs are covered.</message>
+	<message id="u19_senior_backfill_err_service">YouthPlayersDataService is not available.</message>
+	<message id="u19_senior_backfill_err_disabled">Youth is disabled in settings.</message>
+	<message id="youth-scout-portraits_navlabel">Youth: Scout portraits</message>
+	<message id="youth_scout_portraits_intro">Regenerates player images used in scouting reports. Use “missing only” to keep existing portraits, or “all” to refresh the complete style.</message>
+	<message id="youth_scout_portraits_label_mode">Mode</message>
+	<message id="youth_scout_portraits_mode_missing">Generate missing portraits only</message>
+	<message id="youth_scout_portraits_mode_all">Regenerate all portraits</message>
+	<message id="youth_scout_portraits_label_limit">Max candidates per run</message>
+	<message id="youth_scout_portraits_help_limit">1–5000. For large datasets, run multiple times.</message>
+	<message id="youth_scout_portraits_submit">Regenerate portraits</message>
+	<message id="youth_scout_portraits_success">Updated %s portraits (%s candidates scanned).</message>
+	<message id="youth_scout_portraits_err_service">YouthScoutingMissionService is not available.</message>
+	<message id="youth_scout_portraits_err_disabled">Youth is disabled in settings.</message>
+	<message id="youth_scout_player_portraits_intro">Transfers portraits from already signed scout candidates to existing youth players (matched via created_player_id).</message>
+	<message id="youth_scout_player_portraits_label_mode">Mode (youth players)</message>
+	<message id="youth_scout_player_portraits_mode_missing">Fill missing youth-player portraits only</message>
+	<message id="youth_scout_player_portraits_mode_all">Overwrite all youth-player portraits from scout data</message>
+	<message id="youth_scout_player_portraits_label_limit">Max candidates per run (backfill)</message>
+	<message id="youth_scout_player_portraits_help_limit">1–5000. Only candidates linked to an existing youth player are considered.</message>
+	<message id="youth_scout_player_portraits_submit">Run youth-player portrait backfill</message>
+	<message id="youth_scout_player_portraits_success">Updated %s youth-player portraits (%s scout candidates scanned).</message>
+	<message id="youth-scout-bulk-import_navlabel">Youth: Scout bulk import</message>
+	<message id="youth-scout-sources_navlabel">Youth: Scout sources (Transfermarkt)</message>
+	<message id="youth-scout-missions_navlabel">Youth: Scout missions</message>
+	<message id="youth-league-tablemarkers_navlabel">Youth league – table markers</message>
+	<message id="youth_league_tablemarkers_navlabel">Youth league – table markers</message>
+	<message id="youth-scout-sources_legend_add">Manage sources per country</message>
+	<message id="youth-scout-sources_legend_list">Current sources</message>
+	<message id="youth-scout-sources_country">Scouting country (must match the scouting form)</message>
+	<message id="youth-scout-sources_urls_country">Country/search links (one per line)</message>
+	<message id="youth-scout-sources_urls_club">Club links (one per line)</message>
+	<message id="youth-scout-sources_urls_player">Player profile links (one per line)</message>
+	<message id="youth-scout-sources_age_range">Age filter for country/club links (0 = disabled)</message>
+	<message id="youth-scout-sources_hint">Tip: For countries that never get imported otherwise, use country links with from/to age. You can also add multiple club links and direct player links.</message>
+	<message id="youth-scout-sources_btn_save">Save</message>
+	<message id="youth-scout-sources_empty">No sources configured yet.</message>
+	<message id="youth-scout-sources_col_active">Active</message>
+	<message id="youth-scout-sources_col_type">Type</message>
+	<message id="youth-scout-sources_col_age">Age</message>
+	<message id="youth-scout-sources_col_url">URL</message>
+	<message id="youth-scout-sources_col_actions">Actions</message>
+	<message id="youth-scout-sources_on">ON</message>
+	<message id="youth-scout-sources_off">OFF</message>
+	<message id="youth-scout-sources_confirm_delete">Really delete this source?</message>
+	<message id="youth-scout-sources_err_country_required">Please enter a country.</message>
+	<message id="youth-scout-sources_msg_saved_fmt">Saved sources for “%s” (%d links).</message>
+	<message id="youth-scout-sources_msg_updated">Source updated.</message>
+	<message id="youth-scout-sources_msg_deleted">Source deleted.</message>
+	<message id="youth_scout_sources_navlabel">Youth: Scout sources (Transfermarkt)</message>
+	<message id="youth_scout_sources_legend_add">Manage sources per country</message>
+	<message id="youth_scout_sources_legend_list">Current sources</message>
+	<message id="youth_scout_sources_country">Scouting country (must match the scouting form)</message>
+	<message id="youth_scout_sources_urls_country">Country/search links (one per line)</message>
+	<message id="youth_scout_sources_urls_club">Club links (one per line)</message>
+	<message id="youth_scout_sources_urls_player">Player profile links (one per line)</message>
+	<message id="youth_scout_sources_age_range">Age filter for country/club links (0 = disabled)</message>
+	<message id="youth_scout_sources_hint">Tip: For countries that never get imported otherwise, use country links with from/to age. You can also add multiple club links and direct player links.</message>
+	<message id="youth_scout_sources_btn_save">Save</message>
+	<message id="youth_scout_sources_empty">No sources configured yet.</message>
+	<message id="youth_scout_sources_col_active">Active</message>
+	<message id="youth_scout_sources_col_type">Type</message>
+	<message id="youth_scout_sources_col_age">Age</message>
+	<message id="youth_scout_sources_col_url">URL</message>
+	<message id="youth_scout_sources_col_actions">Actions</message>
+	<message id="youth_scout_sources_on">ON</message>
+	<message id="youth_scout_sources_off">OFF</message>
+	<message id="youth_scout_sources_confirm_delete">Really delete this source?</message>
+	<message id="youth_scout_sources_err_country_required">Please enter a country.</message>
+	<message id="youth_scout_sources_msg_saved_fmt">Saved sources for "%s" (%d links).</message>
+	<message id="youth_scout_sources_msg_protected_clubs_skipped">%d club source link(s) were not saved because the club already exists in the game.</message>
+	<message id="youth_scout_sources_msg_updated">Source updated.</message>
+	<message id="youth_scout_sources_msg_deleted">Source deleted.</message>
+	<message id="youth_scout_bulk_intro">Copy-and-paste import for talent scouts. One scout per block (name + key:value lines). Existing scouts can optionally be updated.</message>
+	<message id="youth_scout_bulk_label_default_speciality">Default speciality</message>
+	<message id="youth_scout_bulk_label_default_region">Default region</message>
+	<message id="youth_scout_bulk_label_default_personality">Default personality</message>
+	<message id="youth_scout_bulk_label_default_expertise">Default expertise (%)</message>
+	<message id="youth_scout_bulk_label_default_fee">Default fee</message>
+	<message id="youth_scout_bulk_label_default_level">Default level</message>
+	<message id="youth_scout_bulk_label_update_existing">Update existing scouts (same name)</message>
+	<message id="youth_scout_bulk_label_payload">Scout data (copy/paste)</message>
+	<message id="youth_scout_bulk_label_template">Template</message>
+	<message id="youth_scout_bulk_submit">Import scouts</message>
+	<message id="youth_scout_bulk_result">Created %d scouts, updated %d, skipped %d.</message>
+	<message id="youth_scout_bulk_error">Bulk import error: %s</message>
+
+	<message id="youthplayer-tm-create_navlabel">Youth player (Transfermarkt)</message>
+	<message id="youthplayer_tm_create_add_hint">To create a youth player from a Transfermarkt profile URL, use &lt;a href=&quot;?site=youthplayer-tm-create&quot;&gt;Youth player (Transfermarkt)&lt;/a&gt;. Secondary positions, attributes and playstyles are filled automatically there.</message>
+	<message id="youthplayer_tm_create_intro">Paste the profile URL, import, pick a club (optional) and save. Attributes (pa_*), global attributes (ga_*) and playstyles (ps_*) are generated from the market value corridor and main position; playstyles use the youth initial logic (randomised).</message>
+	<message id="youthplayer_tm_create_tm_loaded">Transfermarkt data was applied. Saving will auto-generate attributes and playstyles.</message>
+	<message id="youthplayer_tm_create_recalc_ok">Strength was re-estimated from market value and age.</message>
+	<message id="youthplayer_tm_create_success">Youth player was created.</message>
+	<message id="youthplayer_tm_create_link_edit">Edit record</message>
+	<message id="youthplayer_tm_create_another">Create another</message>
+	<message id="youthplayer_tm_create_link_classic">Classic add form</message>
+	<message id="youthplayer_tm_create_legend_tm">Transfermarkt</message>
+	<message id="youthplayer_tm_create_tm_url_label">Transfermarkt player URL</message>
+	<message id="youthplayer_tm_create_tm_url_hint">Paste the profile URL and click “Import from TM”.</message>
+	<message id="youthplayer_tm_create_tm_import_button">Import from TM</message>
+	<message id="youthplayer_tm_create_birthday_label">Date of birth (TM)</message>
+	<message id="youthplayer_tm_create_legend_player">Player</message>
+	<message id="youthplayer_tm_create_team_none">— no club —</message>
+	<message id="youthplayer_tm_create_position_main_empty">— automatic —</message>
+	<message id="youthplayer_tm_create_optional">optional</message>
+	<message id="youthplayer_tm_create_recalc_button">Estimate strength from market value</message>
+	<message id="youthplayer_tm_create_strength_hint">Prefilled from TM market value; the attribute corridor uses the same market value tiers as senior players.</message>
+	<message id="youthplayer_tm_create_legend_skills">Attributes, global values and playstyles</message>
+	<message id="youthplayer_tm_create_skills_hint">After “Import from TM” or “Estimate strength from market value”, values are shown here for review. You can adjust them before saving.</message>
+	<message id="youthplayer_admin_fieldset_ga">Global attributes (ga_*)</message>
+	<message id="youthplayer_admin_fieldset_ga_hint">Some fields are hidden depending on main position (same as for senior players).</message>
+	<message id="youthplayer_tm_create_err_no_url">Transfermarkt URL is missing.</message>
+	<message id="youthplayer_tm_create_err_no_service">TransfermarktImportService is not available.</message>
+	<message id="youthplayer_tm_create_err_fetch">Could not load the Transfermarkt page.</message>
+	<message id="youthplayer_tm_create_err_name">Player name was not found on Transfermarkt.</message>
+	<message id="youthplayer_tm_create_err_insert">Save failed.</message>
+	<message id="youthplayer_save_err_team_not_u19">Youth players may only be assigned to a club entry (senior team or club U19 squad, not a national team). Pick a valid club or fix club data.</message>
+	<message id="youthplayer_tm_create_warn_no_u19_clubs">No suitable clubs were found (active senior or U19 club row, not a national team). Check that clubs are active and team_type is set.</message>
+
+	<message id="youth-match-diagnostics_navlabel">Youth matches – cleanup</message>
+	<message id="youth_match_cleanup_navlabel">Youth matches – cleanup</message>
+	<message id="youth_match_cleanup_title">Youth matches: diagnostics &amp; cleanup</message>
+	<message id="youth_match_cleanup_intro">The simulator runs all open youth matches with kickoff in the past — regardless of whether users see them in the youth matches list. This tool lists open fixtures that are not part of the current league season schedule users see, and can delete them (unplayed only).</message>
+	<message id="youth_match_cleanup_user_filter_hint">Users typically see league matches with youth_league_match=1, current youth_saison_id and their youth league (league filter / current season). Friendlies and stale/duplicate league rows still get simulated but often do not appear in the schedule.</message>
+	<message id="youth_match_cleanup_label_league">Youth league (filter)</message>
+	<message id="youth_match_cleanup_all_leagues">All leagues</message>
+	<message id="youth_match_cleanup_league_help">Optional: limit counts/deletes to one league.</message>
+	<message id="youth_match_cleanup_counts_title">Open matches by category</message>
+	<message id="youth_match_cleanup_counts_help">Only matches with simulated ≠ 1 are counted. Finished matches are never deleted.</message>
+	<message id="youth_match_cleanup_col_category">Category</message>
+	<message id="youth_match_cleanup_col_open">Open</message>
+	<message id="youth_match_cleanup_preview_btn">Preview</message>
+	<message id="youth_match_cleanup_total_open">Total flagged open matches (categories may overlap): %d</message>
+	<message id="youth_match_cleanup_delete_intro">Select categories and confirm. Each match is deleted at most once.</message>
+	<message id="youth_match_cleanup_confirm_label">I understand: only unplayed matches will be permanently deleted.</message>
+	<message id="youth_match_cleanup_delete_btn">Delete selected categories</message>
+	<message id="youth_match_cleanup_confirm_required">Please check the confirmation box.</message>
+	<message id="youth_match_cleanup_no_categories">Please select at least one category.</message>
+	<message id="youth_match_cleanup_deleted_flash">Deleted %d youth matches.</message>
+	<message id="youth_match_cleanup_preview_title">Preview: %s</message>
+	<message id="youth_match_cleanup_preview_empty">No matches found.</message>
+	<message id="youth_match_cleanup_col_date">Kickoff</message>
+	<message id="youth_match_cleanup_col_match">Fixture</message>
+	<message id="youth_match_cleanup_col_league">League</message>
+	<message id="youth_match_cleanup_col_season">Season ID</message>
+	<message id="youth_match_cleanup_col_matchday">Matchday</message>
+	<message id="youth_match_cleanup_cat_friendly">Friendlies (not a league match)</message>
+	<message id="youth_match_cleanup_cat_stale_season">League matches with wrong/old season ID (not the league's canonical season)</message>
+	<message id="youth_match_cleanup_cat_orphan_league">League matches missing league/season/matchday</message>
+	<message id="youth_match_cleanup_cat_duplicate_league">Duplicate open league pairings (same matchday)</message>
+	<message id="youth_match_cleanup_cat_non_member">League matches: team not in youth league membership for that season</message>
+	<message id="entity_youthscout_negotiation">Negotiation</message><message id="entity_youthscout_internationality">Internationality</message><message id="entity_youthscout_people_knowledge">People knowledge</message><message id="entity_youthscout_potential_assessment">Potential assessment</message><message id="entity_youthscout_position_knowledge">Position knowledge</message><message id="entity_youthscout_talents_found">Talents found</message><message id="entity_youthscout_professionals_found">Future professionals</message><message id="entity_youthscout_national_players_found">Future internationals</message><message id="entity_youthscout_transfer_revenue">Transfer revenue of discoveries</message>
+</messages>

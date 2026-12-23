@@ -1,0 +1,31 @@
+{% set roomInfo = attribute(transfer_center_room_details|default({}),offer.offer_id)|default({}) %}
+<article class="tc-offer" data-transfer-card data-status="{{ offer.status_key }}" data-search="{{ (offer.partner_club_name ~ ' ' ~ offer.partner_manager_name ~ ' ' ~ offer.display_name ~ ' ' ~ offer.player_position_main ~ ' ' ~ offer.player_nationality)|lower|e('html_attr') }}">
+	<div class="tc-club">
+		<div class="tc-logo">{% if offer.partner_club_picture|default('') %}<img src="{{ ctx }}/uploads/club/{{ offer.partner_club_picture|e('html_attr') }}" alt="">{% else %}⚽{% endif %}</div>
+		<div><strong>{{ offer.partner_club_name }}</strong><small>Manager: {{ offer.partner_manager_name|default('Vereinsführung') }}</small><small>{% if mode == 'incoming' %}Eingegangen{% else %}Gesendet{% endif %}: {% if offer.age_seconds < 3600 %}vor {{ (offer.age_seconds / 60)|round(0,'floor') }} Min.{% elseif offer.age_seconds < 86400 %}vor {{ (offer.age_seconds / 3600)|round(0,'floor') }} Std.{% else %}vor {{ (offer.age_seconds / 86400)|round(0,'floor') }} Tag(en){% endif %}</small></div>
+	</div>
+	<div class="tc-player">
+		<div class="tc-photo">{% if offer.player_picture|default('') %}<img src="{{ ctx }}/uploads/player/{{ offer.player_picture|e('html_attr') }}" alt="">{% else %}{{ offer.display_name|slice(0,1)|upper }}{% endif %}</div>
+		<div><a href="{{ env.getInternalUrl('player','id='~offer.player_id) }}">{{ offer.display_name }}</a><small>{{ offer.player_position_main|default('–') }} · {{ offer.player_age|default('–') }} Jahre · {{ offer.player_nationality|default('–') }}</small><small><b>GES {{ offer.player_strength|default('–')|strength }}</b> · Marktwert {{ format_market_value(offer.player_marketvalue|default(0), env.getConfig('game_currency', '€')) }}</small></div>
+	</div>
+	<div class="tc-terms">
+		<small>{{ offer.loan_enabled == '1' ? 'LEIHKONDITIONEN' : (mode == 'outgoing' ? 'UNSER ANGEBOT' : 'ANGEBOT') }}</small>
+		<strong>{% if offer.loan_enabled == '1' %}{{ offer.loan_fee|default(0)|number_format(0,',','.') }} €{% else %}{{ offer.offer_amount|default(0)|number_format(0,',','.') }} €{% endif %}</strong>
+		{% if offer.installment_seasons|default(1) > 1 %}<span>+ Raten ({{ offer.installment_seasons }})</span>{% endif %}
+		{% if offer.performance_bonus_amount|default(0) > 0 %}<span>+ Bonus bis {{ offer.performance_bonus_amount|number_format(0,',','.') }} €</span>{% endif %}
+		{% if offer.resale_bonus_pct|default(0) > 0 %}<span>+ Weiterverkauf {{ offer.resale_bonus_pct }} %</span>{% endif %}
+		{% if offer.exchange_buyers_list|default([])|length %}<span>↔ Käufer gibt: {% for exchange_player in offer.exchange_buyers_list %}{% if exchange_player.pseudonym|default('') %}{{ exchange_player.pseudonym }}{% else %}{{ exchange_player.firstname }} {{ exchange_player.lastname }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+		{% if offer.exchange_sellers_list|default([])|length %}<span>↔ Verkäufer gibt: {% for exchange_player in offer.exchange_sellers_list %}{% if exchange_player.pseudonym|default('') %}{{ exchange_player.pseudonym }}{% else %}{{ exchange_player.firstname }} {{ exchange_player.lastname }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+	</div>
+	<div class="tc-state">
+		{% if roomInfo.phase|default('') %}<small>{{ roomInfo.phase == 'player_contract' ? 'Spielerverhandlung' : (roomInfo.phase == 'completion' ? 'Abschlussprüfung' : 'Vereinsverhandlung') }} · {{ roomInfo.loan ? 'Leihe' : 'Festtransfer' }}</small>{% endif %}
+		{% if roomInfo.updated_at|default(0) %}<small>Letzte Aktivität {{env.getFormattedDatetime(roomInfo.updated_at)}}</small>{% endif %}
+		{% if roomInfo.action_required|default(false) %}<strong>Deine Antwort ist gefragt</strong>{% elseif roomInfo.waiting|default(false) %}<small>Antwort ausstehend</small>{% endif %}
+		{% if roomInfo.unread|default(0) %}<strong>{{roomInfo.unread}} ungelesen</strong>{% endif %}
+		<span class="tc-badge tc-badge--{{ offer.status_key }}"><i></i>{{ offer.status_label }}</span>
+		{% if offer.remaining_seconds > 0 %}<small>Restzeit<br><b>{{ (offer.remaining_seconds / 3600)|round(0,'floor') }} Std. {{ ((offer.remaining_seconds % 3600) / 60)|round(0,'floor') }} Min.</b></small>{% endif %}
+	</div>
+	<div class="tc-actions">
+		<a class="tc-btn tc-btn--gold" href="{{ env.getInternalUrl('transfer-negotiation','offer_id='~offer.offer_id) }}">{% if offer.status_key == 'contract' %}Verhandlung öffnen{% elseif offer.status_key == 'accepted' %}Abschluss prüfen{% else %}Raum betreten{% endif %}</a>
+	</div>
+</article>

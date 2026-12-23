@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	
+	<message id="settings_label_training_min_hours_between_execution">Ruhepause zwischen Trainingseinheiten</message> 
+	<message id="settings_label_training_min_hours_between_execution_help">in Stunden. Mindestanzahl an Stunden, die zwischen zwei Trainingseinheiten liegen müssen.</message> 
+	<message id="settings_label_individual_training_base_improve">Einzeltraining Basis Verbesserung %</message>
+	<message id="settings_label_individual_training_base_decline">Einzeltraining Basis Verschlechterung %</message>
+	<message id="settings_label_individual_training_min_duration_days">Einzeltraining Min. Dauer Tage</message>
+	<message id="settings_label_individual_training_max_duration_days">Einzeltraining Max. Dauer Tage</message>
+	<message id="settings_label_individual_training_cooldown_days">Einzeltraining Cooldown Tage</message>
+
+	<!-- Individual training (extended) -->
+	<message id="settings_label_individual_training_phase_max_gain">Einzeltraining: Max. Gewinn pro Phase</message>
+	<message id="settings_label_individual_training_season_limit_per_player">Einzeltraining: Saisonlimit pro Spieler</message>
+	<message id="settings_label_individual_training_base_cost">Einzeltraining: Basis-Kosten</message>
+	<message id="settings_label_individual_training_min_cost">Einzeltraining: Mindestkosten</message>
+	<message id="settings_label_individual_training_max_cost">Einzeltraining: Maximal-Kosten</message>
+	<message id="settings_label_individual_training_factor_corner">Einzeltraining Faktor: Ecken</message>
+	<message id="settings_label_individual_training_factor_freekick">Einzeltraining Faktor: Freistöße</message>
+	<message id="settings_label_individual_training_factor_penalty">Einzeltraining Faktor: Elfmeter</message>
+	<message id="settings_label_individual_training_intensity_light_factor">Einzeltraining Intensität: leicht Faktor</message>
+	<message id="settings_label_individual_training_intensity_normal_factor">Einzeltraining Intensität: normal Faktor</message>
+	<message id="settings_label_individual_training_intensity_hard_factor">Einzeltraining Intensität: hart Faktor</message>
+	<message id="settings_label_individual_training_age_young_bonus">Einzeltraining: Jung-Bonus (%)</message>
+	<message id="settings_label_individual_training_age_young_decline_reduction">Einzeltraining: Jung-Reduktion Abfall (%)</message>
+	<message id="settings_label_individual_training_age_old_penalty">Einzeltraining: Alt-Malus (%)</message>
+	<message id="settings_label_individual_training_age_old_decline_bonus">Einzeltraining: Alt-Abfall Bonus (%)</message>
+	<message id="settings_label_team_training_enabled">Mannschaftstraining aktivieren</message>
+	<message id="settings_label_team_training_balance_preset">Mannschaftstraining: Balancing-Preset</message>
+	<message id="settings_label_team_training_match_strength_cap">Mannschaftstraining: Match-Stärke-Cap</message>
+	<message id="settings_label_team_training_max_units_per_day">Mannschaftstraining: max. Einheiten pro Tag</message>
+	<message id="settings_label_team_training_overtraining_freshness_penalty">Mannschaftstraining: Übertraining Frische-Malus</message>
+	<message id="settings_label_team_training_overtraining_injury_risk_pct">Mannschaftstraining: Übertraining Verletzungsrisiko (%)</message>
+	<message id="settings_label_team_training_type_offense_enabled">Teamtraining-Typ Offensiv aktivieren</message>
+	<message id="settings_label_team_training_type_defense_enabled">Teamtraining-Typ Defensiv aktivieren</message>
+	<message id="settings_label_team_training_type_fitness_enabled">Teamtraining-Typ Fitness aktivieren</message>
+	<message id="settings_label_team_training_type_tactics_enabled">Teamtraining-Typ Taktik aktivieren</message>
+	<message id="settings_label_team_training_type_pressing_enabled">Teamtraining-Typ Pressing aktivieren</message>
+	<message id="settings_label_team_training_type_possession_enabled">Teamtraining-Typ Ballbesitz aktivieren</message>
+	<message id="settings_label_team_training_type_transition_enabled">Teamtraining-Typ Umschaltspiel aktivieren</message>
+	<message id="settings_label_team_training_type_regeneration_enabled">Teamtraining-Typ Regeneration aktivieren</message>
+	<message id="settings_label_team_training_type_standards_enabled">Teamtraining-Typ Standards aktivieren</message>
+	<message id="settings_label_team_training_type_teamchemistry_enabled">Teamtraining-Typ Teamchemie aktivieren</message>
+	<message id="settings_label_team_training_type_free_enabled">Teamtraining-Typ Freies Training aktivieren</message>
+	<message id="settings_label_team_training_prep_variants_enabled">Mannschaftstraining: zusätzliche Spieltags-Vorbereitungen</message>
+	<message id="settings_label_team_training_type_goalkeeper_enabled">Teamtraining-Typ Torwart aktivieren</message>
+	<message id="settings_label_team_training_mental_sat_prep">Mental: Zufriedenheit bei Spieltags-Vorbereitung</message>
+	<message id="settings_label_team_training_mental_conf_sample_prep">Mental: Selbstvertrauen-Stichprobe (Spieltags-Vorbereitung)</message>
+	<message id="individual-training-admin_navlabel">Einzeltraining Verwaltung</message>
+	<message id="individual_training_admin_cancel_selected">Ausgewählte zurückholen + erstatten</message>
+	<message id="individual_training_admin_cancel_all">Alle zurückholen + erstatten</message>
+	<message id="individual_training_admin_cancel_done">%d Einträge storniert, %d %s erstattet.</message>
+	<message id="individual_training_admin_no_active">Keine aktiven Einzeltrainings für den gewählten Verein.</message>
+	<message id="option_conservative">konservativ</message>
+	<message id="option_normal">normal</message>
+	<message id="option_aggressive">aggressiv</message>
+</messages>

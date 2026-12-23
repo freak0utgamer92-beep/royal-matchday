@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="core" version="1.0.0" />
+		<dependency module="leagues" version="1.0.0" />
+	</dependencies>
+
+	<admin>
+		<adminpage
+			id="referee"
+			entity="referee"
+			navcategory="league"
+			permissionrole="r_daten" >
+
+			<entity dbtable="referee AS R" >
+
+				<overview delete="true" edit="true" >
+					<column id="entity_referee_name" field="R.name" type="text" sort="true" filter="true" />
+					<column id="entity_referee_nation" field="R.nation" type="text" sort="true" filter="true" />
+					<column id="entity_referee_liga_id" field="L.name" type="text" sort="true" filter="true" />
+					<column id="entity_referee_international_category" field="R.international_category" type="text" sort="true" filter="true" />
+					<column id="entity_referee_career_level" field="R.career_level" type="text" sort="true" />
+					<column id="entity_referee_matches_total" field="R.matches_total" type="number" sort="true" />
+					<column id="entity_referee_rating_season_n" field="R.rating_season_matches" type="number" sort="true" />
+					<column id="entity_referee_active" field="R.active" type="boolean" sort="true" />
+					<join type="LEFT" jointable="liga AS L" joincondition="L.id = R.liga_id" />
+				</overview>
+
+				<editform>
+					<field id="name" type="text" required="true" />
+					<field id="is_real" type="boolean" default="0" />
+					<field id="base_rating" type="number" required="true" default="6.0" />
+					<field id="age" type="number" required="true" default="35" />
+					<field id="nation" type="text" />
+					<field id="liga_id" type="foreign_key" entity="league" jointable="liga" labelcolumns="land,name" required="true" />
+					<field id="home_region" type="text" />
+					<field id="national_status" type="select" selection="active,paused,retired" required="true" default="active" />
+					<field id="picture" type="file" />
+					<field id="attr_erfahrung_spiele" type="number" default="0" />
+					<field id="attr_strenge" type="number" required="true" default="50" />
+					<field id="attr_kulanz" type="number" required="true" default="50" />
+					<field id="attr_laufstaerke" type="number" required="true" default="50" />
+					<field id="attr_autoritaet" type="number" required="true" default="50" />
+					<field id="attr_stressresistenz" type="number" required="true" default="50" />
+					<field id="attr_var_kompetenz" type="number" required="true" default="50" />
+					<field id="attr_fairness" type="number" required="true" default="50" />
+					<field id="attr_entscheidungsqualitaet" type="number" required="true" default="50" />
+					<field id="comm_style" type="select" selection="wenig,normal,viel" required="true" default="normal" />
+					<field id="tend_quick_yellow" type="boolean" default="0" />
+					<field id="tend_few_fouls" type="boolean" default="0" />
+					<field id="tend_home_friendly" type="boolean" default="0" />
+					<field id="tend_stops_often" type="boolean" default="0" />
+					<field id="tend_advantage" type="boolean" default="0" />
+					<field id="tend_physical" type="boolean" default="0" />
+					<field id="tend_body_contact_fast" type="boolean" default="0" />
+					<field id="tend_rustic" type="boolean" default="0" />
+					<field id="tend_nervous_big_games" type="boolean" default="0" />
+					<field id="career_level" type="select" selection="A,B,C,D" required="true" default="C" />
+					<field id="international_prestige" type="number" default="0" />
+					<field id="international_allowed" type="boolean" default="0" />
+					<field id="international_category" type="select" selection="none,international,first,elite" required="true" default="none" />
+					<field id="international_since" type="number" default="0" />
+					<field id="international_experience" type="number" default="0" />
+					<field id="min_rest_days" type="number" required="true" default="2" />
+					<field id="max_season_matches" type="number" required="true" default="40" />
+					<field id="available_national" type="boolean" default="1" />
+					<field id="available_international" type="boolean" default="1" />
+					<field id="available_cup" type="boolean" default="1" />
+					<field id="top_match_suitability" type="select" selection="low,medium,high,very_high" required="true" default="medium" />
+					<field id="derby_suitability" type="select" selection="low,medium,high,very_high" required="true" default="medium" />
+					<field id="style_short_profile" type="text" />
+					<field id="matches_total" type="number" default="0" editonly="true" />
+					<field id="matches_derby" type="number" default="0" editonly="true" />
+					<field id="matches_international" type="number" default="0" editonly="true" />
+					<field id="matches_finals" type="number" default="0" editonly="true" />
+					<field id="rating_season_points" type="number" default="0" editonly="true" />
+					<field id="rating_season_matches" type="number" default="0" editonly="true" />
+					<field id="suspended_until" type="number" default="0" />
+					<field id="active" type="boolean" default="1" />
+				</editform>
+			</entity>
+		</adminpage>
+
+		<adminpage
+			id="referee-season-ratings"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="referee-season-ratings" />
+
+		<adminpage
+			id="referee-career"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="referee-career" />
+
+		<adminpage
+			id="referee-bulk-import"
+			navcategory="league"
+			permissionrole="r_daten"
+			filename="referee-bulk-import" />
+	</admin>
+
+</module>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="fan-ecosystem-admin_navlabel">Fan ecosystem</message>
+	<message id="faneco_admin_title">Fan ecosystem: event rules</message>
+	<message id="faneco_admin_saved">Fan event rules saved.</message>
+	<message id="faneco_admin_col_event">Event key</message>
+	<message id="faneco_admin_col_threshold">Threshold</message>
+	<message id="faneco_admin_col_cooldown">Cooldown (hours)</message>
+	<message id="faneco_admin_col_enabled">Enabled</message>
+	<message id="faneco_admin_save_btn">Save rules</message>
+	<message id="faneco_admin_event_derby_event">Derby event</message>
+	<message id="faneco_admin_event_growth_down">Negative fan growth</message>
+	<message id="faneco_admin_event_growth_up">Positive fan growth</message>
+	<message id="faneco_admin_event_low_mood">Low fan mood</message>
+	<message id="faneco_admin_event_title_race_win">Title race win</message>
+</messages>

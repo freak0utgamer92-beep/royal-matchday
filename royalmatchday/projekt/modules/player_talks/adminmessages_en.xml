@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_player_talks_enabled">Enable player talks</message>
+	<message id="settings_label_player_talks_max_per_week">Max player talks per week (club)</message>
+
+	<message id="settings_label_player_talks_public_enabled">Enable public leaks</message>
+	<message id="settings_label_player_talks_public_max_per_week">Max public leaks per week (total)</message>
+
+	<message id="settings_label_player_talks_public_newsmagazine_enabled">Leak channel “Newsmagazine” enabled</message>
+	<message id="settings_label_player_talks_public_interview_enabled">Leak channel “Interview” enabled</message>
+
+	<message id="settings_label_player_talks_public_max_per_week_social">Max/week: Social Feed</message>
+	<message id="settings_label_player_talks_public_max_per_week_newsmagazine">Max/week: Newsmagazine</message>
+	<message id="settings_label_player_talks_public_max_per_week_interview">Max/week: Interview</message>
+
+	<message id="settings_label_player_talks_public_weight_social">Weight: Social Feed (%)</message>
+	<message id="settings_label_player_talks_public_weight_newsmagazine">Weight: Newsmagazine (%)</message>
+	<message id="settings_label_player_talks_public_weight_interview">Weight: Interview (%)</message>
+
+	<message id="settings_label_player_talks_leak_pct_leader_deny">Leak chance (%) leader: deny</message>
+	<message id="settings_label_player_talks_leak_pct_leader_wait">Leak chance (%) leader: wait</message>
+	<message id="settings_label_player_talks_leak_pct_normal_deny">Leak chance (%) normal: deny</message>
+	<message id="settings_label_player_talks_leak_pct_normal_wait">Leak chance (%) normal: wait</message>
+</messages>
+

@@ -1,0 +1,84 @@
+{% extends "base.twig" %}
+
+{% block page_head_assets %}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/youth-squad-hub.css?v=1" media="all" type="text/css" />
+{% endblock %}
+
+{% block page_title %}Mein Jugendkader{% endblock %}
+
+{% block page_columns %}
+<div class="row ysh-fullwidth-row"><div class="span12" id="contentArea">
+	<div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+	{{ block("page_content") }}
+</div></div>
+{% endblock %}
+
+{% block page_content %}
+{% set ctx = env.getConfig('context_root') %}
+{% set hub = youth_hub %}
+{% set f = youth_filters %}
+<div class="ysh-shell">
+	<header class="ysh-heading">
+		<div><span class="ysh-heading-icon">♙</span><h1>Mein Jugendkader</h1><p>Hier entwickelst du die Stars von morgen und entscheidest über ihren nächsten Karriereschritt.</p></div>
+		{% if env.getConfig('youth_scouting_enabled', 0) %}<a href="{{ env.getInternalUrl('youth-scouting') }}">Talente entdecken</a>{% endif %}
+	</header>
+
+	<div class="ysh-layout">
+		<main class="ysh-main">
+			<section class="ysh-kpis">
+				<article><strong>{{ hub.kpi.count }}</strong><span>Spieler im Kader</span></article>
+				<article><strong>Ø {{ hub.kpi.avg_age|number_format(1, ',', '.') }}</strong><span>Durchschnittsalter</span></article>
+				<article><strong>Ø {{ hub.kpi.avg_strength|strength }}</strong><span>Durchschnittsstärke</span></article>
+				<article><strong>{{ hub.kpi.top_talents }}</strong><span>Top-Talente</span></article>
+				<article><strong>{{ hub.kpi.recommendations }}</strong><span>Empfehlungen für den nächsten Schritt</span></article>
+			</section>
+
+			<form class="ysh-filters" method="get" action="">
+				<input type="hidden" name="page" value="youth-team">
+				<label class="ysh-search"><input type="search" name="yq" value="{{ f.q|e('html_attr') }}" placeholder="Spieler suchen ..."><i class="icon-search"></i></label>
+				<select name="ypos"><option value="">Alle Positionen</option>{% for value,label in {'TW':'Torhüter','IV':'Innenverteidiger','AV':'Außenverteidiger','DM':'Defensives Mittelfeld','ZM':'Zentrales Mittelfeld','OM':'Offensives Mittelfeld','LM':'Linkes Mittelfeld','RM':'Rechtes Mittelfeld','ST':'Stürmer'} %}<option value="{{ value }}" {{ f.position == value ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select>
+				<select name="yage"><option value="0">Alle Jahrgänge</option>{% for age in 15..18 %}<option value="{{ age }}" {{ f.age == age ? 'selected' : '' }}>{{ age }} Jahre</option>{% endfor %}</select>
+				<select name="ypotential"><option value="0">Alle Potentiale</option>{% for stars in 5..1 %}<option value="{{ stars }}" {{ f.potential == stars ? 'selected' : '' }}>{% for n in 1..5 %}{{ n <= stars ? '★' : '☆' }}{% endfor %}</option>{% endfor %}</select>
+				<select name="yrec"><option value="">Alle Empfehlungen</option><option value="professional" {{ f.recommendation == 'professional' ? 'selected' : '' }}>Zu Profis</option>{% if has_reserve %}<option value="reserve" {{ f.recommendation == 'reserve' ? 'selected' : '' }}>Zur Reserve</option>{% endif %}<option value="youth" {{ f.recommendation == 'youth' ? 'selected' : '' }}>In Jugend lassen</option><option value="observe" {{ f.recommendation == 'observe' ? 'selected' : '' }}>Beobachten</option></select>
+				<span>Sortieren nach</span><select name="ysort"><option value="strength_desc" {{ f.sort == 'strength_desc' ? 'selected' : '' }}>Stärke (absteigend)</option><option value="potential_desc" {{ f.sort == 'potential_desc' ? 'selected' : '' }}>Potential</option><option value="development_desc" {{ f.sort == 'development_desc' ? 'selected' : '' }}>Entwicklung</option><option value="age_asc" {{ f.sort == 'age_asc' ? 'selected' : '' }}>Alter</option></select>
+				<button type="submit">Filtern</button>
+			</form>
+
+			<section class="ysh-roster">
+				<div class="ysh-table-head"><span>Spieler</span><span>Alter</span><span>Position</span><span>Stärke</span><span>Potential</span><span>Charakter</span><span>Empfehlung</span><span>Aktion</span></div>
+				{% for player in players %}
+				{% set playerName = player.pseudonym|default('')|length ? player.pseudonym : player.firstname ~ ' ' ~ player.lastname %}
+				<article class="ysh-player">
+					<div class="ysh-identity">
+						<a href="{{ env.getInternalUrl('youthplayer', 'id=' ~ player.id) }}" class="ysh-photo">{% if player.picture|default('')|length %}<img src="{{ ctx }}/uploads/youthplayer/{{ player.picture|e('html_attr') }}" alt="">{% else %}<b>{{ player.firstname|slice(0,1) }}{{ player.lastname|slice(0,1) }}</b>{% endif %}</a>
+						<div><a href="{{ env.getInternalUrl('youthplayer', 'id=' ~ player.id) }}">{{ playerName }}</a><small>{% include 'blocks/player-nationality-flags.twig' with {nationality: player.nation|default(''), nationalities: player.player_nationalities|default([])} %}</small><em>{{ player.youth_development_icon }} {{ player.youth_development_label }}</em></div>
+					</div>
+					<div class="ysh-age"><strong>{{ player.age }}</strong><small>{{ player.player_birthday|default('') ? player.player_birthday : 'Jahre' }}</small></div>
+					<div class="ysh-positions"><b>{{ player.position_main|default('–') }}</b>{% if player.position_second|default('') %}<small>{{ player.position_second }}</small>{% endif %}</div>
+					<div><span class="ysh-strength ysh-strength--{{ player.strength >= 70 ? 'high' : (player.strength >= 55 ? 'mid' : 'low') }}">{{ player.strength|strength }}</span>{% if player.season_strength_delta is defined %}<small class="{{ player.season_strength_delta > 0 ? 'text-success' : (player.season_strength_delta < 0 ? 'text-danger' : '') }}">{{ player.season_strength_delta|strength_delta }} seit Saisonerfassung</small>{% endif %}</div>
+					<div class="ysh-stars" title="Potential {{ player.youth_potential }}">{% for n in 1..5 %}{{ n <= player.youth_potential_stars ? '★' : '☆' }}{% endfor %}<small>{{ player.youth_development_icon }} {{ player.youth_development_label }}</small></div>
+					<div class="ysh-character"><b>{{ player.youth_personality }}</b><small>Trainer: {{ player.youth_coach_opinion }}</small></div>
+					<div class="ysh-rec ysh-rec--{{ player.youth_recommendation_key }}"><b>{{ player.youth_recommendation_label }}</b><small>{{ player.youth_recommendation_hint }}</small><em>{{ player.youth_stats.matches }} Sp. · {{ player.youth_stats.goals }} T · {{ player.youth_stats.assists }} V</em><details><summary>Begründung</summary><ul>{% for reason in player.youth_recommendation_reasons %}<li>{{ reason }}</li>{% endfor %}</ul></details></div>
+					<div class="ysh-action">{% include 'blocks/youth-squad-player-actions.twig' %}</div>
+				</article>
+				{% else %}<div class="ysh-empty">Für diese Filter wurden keine Jugendspieler gefunden.</div>{% endfor %}
+			</section>
+
+			<footer class="ysh-pagination">
+				<span>Zeige {{ players|length }} von {{ players_filtered_count }} Spielern</span>
+				{% set pageQuery = youth_filter_query|length ? youth_filter_query ~ '&' : '' %}<nav>{% if youth_pagination.page > 1 %}<a href="{{ env.getInternalUrl('youth-team', pageQuery ~ 'ypage=' ~ (youth_pagination.page - 1)) }}">‹</a>{% endif %}{% for p in 1..youth_pagination.pages %}{% if p == youth_pagination.page or (p >= youth_pagination.page - 2 and p <= youth_pagination.page + 2) %}<a class="{{ p == youth_pagination.page ? 'active' : '' }}" href="{{ env.getInternalUrl('youth-team', pageQuery ~ 'ypage=' ~ p) }}">{{ p }}</a>{% endif %}{% endfor %}{% if youth_pagination.page < youth_pagination.pages %}<a href="{{ env.getInternalUrl('youth-team', pageQuery ~ 'ypage=' ~ (youth_pagination.page + 1)) }}">›</a>{% endif %}</nav>
+			</footer>
+		</main>
+
+		<aside class="ysh-sidebar">
+			<section><h2>Jugendakademie</h2><div class="ysh-level"><b>Level {{ hub.academy.level }}</b><span>{{ hub.academy.training_quality }}%</span></div><i class="ysh-meter"><b style="width:{{ hub.academy.training_quality }}%"></b></i><a href="{{ env.getInternalUrl('youth-camp') }}">Akademie ansehen</a></section>
+			<section><h2>Jugendtraining</h2><p><span>Trainingsqualität</span><b class="ysh-stars">{% set trainingStars = (hub.academy.training_quality / 20)|round %}{% for n in 1..5 %}{{ n <= trainingStars ? '★' : '☆' }}{% endfor %}</b></p><p><span>Entwicklung gesamt</span><strong class="{{ hub.academy.development_percent >= 0 ? 'positive' : 'negative' }}">{{ hub.academy.development_percent >= 0 ? '+' : '' }}{{ hub.academy.development_percent|number_format(1, ',', '.') }}%</strong></p></section>
+			<section><h2>Nächste Talenteinschätzung</h2><p><span><i class="icon-calendar"></i> {{ env.getFormattedDate(hub.academy.next_assessment_ts) }}</span><b>In {{ hub.academy.days_until_assessment }} Tagen</b></p></section>
+			<section><h2>Schnellübersicht</h2><div class="ysh-overview"><i style="--top:{{ players_total ? hub.potential_groups.top / players_total * 100 : 0 }}%;--good:{{ players_total ? hub.potential_groups.good / players_total * 100 : 0 }}%;--open:{{ players_total ? hub.potential_groups.open / players_total * 100 : 0 }}%"></i><dl><div><dt>Top-Talente</dt><dd>{{ hub.potential_groups.top }}</dd></div><div><dt>Gutes Potential</dt><dd>{{ hub.potential_groups.good }}</dd></div><div><dt>Entwicklung offen</dt><dd>{{ hub.potential_groups.open }}</dd></div><div><dt>Beobachtung</dt><dd>{{ hub.potential_groups.observe }}</dd></div></dl></div></section>
+			<section><h2>Empfehlungen</h2><dl class="ysh-recs"><div class="pro"><dt>↑ Zu Profis hochziehen</dt><dd>{{ hub.recommendations.professional }}</dd></div>{% if has_reserve %}<div class="reserve"><dt>↗ Zu Reserve hochziehen</dt><dd>{{ hub.recommendations.reserve }}</dd></div>{% endif %}<div class="youth"><dt>♟ In Jugend lassen</dt><dd>{{ hub.recommendations.youth }}</dd></div><div class="observe"><dt>◉ Beobachten</dt><dd>{{ hub.recommendations.observe }}</dd></div></dl></section>
+			<section><h2>Entwicklung</h2><dl class="ysh-development"><div><dt>Verbessert</dt><dd>{{ hub.development.improved }}</dd></div><div><dt>Stabil / stagniert</dt><dd>{{ hub.development.stable }}</dd></div><div><dt>Rückschritt</dt><dd>{{ hub.development.declined }}</dd></div></dl></section>
+			{% if hub.top_talent %}<section class="ysh-top"><h2>Top-Talent</h2><div>{% if hub.top_talent.picture|default('') %}<img src="{{ ctx }}/uploads/youthplayer/{{ hub.top_talent.picture|e('html_attr') }}" alt="">{% else %}<i>{{ hub.top_talent.firstname|slice(0,1) }}{{ hub.top_talent.lastname|slice(0,1) }}</i>{% endif %}<span><b>{{ hub.top_talent.firstname }} {{ hub.top_talent.lastname }}</b><small>{{ hub.top_talent.position_main }} · {{ hub.top_talent.age }} Jahre</small><em>{% for n in 1..5 %}{{ n <= hub.top_talent.youth_potential_stars ? '★' : '☆' }}{% endfor %}</em></span><strong>{{ hub.top_talent.strength|strength }}</strong></div><a href="{{ env.getInternalUrl('youthplayer', 'id=' ~ hub.top_talent.id) }}">Zum Spielerprofil</a></section>{% endif %}
+		</aside>
+	</div>
+</div>
+{% endblock %}

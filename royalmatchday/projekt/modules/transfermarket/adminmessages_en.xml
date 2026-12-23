@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	
+	<message id="settings_tab_transfermarket">Transfer Market</message> 
+	
+	<message id="settings_label_transfermarket_enabled">Enable automatic transfer market.</message>
+	
+	<message id="settings_label_transfermarket_duration_days">How long shall be a player on ther transfer list</message>
+	<message id="settings_label_transfermarket_duration_days_help">days. If the player cannot be sold within the deadline, the deadline will be posponed by the same number of days.</message>
+
+	<message id="settings_label_transfermarket_freeagent_duration_days">Decision time for free agents</message>
+	<message id="settings_label_transfermarket_freeagent_duration_days_help">days. Applies to clubless/free-agent players (contract offers). Recommended: 2–4 days.</message>
+	
+	<message id="settings_label_transfermarket_computed_marketvalue">Calculate a missing market value from player strength.</message>
+	<message id="settings_label_transfermarket_computed_marketvalue_help">Legacy fallback for players without a stored market value only. A positive database market value always takes priority.</message>
+	
+	<message id="settings_label_transfermarket_value_per_strength">Market value per strength point</message>
+	<message id="settings_label_transfermarket_value_per_strength_help">Used only as a fallback calculation for players without a stored market value.</message>
+	
+	<message id="settings_label_transfermarket_min_teamsize">Minimum Team Size</message>
+	<message id="settings_label_transfermarket_min_teamsize_help">Minimum number of players that must be in the team. If minimum number is exceeded, further player sales are not possible.</message>
+
+<message id="settings_label_transfermarket_max_transactions_between_users">Transactions between users</message>
+<message id="settings_label_transfermarket_max_transactions_between_users_help">Maximum number of trades between two particular users within 30 days.</message>
+	<message id="settings_label_marketvalue_dynamic_system_enabled">Enable dynamic market value.</message>
+	<message id="settings_label_marketvalue_dynamic_match_enabled">Recalculate market value after every league match.</message>
+	<message id="settings_label_marketvalue_dynamic_match_max_pct">Maximum market value change per league match (percent).</message>
+	<message id="settings_label_marketvalue_dynamic_season_max_pct">Maximum market value change at season end (percent).</message>
+	<message id="settings_label_marketvalue_dynamic_sensitivity_match">Sensitivity/influence of the match rating (MW change).</message>
+	<message id="settings_label_marketvalue_dynamic_sensitivity_season">Sensitivity/influence of season performance (MW change).</message>
+	<message id="settings_label_marketvalue_dynamic_attr_step_max">Maximum attribute step size after an MW change.</message>
+	<message id="settings_label_marketvalue_dynamic_injury_matches_threshold">Injury threshold: if remaining injury matches are above X, the penalty applies.</message>
+	<message id="settings_label_marketvalue_dynamic_long_injury_penalty">Penalty for long injuries (MW change).</message>
+	<message id="settings_label_marketvalue_dynamic_decline_after_32">Age 32+ decline (MW change per match).</message>
+	<message id="settings_label_marketvalue_dynamic_decline_after_32_season">Age 32+ decline (MW change at season end).</message>
+	<message id="settings_label_marketvalue_dynamic_youngster_bonus">Bonus for young players (under 23) (MW change per match).</message>
+	<message id="settings_label_marketvalue_dynamic_youth_age_bonus">Youth bonus: age-dependent bonus for 15-18 after league matches.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_age_bonus_season">Youth bonus: age-dependent after season end.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_mv_cap">Maximum market value cap for youth players.</message>
+	<message id="settings_label_marketvalue_dynamic_senior_mv_cap">Maximum market value cap for senior players.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_mv_per_strength">Market value per strength for youth players (EUR per strength).</message>
+	<message id="settings_label_marketvalue_dynamic_potential_age_max">Use DB potential for MW development up to this age (senior players).</message>
+	<message id="settings_label_marketvalue_dynamic_form_blend_pct">Form blend after league match: weight of recent ratings (0–100 %, 0 = off).</message>
+
+	<message id="settings_label_marketvalue_dynamic_system_enabled_help">If enabled, the stored market value is adjusted over time based on match and season performance. Displaying the current value does not depend on this setting.</message>
+	<message id="settings_label_marketvalue_dynamic_match_enabled_help">Default: disabled. Enable only when market values should react after every league match. When disabled, dynamic market value changes are applied at season end only.</message>
+	<message id="settings_label_marketvalue_dynamic_match_max_pct_help">Limits the maximum percent market value change after a league match.</message>
+	<message id="settings_label_marketvalue_dynamic_season_max_pct_help">Limits the maximum percent market value change after season end.</message>
+	<message id="settings_label_marketvalue_dynamic_sensitivity_match_help">Higher values = stronger MW reaction to the match rating.</message>
+	<message id="settings_label_marketvalue_dynamic_sensitivity_season_help">Higher values = stronger MW reaction to season performance.</message>
+	<message id="settings_label_marketvalue_dynamic_attr_step_max_help">Limits how much attributes (strength corridor) can be shifted per update.</message>
+	<message id="settings_label_marketvalue_dynamic_injury_matches_threshold_help">Above this threshold, an additional injury-related penalty is applied.</message>
+	<message id="settings_label_marketvalue_dynamic_long_injury_penalty_help">Higher values = stronger MW penalty for long injuries.</message>
+	<message id="settings_label_marketvalue_dynamic_decline_after_32_help">Negative impact on MW for seniors starting from age 32 per match.</message>
+	<message id="settings_label_marketvalue_dynamic_decline_after_32_season_help">Negative impact on MW for seniors starting from age 32 at season end.</message>
+	<message id="settings_label_marketvalue_dynamic_youngster_bonus_help">Positive impact for players under 23 per match.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_age_bonus_help">Extra age-dependent youth bonus (14-19) after league matches.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_age_bonus_season_help">Extra age-dependent youth bonus (14-19) at season end.</message>
+	<message id="settings_label_marketvalue_dynamic_youth_mv_cap_help">0 = no cap. Otherwise maximum youth market value (dynamic system).</message>
+	<message id="settings_label_marketvalue_dynamic_senior_mv_cap_help">0 = no cap. Otherwise maximum senior market value (recommended: 250000000).</message>
+	<message id="settings_label_marketvalue_dynamic_youth_mv_per_strength_help">Determines the youth market value conversion factor based on strength.</message>
+	<message id="settings_label_marketvalue_dynamic_potential_age_max_help">Players up to this age use the stored potential column for MW delta; older players use the derived value.</message>
+	<message id="settings_label_marketvalue_dynamic_form_blend_pct_help">For league matches: blend current rating with the average of up to the last five league ratings. 0 = current match only.</message>
+
+	<message id="scouting-scouts_navlabel">Scouting: Scouts</message>
+	<message id="scouting-scout-bulk-import_navlabel">Scouting: Scout bulk import</message>
+	<message id="scouting-pool_navlabel">Scouting: Scouting pool</message>
+	<message id="scouting-pool-bulk-import_navlabel">Scouting: Pool bulk import</message>
+	<message id="scouting_scout_admin_saved">Scout has been saved.</message>
+	<message id="scouting_scout_admin_deleted">Scout has been removed from the market.</message>
+	<message id="scouting_scout_bulk_intro">Add scouts via copy and paste. Entries can be numbered and use field names with colons.</message>
+	<message id="scouting_scout_bulk_result">Import completed: %d created, %d updated, %d skipped.</message>
+	<message id="scouting_scout_bulk_error">Import failed: %s</message>
+	<message id="scouting_pool_admin_saved">Scouting pool entry has been saved.</message>
+	<message id="scouting_pool_admin_deleted">Scouting pool entry has been hidden.</message>
+	<message id="scouting_pool_bulk_intro">Create a source with Transfermarkt link first, then import pool players via copy and paste.</message>
+	<message id="scouting_pool_bulk_result">Import completed: %d created, %d updated, %d skipped.</message>
+	<message id="scouting_pool_bulk_error">Import failed: %s</message>
+
+	<message id="settings_label_ai_transfer_chain_max_active_club">AI transfers: maximum active transfer chains per club</message>
+	<message id="settings_label_ai_transfer_chain_max_active_position">AI transfers: maximum active transfer chains per position</message>
+	<message id="settings_label_ai_transfer_manager_priority_days">AI transfers: manager priority for new listings (days)</message>
+	<message id="settings_label_ai_transfer_core_squad_size">AI transfers: protected core squad size</message>
+	<message id="settings_label_ai_transfer_core_untouchable_count">AI transfers: untouchable top players in core squad</message>
+	<message id="settings_label_ai_transfer_core_starting_min_offer_pct">AI transfers: minimum offer for starting core (% market value)</message>
+	<message id="settings_label_ai_transfer_core_extended_min_offer_pct">AI transfers: minimum offer for extended core (% market value)</message>
+	<message id="settings_label_ai_transfer_core_sales_max_per_season">AI transfers: maximum core-player sales per season</message>
+</messages>

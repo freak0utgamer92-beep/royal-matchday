@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <dependencies>
+        <dependency module="users" version="1.0.0"/>
+        <dependency module="leagues" version="1.0.0"/>
+    </dependencies>
+
+    <settings>
+      <setting id="rmd_professional_opening_budget" category="simulation" type="number" default="50000000" />
+      <setting id="board_system_enabled" category="simulation" type="boolean" default="0" />
+      <setting id="club_board_philosophies" category="simulation" type="boolean" default="1" />
+      <setting id="club_board_warnings" category="simulation" type="boolean" default="1" />
+      <setting id="club_board_dismissals" category="simulation" type="boolean" default="0" />
+      <setting id="club_board_protection_days" category="simulation" type="number" default="14" />
+      <setting id="club_board_min_matches" category="simulation" type="number" default="5" />
+      <setting id="board_sender_name" category="simulation" type="text" default="Vorstand" />
+      <setting id="board_fan_min_popularity" category="simulation" type="number" default="30" />
+      <setting id="board_fan_md_warn1" category="simulation" type="number" default="3" />
+      <setting id="board_fan_md_warn2" category="simulation" type="number" default="5" />
+      <setting id="board_fan_md_fire" category="simulation" type="number" default="6" />
+      <setting id="board_relegation_places" category="simulation" type="number" default="3" />
+      <setting id="board_rel_md_warn1" category="simulation" type="number" default="3" />
+      <setting id="board_rel_md_warn2" category="simulation" type="number" default="5" />
+      <setting id="board_rel_md_fire" category="simulation" type="number" default="7" />
+      <setting id="board_budget_md_warn1" category="simulation" type="number" default="2" />
+      <setting id="board_budget_md_warn2" category="simulation" type="number" default="3" />
+      <setting id="board_budget_md_fire" category="simulation" type="number" default="4" />
+      <setting id="board_budget_instant_fire" category="simulation" type="text" default="-2500000" />
+      <setting id="board_takeover_ban_hours" category="simulation" type="number" default="24" />
+    </settings>
+    
+    <admin>
+        <adminpage id="board-management" permissionrole="r_admin" navcategory="settings" filename="board-management"/>
+        <adminpage
+            id="club"
+            entity="club"
+            navcategory="league"
+            permissionrole="r_daten" >
+
+            <entity dbtable="verein AS ClubTab" >
+
+                <overview delete="true" edit="true" logging="true" loggingcolumns="name,liga_id">
+
+                    <column
+                        id="entity_club_name"
+                        field="ClubTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_club_liga_id"
+                        field="LeagueTab.name"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_club_nationalteam"
+                        field="ClubTab.nationalteam"
+                        type="boolean"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_club_user_id"
+                        field="UserTab.nick"
+                        type="text"
+                        sort="true"
+                        filter="true" />
+                    
+                    <column
+                        id="entity_club_finanz_budget"
+                        field="ClubTab.finanz_budget"
+                        type="number"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_player"
+                        field="(SELECT COUNT(*) FROM {tablePrefix}spieler AS PlayerTab WHERE PlayerTab.verein_id = ClubTab.id)"
+                        type="number"
+                        sort="true" />
+                    
+                    <column
+                        id="entity_club_status"
+                        field="ClubTab.status"
+                        type="boolean" />
+                    
+                	<join type="LEFT" jointable="liga AS LeagueTab" joincondition="ClubTab.liga_id = LeagueTab.id" />
+		    		<join type="LEFT" jointable="user AS UserTab" joincondition="ClubTab.user_id = UserTab.id" />
+                </overview>
+
+                <editform>
+                    <field id="name" type="text" required="true" />
+					<field id="kurz" type="text" required="true" />
+					<field id="nationalteam" type="boolean" required="false" />
+					<field id="liga_id" type="foreign_key" entity="league" jointable="liga" cascade="delete" labelcolumns="land, name" required="false" default="0" />
+					<field id="user_id" type="foreign_key" entity="users" jointable="user" labelcolumns="nick" />
+					<field id="user_id_actual" type="foreign_key" entity="users" jointable="user" labelcolumns="nick" />
+					<field id="interimmanager" type="boolean" required="false" />
+					<field id="bild" type="file" />
+					<field id="trikot" type="file" required="false" />
+					<field id="color_primary" type="text" required="false" />
+					<field id="color_secondary" type="text" required="false" />
+					<field id="colors_raw" type="text" required="false" />
+					<field id="fminside_club_url" type="url" required="false" />
+					<field id="stadion_id" type="foreign_key" entity="stadium"  jointable="stadion" labelcolumns="name" />
+					<field id="sponsor_id" type="foreign_key" entity="sponsor"  jointable="sponsor" labelcolumns="name" />
+					<field id="sponsor_spiele" type="number" />
+					<field id="finanz_budget" type="number" />
+					<field id="min_target_rank" type="number" default="0" />
+					<field id="preis_stehen" type="number" />
+					<field id="preis_sitz" type="number" />
+					<field id="preis_haupt_stehen" type="number" />
+					<field id="preis_haupt_sitze" type="number" />
+					<field id="preis_vip" type="number" />
+					<field id="last_steh" type="number" editonly="true" />
+					<field id="last_sitz" type="number" editonly="true" />
+					<field id="last_haupt_steh" type="number" editonly="true" />
+					<field id="last_haupt_sitz" type="number" editonly="true" />
+					<field id="last_vip" type="number" editonly="true" />
+					<field id="meisterschaften" type="number" editonly="true" />
+					<field id="st_tore" type="number" editonly="true" />
+					<field id="st_gegentore" type="number" editonly="true" />
+					<field id="st_spiele" type="number" editonly="true" />
+					<field id="st_siege" type="number" editonly="true" />
+					<field id="st_niederlagen" type="number" editonly="true" />
+					<field id="st_unentschieden" type="number" editonly="true" />
+					<field id="st_punkte" type="number" editonly="true" />
+					<field id="sa_tore" type="number" editonly="true" />
+					<field id="sa_gegentore" type="number" editonly="true" />
+					<field id="sa_spiele" type="number" editonly="true" />
+					<field id="sa_siege" type="number" editonly="true" />
+					<field id="sa_niederlagen" type="number" editonly="true" />
+					<field id="sa_unentschieden" type="number" editonly="true" />
+					<field id="sa_punkte" type="number" editonly="true" />
+					<field id="captain_id" type="foreign_key" entity="player" jointable="spieler" labelcolumns="vorname,nachname,kunstname" required="false" default="0" />
+					<field id="history" type="textarea" />
+					<field id="status" type="boolean" default="1" />
+                </editform>
+            </entity>
+        </adminpage>
+    </admin>
+    
+    <pages>
+        <page
+            id="team"
+            template="team-details"
+            model="TeamDetailsModel"
+            role="user,guest"
+            parentItem="leagues">
+            <css file="transfermarket-cards.css?v=2" />
+            <css file="myteam-squad.css?v=1" />
+            <css file="team-profile-hub.css?v=5" />
+        </page>
+
+    </pages> 
+    
+    <blocks>
+
+        <block
+            id="teamplayers"
+            template="teamplayers"
+            model="TeamPlayersModel"
+            includepages="team"
+            area="custom"
+            weight="0"
+            role="user,guest" />
+        
+
+        <block
+            id="team-results"
+            template="team-results-accordion"
+            model="TeamResultsModel"
+            includepages="none"
+            area="custom"
+            weight="0"
+            role="user,guest" />
+        
+        <block
+            id="team-history"
+            template="team_history"
+            model="TeamHistoryModel"
+            includepages="none"
+            area="custom"
+            weight="0"
+            role="user" />
+    </blocks>
+</module>

@@ -1,0 +1,33 @@
+{% set suppress_global_sidebar = true %}
+{% extends "base.twig" %}
+{% set ctx = env.getConfig('context_root') %}
+{% block page_title %}Adventskalender {{ calendar_year }}{% endblock %}
+{% block page_content %}
+<main class="advent" id="adventCalendar">
+  <header class="advent-hero">
+    <div class="advent-hero__title"><span class="advent-hero__icon">✦</span><div><h1>Adventskalender {{ calendar_year }}</h1><p>Öffne jeden Tag eine Tür und sichere dir wertvolle Belohnungen für deinen Verein.</p></div></div>
+    <div class="advent-alert">{% if is_active and next_day %}<strong>🎁 Tür {{ next_day }} ist verfügbar!</strong><span>Vergiss nicht, deine heutige Überraschung zu öffnen.</span>{% elseif is_active %}<strong>✓ Heute bereits geöffnet</strong><span>Schau morgen wieder vorbei.</span>{% else %}<strong>Adventskalender noch nicht aktiv</strong><span>Die nächste Runde startet am 01.12. in {{ timezone }}.</span>{% endif %}</div>
+  </header>
+  <div class="advent-layout">
+    <section class="advent-board-panel">
+      <div class="advent-board {{ is_active ? '' : 'advent-board--inactive' }}" aria-label="Adventskalendertüren">
+        <div class="advent-board__lights"></div><div class="advent-tree advent-tree--left">🎄</div><div class="advent-tree advent-tree--right">🎄</div>
+        {% for door in calendar_doors %}
+        <a class="advent-door advent-door--{{ door.state }} {{ door.highlight ? 'advent-door--highlight' : '' }} {{ door.day == 24 ? 'advent-door--christmas' : '' }} {{ selected_door.day == door.day ? 'is-selected' : '' }}" style="left:{{ door.position.left }}%;top:{{ door.position.top }}%"{% if is_active and (door.state == 'available' or door.state == 'opened') %} href="{{ env.getInternalUrl('advent-calendar','door='~door.day) }}"{% endif %} title="{{ door.state == 'locked' ? 'Noch nicht verfügbar' : (door.state == 'opened' ? 'Belohnung bereits erhalten' : (door.state == 'available' ? 'Tür öffnen' : 'Adventskalender geschlossen')) }}" aria-disabled="{{ is_active and (door.state == 'available' or door.state == 'opened') ? 'false' : 'true' }}">
+          <span>{{ door.day }}</span>{% if door.state == 'locked' %}<b>🔒</b>{% elseif door.state == 'available' %}<b>🎁</b><small>ÖFFNEN</small>{% elseif door.state == 'opened' %}<b>✓</b>{% else %}<b>–</b>{% endif %}
+        </a>
+        {% endfor %}
+        <div class="advent-board__caption">Frohe Weihnachtszeit!</div>
+      </div>
+      <div class="advent-bottom-grid"><section class="advent-info"><b>✦ Frohe Weihnachtszeit!</b><span>Wir wünschen dir eine schöne Adventszeit und viel Erfolg mit deinem Verein.</span></section><section class="advent-info advent-info--blue"><b>ⓘ Wichtig zu wissen</b><span>{% if allow_catchup %}Vergangene Türen können bis zum 24.12. nachgeholt werden.{% else %}Jede Tür ist nur am jeweiligen Kalendertag verfügbar.{% endif %} Jede Tür kann nur einmal geöffnet werden.</span></section></div>
+    </section>
+    <aside class="advent-sidebar">
+      <section class="advent-side-panel advent-progress"><h2>🎁 Dein Fortschritt</h2><div class="advent-progress__ring"><strong>{{ opened_count }}<small>/24</small></strong></div><span>Türen geöffnet</span><a href="#adventRewards">Alle Belohnungen ansehen</a></section>
+      <section class="advent-side-panel"><h2>▣ Nächste Tür</h2>{% if next_day %}<div class="advent-next"><strong>{{ next_day }}</strong><div><b>{{ next_day == current_day ? 'HEUTE' : 'NÄCHSTE TÜR' }}</b><span>Verfügbar ab {{ calendar_doors[next_day-1].date_label }}</span></div></div>{% elseif not is_active and not calendar_finished %}<p class="advent-muted">Die nächste Tür wird am 01.12.{{ calendar_year }} freigeschaltet.</p>{% else %}<p class="advent-muted">Keine weitere Tür verfügbar.</p>{% endif %}</section>
+      <section class="advent-side-panel"><h2>▣ Kalenderzeitraum</h2><strong>01.12.{{ calendar_year }} – 24.12.{{ calendar_year }}</strong><p>Täglicher Reset um 00:00 Uhr<br>({{ timezone }})</p><a class="advent-link" href="#adventInfo">Informationen zum Adventskalender ⓘ</a></section>
+      <section class="advent-side-panel" id="adventRewards"><h2>🎁 Letzte Belohnungen</h2>{% for claim in recent_claims %}<div class="advent-recent"><span>{{ claim.date_label }}</span><b>{{ claim.title }}</b><i>✓</i></div>{% else %}<p class="advent-muted">Noch keine Tür geöffnet.</p>{% endfor %}</section>
+    </aside>
+  </div>
+  <section class="advent-detail" id="adventInfo"><div class="advent-detail__head"><span class="advent-detail__door">{{ selected_door.state == 'inactive' ? '?' : selected_door.day }}</span><div><small>{{ selected_door.state == 'available' ? 'HEUTE VERFÜGBAR' : (selected_door.state == 'opened' ? 'BEREITS GEÖFFNET' : (selected_door.state == 'inactive' ? 'NOCH NICHT AKTIV' : 'NOCH GESPERRT')) }}</small><h2>{% if selected_door.state == 'available' or selected_door.state == 'opened' %}{{ selected_door.title|default('Adventskalender') }}{% else %}{{ selected_door.state == 'inactive' ? 'Adventskalender noch nicht aktiv' : 'Überraschung noch verborgen' }}{% endif %}</h2><p>{% if selected_door.state == 'available' or selected_door.state == 'opened' %}{{ selected_door.subtitle|default('Deine tägliche Überraschung für den Verein.') }}{% elseif selected_door.state == 'inactive' %}Die erste Tür wird am 01.12. freigeschaltet. Bis dahin bleiben alle Inhalte verborgen.{% else %}Diese Tür kann erst am Öffnungstag geöffnet werden. Die Belohnung bleibt bis dahin verborgen.{% endif %}</p></div></div>{% if selected_door.state == 'available' or selected_door.state == 'opened' %}<div class="advent-detail__reward"><h3>Belohnung</h3>{% for reward in selected_door.rewards|default([]) %}<div><span>✦</span><b>{{ reward.label }}</b></div>{% endfor %}</div>{% else %}<div class="advent-detail__reward advent-detail__reward--hidden"><h3>Belohnung</h3><div><span>🔒</span><b>Wird am Öffnungstag enthüllt</b></div></div>{% endif %}{% if selected_door.state == 'available' %}<form method="post" action="{{ env.getInternalActionUrl('advent-calendar-claim') }}"><input type="hidden" name="day" value="{{ selected_door.day }}"><button class="advent-open" type="submit">🎁 Tür öffnen</button></form><p class="advent-footnote">Die Belohnung wird nach dem Öffnen sofort gutgeschrieben.</p>{% elseif selected_door.state == 'opened' %}<div class="advent-opened">✓ Diese Tür wurde bereits geöffnet. Die Belohnung kann nicht erneut abgeholt werden.</div>{% elseif selected_door.state == 'inactive' %}<div class="advent-locked">🔒 Der Adventskalender ist außerhalb des Zeitraums geschlossen.</div>{% else %}<div class="advent-locked">🔒 Verfügbar ab {{ selected_door.date_label }}{% if allow_catchup %} · Danach bis 24.12. nachholbar{% endif %}</div>{% endif %}</section>
+</main>
+{% endblock %}

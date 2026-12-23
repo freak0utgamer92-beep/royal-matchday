@@ -1,0 +1,25 @@
+{% extends "box.twig" %}
+
+{% block box_title %}
+{{ i18n.getMessage('news_block_title') }}
+{% endblock %}
+
+{% block box_content %}
+
+<style>
+.home-topnews-list li { color: #e6d3bf; margin-bottom: 4px; }
+.home-topnews-list li small { color: #c9b49f; }
+.home-topnews-link { color: #f2dfcc; font-weight: 600; }
+.home-topnews-link:hover { color: #ffcf9a; text-decoration: none; }
+</style>
+
+<ul class="unstyled home-topnews-list">
+	{% for article in topnews %}
+		<li><small>{{ article.date }}</small> <a class="home-topnews-link" href="{{ env.getInternalUrl("news-details", "id=" ~ article.id) }}">{{ article.title }}</a></li>
+	{% endfor %}
+  
+</ul>
+
+<p><a href="{{ env.getInternalUrl("news") }}" class="btn btn-primary">{{ i18n.getMessage("button_more") }}</a></p>
+
+{% endblock %}

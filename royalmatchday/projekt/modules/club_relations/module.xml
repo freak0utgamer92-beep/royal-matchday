@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="clubs" version="1.0.0" />
+		<dependency module="users" version="1.0.0" />
+		<dependency module="matches" version="1.0.0" />
+	</dependencies>
+	<settings>
+		<setting id="club_culture_automatic" category="club_relations" type="boolean" default="1" />
+		<setting id="club_culture_rivalries" category="club_relations" type="boolean" default="1" />
+	</settings>
+
+	<admin>
+		<adminpage id="club-relations-admin" permissionrole="r_admin" navcategory="website" filename="club-relations-admin" />
+	</admin>
+
+	<pages>
+		<page
+			id="club-relations"
+			model="ClubRelationsModel"
+			template="club_relations"
+			navitem="true"
+			navweight="9"
+			parentItem="office"
+			role="user" />
+	</pages>
+
+	<actions>
+		<action id="club-relation-propose" controller="ClubRelationProposeController" role="user">
+			<param id="target_club_id" type="number" required="true" min="1" max="2000000000" />
+			<param id="relation_type" type="text" required="true" min="5" max="16" />
+			<param id="cooperation_kind" type="text" required="false" min="4" max="16" />
+		</action>
+		<action id="club-relation-respond" controller="ClubRelationRespondController" role="user">
+			<param id="relation_id" type="number" required="true" min="1" max="2000000000" />
+			<param id="decision" type="text" required="true" min="6" max="8" />
+			<param id="request_kind" type="text" required="false" min="4" max="16" />
+		</action>
+		<action id="club-relation-dissolve" controller="ClubRelationDissolveController" role="user">
+			<param id="relation_id" type="number" required="true" min="1" max="2000000000" />
+		</action>
+		<action id="recognize-fanclub" controller="RecognizeFanclubController" role="user">
+			<param id="fanclub_id" type="number" required="true" min="1" max="2000000000" />
+		</action>
+		<action id="manage-fanclub-logo" controller="ManageFanclubLogoController" role="user">
+			<param id="fanclub_id" type="number" required="true" min="1" max="2000000000" />
+			<param id="logo_operation" type="text" required="true" min="6" max="6" />
+		</action>
+	</actions>
+
+	<plugins>
+		<eventlistener event="MatchCompletedEvent" class="FanclubReactionsPlugin" method="onMatchCompleted" />
+	</plugins>
+
+</module>

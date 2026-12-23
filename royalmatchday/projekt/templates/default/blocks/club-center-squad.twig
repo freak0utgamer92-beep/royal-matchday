@@ -1,0 +1,101 @@
+{% import 'blocks/club-center-elements.twig' as ui %}
+{% set youth = c.roster_scope|default('') == 'youth' %}
+{% set reserve = c.roster_scope|default('') == 'reserve' %}
+{% set totals = c.squad_totals|default({}) %}
+{% set route = youth ? 'youthplayer' : 'player' %}
+<header class="rcc-heading"><div><h2>{{ youth ? 'Jugendkader' : (reserve ? 'Reservekader' : c.title) }}</h2>{% if c.squad %}<p>{{ c.squad.name }}</p>{% endif %}</div>
+{% if c.own and c.squad %}
+    <div class="rcc-actions">
+        {% if youth %}<a class="rcc-button rcc-button--primary" href="{{ env.getInternalUrl('youth-formation') }}">Jugendaufstellung →</a>
+        {% elseif reserve %}<a class="rcc-button" href="{{ env.getInternalUrl('reserve-formation') }}">Reserveaufstellung</a><a class="rcc-button rcc-button--primary" href="{{ env.getInternalUrl('reserve-squad') }}">Reserve verwalten →</a>
+        {% else %}<a class="rcc-button" href="{{ env.getInternalUrl('formation') }}">Aufstellung</a><a class="rcc-button rcc-button--primary" href="{{ env.getInternalUrl('myteam') }}">Kader verwalten →</a>{% endif %}
+    </div>
+{% endif %}</header>
+{% if c.squad %}
+<div class="rcc-squads">
+    <aside class="rcc-squad-aside">
+        <section class="rcc-card"><h3>Kaderübersicht</h3><div class="rcc-pad"><dl class="rcc-facts">
+            {% if c.standing.league|default(c.squad.league) %}{{ ui.fact('Liga', ui.label(c.standing.league|default(c.squad.league),c.squad_league_logo,root)) }}{% endif %}
+            {% if c.standing.played|default(0) %}
+                {{ ui.fact('Tabellenplatz', c.standing.rank) }}
+                {{ ui.fact('Bilanz', c.standing.wins ~ ' S · ' ~ c.standing.draws ~ ' U · ' ~ c.standing.losses ~ ' N') }}
+                {{ ui.fact('Tore', c.standing.goals ~ ' : ' ~ c.standing.against) }}
+            {% endif %}
+            {{ ui.fact('Spieler', ui.number(totals.n)) }}
+            {{ ui.fact('Ø Alter', ui.number(totals.age, 1)) }}
+            {{ ui.fact('Ø Stärke', ui.number(totals.strength, 1)) }}
+            {{ ui.fact('Kaderwert', ui.money(totals.value)) }}
+            {% set withForm = c.players|filter(p => p.form is not null) %}
+            {% if withForm %}{{ ui.fact('Ø Form', ui.number(withForm|reduce((carry,p) => carry + p.form, 0) / (withForm|length), 1)) }}{% endif %}
+            {% if youth %}{{ ui.fact('Beförderungen gesamt', ui.number(c.promotions.promotions)) }}{{ ui.fact('Eigener Nachwuchs bei den Profis', ui.number(c.promotions.in_pro)) }}{% endif %}
+        </dl>{% if youth or reserve %}{{ ui.form(c.matches.form) }}{% endif %}</div></section>
+        {% if youth %}
+            <section class="rcc-card"><h3>Top-Nachwuchsspieler</h3>
+                {% if c.top_players %}
+                    <ol class="rcc-top-players">{% for p in c.top_players %}<li>
+                        {{ ui.logo(p.photo, p.name, root, 'rcc-avatar') }}
+                        <div><a href="{{ env.getInternalUrl(route, 'id=' ~ p.id) }}">{{ p.name }}</a><small>{{ p.position_main == 'T' ? 'TW' : p.position_main }}{% if p.age %} · {{ p.age }} Jahre{% endif %}</small>
+                            {% if c.potential[p.id]|default(0) > 0 %}<small>Potenzial {{ ui.number(c.potential[p.id], 1) }}</small>{% endif %}
+                            {% if c.development[p.id] is defined %}{% set d = c.development[p.id] %}<small>{{ d.phase }} · {{ d.at|date('d.m.Y') }} · {{ d.delta > 0 ? '+' : '' }}{{ ui.number(d.delta, 1) }}</small><small>Saison {{ d.season_delta > 0 ? '+' : '' }}{{ ui.number(d.season_delta, 1) }}</small>{% endif %}
+                        </div><strong>{{ ui.number(p.strength, 1) }}</strong>
+                    </li>{% endfor %}</ol>
+                {% else %}<p class="rcc-empty">Es sind noch keine Nachwuchsspieler mit Bewertung erfasst.</p>{% endif %}
+            </section>
+        {% elseif reserve %}
+            {{ ui.match(c.matches.next, 'Nächstes Spiel', root) }}
+            {{ ui.match(c.matches.last, 'Letztes Spiel', root) }}
+        {% else %}
+            <section class="rcc-card"><h3>Kaderstatus</h3><div class="rcc-pad"><dl class="rcc-facts">
+                {% for status in ['Einsatzbereit','Angeschlagen','Verletzt','Gesperrt'] %}{{ ui.fact(ui.availability(status, true), c.players|filter(p => p.status == status)|length) }}{% endfor %}
+            </dl></div></section>
+        {% endif %}
+    </aside>
+    <section class="rcc-card rcc-roster" data-roster>
+        <h3>Kader · {{ c.players|length }} Spieler</h3>
+        {% if c.players %}
+        <details class="rcc-roster-summary"><summary>Kaderstruktur</summary>
+            <div class="rcc-grid rcc-grid--3">
+                <dl class="rcc-facts">{% for line in ['Tor','Abwehr','Mittelfeld','Angriff'] %}{{ ui.fact(line,c.players|filter(p => p.line == line)|length) }}{% endfor %}</dl>
+                <dl class="rcc-facts">
+                    {{ ui.fact('Bis 20 Jahre', c.players|filter(p => p.age > 0 and p.age <= 20)|length) }}
+                    {{ ui.fact('21 bis 29 Jahre', c.players|filter(p => p.age >= 21 and p.age <= 29)|length) }}
+                    {{ ui.fact('Ab 30 Jahren', c.players|filter(p => p.age >= 30)|length) }}
+                </dl>
+                <dl class="rcc-facts">
+                    {% set countries = [] %}{% for p in c.players %}{% for country in [p.nation]|merge(p.player_nationalities|default([])) %}{% if country and country not in countries %}{% set countries = countries|merge([country]) %}{% endif %}{% endfor %}{% endfor %}
+                    {{ ui.fact('Nationalitäten', countries|length) }}
+                    {% if not youth %}{% set loans = c.players|filter(p => p.on_loan > 0)|length %}{{ ui.fact('Ausgeliehen', loans) }}{{ ui.fact('Eigene Spieler', (c.players|length) - loans) }}{% endif %}
+                </dl>
+            </div>
+        </details>
+        <div class="rcc-roster-tools">
+            <label>Position <select data-position><option value="">Alle Positionen</option>{% for line in ['Tor','Abwehr','Mittelfeld','Angriff'] %}<option>{{ line }}</option>{% endfor %}</select></label>
+            <label>Spielersuche <input type="search" data-player-search placeholder="Name oder Nationalität"></label>
+            <label>Alter <select data-age><option value="">Alle Altersgruppen</option><option value="young">Bis 20 Jahre</option><option value="middle">21 bis 29 Jahre</option><option value="senior">Ab 30 Jahren</option></select></label>
+            <label>Ansicht <select data-roster-view><option value="table">Tabelle</option><option value="cards">Karten</option></select></label>
+        </div>
+        <div class="rcc-table-wrap"><table class="rcc-table">
+            <thead><tr>
+                {% for label,key in {'Nr.':'number','Spieler':'name','Position':'positions','Alter':'age','Nation':'nation','Stärke':'strength','Marktwert':'value','Form':'form','Status':'status'} %}
+                    <th scope="col"><button type="button" class="rcc-sort" data-sort="{{ key }}">{{ label }} <span aria-hidden="true">↕</span></button></th>
+                {% endfor %}
+            </tr></thead>
+            <tbody>{% for p in c.players %}
+                <tr data-player data-line="{{ p.line }}">
+                    <td data-field="number" data-value="{{ p.number }}">{{ p.number|default('—') }}</td>
+                    <th data-field="name" scope="row"><a class="rcc-person" href="{{ env.getInternalUrl(route, 'id=' ~ p.id) }}">{{ ui.logo(p.photo, p.name, root, 'rcc-avatar') }}{{ p.name }}</a></th>
+                    <td data-field="positions"><strong>{{ p.position_main == 'T' ? 'TW' : p.position_main }}</strong>{% if p.positions %}<small>{{ p.positions|join(' · ') }}</small>{% endif %}</td>
+                    <td data-field="age" data-value="{{ p.age }}">{{ p.age ?: '—' }}</td>
+                    <td data-field="nation" data-value="{{ [p.nation]|merge(p.player_nationalities|default([]))|join(' ') }}">{% include 'blocks/player-nationality-flags.twig' with {nationality:p.nation,nationalities:p.player_nationalities} %}</td>
+                    <td data-field="strength" data-value="{{ p.strength }}"><span class="rcc-strength">{% if p.strength > 0 %}<meter min="0" max="100" value="{{ p.strength }}">{{ ui.number(p.strength, 1) }}</meter>{% endif %}<strong>{{ ui.number(p.strength > 0 ? p.strength : null, 1) }}</strong></span></td>
+                    <td data-field="value" data-value="{{ p.value }}">{{ ui.money(p.value) }}</td>
+                    <td data-field="form" data-value="{{ p.form }}">{{ ui.number(p.form, 1) }}</td>
+                    <td data-field="status">{{ ui.availability(p.status) }}</td>
+                </tr>
+            {% endfor %}</tbody>
+        </table></div>
+        <p class="rcc-empty" data-no-players hidden>Keine Spieler entsprechen deiner Suche.</p>
+        {% else %}<p class="rcc-empty">Für diesen Kader sind noch keine Spieler erfasst.</p>{% endif %}
+    </section>
+</div>
+{% else %}<p class="rcc-empty">Dieser Verein hat derzeit keine öffentlich sichtbare Reservemannschaft.</p>{% endif %}

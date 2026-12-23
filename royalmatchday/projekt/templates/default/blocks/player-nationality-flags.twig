@@ -1,0 +1,4 @@
+{% for flag in player_nationality_flags([nationality|default('')]|merge(nationalities|default([]))) %}
+	{% set flagUrl = flag.path ? skin.getImage(flag.path) : false %}
+	{% if flagUrl %}<img class="{{ flag_class|default('thub-roster-flag') }}" src="{{ flagUrl }}" alt="{{ flag.label }}" title="{{ flag.label }}" width="20" height="14" loading="lazy">{% if show_labels|default(false) %}<span>{{ flag.label }}</span>{% endif %}{% else %}<span>{{ flag.label }}</span>{% endif %}
+{% endfor %}

@@ -1,0 +1,9 @@
+<section class="{{ hc_view is defined ? 'pw-help-shell' : 'pw-auth pw-panel pw-native-auth' }}">
+    {% if hc_view is not defined %}<h1>{% block page_title %}{{ env.getConfig('projectname') }}{% endblock %}</h1>{% endif %}
+    {% for message in frontMessages %}
+        <div class="pw-message" role="status"><strong>{{ message.title }}</strong> {{ message.message|striptags }}</div>
+    {% endfor %}
+    {% block page_content %}{% endblock %}
+    <p><a href="{{ env.getInternalUrl('login') }}">Zur Anmeldeseite</a></p>
+</section>
+

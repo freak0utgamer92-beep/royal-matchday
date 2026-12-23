@@ -1,0 +1,69 @@
+/*
+ * Royal Matchday front-end guard
+ *
+ * Loaded after every page-specific asset.  Older modules still include their
+ * own Bootstrap-era styles, so this file protects the shared shell and common
+ * controls from being painted in a second, legacy colour system.
+ */
+:root {
+  --rmd-navy: #0b1730;
+  --rmd-navy-soft: #172b4d;
+  --rmd-red: #c8102e;
+  --rmd-page: #eaf3fc;
+  --rmd-surface: #ffffff;
+  --rmd-surface-soft: #f4f7fb;
+  --rmd-text: #1c2b45;
+  --rmd-muted: #52647d;
+  --rmd-border: #cbd8e8;
+  --rmd-link: #2869d8;
+}
+
+html.rmd-stadium { background: var(--rmd-navy) !important; }
+html.rmd-stadium body {
+  min-height: 100vh;
+  color: var(--rmd-text) !important;
+  background: var(--rmd-page) url('../img/stadium-bg.webp') center top / cover fixed !important;
+}
+html.rmd-stadium body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #eaf3fce8 0%, #eaf3fced 55%, #eaf3fcf2 100%);
+}
+html.rmd-stadium :is(.wst-home-topbar, .wst-topbar, .navbar-inner) {
+  color: #fff !important;
+  background-color: var(--rmd-navy) !important;
+  border-color: #405574 !important;
+}
+html.rmd-stadium :is(.wst-left-sidebar, .stadium-nav, .navbar .nav) { background-color: var(--rmd-navy) !important; }
+
+/* Generic legacy containers shared by unconverted CRUD and status pages. */
+html.rmd-stadium :is(.well, .accordion-group, .modal-content, .popover, .alert, fieldset, .box) {
+  color: var(--rmd-text);
+  border-color: var(--rmd-border);
+  background-color: var(--rmd-surface);
+}
+html.rmd-stadium :is(.table, .table th, .table td) { color: var(--rmd-text); border-color: var(--rmd-border); background-color: var(--rmd-surface); }
+html.rmd-stadium .table-striped tbody > tr:nth-child(odd) > :is(td,th) { background-color: var(--rmd-surface-soft); }
+html.rmd-stadium :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  color: var(--rmd-text) !important;
+  border-color: var(--rmd-border) !important;
+  background-color: #fff !important;
+}
+html.rmd-stadium :is(input,select,textarea)::placeholder { color: var(--rmd-muted) !important; opacity: 1; }
+html.rmd-stadium :is(input,select,textarea):focus { border-color: var(--rmd-link) !important; box-shadow: 0 0 0 3px #2869d826 !important; }
+html.rmd-stadium a { color: var(--rmd-link); }
+html.rmd-stadium :is(.btn-primary, input[type="submit"].btn-primary, button.btn-primary) { color: #fff !important; border-color: var(--rmd-red) !important; background: var(--rmd-red) !important; text-shadow: none; }
+html.rmd-stadium :is(.btn-primary, input[type="submit"].btn-primary, button.btn-primary):hover { background: #a70d28 !important; }
+html.rmd-stadium :is(.btn, .btn-secondary) { text-shadow: none; }
+html.rmd-stadium :is(.btn:not(.btn-primary), .btn-secondary) { color: var(--rmd-text); border-color: var(--rmd-border); background: var(--rmd-surface-soft); }
+
+/* A legacy endpoint must use the status card, never render an old sidebar. */
+html.rmd-stadium .rmd-status-page .ws-sidebar-layout,
+html.rmd-stadium .rmd-status-page .stadium-sidebar { display: none !important; }
+@media (max-width: 760px) {
+  html.rmd-stadium body { background-attachment: scroll !important; }
+  html.rmd-stadium :is(.wst-home-topbar, .wst-topbar) { min-height: 56px; }
+}

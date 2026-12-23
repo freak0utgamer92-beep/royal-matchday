@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="club-relations_navlabel">Partners and Derbies</message>
+	<message id="clubrelations_title">Partner clubs, derbies and fanclub</message>
+	<message id="clubrelations_no_team">You currently have no club.</message>
+
+	<message id="clubrelations_partners_title">Partner clubs</message>
+	<message id="clubrelations_derbies_title">Derby clubs</message>
+	<message id="clubrelations_incoming_title">Incoming requests</message>
+	<message id="clubrelations_outgoing_title">Outgoing requests</message>
+	<message id="clubrelations_fanclub_title">Fanclub</message>
+	<message id="clubrelations_fanclub_existing_title">Active fanclubs</message>
+
+	<message id="clubrelations_propose_partner">Suggest partnership</message>
+	<message id="clubrelations_propose_derby">Suggest derby</message>
+	<message id="clubrelations_propose_submit">Send request</message>
+	<message id="clubrelations_propose_target">Target club</message>
+	<message id="clubrelations_filter_country">Country</message>
+	<message id="clubrelations_filter_league">League</message>
+	<message id="clubrelations_filter_all_countries">All countries</message>
+	<message id="clubrelations_filter_all_leagues">All leagues</message>
+	<message id="clubrelations_filter_apply">Apply filter</message>
+	<message id="clubrelations_filter_hint">You can narrow the target list by country and league.</message>
+
+	<message id="clubrelations_status">Status</message>
+	<message id="clubrelations_h2h">Head-to-head</message>
+	<message id="clubrelations_actions">Actions</message>
+	<message id="clubrelations_empty">No entries available.</message>
+	<message id="clubrelations_request_from">from</message>
+	<message id="clubrelations_request_to">to</message>
+	<message id="clubrelations_type_partner">Partner</message>
+	<message id="clubrelations_type_derby">Derby</message>
+	<message id="clubrelations_decision_accept">Accept</message>
+	<message id="clubrelations_decision_reject">Reject</message>
+	<message id="clubrelations_dissolve_request">Request dissolution</message>
+	<message id="clubrelations_dissolve_pending">Dissolution requested</message>
+
+	<message id="clubrelations_partner_status_good">Friendship good</message>
+	<message id="clubrelations_partner_status_neutral">Friendship neutral</message>
+	<message id="clubrelations_partner_status_tense">Friendship tense</message>
+
+	<message id="clubrelations_derby_status_light">Light rivalry</message>
+	<message id="clubrelations_derby_status_normal">Normal rivalry</message>
+	<message id="clubrelations_derby_status_strong">Strong rivalry</message>
+
+	<message id="clubrelations_fanclub_name">Fanclub name</message>
+	<message id="clubrelations_fanclub_description">Description</message>
+	<message id="clubrelations_fanclub_members">Members (0-1000)</message>
+	<message id="clubrelations_fanclub_submit">Save fanclub</message>
+	<message id="clubrelations_fanclub_creator">Founder</message>
+	<message id="clubrelations_fanclub_created">Created</message>
+
+	<message id="clubrelations_propose_success">Request has been saved.</message>
+	<message id="clubrelations_notification_request_received"><strong>{senderclub}</strong> sent you a {relationtype} request.</message>
+	<message id="clubrelations_accept_success">Request has been accepted.</message>
+	<message id="clubrelations_reject_success">Request has been rejected.</message>
+	<message id="clubrelations_dissolve_request_success">Dissolution has been requested.</message>
+	<message id="clubrelations_dissolve_accept_success">Relation has been dissolved.</message>
+	<message id="clubrelations_dissolve_reject_success">Dissolution request has been rejected.</message>
+	<message id="clubrelations_fanclub_success">Fanclub has been saved.</message>
+
+	<message id="clubrelations_err_invalid_club">Invalid club selection.</message>
+	<message id="clubrelations_err_target_no_manager">Requests can only be sent to clubs with a manager.</message>
+	<message id="clubrelations_err_max_reached">Maximum 5 relations of this type reached.</message>
+	<message id="clubrelations_err_other_max_reached">The other club already reached the maximum.</message>
+	<message id="clubrelations_err_exists">This relation already exists.</message>
+	<message id="clubrelations_err_pending_exists">There is already a pending request for this pair.</message>
+	<message id="clubrelations_err_invalid_request">Invalid request.</message>
+	<message id="clubrelations_err_not_allowed">You are not allowed to answer this request.</message>
+	<message id="clubrelations_fanclub_err_invalid">Invalid fanclub data.</message>
+</messages>

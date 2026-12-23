@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="entity_transfers">Spielertransfers</message>
+	<message id="entity_transfers_datum">Datum</message>
+	<message id="entity_transfers_spieler_id">Spieler</message>
+	<message id="entity_transfers_seller_club_id">Verkäufer</message>
+	<message id="entity_transfers_buyer_club_id">Käufer</message>
+	<message id="entity_transfers_bid_amount">Ablöse (Auktion)</message>
+	<message id="entity_transfers_directtransfer_amount">Ablöse (Direkttransfer)</message>
+	<message id="entity_transfers_directtransfer_is_loan">Leihe (advanced Direkttransfer)</message>
+	<message id="entity_transfers_directtransfer_is_loan_help">Aus + Speichern: schließt passenden aktiven Eintrag in player_loan_contract und setzt lending_owner_id am Spieler zurück (wenn Verein = Käufer, Verleiher = Verkäufer).</message>
+	<message id="entity_transfers_seller_user_id">Verkäufer (Benutzer)</message>
+	<message id="entity_transfers_buyer_user_id">Käufer (Benutzer)</message>
+	<message id="entity_transfers_bid_id">Gebots-ID (Auktion)</message>
+	<message id="entity_transfers_installment_seasons">Ratenzahlung – Anzahl Saisons</message>
+	<message id="entity_transfers_installment_amount_per_season">Ratenzahlung – Betrag pro Saison</message>
+	<message id="entity_transfers_installment_residual_amount">Ratenzahlung – Restbetrag</message>
+	<message id="entity_transfers_transfer_youth_promotion">Jugend-Beförderung (intern)</message>
+	<message id="entity_transfers_directtransfer_player1">Tauschspieler 1</message>
+	<message id="entity_transfers_directtransfer_player2">Tauschspieler 2</message>
+	<message id="entity_transfers_directtransfer_loan_fee">Leihgebühr (Log)</message>
+	<message id="entity_transfers_directtransfer_loan_buy_option_price">Kaufoption (Preis, Log)</message>
+	<message id="entity_transfers_directtransfer_loan_buy_obligation">Kaufpflicht (Log)</message>
+	<message id="entity_transfers_directtransfer_loan_buy_obligation_price">Kaufpflicht – Preis (Log)</message>
+	<message id="entity_transfers_transfer_youth_solidarity_amount">Jugend-Solidarabgabe (Betrag)</message>
+</messages>

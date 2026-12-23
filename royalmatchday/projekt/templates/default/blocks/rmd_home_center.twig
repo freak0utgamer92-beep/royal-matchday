@@ -1,0 +1,35 @@
+<section class="hd3-panel rmd-score" data-rmd-widget="score"{% if 'score' in home_hidden_widgets|default([]) %} hidden{% endif %} data-rmd-score data-fmtv-url="{{ env.getInternalUrl('home') }}" data-match-url="{{ env.getInternalUrl('match') }}" data-youth-url="{{ env.getInternalUrl('youth-match') }}">
+  <header><h3><i class="icon-signal" aria-hidden="true"></i> FMscore</h3>{% if env.user.id %}<a href="{{ env.getInternalUrl('home','fmscore=1') }}" data-fmscore-open>Alle Spiele →</a>{% endif %}</header>
+  {% if env.user.id %}
+  <div class="rmd-tabs" aria-label="Spielansicht">
+    <button type="button" data-score-tab="live" aria-pressed="false">Live</button>
+    <button type="button" data-score-tab="today" aria-pressed="true">Heute</button>
+    <button type="button" data-score-tab="tomorrow" aria-pressed="false">Morgen</button>
+    <button type="button" class="rmd-score-rotation" data-score-rotation hidden>Automatik pausieren</button>
+  </div>
+  <div class="rmd-tabs rmd-score-today-tabs" data-score-today-tabs role="group" aria-label="Spiele heute">
+    <button type="button" data-score-today-tab="today-upcoming" aria-pressed="true">Anstehend</button>
+    <button type="button" data-score-today-tab="today-results" aria-pressed="false">Ergebnisse</button>
+  </div>
+  <div data-score-results><p class="hd3-empty">Spiele werden geladen …</p></div>
+  <div data-score-draws></div>
+  {% else %}<p class="hd3-empty">Melde dich an, um FMscore zu öffnen.</p>{% endif %}
+</section>
+<div class="rmd-center-row">
+  <section class="hd3-panel rmd-news" data-rmd-widget="news"{% if 'news' in home_hidden_widgets|default([]) %} hidden{% endif %} data-rmd-news>
+    <header><h3>News aus der Spielwelt</h3><a href="{{ env.getInternalUrl('media-center','section=leaguenews') }}">Liga & Wettbewerbe →</a></header>
+    <div class="rmd-tabs" aria-label="News filtern">{% for key,label in {'all':'Alle','league':'Liga','cup':'Pokal','rmd':'RMD-News'} %}<button type="button" data-news-tab="{{ key }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">{{ label }}</button>{% endfor %}</div>
+    {% for item in home_world_news %}
+      {% set image = item.visual_background_url|default(item.dashboard_background_url|default('')) %}
+      <a class="rmd-news-entry" data-news-category="{{ item.dashboard_filter }}" href="{{ item.target }}"{% if loop.index > 4 %} hidden{% endif %}>
+        {% if image %}<img src="{{ image }}" alt="" loading="lazy">{% endif %}
+        <span><small>{{ item.dashboard_label }}</small><strong>{{ item.title }}</strong><time datetime="{{ item.published_at|date('c') }}">{{ item.published_at|date('d.m.Y') }}</time></span><i class="icon-angle-right" aria-hidden="true"></i>
+      </a>
+    {% endfor %}
+    <p class="hd3-empty" data-news-empty{% if home_world_news|length %} hidden{% endif %}>Für diese Auswahl liegen keine veröffentlichten Meldungen vor.</p>
+  </section>
+  <section class="hd3-panel hd3-chat" data-rmd-widget="chat"{% if 'chat' in home_hidden_widgets|default([]) %} hidden{% endif %}>
+    <header><h3><i class="icon-comments" aria-hidden="true"></i> Community-Chat</h3>{% if env.user.id %}<small data-rmd-chat-online></small>{% endif %}</header>
+    {% if env.user.id %}<div id="community-quick" class="community-surface"></div>{% else %}<p class="hd3-empty">Melde dich an, um mitzuschreiben.</p>{% endif %}
+  </section>
+</div>

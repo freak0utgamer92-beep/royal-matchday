@@ -1,0 +1,46 @@
+{% extends "base.twig" %}
+{% import "macros/formelements.twig" as formelements %}
+
+{% set isLoanMode = env.getRequestParameter('mode') == 'loan' %}
+
+{% block page_title %}
+{% if isLoanMode %}
+{{ i18n.getMessage("youthplayer-lend_navlabel") }}
+{% else %}
+{{ i18n.getMessage("youthplayer-sell_navlabel") }}
+{% endif %}
+{% endblock %}
+
+{% block page_content %}
+<form class="form-horizontal" method="post">
+
+	<fieldset>
+		<legend>
+			{% if isLoanMode %}
+				{{ i18n.getMessage("youthplayer-lend_formlabel") }}
+			{% else %}
+				{{ i18n.getMessage("youthplayer-sell_formlabel") }}
+			{% endif %}
+		</legend>
+
+		{% if isLoanMode %}
+			{% set lsmin = env.getConfig("lending_seasons_min")|default(1) %}
+			{% set lsmax = env.getConfig("lending_seasons_max")|default(2) %}
+			{{ formelements.textfield('loan_market_fee', i18n.getMessage('entity_player_lending_fee'), env.getRequestParameter('loan_market_fee'), true, validationMsg, 'number') }}
+			{{ formelements.textfield('loan_market_seasons', i18n.getMessage('entity_player_lending_matches'), env.getRequestParameter('loan_market_seasons')|default(lsmin), true, validationMsg, 'number',
+				i18n.getMessage("lending_seasons_durationhelp")|format(lsmin, lsmax)) }}
+			<input type="hidden" name="loan_market_enabled" value="1" />
+		{% else %}
+			{{ formelements.textfield('transfer_fee', i18n.getMessage('entity_youthplayer_transfer_fee'), env.getRequestParameter('transfer_fee'), true, validationMsg, 'number') }}
+		{% endif %}
+	</fieldset>
+	<div class="form-actions">
+		<button type="submit" class="btn btn-primary">{{ i18n.getMessage('button_submit') }}</button>
+		<a href="{{ env.getInternalUrl("youth-team") }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a>
+	</div>
+	<input type="hidden" name="page" value="youthplayer-sell"/>
+	<input type="hidden" name="id" value="{{ env.getRequestParameter('id') }}"/>
+	<input type="hidden" name="mode" value="{{ isLoanMode ? 'loan' : 'sell' }}"/>
+	<input type="hidden" name="action" value="sell-youthplayer"/>
+</form>
+{% endblock %}

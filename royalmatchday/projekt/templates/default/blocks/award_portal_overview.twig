@@ -1,0 +1,86 @@
+{% import _self as actions %}
+{% macro row(assets, trophy, title, action, url, details, primary = false) %}
+    <li class="award-overview-row">
+        {% if trophy %}<img class="award-overview-trophy" src="{{ assets }}/{{ trophy }}" alt="" loading="lazy">{% endif %}
+        <div class="award-overview-copy"><strong>{{ title }}</strong>{{ details|raw }}
+            <a class="award-action{{ primary ? ' is-primary' : '' }}" href="{{ url }}">{{ action }}</a>
+        </div>
+    </li>
+{% endmacro %}
+    <header class="award-portal-hero">
+        <p>RMD League Awards · The Golden Night</p>
+        <h1>Royal Matchday Awards</h1>
+        <p>Die Auszeichnungen unserer Fußballwelt</p>
+    </header>
+    <dl class="award-portal-metrics award-portal-panel">
+        <div><dt>Eigene offene Abstimmungen</dt><dd>{{ portalOverview.votes|default([])|length }}</dd></div>
+        <div><dt>Abgegebene Stimmen</dt><dd>{{ portalOverview.voted|default([])|length }}</dd></div>
+        <div><dt>Eigene Nominierungen und die deines Vereins</dt><dd>{{ portalNominees|default([])|length }}</dd></div>
+    </dl>
+    <div class="award-portal-spread">
+        {% for scope,title in {league:'RMD League Awards',global:'The Golden Night'} %}
+            {% set event = portalOverview.next[scope]|default(null) %}
+            <article class="award-portal-panel award-event {{ scope }}">
+                <img src="{{ env.getConfig('context_root') }}/media/fmtv/awards/{{ scope == 'global' ? 'golden-cover' : 'league-cover' }}.webp" alt="">
+                <div>
+                    <h2>{{ title }}</h2>
+                    {% if event %}
+                        <p>{{ event.title }} · {{ event.season }} · {{ event.status }}{% if event.award_count|default(0) %} · {{ event.award_count }} Kategorien{% endif %}</p>
+                        <p><time datetime="{{ event.scheduled_at|date('c') }}">{{ event.scheduled_at|date('d.m.Y H:i') }}</time>{% if event.scheduled_at > 'now'|date('U') %} · <span data-award-deadline="{{ event.scheduled_at }}"></span>{% endif %}</p>
+                    {% else %}<p>Der nächste Termin steht noch aus.</p>{% endif %}
+                    {% if event.show_id|default(0) %}<a class="award-action" href="{{ env.getInternalUrl('home','fmtv=' ~ event.show_id) }}">Auf fmTV öffnen →</a>{% endif %}
+                    <a class="award-action" href="{{ env.getInternalUrl('halloffame',(event ? 'section=results&ceremony=' ~ event.id : 'section=galas') ~ previewQuery) }}">Gala und Programm →</a>
+                    <a class="award-action" href="{{ env.getInternalUrl('halloffame',(scope == 'global' ? 'section=golden' : 'tab=league') ~ previewQuery) }}">{{ scope == 'global' ? 'Globale Auszeichnungen und Nominierte' : 'Liga-Auszeichnungen' }} →</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+    <div class="award-portal-spread">
+        <section class="award-portal-panel">
+            <h2>Deine offenen Abstimmungen</h2>
+            <ul class="award-portal-list">{% for vote in portalOverview.votes %}
+                {% set details %}<small>{{ vote.scope_label }} · bis {{ vote.ends_at|date('d.m. H:i') }} · <span data-award-deadline="{{ vote.ends_at }}"></span></small>{% endset %}
+                {{ actions.row(assets,vote.trophy|default(''),vote.title,'Jetzt abstimmen',env.getInternalUrl('awards-center','id=' ~ vote.id ~ previewQuery),details,true) }}
+            {% else %}<li>{{ award_guest ? 'Melde dich für deine persönliche Übersicht an.' : 'Für dich sind gerade keine Abstimmungen offen.' }}</li>{% endfor %}</ul>
+            {% if portalOverview.voted %}
+                <h3>Abgegebene Stimmen</h3>
+                <ul class="award-portal-list">{% for vote in portalOverview.voted %}{% set details %}<small>{{ vote.scope_label }} · <b class="award-vote-confirmed">✓ Stimmzettel gespeichert</b></small>{% endset %}
+                    {{ actions.row(assets,vote.trophy|default(''),vote.title,'Stimmzettel öffnen',env.getInternalUrl('awards-center','id=' ~ vote.id ~ previewQuery),details) }}{% endfor %}</ul>
+            {% endif %}
+        </section>
+        {% if portalNews|default([]) %}
+            <section class="award-portal-panel"><h2>Award-News</h2>
+                <ul class="award-portal-list">{% for note in portalNews %}<li>
+                    <a class="award-action" href="{{ env.getInternalUrl('league-news-details','id=' ~ note.id) }}">{{ note.title }}</a><small>{{ note.created_at|date('d.m.Y') }}</small>
+                </li>{% endfor %}</ul>
+            </section>
+        {% endif %}
+        {% if portalNominees|default([]) %}
+            <section class="award-portal-panel"><h2>Deine Nominierungen und die deines Vereins</h2>
+                <ul class="award-portal-list">{% for row in portalNominees %}{% set details %}<small>{{ row.name_snapshot }}{% if row.league %} · {{ row.league }}{% endif %}</small>{% endset %}
+                    {{ actions.row(assets,row.trophy|default(''),row.title,'Nominierung ansehen',env.getInternalUrl('awards-center','id=' ~ row.id ~ previewQuery),details) }}{% endfor %}</ul>
+            </section>
+        {% endif %}
+        <section class="award-portal-panel"><h2>Aktuelle Nominierungen</h2>
+            <ul class="award-portal-list">{% for vote in portalOpen|slice(0,8) %}
+                {% set details %}<small>{{ vote.scope_label }} · {{ vote.season }}</small>{% endset %}
+                {{ actions.row(assets,vote.trophy|default(''),vote.title,'Nominierte ansehen',env.getInternalUrl('halloffame','section=nominees&edition=liga-' ~ vote.id ~ previewQuery),details) }}
+            {% else %}<li>Derzeit laufen keine Abstimmungen.</li>{% endfor %}</ul>
+        </section>
+        <section class="award-portal-panel"><h2>Zuletzt veröffentlichte Gewinner</h2>
+            {% if portalRecentlyReleased|default([]) %}
+            <ul class="award-portal-list">{% for item in portalRecentlyReleased %}
+                {% set details %}
+                    {% include 'blocks/award_identity.twig' with {person:item.winner} %}
+                    <small>{{ item.season }}{% if item.winner.points is defined %} · {{ item.winner.points }} Pkt.{% elseif item.winner.stat|default('') %} · {{ item.winner.stat }}{% endif %}</small>
+                {% endset %}
+                {{ actions.row(assets,item.trophy|default(''),item.label,'Ergebnis ansehen',env.getInternalUrl('halloffame','section=detail&ceremony=' ~ item.ceremony ~ '&award=' ~ item.code ~ previewQuery),details) }}
+            {% endfor %}</ul>
+            {% endif %}
+            {% if portalOverview.winners or not portalRecentlyReleased|default([]) %}
+            <ul class="award-portal-list">{% for winner in portalOverview.winners %}
+                {% set details %}<small>{{ winner.name_snapshot }} · {{ winner.season }}</small>{% endset %}
+                {{ actions.row(assets,winner.trophy|default(''),winner.title,'Ergebnis ansehen',env.getInternalUrl('awards-center','id=' ~ winner.id ~ previewQuery),details) }}
+            {% else %}<li>Es liegen noch keine veröffentlichten Wahlergebnisse vor.</li>{% endfor %}</ul>{% endif %}
+        </section>
+    </div>

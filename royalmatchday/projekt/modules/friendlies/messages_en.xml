@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="friendly-matches_navlabel">Friendly Matches</message>
+	<message id="friendlymatch_tab_my">My Requests</message>
+	<message id="friendlymatch_tab_incoming">Incoming Requests</message>
+	<message id="friendlymatch_tab_open">Open Matches</message>
+	<message id="friendlymatch_tab_schedule">Schedule</message>
+	<message id="friendlymatch_tab_tournaments">Tournaments</message>
+	<message id="friendlymatch_create_direct">Direct Invitation</message>
+	<message id="friendlymatch_create_open">Open Request (Matchmaking)</message>
+	<message id="friendlymatch_opponent">Opponent Club</message>
+	<message id="friendlymatch_team">Team</message>
+	<message id="friendlymatch_team_first">First Team</message>
+	<message id="friendlymatch_team_reserve">Reserve Team</message>
+	<message id="friendlymatch_team_national_a">National Team A-Squad</message>
+	<message id="friendlymatch_team_national_u19">National Team U19</message>
+	<message id="friendlymatch_scope_label">Scope</message>
+	<message id="friendlymatch_scope_club">Club</message>
+	<message id="friendlymatch_scope_national">National Team</message>
+	<message id="friendlymatch_scope_pick">Selection</message>
+	<message id="friendlymatch_help_national_u19_only">National Team U19 (only vs U19)</message>
+	<message id="friendlymatch_mode">Mode</message>
+	<message id="friendlymatch_mode_direct">Direct</message>
+	<message id="friendlymatch_mode_open">Open</message>
+	<message id="friendlymatch_status">Status</message>
+	<message id="friendlymatch_status_pending">Pending</message>
+	<message id="friendlymatch_status_accepted">Accepted</message>
+	<message id="friendlymatch_status_declined">Declined</message>
+	<message id="friendlymatch_status_expired">Expired</message>
+	<message id="friendlymatch_status_cancelled">Cancelled</message>
+	<message id="friendlymatch_accept">Accept</message>
+	<message id="friendlymatch_decline">Decline</message>
+	<message id="friendlymatch_cancel">Cancel</message>
+
+	<message id="friendlymatch_create_success">Friendly match request created.</message>
+	<message id="friendlymatch_accept_success">Friendly match accepted.</message>
+	<message id="friendlymatch_accept_success_details">The match has been added to the schedule.</message>
+	<message id="friendlymatch_decline_success">Friendly match request declined.</message>
+	<message id="friendlymatch_cancel_success">Friendly match request cancelled.</message>
+
+	<message id="friendlymatch_direct_notification">Friendly match request from {club} | Date: {date} | Time: {time} | Team: {teamType}</message>
+	<message id="friendlymatch_accept_notification">Friendly match request accepted by {club} | Date: {date} | Time: {time} | Team: {teamType}</message>
+	<message id="friendlymatch_decline_notification">Friendly match request declined by {club} | Date: {date} | Time: {time} | Team: {teamType}</message>
+	<message id="friendlymatch_cancel_notification">Friendly match request cancelled by {club} | Date: {date} | Time: {time} | Team: {teamType}</message>
+	<message id="friendlymatch_expired_notification">Friendly match request vs {club} expired | Date: {date} | Time: {time}</message>
+	<message id="friendlymatch_expired_open_notification">Open friendly match request expired | Date: {date} | Time: {time}</message>
+
+	<message id="friendlymatch_err_invalid_date">Invalid date or time.</message>
+	<message id="friendlymatch_err_invalid_opponent">Please choose a valid opponent club.</message>
+	<message id="friendlymatch_err_invalid_request">Invalid request.</message>
+	<message id="friendlymatch_err_request_not_found">Request not found or no longer pending.</message>
+	<message id="friendlymatch_err_not_allowed">You are not allowed to manage this request.</message>
+	<message id="friendlymatch_err_open_decline_not_supported">Open requests can only be accepted.</message>
+	<message id="friendlymatch_err_no_reserve_team">No reserve team exists for this club.</message>
+	<message id="friendlymatch_err_min_lead">Minimum lead time not met. Please schedule at least %d minutes in advance.</message>
+	<message id="friendlymatch_err_max_future_days">Too far in future. Maximum %d days allowed.</message>
+	<message id="friendlymatch_err_blocked_timeslot">Friendly matches are not allowed at this time.</message>
+	<message id="friendlymatch_err_competition_buffer">Not possible: %s is scheduled for %s at %s. Friendlies are blocked for every club %d minutes before and after competitive matches.</message>
+	<message id="friendlymatch_err_team_already_booked">This team already has a match at this time.</message>
+	<message id="friendlymatch_err_too_many_open_requests">Maximum %d pending requests per team allowed.</message>
+	<message id="friendlymatch_err_too_many_friendlies_per_day">Maximum %d friendlies per day with a national team allowed.</message>
+	<message id="friendlymatch_err_national_tournament_active">No national-team friendly may be scheduled during the active final tournament “%s”.</message>
+	<message id="friendlymatch_err_no_matchmaking_opponent">No available opponent was found for the selected date and strength range. Please broaden the criteria or choose another date.</message>
+	<message id="friendlytournament_col_name">Tournament</message>
+	<message id="friendlytournament_col_start">Start</message>
+	<message id="friendlytournament_col_deadline">Registration Deadline</message>
+	<message id="friendlytournament_col_participants">Participants</message>
+	<message id="friendlytournament_col_action">Action</message>
+	<message id="friendlytournament_join">Confirm Participation</message>
+	<message id="friendlytournament_leave">Withdraw Participation</message>
+	<message id="friendlytournament_deadline_passed">Registration closed</message>
+	<message id="friendlytournament_empty">No tournaments are available right now.</message>
+	<message id="friendlytournament_join_success">Tournament participation confirmed.</message>
+	<message id="friendlytournament_leave_success">Tournament participation withdrawn.</message>
+	<message id="friendlytournament_joined_already">Your club is already registered.</message>
+	<message id="friendlytournament_err_not_found">Tournament not found.</message>
+	<message id="friendlytournament_err_deadline_passed">Registration deadline has passed.</message>
+	<message id="friendlytournament_err_full">This tournament has already reached its participant limit.</message>
+	<message id="friendlymatch_ai_create_success">The friendly match against the AI club has been scheduled.</message>
+	<message id="friendlymatch_err_ai_offer_expired">This AI offer is no longer available. Please reload the opponent pool.</message>
+	<message id="friendlymatch_err_ai_booking_failed">The AI friendly match could not be created.</message>
+</messages>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<!-- Language code labels for admin selects -->
+	<message id="option_de">German</message>
+	<message id="option_en">English</message>
+	<message id="option_fr">French</message>
+	<message id="option_es">Spanish</message>
+	<message id="option_it">Italian</message>
+	<message id="option_pt">Portuguese</message>
+	<message id="option_nl">Dutch</message>
+	<message id="option_tr">Turkish</message>
+	<message id="option_ja">Japanese</message>
+	<message id="option_ar">Arabic</message>
+	<message id="option_ru">Russian</message>
+	<message id="option_pl">Polish</message>
+	<message id="option_sv">Swedish</message>
+	<message id="option_da">Danish</message>
+	<message id="option_no">Norwegian</message>
+	<message id="option_fi">Finnish</message>
+	<message id="option_cs">Czech</message>
+	<message id="option_sk">Slovak</message>
+	<message id="option_hu">Hungarian</message>
+	<message id="option_ro">Romanian</message>
+	<message id="option_bg">Bulgarian</message>
+	<message id="option_sr">Serbian</message>
+	<message id="option_hr">Croatian</message>
+	<message id="option_sl">Slovenian</message>
+	<message id="option_el">Greek</message>
+	<message id="option_uk">Ukrainian</message>
+	<message id="option_zh">Chinese</message>
+	<message id="option_ko">Korean</message>
+	<message id="option_sq">Albanian</message>
+	<message id="option_ca">Catalan</message>
+	<message id="option_bs">Bosnian</message>
+	<message id="option_et">Estonian</message>
+	<message id="option_lv">Latvian</message>
+	<message id="option_lt">Lithuanian</message>
+	<message id="option_lb">Luxembourgish</message>
+	<message id="option_mt">Maltese</message>
+	<message id="option_mk">Macedonian</message>
+	<message id="option_is">Icelandic</message>
+	<message id="option_cnr">Montenegrin</message>
+	<message id="option_am">Amharic</message>
+	<message id="option_rn">Kirundi</message>
+	<message id="option_ti">Tigrinya</message>
+	<message id="option_ss">Swati</message>
+	<message id="option_sw">Swahili</message>
+	<message id="option_swb">Comorian</message>
+	<message id="option_st">Sesotho</message>
+	<message id="option_mg">Malagasy</message>
+	<message id="option_rw">Kinyarwanda</message>
+	<message id="option_crs">Seychellois Creole</message>
+	<message id="option_so">Somali</message>
+	<message id="option_zu">Zulu</message>
+	<message id="option_prs">Dari</message>
+	<message id="option_hy">Armenian</message>
+	<message id="option_az">Azerbaijani</message>
+	<message id="option_bn">Bengali</message>
+	<message id="option_dz">Dzongkha</message>
+	<message id="option_ms">Malay</message>
+	<message id="option_ka">Georgian</message>
+	<message id="option_hi">Hindi</message>
+	<message id="option_id">Indonesian</message>
+	<message id="option_fa">Persian</message>
+	<message id="option_he">Hebrew</message>
+	<message id="option_km">Khmer</message>
+	<message id="option_kk">Kazakh</message>
+	<message id="option_ky">Kyrgyz</message>
+	<message id="option_lo">Lao</message>
+	<message id="option_dv">Dhivehi</message>
+	<message id="option_mn">Mongolian</message>
+	<message id="option_my">Burmese</message>
+	<message id="option_ne">Nepali</message>
+	<message id="option_ur">Urdu</message>
+	<message id="option_fil">Filipino</message>
+	<message id="option_si">Sinhala</message>
+	<message id="option_tg">Tajik</message>
+	<message id="option_th">Thai</message>
+	<message id="option_tet">Tetum</message>
+	<message id="option_tk">Turkmen</message>
+	<message id="option_uz">Uzbek</message>
+	<message id="option_vi">Vietnamese</message>
+	<message id="option_ht">Haitian Creole</message>
+	<message id="option_na">Nauruan</message>
+	<message id="option_tpi">Tok Pisin</message>
+	<message id="option_sm">Samoan</message>
+	<message id="option_to">Tongan</message>
+	<message id="option_bi">Bislama</message>
+
+	<message id="language_course_start">Start language course</message>
+	<message id="language_course_success_started">Language course started.</message>
+
+	<message id="language_course_weekly_fee_subject">Language course fee</message>
+
+	<message id="language_course_error_disabled">Language courses are disabled.</message>
+	<message id="language_course_error_player_team">You can not edit this player for your club.</message>
+	<message id="language_course_error_slot_invalid">Invalid language slot.</message>
+	<message id="language_course_error_slot_empty">No foreign language is available for this slot.</message>
+	<message id="language_course_error_course_active">A language course is already active for this player.</message>
+	<message id="language_course_error_level_max">This foreign language can not be trained further.</message>
+	<message id="language_course_error_insufficient_budget">Not enough budget for the language course.</message>
+	<message id="language_course_error_season_required">You can only start a language course after at least one season match.</message>
+</messages>
+

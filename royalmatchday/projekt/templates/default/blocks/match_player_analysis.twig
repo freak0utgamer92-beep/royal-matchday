@@ -1,0 +1,106 @@
+<dialog class="se-scene se-player-dialog mpa-dialog" id="se-player-dialog" aria-labelledby="se-player-dialog-title">
+	<div class="mpa-shell">
+		<header class="mpa-hero">
+			<div class="mpa-images">
+				<img class="mpa-crest" data-mpa-crest alt="" hidden />
+				<div class="mpa-portrait">
+					<span data-mpa-avatar aria-hidden="true"></span>
+					<img data-mpa-portrait alt="" hidden />
+					<b data-mpa-number hidden></b>
+				</div>
+			</div>
+			<div class="mpa-identity"><h2 id="se-player-dialog-title"></h2><p data-mpa-team></p><p data-mpa-position></p></div>
+			<div class="mpa-rating">
+				<span data-mpa-grade-label>Spielbewertung</span>
+				<strong data-mpa-rating aria-label="Keine Bewertung">–</strong>
+				<small data-mpa-change hidden></small>
+			</div>
+			<form method="dialog" class="mpa-close"><button type="submit" aria-label="Spieleranalyse schließen" autofocus>×</button></form>
+		</header>
+		<nav class="mpa-tabs" role="tablist" aria-label="Spieleranalyse">
+			{% for key, item in {'stats':['Matchstatistik','icon-bar-chart'], 'actions':['Aktionen','icon-signal'], 'heat':['Heatmap','icon-map-marker'], 'passes':['Passkarte','icon-screenshot'], 'compare':['Vergleich','icon-group']} %}
+				<button type="button" role="tab" id="mpa-tab-{{ key }}" aria-controls="mpa-panel-{{ key }}"
+					data-mpa-tab="{{ key }}" aria-selected="{{ key == 'stats' ? 'true' : 'false' }}" tabindex="{{ key == 'stats' ? '0' : '-1' }}">
+					<i class="{{ item[1] }}" aria-hidden="true"></i>{{ item[0] }}
+				</button>
+			{% endfor %}
+		</nav>
+		<div class="mpa-reader">
+			<p data-mpa-message class="mpa-note" role="status" hidden></p>
+			<div data-mpa-update class="mpa-note" hidden></div>
+			<div class="mpa-overview" id="mpa-panel-stats" role="tabpanel" aria-labelledby="mpa-tab-stats">
+				<section class="mpa-card mpa-basics"><h3>Grunddaten</h3><dl data-mpa-basics></dl></section>
+				<section class="mpa-card mpa-performance"><h3>Leistungswerte</h3><div data-mpa-performance></div></section>
+				<section class="mpa-card mpa-fitness"><h3>Form &amp; Fitness (im Spiel)</h3><div data-mpa-fitness></div></section>
+				<section class="mpa-card mpa-highlights"><h3>Match-Highlights</h3><div data-mpa-highlights></div></section>
+				<section class="mpa-card mpa-balance"><h3>Positions-Bilanz</h3><div data-mpa-balance></div></section>
+			</div>
+			<div id="mpa-panel-actions" role="tabpanel" aria-labelledby="mpa-tab-actions" hidden>
+				<div class="mpa-filters" role="group" aria-label="Aktionen filtern">
+					{% for key, title in {'all':'Alle','offense':'Offensive','defense':'Defensive','passes':'Pässe','duels':'Zweikämpfe','setpiece':'Standards','cards':'Karten','substitutions':'Wechsel','shootout':'Elfmeterschießen','highlights':'Highlights'} %}
+					<button type="button" data-mpa-action-filter="{{ key }}" aria-pressed="{{ key == 'all' ? 'true' : 'false' }}">{{ title }}</button>
+					{% endfor %}
+				</div>
+				<div class="mpa-card mpa-action-list" data-mpa-actions></div>
+			</div>
+			<div id="mpa-panel-heat" role="tabpanel" aria-labelledby="mpa-tab-heat" hidden>
+				<div class="mpa-filters" role="group" aria-label="Heatmap-Zeitraum">
+                    {% for key, title in {'all':'Gesamt','first':'1. Halbzeit','second':'2. Halbzeit','extra':'Verlängerung','recent':'Letzte 15 Min.'} %}
+                    <button type="button" data-mpa-heat-time="{{ key }}" aria-pressed="{{ key == 'all' ? 'true' : 'false' }}">{{ title }}</button>
+                    {% endfor %}
+                </div>
+                <p class="mpa-note">Positionen bei erfassten Aktionen · Feste Stadionansicht mit sichtbarem Seitenwechsel.</p>
+				<div data-mpa-heat></div>
+			</div>
+			<div id="mpa-panel-passes" role="tabpanel" aria-labelledby="mpa-tab-passes" hidden>
+				<div class="mpa-filters" role="group" aria-label="Pässe filtern">
+					{% for key, title in {'all':'Alle','ok':'Erfolgreiche Pässe','failed':'Fehlpässe','key':'Schlüsselpässe','long':'Lange Pässe'} %}
+					<button type="button" data-mpa-pass-filter="{{ key }}" aria-pressed="{{ key == 'all' ? 'true' : 'false' }}">{{ title }}</button>
+					{% endfor %}
+				</div>
+				<div class="mpa-filters" role="group" aria-label="Passkarten-Zeitraum">
+                    {% for key, title in {'all':'Gesamt','first':'1. Halbzeit','second':'2. Halbzeit','extra':'Verlängerung','recent':'Letzte 15 Min.'} %}
+                    <button type="button" data-mpa-pass-time="{{ key }}" aria-pressed="{{ key == 'all' ? 'true' : 'false' }}">{{ title }}</button>
+                    {% endfor %}
+                </div>
+                <p class="mpa-note">Feste Stadionansicht. Bei Fehlpässen zeigt der Pfeil bis zum letzten erfassten Punkt.</p>
+				<div data-mpa-passes></div>
+			</div>
+			<div id="mpa-panel-compare" role="tabpanel" aria-labelledby="mpa-tab-compare" hidden>
+				<div class="mpa-compare-toolbar">
+                    <div class="mpa-picker">
+                        <span id="mpa-picker-label">Vergleichsspieler auswählen</span>
+                        <button type="button" class="mpa-picker-toggle" data-mpa-picker-toggle aria-haspopup="listbox" aria-expanded="false" aria-controls="mpa-player-options" aria-labelledby="mpa-picker-label mpa-picker-choice">
+                            <span id="mpa-picker-choice" data-mpa-choice>Spieler wählen</span><i class="icon-chevron-right" aria-hidden="true"></i>
+                        </button>
+                        <div class="mpa-picker-panel" data-mpa-picker-panel hidden>
+                            <label class="mpa-search-label" for="mpa-player-search">Spieler suchen</label>
+                            <input type="text" inputmode="search" id="mpa-player-search" data-mpa-player-search role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mpa-player-options" placeholder="Spielername eingeben …" autocomplete="off" />
+                            <div class="mpa-filters" role="group" aria-label="Mannschaft filtern">
+                                {% for key, title in {'all':'Alle','home':'Heim','guest':'Gast'} %}
+                                <button type="button" data-mpa-team-filter="{{ key }}" aria-pressed="{{ key == 'all' ? 'true' : 'false' }}">{{ title }}</button>
+                                {% endfor %}
+                            </div>
+                            <div class="mpa-player-options" id="mpa-player-options" role="listbox" aria-label="Vergleichsspieler" data-mpa-player-options></div>
+                            <p class="mpa-picker-empty mpa-note" data-mpa-picker-empty role="status" hidden>Keine passenden Spieler gefunden.</p>
+                        </div>
+                    </div>
+                    <div class="mpa-filters mpa-compare-filters" role="group" aria-label="Vergleichsbereich">
+                        {% for key, title in {'all':'Gesamt','offense':'Offensive','passes':'Passspiel','defense':'Defensive','fitness':'Fitness'} %}
+                        <button type="button" data-mpa-compare-filter="{{ key }}" aria-pressed="{{ key == 'all' ? 'true' : 'false' }}">{{ title }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+				<div data-mpa-compare></div>
+			</div>
+		</div>
+		<footer class="mpa-footer">
+			<a data-mpa-profile>Zum Spielerprofil <span aria-hidden="true">›</span></a>
+			<div>
+				<button type="button" data-mpa-step="-1">‹ Vorheriger Spieler</button>
+				<button type="button" data-mpa-step="1">Nächster Spieler ›</button>
+			</div>
+		</footer>
+	</div>
+</dialog>
+

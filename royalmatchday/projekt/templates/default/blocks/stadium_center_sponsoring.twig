@@ -1,0 +1,67 @@
+<div class="sz-sponsoring">
+							<div class="stadium-sponsor-head">
+								<div><h2 id="stadium-sponsoring-anchor">Stadion-Sponsoring</h2></div>
+							</div>
+							<div class="stadium-sponsor-kpis">
+								<div class="stadium-sponsor-kpi"><span>Sponsoring gesamt</span><b>{{ stadiumSponsoring.annual_total|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b><small>pro Saison</small></div>
+								<div class="stadium-sponsor-kpi"><span>Namensrecht</span><b>{{ stadiumSponsoring.naming_annual|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b><small>pro Saison</small></div>
+								<div class="stadium-sponsor-kpi"><span>Bandenwerbung</span><b>{{ stadiumSponsoring.ads_annual|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b><small>pro Saison</small></div>
+								<div class="stadium-sponsor-kpi"><span>Bandenbelegung</span><b>{{ stadiumSponsoring.ad_contracts|length }} / {{ stadiumSponsoring.ad_slots_total }}</b><small>Slots belegt</small></div>
+							</div>
+
+							<div class="stadium-sponsor-panel">
+								<div class="stadium-sponsor-panel__title"><b>Namensrechte</b><span>1 exklusiver Vertrag</span></div>
+								{% if stadiumSponsoring.naming_contract %}
+									{% set namingDuration = stadiumSponsoring.naming_contract.duration_seasons|default(stadiumSponsoring.naming_contract.remaining_home_matches) %}
+									<div class="stadium-naming-card">
+										<div><h4>{{ stadiumSponsoring.naming_contract.display_name }}</h4><small>{{ stadiumSponsoring.naming_contract.sponsor_name|default('Namensrechtspartner') }}</small></div>
+										<div class="stadium-naming-stat"><span>Pro Saison</span><b>{{ stadiumSponsoring.naming_contract.amount_per_season|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div>
+										<div class="stadium-naming-stat"><span>Restlaufzeit</span><b>{{ stadiumSponsoring.naming_contract.remaining_home_matches }} Saisons</b><div class="stadium-sponsor-progress"><span style="width:{{ (stadiumSponsoring.naming_contract.remaining_home_matches / namingDuration * 100)|round }}%"></span></div></div>
+										<div class="stadium-naming-stat"><span>Gesamtwert</span><b>{{ (stadiumSponsoring.naming_contract.amount_once + stadiumSponsoring.naming_contract.amount_per_season * namingDuration)|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div>
+										<span class="label label-success">Aktiv</span>
+									</div>
+								{% elseif stadiumSponsoring.naming_offer %}
+									{% set offer = stadiumSponsoring.naming_offer %}
+									<div class="stadium-naming-card">
+										<div><span class="label label-warning">Neues Angebot</span><h4>{{ offer.display_name|default(offer.sponsor_name) }}</h4><small>{{ offer.sponsor_name }} · exklusiver Namensrechtspartner</small></div>
+										<div class="stadium-naming-stat"><span>Einmalzahlung</span><b>{{ offer.amount_once|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div>
+										<div class="stadium-naming-stat"><span>Pro Saison</span><b>{{ offer.amount_per_home_match|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div>
+										<div class="stadium-naming-stat"><span>Laufzeit / Gesamtwert</span><b>{{ offer.duration_home_matches }} Saisons · {{ (offer.amount_once + offer.amount_per_home_match * offer.duration_home_matches)|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div>
+										<div class="stadium-sponsor-actions">
+											{% if offer.negotiation_round|default(0) < 3 %}<details class="stadium-negotiation"><summary class="btn btn-small">Verhandeln ({{ offer.negotiation_round|default(0) + 1 }}/3)</summary>
+												<form method="post" action="{{ env.getInternalUrl('stadium','stadium_tab=sponsoring') }}"><input type="hidden" name="stadium_token" value="{{ s.token }}"><input type="hidden" name="page" value="stadium"/><input type="hidden" name="action" value="negotiate-stadium-sponsor-offer"/><input type="hidden" name="offer_id" value="{{ offer.id }}"/>
+													<label>Einmalzahlung<input type="number" name="amount_once" value="{{ offer.amount_once }}" min="0"/></label><label>Pro Saison<input type="number" name="amount_per_season" value="{{ offer.amount_per_home_match }}" min="0"/></label><label>Laufzeit (Saisons)<input type="number" name="duration_seasons" value="{{ offer.duration_home_matches }}" min="1" max="20"/></label><button class="btn btn-primary" type="submit">Gegenangebot senden</button>
+												</form></details>{% else %}<span class="label label-info">Finalangebot</span>{% endif %}
+											<form method="post" action="{{ env.getInternalUrl('stadium','stadium_tab=sponsoring') }}"><input type="hidden" name="stadium_token" value="{{ s.token }}"><input type="hidden" name="page" value="stadium"/><input type="hidden" name="action" value="accept-stadium-naming-rights"/><input type="hidden" name="offer_id" value="{{ offer.id }}"/><button type="submit" class="btn btn-small btn-success">Annehmen</button></form>
+											<form method="post" action="{{ env.getInternalUrl('stadium','stadium_tab=sponsoring') }}"><input type="hidden" name="stadium_token" value="{{ s.token }}"><input type="hidden" name="page" value="stadium"/><input type="hidden" name="action" value="decline-stadium-sponsor-offer"/><input type="hidden" name="offer_id" value="{{ offer.id }}"/><button type="submit" class="btn btn-small btn-danger">Ablehnen</button></form>
+										</div>
+									</div>
+								{% else %}<div class="stadium-naming-card"><div><h4>{{ stadium.name }}</h4><small>Kein Namensrecht vergeben.</small></div><span class="muted">Aktuell keine passenden Angebote.</span></div>{% endif %}
+							</div>
+
+							<div class="stadium-sponsor-panel">
+								<div class="stadium-sponsor-panel__title"><b>Bandenwerbung</b><span>{{ stadiumSponsoring.ad_contracts|length }} / {{ stadiumSponsoring.ad_slots_total }} Slots belegt</span></div>
+								<div class="stadium-ad-slots">
+								{% for i in (stadiumSponsoring.ad_slots_total > 0 ? (1..stadiumSponsoring.ad_slots_total) : []) %}
+									{% set activeAd = null %}{% for contract in stadiumSponsoring.ad_contracts %}{% if contract.slot_index == i %}{% set activeAd = contract %}{% endif %}{% endfor %}
+									<div class="stadium-ad-slot{% if not activeAd %} is-free{% endif %}"><div class="stadium-ad-slot__top"><span>Slot {{ '%02d'|format(i) }}</span>{% if activeAd %}<span class="status-active">● Aktiv</span>{% else %}<span>Frei</span>{% endif %}</div>
+									{% if activeAd %}<strong>{{ activeAd.sponsor_name|default('Bandenpartner') }}</strong><small>{{ activeAd.amount_per_home_match|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }} / Saison<br>{{ activeAd.remaining_home_matches }} Saisons verbleibend</small>{% else %}<strong>Verfügbar</strong><small>Freien Slot mit einem Angebot belegen.</small>{% endif %}</div>
+								{% endfor %}
+								</div>
+							</div>
+
+							<div class="stadium-sponsor-panel">
+								<div class="stadium-sponsor-panel__title"><b>Verfügbare Bandenangebote</b><span>Nur freie Slots auswählbar</span></div>
+								<div class="stadium-offers">
+								{% for offer in stadiumSponsoring.ad_offers %}
+									<div class="stadium-offer-card"><div><h4>{{ offer.sponsor_name }}</h4><small>Bandenwerbung</small></div><div class="stadium-naming-stat"><span>Einmalzahlung</span><b>{{ offer.amount_once|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div><div class="stadium-naming-stat"><span>Pro Saison</span><b>{{ offer.amount_per_home_match|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div><div class="stadium-naming-stat"><span>Laufzeit</span><b>{{ offer.duration_home_matches }} Saisons</b></div><div class="stadium-naming-stat"><span>Gesamtwert</span><b class="stadium-offer-total">{{ (offer.amount_once + offer.amount_per_home_match * offer.duration_home_matches)|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div>
+									<div class="stadium-sponsor-actions">{% if offer.negotiation_round|default(0) < 3 %}<details class="stadium-negotiation"><summary class="btn btn-small">Verhandeln ({{ offer.negotiation_round|default(0) + 1 }}/3)</summary><form method="post" action="{{ env.getInternalUrl('stadium','stadium_tab=sponsoring') }}"><input type="hidden" name="stadium_token" value="{{ s.token }}"><input type="hidden" name="page" value="stadium"/><input type="hidden" name="action" value="negotiate-stadium-sponsor-offer"/><input type="hidden" name="offer_id" value="{{ offer.id }}"/><label>Einmalzahlung<input type="number" name="amount_once" value="{{ offer.amount_once }}" min="0"/></label><label>Pro Saison<input type="number" name="amount_per_season" value="{{ offer.amount_per_home_match }}" min="0"/></label><label>Laufzeit<input type="number" name="duration_seasons" value="{{ offer.duration_home_matches }}" min="1" max="20"/></label><button class="btn btn-primary" type="submit">Gegenangebot senden</button></form></details>{% else %}<span class="label label-info">Finalangebot</span>{% endif %}
+									<form method="post" action="{{ env.getInternalUrl('stadium','stadium_tab=sponsoring') }}"><input type="hidden" name="stadium_token" value="{{ s.token }}"><input type="hidden" name="page" value="stadium"/><input type="hidden" name="action" value="accept-stadium-pitchside-ad"/><input type="hidden" name="offer_id" value="{{ offer.id }}"/><select name="slot_index" required>{% for slot in stadiumSponsoring.free_slots %}<option value="{{ slot }}">Slot {{ '%02d'|format(slot) }}</option>{% endfor %}</select><button type="submit" class="btn btn-small btn-success">Annehmen</button></form>
+									<form method="post" action="{{ env.getInternalUrl('stadium','stadium_tab=sponsoring') }}"><input type="hidden" name="stadium_token" value="{{ s.token }}"><input type="hidden" name="page" value="stadium"/><input type="hidden" name="action" value="decline-stadium-sponsor-offer"/><input type="hidden" name="offer_id" value="{{ offer.id }}"/><button type="submit" class="btn btn-small btn-danger">Ablehnen</button></form></div></div>
+								{% else %}<p class="muted">{{ i18n.getMessage("stadium_sponsor_no_offers") }}</p>{% endfor %}
+								</div>
+							</div>
+
+							<div class="stadium-sponsor-panel"><div class="stadium-sponsor-panel__title"><b>Verträge &amp; Historie</b><span>Historische Vertragswerte {{ stadiumSponsoring.history_total|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</span></div><div class="stadium-history"><div><h5>Namensrechte-Historie</h5>{% for entry in stadiumSponsoring.naming_history %}<div class="stadium-history-row"><span>{{ entry.display_name|default(entry.sponsor_name) }}</span><b>{{ entry.contract_total|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div>{% else %}<span class="muted">Noch keine beendeten Namensrechte.</span>{% endfor %}</div><div><h5>Bandenpartner</h5>{% for entry in stadiumSponsoring.ad_history %}<div class="stadium-history-row"><span>{{ entry.sponsor_name|default('Bandenpartner') }} · Slot {{ entry.slot_index }}</span><b>{{ entry.contract_total|number_format(0, ',', '.') }} {{ env.getConfig("game_currency") }}</b></div>{% else %}<span class="muted">Noch keine beendeten Bandenverträge.</span>{% endfor %}</div></div></div>
+						</div>
+					

@@ -1,0 +1,87 @@
+{% set hub = team_hub|default({}) %}
+{% set p20 = team_profile20|default({}) %}
+{% set theme = hub.theme|default({}) %}
+{% set rank = team.team_rank|default(0) %}
+{% set leagueLine = team.team_league_name|default('') %}
+{% if team.league_country|default('')|length > 0 and leagueLine|length > 0 %}
+	{% set leagueLine = leagueLine ~ ' • ' ~ team.league_country %}
+{% endif %}
+
+<section class="thub-hero thub-hero--blue{% if hub.has_banner|default(false) %} thub-hero--banner{% endif %}" aria-label="{{ team.team_name|e('html_attr') }}">
+	{% if hub.has_banner|default(false) and hub.stadium_picture|default('')|length > 0 %}
+	<div class="thub-hero__banner" aria-hidden="true">
+		<img src="{{ env.getConfig("context_root") }}/uploads/stadium/{{ hub.stadium_picture|e('html_attr') }}" alt="" loading="lazy" decoding="async" />
+	</div>
+	{% endif %}
+	<div class="thub-hero__bg" aria-hidden="true"></div>
+	<div class="thub-hero__inner">
+		<div class="thub-hero__club">
+			{% if team.team_logo|length > 0 %}
+			<div class="thub-hero__crest">
+				<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ team.team_logo|e('html_attr') }}" alt="" />
+			</div>
+			{% endif %}
+			<div class="thub-hero__meta">
+				<h1 class="thub-hero__name">{{ team.team_name }}</h1>
+				{% if leagueLine|length > 0 %}
+				<p class="thub-hero__league">
+					{% if team.team_league_id|default(0) > 0 %}
+					<a href="{{ env.getInternalUrl("leagues", "id=" ~ team.team_league_id ~ "&tab=overview") }}#lc-table-block">{{ leagueLine }}</a>
+					{% else %}
+					{{ leagueLine }}
+					{% endif %}
+				</p>
+				{% endif %}
+				{% if hub.stadium_name|default('')|length > 0 %}
+				<p class="thub-hero__stadium">
+					{{ hub.stadium_name }}
+					{% if hub.stadium_capacity|default(0) > 0 %}
+					• {{ hub.stadium_capacity|number_format(0, ',', ' ') }}
+					{% endif %}
+				</p>
+				{% endif %}
+				{% if team.team_user_id|default(0) > 0 %}
+				<p class="thub-hero__manager">
+					{{ i18n.getMessage("team_details_manager") }}:
+					<a href="{{ env.getInternalUrl("user", "id=" ~ team.team_user_id) }}">{{ team.team_user_name }}</a>
+					{% if team.interimmanager %}<em> ({{ i18n.getMessage("entity_club_interimmanager") }})</em>{% endif %}
+				</p>
+				{% endif %}
+				<p class="thub-hero__stars">
+					{% for strengthlevel in 1..5 %}
+					<i class="icon-star{% if (30 + strengthlevel * 10) > team.team_strength|default(0) %}-empty{% endif %}"></i>
+					{% endfor %}
+					<span>Vereinsprofil</span>
+				</p>
+			</div>
+		</div>
+		<div class="thub-hero__kpis">
+			<div class="thub-hero-kpi">
+				<span class="thub-hero-kpi__v">{{ p20.avg_age|default(hub.avg_age|default(0))|number_format(1, ',', '.') }}</span>
+				<span class="thub-hero-kpi__l">Ø Alter</span>
+			</div>
+			<div class="thub-hero-kpi">
+				<span class="thub-hero-kpi__v">{{ p20.market_value_label|default('0 €') }}</span>
+				<span class="thub-hero-kpi__l">Marktwert</span>
+			</div>
+			<div class="thub-hero-kpi">
+				<span class="thub-hero-kpi__v">{% if rank > 0 %}{{ rank }}.{% else %}—{% endif %}</span>
+				<span class="thub-hero-kpi__l">Liga</span>
+			</div>
+			<div class="thub-hero-kpi">
+				<span class="thub-hero-kpi__v">{{ p20.avg_strength|default(team.team_strength)|strength }}</span>
+				<span class="thub-hero-kpi__l">Kaderdurchschnitt</span>
+			</div>
+			<div class="thub-hero-kpi">
+				<span class="thub-hero-kpi__v">{{ p20.fans|default(0)|number_format(0, ',', '.') }}</span>
+				<span class="thub-hero-kpi__l">Fans</span>
+			</div>
+			<div class="thub-hero-kpi thub-hero-kpi--stars">
+				<span class="thub-hero-kpi__v">
+					{% for strengthlevel in 1..5 %}<i class="icon-star{% if (30 + strengthlevel * 10) > team.team_strength|default(0) %}-empty{% endif %}"></i>{% endfor %}
+				</span>
+				<span class="thub-hero-kpi__l">Klasse</span>
+			</div>
+		</div>
+	</div>
+</section>

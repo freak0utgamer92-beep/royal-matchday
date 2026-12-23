@@ -1,0 +1,33 @@
+{% if dressingRoom.enabled|default(false) %}
+<div class="tt-sidecard dressing-room-card">
+	<strong>{{ i18n.getMessage("dressing_room_title") }}</strong>
+	<p class="muted" style="margin:6px 0 10px;font-size:12px;">{{ i18n.getMessage("dressing_room_intro") }}</p>
+	<div class="dressing-room-meter dressing-room-meter--{{ dressingRoom.level|default('mid') }}">
+		<div class="dressing-room-meter__bar" style="width: {{ dressingRoom.score|default(50) }}%;"></div>
+	</div>
+	<div class="tt-kpi" style="margin-top:8px;">
+		<span>{{ i18n.getMessage(dressingRoom.label_key|default('dressing_room_label_mid')) }}</span>
+		<span><strong>{{ dressingRoom.score|default(50) }}</strong>/100</span>
+	</div>
+	{% if dressingRoom.training_bonus_pct|default(0) != 0 %}
+	<div class="tt-kpi">
+		<span>{{ i18n.getMessage("dressing_room_training_effect") }}</span>
+		<span>{% if dressingRoom.training_bonus_pct > 0 %}+{% endif %}{{ dressingRoom.training_bonus_pct|number_format(1, ',', '.') }}%</span>
+	</div>
+	{% endif %}
+	{% if dressingRoom.morale_bonus|default(0) != 0 %}
+	<div class="tt-kpi">
+		<span>{{ i18n.getMessage("dressing_room_morale_effect") }}</span>
+		<span>+{{ dressingRoom.morale_bonus }}</span>
+	</div>
+	{% endif %}
+	{% if dressingRoom.factors|default([])|length > 0 %}
+	<ul class="dressing-room-factors" style="margin:8px 0 0;padding-left:16px;font-size:11px;">
+		{% for f in dressingRoom.factors %}
+		<li>{{ i18n.getMessage(f.key) }}: <strong>{{ f.value }}</strong></li>
+		{% endfor %}
+	</ul>
+	{% endif %}
+</div>
+{% endif %}
+

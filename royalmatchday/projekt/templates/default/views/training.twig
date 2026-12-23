@@ -1,0 +1,418 @@
+{% extends "base.twig" %}
+
+{% block page_title %}Trainingszentrale{% endblock %}
+{% block page_head_assets %}
+{{ parent() }}
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/training-center.css?v=4">
+<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/club-management.css?v=20261127">
+{% endblock %}
+
+{% macro route(squad, week, tab) %}?page=training&amp;squad={{ squad }}&amp;training_week={{ week }}&amp;training_tab={{ tab }}{% endmacro %}
+{% macro fields(squad, week, tab, token, op) %}
+<input type="hidden" name="page" value="training">
+<input type="hidden" name="action" value="training-center-update">
+<input type="hidden" name="squad" value="{{ squad }}">
+<input type="hidden" name="training_week" value="{{ week }}">
+<input type="hidden" name="training_tab" value="{{ tab }}">
+<input type="hidden" name="token" value="{{ token }}">
+<input type="hidden" name="training_op" value="{{ op }}">
+{% endmacro %}
+
+{% macro picture(url, kind) %}
+<span class="tc-image tc-image-{{ kind }}"><i class="{{ kind == 'club' ? 'icon-flag' : 'icon-user' }}" aria-hidden="true"></i>{% if url %}<img src="{{ url }}" alt="" loading="lazy">{% endif %}</span>
+{% endmacro %}
+
+{% macro fixture(match, team) %}
+{% import _self as ui %}
+<div class="tc-fixture">
+<div class="tc-clubs">
+<div>{{ ui.picture(match.home_logo,'club') }} <span>{{ match.home_name }}</span></div>
+<strong aria-hidden="true">–</strong>
+<div>{{ ui.picture(match.away_logo,'club') }} <span>{{ match.away_name }}</span></div>
+</div>
+<p>{% if match.competition_logo %}{{ ui.picture(match.competition_logo,'club') }} {% endif %}{{ match.competition }}{% if match.round_label %} · {{ match.round_label }}{% endif %}
+<br>{{ match.kickoff|date('d.m.Y H:i') }} Uhr · {{ team == match.home_id ? 'Heimspiel' : 'Auswärtsspiel' }} · {{ match.played ? 'Beendet' : (match.minutes > 0 ? 'Live' : 'Angesetzt') }}</p>
+</div>
+{% endmacro %}
+
+{% macro slotButton(day,slot,unit,types,intensities,prepOnly) %}
+{% set kind=unit.kind|default('free') %}
+{% set current=types[kind] is defined and kind != 'free' and unit.state|default('') != 'archived' and unit.allowed[kind] is defined %}
+{% if prepOnly %}{% set current=current and types[kind][1] == 'prep' %}{% endif %}
+{% set slotLabel=['Vormittag','Nachmittag','Abend'][slot-1] %}
+<button type="button" class="tc-slot {{ current ? 'tc-slot-planned' : 'tc-slot-empty' }}" data-slot="{{ slot }}" data-date="{{ day.date }}"
+    data-kind="{{ current ? kind : '' }}" data-level="{{ current ? unit.intensity : 1 }}" data-locked="{{ unit.locked|default(0) }}"
+    data-match-id="{{ unit.match_id_next }}" data-prep-fixture="{{ unit.prep_fixture|default('')|e('html_attr') }}" data-targets="{{ unit.targets|default([])|json_encode|e('html_attr') }}" data-allowed="{{ unit.allowed|json_encode|e('html_attr') }}" data-prep-only="{{ prepOnly ? 1 : 0 }}"
+    data-existing="{{ unit.state|default('') == 'planned' and kind != 'free' ? 1 : 0 }}"
+    data-caption="{{ day.label }} {{ day.date|date('d.m.Y') }} · {{ slotLabel }} · {{ unit.clock }} Uhr">
+<strong>{% if current %}<i class="{{ types[kind][1] == 'prep' ? 'icon-flag' : 'icon-tasks' }}" aria-hidden="true"></i> {{ types[kind][0] }}{% else %}<span aria-hidden="true">+</span> {{ prepOnly ? slotLabel : unit.label }}{% endif %}</strong>
+<small>{{ current ? intensities[unit.intensity] ~ ' · ' ~ (types[kind][4]*unit.intensity >= 12 ? 'Hohe Belastung' : (types[kind][4]*unit.intensity >= 5 ? 'Mittlere Belastung' : 'Geringe Belastung')) : unit.clock ~ ' Uhr' }}{% if unit.locked|default(0) %} · Gesperrt{% endif %}</small>
+</button>
+{% endmacro %}
+
+{% macro marks(days,types,intensities,editor,canEdit,squad,week,tab,token,team) %}
+{% import _self as ui %}
+<div class="tc-scroll">
+<table class="tc-week">
+<thead><tr><th>Tag</th><th>Trainingstag <small>Vormittag · Nachmittag · Abend</small></th><th>Belastung</th></tr></thead>
+<tbody>
+{% for day in days %}
+{% set rest=day.slots[1].kind|default('') == 'free' and day.slots[1].locked|default(0) and day.slots[2].kind|default('') == 'free' and day.slots[2].locked|default(0) and day.slots[3].kind|default('') == 'free' and day.slots[3].locked|default(0) %}
+{% set pending=false %}{% for unit in day.slots %}{% if unit.state|default('') == 'planned' and not unit.future and unit.kind|default('free') != 'free' %}{% set pending=true %}{% endif %}{% endfor %}
+<tr class="tc-day-{{ day.status }}{{ day.matches ? ' tc-day-match' : '' }}" data-training-day="{{ day.date }}">
+<th scope="row"><b>{{ day.label }}</b> {{ day.date|date('d.m.') }}
+<small>{% if day.status == 'past' %}{{ pending ? 'Vergangen · Ausführung ausstehend' : '✓ Abgeschlossen' }}{% elseif day.status == 'today' %}Heute{% else %}Zukünftig{% endif %}{% if day.matches %} · Spieltag{% elseif rest %} · Ruhetag{% endif %}</small>
+{% if canEdit and day.slots[3].future %}
+<form method="post" class="tc-rest">
+{{ ui.fields(squad,week,tab,token,'restday') }}
+<input type="hidden" name="training_date" value="{{ day.date }}">
+<button type="submit" aria-label="Ruhetag {{ day.date|date('d.m.') }}">Ruhetag</button>
+</form>
+{% endif %}
+</th>
+<td>
+{% if day.matches %}
+<div class="tc-day-fixtures">
+{% for match in day.matches %}
+<section class="tc-day-fixture">{{ ui.fixture(match,team) }}
+{% if editor %}<a class="tc-fixture-link" href="{{ ui.route(squad,week,'preparation') }}&amp;training_match={{ match.id }}">Spielvorbereitung</a>{% endif %}
+</section>
+{% endfor %}
+</div>
+{% endif %}
+<div class="tc-day-slots">
+{% for slot,unit in day.slots %}
+{% set kind=unit.kind|default('free') %}
+<div class="tc-unit tc-unit-{{ types[kind][1]|default('rest') }}">
+<small class="tc-slot-time">{{ ['Vormittag','Nachmittag','Abend'][slot-1] }}</small>
+{% if editor and canEdit and unit.future and unit.state|default('planned') in ['planned','archived'] and (unit.can_train or kind != 'free') %}
+{{ ui.slotButton(day,slot,unit,types,intensities,false) }}
+{% elseif unit.state|default('') in ['done','skipped','archived'] and kind != 'free' %}
+<details><summary>{{ types[kind][0]|default(kind) }}</summary>
+{% if unit.state == 'done' %}
+<small>{{ intensities[unit.intensity]|default('') }} · {{ unit.result.players|default(0) }} Spieler · Frische {{ unit.result.freshness|default(0) > 0 ? '+' : '' }}{{ unit.result.freshness|default(0) }} · Kondition {{ unit.result.fitness|default(0) > 0 ? '+' : '' }}{{ unit.result.fitness|default(0) }}{% if unit.result.injuries|default(0) %} · {{ unit.result.injuries }} Verletzung(en){% endif %}</small>
+{% elseif unit.state == 'skipped' %}<small>{{ unit.result.reason|default('Ausgefallen') }}</small>
+{% else %}<small>Historischer Eintrag</small>{% endif %}
+</details>
+{% else %}
+<strong>{{ types[kind][0]|default(kind) }}</strong>
+{% if kind != 'free' %}<small>{{ unit.future ? intensities[unit.intensity]|default('') : 'Ausführung ausstehend' }}</small>{% endif %}
+{% endif %}
+{% if unit.target %}<small><i class="icon-flag" aria-hidden="true"></i> {{ unit.target.kickoff|date('d.m. H:i') }} · {{ unit.target.home_name }} – {{ unit.target.away_name }}</small>{% endif %}
+</div>
+{% endfor %}
+</div>
+{% if day.personal %}<ul class="tc-personal-day">{% for measure in day.personal %}<li><i class="icon-heart" aria-hidden="true"></i> {{ measure.name }} · {{ measure.label }}
+{% if measure.effect %}<small> · {% if measure.effect.reason %}Pausiert ({{ measure.effect.reason }}){% else %}Frische {{ measure.effect.freshness_delta > 0 ? '+' }}{{ measure.effect.freshness_delta }} · Kondition {{ measure.effect.fitness_delta > 0 ? '+' }}{{ measure.effect.fitness_delta }}{% endif %}</small>{% endif %}</li>{% endfor %}</ul>{% endif %}
+</td>
+<td><meter min="0" max="35" low="10" high="22" optimum="0" value="{{ day.load > 35 ? 35 : day.load }}" aria-label="Belastung {{ day.label }}">{{ day.load }}</meter></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% macro matchCard(match, now, team) %}
+{% import _self as ui %}
+{% if match %}{{ ui.fixture(match,team) }}
+{% else %}<p class="tc-empty">Kein bevorstehendes Spiel im Kalender.</p>{% endif %}
+{% endmacro %}
+
+{% block page_columns %}
+{% import _self as ui %}
+<script defer src="{{ env.getConfig('context_root') }}/js/training-center.js?v=5"></script>
+<main class="tc-root" id="contentArea" data-timezone="{{ env.getConfig('time_zone') }}">
+<header class="tc-hero">
+<div><h1><i class="icon-tasks" aria-hidden="true"></i> Trainingszentrale</h1><p>Planung · Vorbereitung · Taktik · Entwicklung · Belastungssteuerung</p></div>
+<nav class="tc-squads" aria-label="Mannschaft">
+{% for key,title in squads %}
+{% if teams[key]|default(0) %}<a href="{{ ui.route(key,week,tab) }}" {{ squad == key ? 'aria-current="page"'|raw }}>{{ title }}</a>
+{% else %}<span aria-disabled="true">{{ title }}</span>{% endif %}
+{% endfor %}
+</nav>
+<div class="tc-weeknav">
+<div><strong>{{ week == 0 ? 'Aktuelle Woche' : 'Kalenderwoche' }}</strong><br>{{ label }}</div>
+{% if week > -52 %}<a href="{{ ui.route(squad,week-1,tab) }}{% if tab == 'preparation' and next %}&amp;training_match={{ next.id }}{% endif %}" aria-label="Vorherige Woche">‹</a>{% endif %}
+{% if week < 12 %}<a href="{{ ui.route(squad,week+1,tab) }}{% if tab == 'preparation' and next %}&amp;training_match={{ next.id }}{% endif %}" aria-label="Nächste Woche">›</a>{% endif %}
+</div>
+</header>
+<div class="tc-workspace">
+<div class="tc-notices" aria-live="polite">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+{% if not teams %}<p class="tc-empty">Dir ist derzeit kein Verein zugeordnet.</p>
+{% elseif not team %}<p class="tc-empty">Diese Mannschaft steht für deinen Verein nicht zur Verfügung.</p>
+{% elseif not ready %}<p class="tc-empty">Die Trainingszentrale wird nach der Datenbankmigration im AdminCenter verfügbar.</p>
+{% else %}
+<nav class="tc-tabs" aria-label="Trainingsbereiche">
+{% set icons=['icon-home','icon-calendar','icon-flag','icon-random','icon-user','icon-heart','icon-sitemap'] %}
+{% for key,title in tabs %}<a href="{% if key == 'preparation' and tab != 'preparation' %}?page=training&amp;squad={{ squad }}&amp;training_tab=preparation{% else %}{{ ui.route(squad,week,key) }}{% endif %}{% if key == 'preparation' and tab == 'preparation' and next %}&amp;training_match={{ next.id }}{% endif %}" {{ key == tab ? 'aria-current="page"'|raw }}><i class="{{ icons[loop.index0] }}" aria-hidden="true"></i> {{ title }}</a>{% endfor %}
+</nav>
+{% if trainingApprovals %}<section class="club-management"><div class="club-management-card"><h2>Vorschläge zur Freigabe</h2>
+{% include 'blocks/club-training-approvals.twig' with {proposals:trainingApprovals,token:approvalToken,returnPage:'training'} only %}
+</div></section>{% endif %}
+{% if camp %}<aside class="tc-camp"><strong>Trainingslager dieser Woche</strong> · {{ camp.name }} · {{ camp.datum_start|date('d.m.') }}–{{ camp.datum_ende|date('d.m.') }} · <a href="{{ env.getInternalUrl('trainingcamp') }}">Zum Trainingslager</a></aside>{% endif %}
+{% if tab == 'overview' %}
+<div class="tc-kpis">
+<section class="tc-card tc-responsibility">
+<h2><i class="icon-briefcase" aria-hidden="true"></i> Trainingsverantwortung</h2>
+<form method="post">
+{{ ui.fields(squad,week,tab,token,'settings') }}
+{% for key,title in modes %}<label><input type="radio" name="mode" value="{{ key }}" {{ key == settings.mode ? 'checked' }}> <strong>{{ title }}</strong> <span>{{ {'manager':'Manuelle Planung','assistant':'Vollautomatisch','hybrid':'Vorschlag selbst freigeben'}[key] }}</span></label>{% endfor %}
+<button type="submit">Übernehmen</button>
+</form>
+</section>
+{% for kpi in [{'label':'Ø Frische','number':freshness},{'label':'Ø Kondition','number':fitness}] %}
+<section class="tc-card tc-gauge">
+<div class="tc-gauge-dial" style="--tc-value:{{ kpi.number is not null ? kpi.number : 0 }}%">
+<h2>{{ kpi.label }}</h2><strong>{{ kpi.number is not null ? kpi.number ~ ' %' : '–' }}</strong>
+</div>
+</section>
+{% endfor %}
+<section class="tc-card tc-count tc-load"><i class="icon-warning-sign" aria-hidden="true"></i><h2>Belastete Spieler</h2><strong>{{ atRisk }}</strong></section>
+<section class="tc-card tc-count tc-injury"><i class="icon-plus-sign" aria-hidden="true"></i><h2>Verletzte Spieler</h2><strong>{{ injured }}</strong></section>
+<section class="tc-card tc-next"><h2><i class="icon-calendar" aria-hidden="true"></i> Nächstes Spiel</h2>
+{% if next %}{% set daysToMatch=((next.kickoff-now)/86400)|round(0,'ceil') %}<strong>{{ daysToMatch == 1 ? 'innerhalb von 24 Stunden' : 'in ' ~ daysToMatch ~ ' Tagen' }}</strong>{% endif %}
+{{ ui.matchCard(next,now,team) }}</section>
+</div>
+<div class="tc-board">
+<section class="tc-card"><h2><i class="icon-calendar" aria-hidden="true"></i> Wochenplan <a class="tc-secondary" href="{{ ui.route(squad,week,'plan') }}">Plan bearbeiten</a></h2>
+{{ ui.marks(days,types,intensities,false,false,squad,week,tab,token,team) }}
+</section>
+<div class="tc-stack">
+<section class="tc-card"><h2><i class="icon-user" aria-hidden="true"></i> Co-Trainer-Empfehlung</h2>
+<div class="tc-pad">
+{% if coach %}<strong>{{ coach.name }}</strong> <span>· {{ coach.label }}</span>{% else %}<p>Kein zuständiger Trainer zugeordnet. Die Automatik plant anhand des Spielkalenders und der Kaderwerte.</p>{% endif %}
+<form method="post" class="tc-inline">
+{{ ui.fields(squad,week,tab,token,'settings') }}
+<label>Trainingsphilosophie <select name="philosophy">{% for key,title in philosophies %}<option value="{{ key }}" {{ key == settings.philosophy ? 'selected' }}>{{ title }}</option>{% endfor %}</select></label>
+<button type="submit">Speichern</button>
+</form>
+<ul class="tc-recommendations">
+{% if next %}<li>Vor {{ team == next.home_id ? next.away_name : next.home_name }} am {{ next.kickoff|date('l')|replace({'Monday':'Montag','Tuesday':'Dienstag','Wednesday':'Mittwoch','Thursday':'Donnerstag','Friday':'Freitag','Saturday':'Samstag','Sunday':'Sonntag'}) }} die letzte Einheit leicht halten.</li>{% else %}<li>Kein Spiel angesetzt. Die Woche bietet Raum für Kondition und taktische Abläufe.</li>{% endif %}
+{% if atRisk %}<li>Für {{ atRisk }} belastete Spieler Regeneration einplanen.</li>{% endif %}
+{% if weekMatches|length >= 2 %}<li>In dieser Woche stehen {{ weekMatches|length }} Spiele im Kalender. Zusätzliche Trainingsbelastung niedrig halten.</li>{% endif %}
+{% if tab == 'overview' and squad != 'youth' and not camp %}<a href="{{ env.getInternalUrl('trainingcamp') }}" class="tc-link">Trainingslager planen</a>{% endif %}
+{% if tactics.document.team.press_intensity|default('') in ['high','very_high'] %}<li>Pressing und Umschalten in kurzen Einheiten einspielen.</li>{% endif %}
+{% if injured %}<li>{{ injured }} verletzte Spieler setzen bei regulären Einheiten aus.</li>{% endif %}
+</ul>
+</div></section>
+{% include 'views/training-center-trend.twig' %}
+</div>
+</div>
+{% elseif tab == 'plan' %}
+<section class="tc-card"><h2>Wochenplan · {{ squads[squad] }}</h2>
+{% if settings.mode == 'assistant' %}<p class="tc-pad">Der Co-Trainer plant diese Mannschaft. Wechsle zu Hybrid oder Manager für manuelle Änderungen.</p>{% endif %}
+{{ ui.marks(days,types,intensities,true,not past and settings.mode != 'assistant',squad,week,tab,token,team) }}
+{% if not past %}
+<div class="tc-tools tc-pad">
+<form method="post" class="tc-inline">
+{{ ui.fields(squad,week,tab,token,'suggest') }}
+<button type="submit" name="training_op" value="suggest">Co-Trainer-Plan übernehmen</button>
+<button type="submit" name="training_op" value="fill">Freie Slots ergänzen</button>
+{% if settings.mode != 'assistant' %}<button type="submit" name="training_op" value="copy">Vorwoche kopieren</button>{% endif %}
+</form>
+<form method="post" class="tc-inline">
+{{ ui.fields(squad,week,tab,token,'template_save') }}
+<label>Neue Vorlage <input type="text" name="template_name" required maxlength="50"></label><button type="submit">Vorlage speichern</button>
+</form>
+{% if templates and settings.mode != 'assistant' %}
+<form method="post" class="tc-inline">
+{{ ui.fields(squad,week,tab,token,'template_load') }}
+<label>Vorhandene Vorlagen <select name="template_name">{% for item in templates %}<option>{{ item.name }}</option>{% endfor %}</select></label><button type="submit">Vorlage laden</button>
+</form>
+{% endif %}
+{% if assistantPreview %}
+<details><summary>Co-Trainer-Vorschlag ansehen</summary>
+<ul>{% for suggestion in assistantPreview %}{% if suggestion.kind != 'free' %}<li>{{ suggestion.day|date('d.m.') }} · {{ ['Vormittag','Nachmittag','Abend'][suggestion.slot-1] }} · {{ types[suggestion.kind][0] }} · {{ intensities[suggestion.intensity] }}</li>{% endif %}{% endfor %}</ul>
+</details>
+{% endif %}
+</div>
+{% endif %}
+</section>
+{% elseif tab == 'preparation' %}
+<section class="tc-card"><h2>Begegnung auswählen</h2>{{ ui.matchCard(next,now,team) }}
+{% if next and upcoming|length > 1 %}<nav class="tc-match-picker tc-pad" aria-label="Begegnungen">
+{% for match in upcoming %}<a href="{{ ui.route(squad,match.picker_week,'preparation') }}&amp;training_match={{ match.id }}"{% if next.id == match.id %} aria-current="true"{% endif %}>{{ match.kickoff|date('d.m. H:i') }} · {{ team == match.home_id ? match.away_name : match.home_name }}</a>{% endfor %}
+</nav>{% endif %}
+{% if next %}<p class="tc-pad">Vorbereitungszeit bis {{ ((next.kickoff - 7200)|date('d.m.Y H:i')) }} Uhr · {{ (next.kickoff - 7200) > now ? ((next.kickoff - 7200 - now) / 3600)|round(0,'floor') ~ ' Std. verbleibend' : 'Zeitfenster abgelaufen' }}</p>{% endif %}
+</section>
+{% if next %}
+<section class="tc-card tc-spaced"><h2>Vorbereitung für dieses Spiel planen</h2>
+{% set descriptions={
+'standards':'Ruhende Bälle üben. Die Match-Engine berücksichtigt die Vorbereitung bei Standards.',
+'prep_scout':'Den kommenden Gegner in der taktischen Vorbereitung berücksichtigen.',
+'prep_tbreef':'Die gespeicherten taktischen Vorgaben für die Begegnung einspielen.',
+'prep_plan':'Den gespeicherten Matchplan üben. Die Match-Engine berücksichtigt ihn auch bei Standards.',
+'prep_talk':'Die Mannschaft einstellen und ihr Selbstvertrauen für die Partie stärken.',
+'prep_moti':'Das Selbstvertrauen für die bevorstehende Partie stärken.',
+'prep_focus':'Konzentration und Selbstvertrauen für die bevorstehende Partie stärken.',
+'prep_warm':'Mit geringer körperlicher Belastung auf die Partie vorbereiten.',
+'prep_match':'Mit geringer körperlicher Belastung aktivieren und das Selbstvertrauen stärken.',
+'prep_offhi':'Offensive Abläufe mit höherer Trainingsbelastung einspielen.',
+'prep_offlo':'Offensive Abläufe mit geringer Trainingsbelastung abstimmen.'
+} %}
+<div class="tc-pad tc-preparation-grid">
+{% for key,def in types %}{% if def[1] == 'prep' %}
+<article class="tc-prep-card"><h3><i class="icon-flag" aria-hidden="true"></i> {{ def[0] }}</h3>
+<p>{{ descriptions[key] }}</p>
+<small>Ein Trainingsslot · {{ def[4] == 0 ? 'Keine' : (def[4] == 1 ? 'Geringe' : 'Mittlere') }} Grundbelastung</small>
+{% set found=false %}{% for item in preparation %}{% if item.kind == key %}
+{% set found=true %}<small>{{ item.due_at|date('d.m. H:i') }} Uhr · {{ {'done':'Abgeschlossen','planned':item.due_at > now ? 'Geplant' : 'Ausführung ausstehend','skipped':'Ausgefallen','archived':'Historischer Eintrag'}[item.state]|default(item.state) }}</small>
+{% endif %}{% endfor %}
+{% if not found %}<small>{{ next.kickoff - 7200 > now ? 'Offen' : 'Nicht mehr möglich' }}</small>{% endif %}
+{% if settings.mode != 'assistant' and prepChoices[key] is defined %}<button type="button" data-prep-kind="{{ key }}" aria-pressed="false" aria-controls="tc-prep-slots">Termin wählen</button>{% endif %}
+</article>{% endif %}{% endfor %}
+</div>
+{% if settings.mode == 'assistant' %}<p class="tc-pad">Der Co-Trainer plant die Einheiten im Automatikmodus.</p>
+{% else %}
+{% if not prepChoices %}<p class="tc-pad">In dieser Woche ist kein passender freier Termin für das Spiel verfügbar.</p>{% endif %}
+{% if week != next.picker_week %}<p class="tc-pad"><a href="{{ ui.route(squad,next.picker_week,'preparation') }}&amp;training_match={{ next.id }}">Vorbereitungstermine vor dem Spiel anzeigen</a></p>{% endif %}
+<section class="tc-pad" id="tc-prep-slots" hidden>
+<h3 tabindex="-1" data-prep-caption>Termin auswählen</h3>
+<div class="tc-prep-slots">
+{% for day in days %}{% for slot,unit in day.slots %}
+{% if unit.future and unit.match_id_next == next.id and unit.allowed.prep_scout is defined and (unit.kind|default('free') == 'free' or unit.state|default('') == 'archived' or (unit.match_id|default(0) == next.id and unit.state == 'planned')) %}
+{{ ui.slotButton(day,slot,unit,types,intensities,true) }}
+{% endif %}
+{% endfor %}{% endfor %}
+</div>
+</section>
+{% endif %}
+</section>
+{% endif %}
+<section class="tc-card tc-spaced"><h2>Aktueller Matchplan</h2>
+{% if tactics.document.plans|default([]) %}<ul class="tc-pad">{% for plan in tactics.document.plans %}<li>{{ plan.name|default('Matchplan ' ~ loop.index) }}{% if plan.minute is defined %} · Minute {{ plan.minute }}{% endif %}</li>{% endfor %}</ul>
+{% else %}<p class="tc-empty">Für dieses Spiel ist kein aktiver Matchplan hinterlegt.</p>{% endif %}
+</section>
+{% elseif tab == 'tactics' %}
+<div class="tc-board">
+<section class="tc-card"><h2>Aktuelle Mannschaftstaktik</h2>
+{% if tactics.document %}<dl class="tc-details"><dt>Formation</dt><dd>{{ tactics.setup|default('–') }}</dd>{% for key,value in tacticsTitles %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+{% else %}<p class="tc-empty">Für diese Mannschaft ist keine aktive Taktik V2 gespeichert.</p>{% endif %}
+<a class="tc-link" href="{{ env.getInternalUrl(squad == 'youth' ? 'youth-formation' : (squad == 'reserve' ? 'reserve-formation' : 'formation')) }}">Aufstellung &amp; Taktik öffnen</a>
+</section>
+<div class="tc-stack">
+<section class="tc-card"><h2>Taktische Vertrautheit</h2><dl class="tc-details">{% for key,title in {'team':'Mannschaft','roles':'Positionsrollen','patterns':'Taktische Abläufe'} %}<dt>{{ title }}</dt><dd>{% if familiarity[key] is not null %}<meter max="100" value="{{ familiarity[key] }}">{{ familiarity[key] }} %</meter> {{ familiarity[key] }} %{% else %}–{% endif %}</dd>{% endfor %}</dl><a class="tc-link" href="{{ ui.route(squad,week,'plan') }}">Taktikeinheit planen</a></section>
+<section class="tc-card"><h2>Formation und Spielerrollen</h2>
+{% if roles %}<div class="tc-pitch">{% for role in roles %}<span><strong>{{ role.position }} · {{ role.player }}</strong><small>{{ role.role }}</small></span>{% endfor %}</div>
+{% else %}<p class="tc-empty">Keine gespeicherten Positionsrollen.</p>{% endif %}</section>
+</div>
+</div>
+{% elseif tab == 'individual' or tab == 'fitness' %}
+<section class="tc-card"><h2>{{ tab == 'individual' ? 'Einzeltraining' : 'Belastung der letzten sieben Tage' }} · {{ squads[squad] }}</h2>
+{% if tab == 'individual' %}
+<div class="tc-pad tc-tools"><label>Position <select data-player-filter="position"><option value="">Alle</option>{% set positions=[] %}{% for player in players %}{% if player.position and player.position not in positions %}{% set positions=positions|merge([player.position]) %}<option>{{ player.position }}</option>{% endif %}{% endfor %}</select></label>
+<label>Trainingsziel <select data-player-filter="goal"><option value="">Alle</option>{% for key,activity in individualTypes %}<option value="{{ key }}">{{ activity.label }}</option>{% endfor %}<option value="none">Ohne Ziel</option></select></label>
+<label>Belastung <select data-player-filter="risk"><option value="">Alle</option>{% for level in riskLabels %}<option>{{ level }}</option>{% endfor %}</select></label>
+<label>Verfügbarkeit <select data-player-filter="injured"><option value="">Alle Spieler</option><option value="1">Verletzt</option><option value="0">Trainingsfähig</option></select></label>
+{% if players %}<button type="button" data-individual-group disabled>Für Auswahl planen</button>{% endif %}
+{% if squad == 'youth' %}<p>Für die Jugend stehen leichte und normale Einheiten zur Auswahl.</p>{% endif %}</div>
+{% else %}<p class="tc-pad">Ø Frische {{ freshness is not null ? freshness ~ ' %' : '–' }} · Ø Kondition {{ fitness is not null ? fitness ~ ' %' : '–' }} · {{ atRisk }} belastet · {{ injured }} verletzt</p>{% endif %}
+{% if players %}
+<div class="tc-scroll"><table class="tc-players">
+<thead><tr><th>Spieler</th><th>Position</th><th>Alter</th><th>Frische</th><th>Kondition</th>{% if tab == 'individual' %}<th>Trainingsziel</th><th>Intensität</th><th>Fortschritt</th>{% else %}<th>Einsatzminuten</th><th>Trainingslast</th>{% endif %}<th>Belastung</th><th>{{ tab == 'individual' ? 'Bearbeiten' : 'Empfehlung' }}</th></tr></thead>
+<tbody>{% for player in players %}
+<tr data-player-row data-position="{{ player.position }}" data-goal="{{ player.individual.training_type|default('none') }}" data-risk="{{ riskLabels[player.risk] }}" data-injured="{{ player.injured ? 1 : 0 }}">
+<th scope="row">{% if tab == 'individual' and not player.injured and not player.individual %}<input type="checkbox" data-individual-select value="{{ player.id }}" aria-label="{{ player.name }} auswählen"> {% endif %}{{ ui.picture(player.picture,'player') }} <span>{{ player.name }}</span></th>
+<td>{{ player.position|default('–') }}</td><td>{{ player.age|default('–') }}</td><td>{{ player.freshness is not null ? player.freshness ~ ' %' : '–' }}</td><td>{{ player.fitness is not null ? player.fitness ~ ' %' : '–' }}</td>
+{% if tab == 'individual' %}
+<td>{{ player.individual ? individualTypes[player.individual.training_type].label|default(player.individual.training_type) : '–' }}</td><td>{{ player.individual ? i18n.getMessage(individualLevels[player.individual.intensity].labelKey) : '–' }}</td><td>{% if player.individual %}<progress max="{{ player.individual.days_total }}" value="{{ player.individual.days_processed }}"></progress><small>{{ player.individual.days_processed }} / {{ player.individual.days_total }} Tage</small>{% else %}–{% endif %}</td>
+{% else %}<td>{{ player.minutes }}</td><td>{{ player.load }}</td>{% endif %}
+<td><span class="tc-risk tc-risk-{{ player.risk }}">{{ player.injured ? 'Verletzt' : riskLabels[player.risk] }}</span></td>
+<td>{% if tab == 'fitness' %}{% if player.injured %}<small>Verletzt</small>{% endif %}
+{% elseif player.individual %}
+<button type="button" data-individual-edit="{{ player.id }}">Bearbeiten</button>
+{% elseif not player.injured %}
+<button type="button" data-individual-edit="{{ player.id }}" data-player-name="{{ player.name }}">Planen</button>
+{% else %}–{% endif %}
+{% if physicalReady %}<button type="button" data-individual-edit="{{ player.id }}" data-person-mode="physical"{{ tab == 'fitness' and (player.risk >= 2 or player.freshness < 55) ? ' class="tc-recovery-priority"'|raw }}>{{ tab == 'fitness' ? 'Regeneration planen' : 'Fitness und Regeneration' }}</button>{% endif %}
+{% if player.personal %}<small class="tc-person-status">{{ physicalKinds[player.personal.kind] }} · bis {{ (player.personal.end_at - 1)|date('d.m.Y') }}</small>{% endif %}
+</td>
+</tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="tc-empty">Für diese Mannschaft sind keine Spieler vorhanden.</p>{% endif %}
+</section>
+{% if not physicalReady and tab == 'fitness' %}<p class="tc-pad">Persönliche Fitnessmaßnahmen stehen nach der offenen DB-Migration im AdminCenter zur Verfügung.</p>{% endif %}
+{% if players %}
+<script type="application/json" data-training-matches>{{ matchesJson|raw }}</script>
+<script type="application/json" data-training-profiles>{{ profilesJson|raw }}</script>
+<dialog class="tc-editor tc-editor-wide" data-individual-editor aria-labelledby="tc-individual-title">
+<form method="post" data-training-save>
+{{ ui.fields(squad,week,tab,token,'individual_start') }}
+<input type="hidden" name="player_ids"><input type="hidden" name="training_id"><input type="hidden" name="player_id"><input type="hidden" name="confirm_matches"><input type="hidden" name="fitness_id">
+<header class="tc-player-hero">
+{{ ui.picture('','player') }}
+<div><h2 id="tc-individual-title" data-individual-name>Einzeltraining</h2><p data-individual-meta></p></div>
+{{ ui.picture('','club') }}
+</header>
+<div data-individual-stats class="tc-individual-stats"></div>
+<section class="tc-card tc-individual-plan">
+<h2>Trainingsplanung</h2>
+<div class="tc-pad" data-person-modes hidden><label>Trainingsbereich <select data-person-mode-select><option value="development">Individuelle Spielvorbereitung</option><option value="physical">Fitness und Regeneration</option></select></label></div>
+<fieldset class="tc-pad tc-individual-fields" data-person-development>
+<label for="tc-person-goal">Trainingsziel <select id="tc-person-goal" name="training_type" aria-label="Trainingsziel">
+{% for category in ['Technik','Offensive','Defensive','Standards','Physis','Torwart'] %}<optgroup label="{{ category }}">{% for key,activity in individualTypes %}{% if activity.category == category %}<option value="{{ key }}">{{ activity.label }}</option>{% endif %}{% endfor %}</optgroup>{% endfor %}
+</select></label>
+<label for="tc-person-intensity">Intensität <select id="tc-person-intensity" name="intensity" aria-label="Intensität">{% for key,activity in individualLevels %}{% if key != 'hard' or squad != 'youth' %}<option value="{{ key }}" {{ key == 'normal' ? 'selected' }}>{{ i18n.getMessage(activity.labelKey) }}</option>{% endif %}{% endfor %}</select></label>
+<label>Dauer in Trainingstagen <input name="duration" type="number" min="{{ env.getConfig('individual_training_min_duration_days')|default(1) }}" max="{{ env.getConfig('individual_training_max_duration_days')|default(14) }}" value="7" required></label>
+<label>Beginn <input type="date" name="development_start" min="{{ now|date('Y-m-d') }}" value="{{ now|date('Y-m-d') }}"></label>
+<p data-individual-current></p>
+<progress data-individual-progress hidden></progress>
+</fieldset>
+{% if physicalReady %}
+<fieldset class="tc-pad tc-individual-fields" data-person-physical hidden disabled>
+<label>Maßnahme <select name="fitness_kind">{% for key,label in physicalKinds %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+<label>Beginn <input type="date" name="start_date" value="{{ now|date('Y-m-d') }}" min="{{ now|date('Y-m-d') }}" max="{{ (now + 90 * 86400)|date('Y-m-d') }}" required></label>
+<label>Dauer in Tagen <input type="number" name="fitness_days" min="1" max="14" value="1" list="tc-person-days" required><datalist id="tc-person-days">{% for days in [1,2,3,5,7] %}<option value="{{ days }}"></option>{% endfor %}</datalist></label>
+<p data-physical-forecast aria-live="polite"></p>
+<p data-person-conflict class="tc-warning" hidden></p>
+<div data-physical-warning class="tc-warning" hidden>
+<strong data-overlap-title></strong><ul data-overlap-matches></ul>
+<label class="tc-check" data-overlap-confirm hidden><input type="checkbox" data-confirm-fitness> Ich bestätige die Nichtverfügbarkeit für die aufgeführten Spiele.</label>
+</div>
+</fieldset>
+<section class="tc-card" data-person-bookings hidden><h2>Geplante und aktive Maßnahmen</h2><div class="tc-pad" data-person-booking-list></div></section>
+<section class="tc-card" data-physical-history hidden><h2>Letzte Fitnessmaßnahmen</h2><ul class="tc-pad" data-physical-history-list></ul></section>
+{% endif %}
+</section>
+<div class="tc-board" data-individual-detail>
+<section class="tc-card" data-person-forecast-card><h2>Wirkung der Einheit</h2><p class="tc-pad" data-individual-forecast aria-live="polite"></p></section>
+<section class="tc-card"><h2>Belastung &amp; Fitness</h2><div class="tc-pad" data-individual-workload></div></section>
+</div>
+<section class="tc-card" data-individual-record><h2>Trainingshistorie</h2><div class="tc-pad" data-individual-history></div></section>
+<p data-save-error role="alert" hidden></p>
+<div class="tc-inline"><button type="submit" data-individual-submit>Einzeltraining starten</button><button type="submit" name="training_op" value="individual_cancel" data-individual-cancel hidden>Training beenden</button><button type="button" data-close-dialog>Abbrechen</button></div>
+</form></dialog>
+{% endif %}
+{% if tab == 'individual' and players %}
+<details class="tc-pad"><summary>Einzeltrainings gesammelt beenden</summary>
+<form method="post" class="tc-inline">
+{{ ui.fields(squad,week,tab,token,'individual_cancel_all') }}
+<p>Der Verein erhält die Kosten der noch offenen Einheiten zurück.</p>
+<button type="submit">Alle aktiven Einzeltrainings beenden</button>
+</form></details>
+{% endif %}
+{% if tab == 'fitness' %}<div class="tc-spaced">{% include 'views/training-center-trend.twig' %}</div>{% endif %}
+{% elseif tab == 'staff' %}
+<div class="tc-board">
+<section class="tc-card"><h2>Trainerteam · {{ squads[squad] }}</h2>
+{% if staff %}<div class="tc-pad tc-staff">{% for member in staff %}<article><i class="icon-user" aria-hidden="true"></i><strong>{{ member.name }}</strong><span>{{ member.label }}</span><small>Taktik {{ member.tactics }} · Erfahrung {{ member.experience }} · Organisation {{ member.organization }}</small></article>{% endfor %}</div>
+{% else %}<p class="tc-empty">Für diese Mannschaft sind keine zuständigen Mitarbeiter verpflichtet.</p>{% endif %}
+</section>
+<section class="tc-card"><h2>Trainingsautomatik</h2>
+<form method="post" class="tc-pad tc-settings">
+{{ ui.fields(squad,week,tab,token,'settings') }}<input type="hidden" name="full_settings" value="1">
+<label>Trainingsverantwortung <select name="mode">{% for key,title in modes %}<option value="{{ key }}" {{ key == settings.mode ? 'selected' }}>{{ title }}</option>{% endfor %}</select></label>
+<label>Trainingsphilosophie <select name="philosophy">{% for key,title in philosophies %}<option value="{{ key }}" {{ key == settings.philosophy ? 'selected' }}>{{ title }}</option>{% endfor %}</select></label>
+<label class="tc-check"><input type="checkbox" name="prepare" value="1" {{ settings.prepare ? 'checked' }}> Spielvorbereitung automatisch planen</label>
+<label class="tc-check"><input type="checkbox" name="protect" value="1" {{ settings.protect ? 'checked' }}> Belastete Kader besonders schonen</label>
+<button type="submit">Einstellungen speichern</button>
+</form></section>
+</div>
+{% endif %}
+{% if tab in ['plan','preparation'] %}{% include 'views/training-center-slot-editor.twig' %}{% endif %}
+{% endif %}
+</div>
+</main>
+{% endblock %}
+
+

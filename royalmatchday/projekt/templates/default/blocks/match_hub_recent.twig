@@ -1,0 +1,33 @@
+{% set recentEvents = mc_analysis.recent_events|default([]) %}
+{% if recentEvents|length == 0 %}
+	{% set recentEvents = mc_highlights|default([]) %}
+{% endif %}
+{% if recentEvents|length == 0 %}
+	{% set recentEvents = mc_timeline_messages|default(reportmessages|default([]))|slice(0, 6) %}
+{% endif %}
+
+<section class="mc-hub-recent mc-hub-panel">
+	<div class="mc-hub-recent__head">
+		<h3>Aktuelle Szenen</h3>
+		<span>{{ match.match_minutes|default(minutes|default(0)) }}'</span>
+	</div>
+	{% if recentEvents|length > 0 %}
+		<div class="mc-hub-recent__list">
+			{% for ev in recentEvents|slice(0, 6) %}
+				{% set kind = ev.kind|default(ev.mc_kind|default('default')) %}
+				{% set minute = ev.minute|default(ev.match_minute|default('')) %}
+				{% set text = ev.text|default(ev.message|default(ev.label|default(''))) %}
+				{% set player = ev.player|default(ev.mc_player|default('')) %}
+				<article class="mc-hub-recent__item mc-hub-recent__item--{{ kind|e('html_attr') }}">
+					<div class="mc-hub-recent__minute">{% if minute|default('')|length > 0 %}{{ minute }}'{% else %}-{% endif %}</div>
+					<div class="mc-hub-recent__body">
+						{% if player|length > 0 %}<strong>{{ player|e }}</strong>{% endif %}
+						<p>{{ text|e }}</p>
+					</div>
+				</article>
+			{% endfor %}
+		</div>
+	{% else %}
+		<p class="muted">Noch keine Spielszenen vorhanden.</p>
+	{% endif %}
+</section>

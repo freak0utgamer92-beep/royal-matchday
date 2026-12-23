@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="settings_label_lending_enabled">Benutzer können Spieler von anderen Vereinen ausleihen.</message>
+	<message id="settings_label_lending_seasons_min">Mindest-Leihdauer (Saisons)</message>
+	<message id="settings_label_lending_seasons_min_help">Kürzeste vereinbarte Leihdauer in Saisons (siehe Saisonabschluss / Ligen von Leihnehmer und Eigentümer).</message>
+	<message id="settings_label_lending_seasons_max">Höchst-Leihdauer (Saisons)</message>
+	<message id="settings_label_lending_seasons_max_help">Längste vereinbarte Leihdauer in Saisons.</message>
+
+	<message id="settings_label_lending_matches_min">Mindest-Leihdauer (Spiele)</message>
+	<message id="settings_label_lending_matches_max">Höchst-Leihdauer (Spiele)</message>
+</messages>

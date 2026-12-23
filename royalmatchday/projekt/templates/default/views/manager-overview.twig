@@ -1,0 +1,62 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("manager_overview_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+<h3>{{ i18n.getMessage("manager_overview_title") }}</h3>
+
+<form class="form-inline" method="get" style="margin-bottom:14px;">
+	<input type="hidden" name="page" value="manager-overview" />
+
+	<label for="country">{{ i18n.getMessage("entity_league_land") }}</label>
+	<select id="country" name="country" style="min-width:180px;">
+		<option value="">{{ i18n.getMessage("manager_overview_filter_all_countries") }}</option>
+		{% for country in countries %}
+			<option value="{{ country.name|e('html_attr') }}"{% if selectedCountry == country.name %} selected{% endif %}>
+				{{ country.name }} ({{ country.noOfLeagues }})
+			</option>
+		{% endfor %}
+	</select>
+
+	<label for="league_id">{{ i18n.getMessage("entity_league_name") }}</label>
+	<select id="league_id" name="league_id" style="min-width:260px;">
+		<option value="0">{{ i18n.getMessage("manager_overview_filter_all_leagues") }}</option>
+		{% for league in leagues %}
+			<option value="{{ league.id }}"{% if selectedLeagueId == league.id %} selected{% endif %}>
+				{{ league.land }} - {{ league.name }}
+			</option>
+		{% endfor %}
+	</select>
+
+	<button type="submit" class="btn btn-primary">{{ i18n.getMessage("button_display") }}</button>
+</form>
+
+<p class="muted">{{ i18n.getMessage("manager_overview_hits", managersCount) }}</p>
+
+<table class="table table-striped">
+	<thead>
+		<tr>
+			<th>{{ i18n.getMessage("entity_league_land") }}</th>
+			<th>{{ i18n.getMessage("entity_league_name") }}</th>
+			<th>{{ i18n.getMessage("entity_club_name") }}</th>
+			<th>{{ i18n.getMessage("manager_overview_manager") }}</th>
+		</tr>
+	</thead>
+	<tbody>
+	{% if managers|length > 0 %}
+		{% for row in managers %}
+			<tr>
+				<td>{{ row.country_name|default('-') }}</td>
+				<td>{{ row.league_name|default('-') }}</td>
+				<td><a href="{{ env.getInternalUrl("team", "id=" ~ row.club_id) }}">{{ row.club_name }}</a></td>
+				<td><a href="{{ env.getInternalUrl("user", "id=" ~ row.manager_id) }}">{{ row.manager_nick }}</a></td>
+			</tr>
+		{% endfor %}
+	{% else %}
+		<tr><td colspan="4" class="muted">{{ i18n.getMessage("manager_overview_empty") }}</td></tr>
+	{% endif %}
+	</tbody>
+</table>
+{% endblock %}

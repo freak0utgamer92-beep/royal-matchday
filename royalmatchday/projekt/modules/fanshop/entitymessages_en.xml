@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="entity_fanshop_product_category">Fan shop category</message>
+	<message id="entity_fanshop_product_category_name">Name</message>
+	<message id="entity_fanshop_product_category_sort_order">Sort order</message>
+	<message id="entity_fanshop_product_category_is_active">Active</message>
+
+	<message id="entity_fanshop_product">Fan shop product</message>
+	<message id="entity_fanshop_product_name">Product name</message>
+	<message id="entity_fanshop_product_category_id">Category</message>
+	<message id="entity_fanshop_product_description">Description</message>
+	<message id="entity_fanshop_product_image">Icon/image</message>
+	<message id="entity_fanshop_product_unlock_fanshop_level">Unlock fan shop level</message>
+	<message id="entity_fanshop_product_production_cost">Production cost per unit</message>
+	<message id="entity_fanshop_product_production_time_hours">Production time per batch (hours)</message>
+	<message id="entity_fanshop_product_default_price">Default sales price</message>
+	<message id="entity_fanshop_product_min_price">Minimum price</message>
+	<message id="entity_fanshop_product_max_price">Maximum price</message>
+	<message id="entity_fanshop_product_base_popularity">Base popularity</message>
+	<message id="entity_fanshop_product_saturation_loss_per_month">Saturation loss per month</message>
+	<message id="entity_fanshop_product_storage_size">Storage size per unit</message>
+	<message id="entity_fanshop_product_is_player_product">Player product</message>
+	<message id="entity_fanshop_product_is_special_product">Special product</message>
+	<message id="entity_fanshop_product_sort_order">Sort order</message>
+	<message id="entity_fanshop_product_is_active">Active</message>
+
+	<message id="entity_fanshop_collection">Fan shop collection</message>
+	<message id="entity_fanshop_collection_name">Name</message>
+	<message id="entity_fanshop_collection_type">Type</message>
+	<message id="entity_fanshop_collection_unlock_fanshop_level">Unlock fan shop level</message>
+	<message id="entity_fanshop_collection_cost">Cost</message>
+	<message id="entity_fanshop_collection_duration_days">Duration (days)</message>
+	<message id="entity_fanshop_collection_popularity_reset">Reset popularity to 100%</message>
+	<message id="entity_fanshop_collection_sales_bonus_percent">Sales bonus (%)</message>
+	<message id="entity_fanshop_collection_affected_category_id">Affected category</message>
+	<message id="entity_fanshop_collection_is_active">Active</message>
+
+	<message id="entity_fanshop_special_edition">Fan shop special edition</message>
+	<message id="entity_fanshop_special_edition_name">Name</message>
+	<message id="entity_fanshop_special_edition_unlock_fanshop_level">Unlock fan shop level</message>
+	<message id="entity_fanshop_special_edition_cost">Cost</message>
+	<message id="entity_fanshop_special_edition_product_name">Special product</message>
+	<message id="entity_fanshop_special_edition_duration_days">Duration (days)</message>
+	<message id="entity_fanshop_special_edition_demand_bonus_percent">Demand bonus (%)</message>
+	<message id="entity_fanshop_special_edition_is_active">Active</message>
+
+	<message id="entity_fanshop_player_presentation">Player presentation</message>
+	<message id="entity_fanshop_player_presentation_name">Name</message>
+	<message id="entity_fanshop_player_presentation_unlock_fanshop_level">Unlock fan shop level</message>
+	<message id="entity_fanshop_player_presentation_cost">Cost</message>
+	<message id="entity_fanshop_player_presentation_popularity_bonus">Popularity bonus</message>
+	<message id="entity_fanshop_player_presentation_jersey_sales_bonus_percent">Jersey sales bonus (%)</message>
+	<message id="entity_fanshop_player_presentation_duration_days">Duration (days)</message>
+	<message id="entity_fanshop_player_presentation_is_active">Active</message>
+</messages>

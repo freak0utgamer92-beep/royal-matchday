@@ -1,0 +1,822 @@
+{
+  "sections": {
+    "system": {
+      "systemverwaltung": {
+        "title": "Systemverwaltung",
+        "icon": "gear",
+        "modules": [
+          "admin-system-center",
+          "all_settings",
+          "admincenter-catalog"
+        ]
+      },
+      "datenbank": {
+        "title": "Datenbank & Migrationen",
+        "icon": "server",
+        "modules": [
+          "database-migrations",
+          "migrate-batch",
+          "db-permissions-diagnostics"
+        ]
+      },
+      "aufgaben": {
+        "title": "Aufgabenplanung & Automatisierung",
+        "icon": "calendar",
+        "modules": [
+          "job-scheduler",
+          "rmd-team-tasks",
+          "jobs"
+        ]
+      },
+      "notizen": {
+        "title": "Interne Notizen",
+        "icon": "list",
+        "modules": ["rmd-admin-notes"]
+      },
+      "wartung": {
+        "title": "Wartung & Cache",
+        "icon": "gear",
+        "modules": [
+          "maintenance-admin",
+          "clearcache"
+        ]
+      },
+      "protokolle": {
+        "title": "Protokolle & Diagnosen",
+        "icon": "list",
+        "modules": [
+          "admin-audit-log",
+          "entitylogging",
+          "all_logging",
+          "domain-events",
+          "system-diagnostics",
+          "file-compatibility-diagnostics",
+          "code-quality-diagnostics"
+        ]
+      }
+    },
+    "users": {
+      "manager": {
+        "title": "Managerverwaltung",
+        "icon": "users",
+        "modules": [
+          "club-manager-overview",
+          "manager-activity-admin",
+          "user-career-admin",
+          "userabsence"
+        ]
+      },
+      "bewerbungen": {
+        "title": "Vereinsbewerbungen",
+        "icon": "list",
+        "modules": [
+          "club-takeover-applications"
+        ]
+      },
+      "benutzer": {
+        "title": "Benutzerverwaltung",
+        "icon": "users",
+        "modules": [
+          "users",
+          "rmd-team-roles",
+          "duplicate-ip-users"
+        ]
+      },
+      "rechte": {
+        "title": "Administration & Berechtigungen",
+        "icon": "shield",
+        "modules": [
+          "admin"
+        ]
+      },
+      "sanktionen": {
+        "title": "Sanktionen & Sperren",
+        "icon": "shield",
+        "modules": [
+          "sanctions",
+          "sportcourt",
+          "sportcourtjudgmenttemplate"
+        ]
+      }
+    },
+    "clubs": {
+      "vereine": {
+        "title": "Vereinsverwaltung",
+        "icon": "shield",
+        "modules": [
+          "club",
+          "teamsgenerator"
+        ]
+      },
+      "vorstand": {
+        "title": "Vorstand & Vereinsphilosophie",
+        "icon": "list",
+        "modules": [
+          "board-management",
+          "firemanagers"
+        ]
+      },
+      "personal": {
+        "title": "Trainer & Mitarbeiter",
+        "icon": "users",
+        "modules": [
+          "trainer"
+        ]
+      },
+      "reserve": {
+        "title": "Reserveverwaltung",
+        "icon": "users",
+        "modules": [
+          "reserve-squad-applications",
+          "reserve-seasons"
+        ]
+      },
+      "beziehungen": {
+        "title": "Vereinsbeziehungen",
+        "icon": "shield",
+        "modules": [
+          "club-relations-admin"
+        ]
+      }
+    },
+    "players": {
+      "spieler": {
+        "title": "Spielerverwaltung",
+        "icon": "users",
+        "modules": [
+          "player",
+          "playersgenerator"
+        ]
+      },
+      "staerke": {
+        "title": "Spielerattribute & Stärke",
+        "icon": "bolt",
+        "modules": [
+          "player-attributes-tools",
+          "player-strength-audit"
+        ]
+      },
+      "entwicklung": {
+        "title": "Spielerentwicklung",
+        "icon": "list",
+        "modules": [
+          "player-development-log",
+          "u19-senior-backfill"
+        ]
+      },
+      "training": {
+        "title": "Training & Trainingslager",
+        "icon": "calendar",
+        "modules": [
+          "individual-training-admin",
+          "trainingcamp",
+          "trainingcamp-history-admin"
+        ]
+      },
+      "veteranen": {
+        "title": "Veteranen & Mentoren",
+        "icon": "users",
+        "modules": [
+          "veteran-system-admin"
+        ]
+      },
+      "akademie": {
+        "title": "Jugendakademie",
+        "icon": "shield",
+        "modules": [
+          "youth-academy-admin",
+          "youthplayer",
+          "youth-skills-backfill",
+          "youthcamp"
+        ]
+      },
+      "jugendscouting": {
+        "title": "Jugendscouting",
+        "icon": "search",
+        "modules": [
+          "youth-scout-portraits",
+          "youth-scout-missions",
+          "youth-scout-bulk-import",
+          "youth-scout-sources",
+          "youthscout"
+        ]
+      },
+      "jugendligen": {
+        "title": "Jugendligen",
+        "icon": "cup",
+        "modules": [
+          "youth_league",
+          "youth_league_membership",
+          "youth_league_membership_bulk",
+          "youth_league_generator",
+          "youth_league_rebuild",
+          "youthmatch",
+          "youth-league-tablemarkers",
+          "youth-match-diagnostics"
+        ]
+      },
+      "scouting": {
+        "title": "Scouting & Spielerpool",
+        "icon": "search",
+        "modules": [
+          "scouting-scouts",
+          "scouting-scout-bulk-import",
+          "scouting-pool",
+          "scouting-pool-bulk-import"
+        ]
+      },
+      "verletzungen": {
+        "title": "Verletzungen",
+        "icon": "info",
+        "modules": [
+          "injurytype"
+        ]
+      }
+    },
+    "competitions": {
+      "community-awards": {
+        "title": "Community-Awards",
+        "icon": "cup",
+        "modules": ["rmd-community-awards"]
+      },
+      "saisons": {
+        "title": "Saisonverwaltung",
+        "icon": "calendar",
+        "modules": [
+          "season",
+          "season-scheduler",
+          "rmd-standard-times",
+          "rmd-season-execution",
+          "rmd-test-season-center",
+          "rmd-admin-calendar",
+          "season-cycles",
+          "season-visibility",
+          "complete-season",
+          "season-cleanup",
+          "season-game-diagnostics"
+        ]
+      },
+      "ligen": {
+        "title": "Ligaverwaltung",
+        "icon": "cup",
+        "modules": [
+          "competition-management",
+          "league",
+          "club_world_ranking_admin"
+        ]
+      },
+      "pokale": {
+        "title": "Pokalwettbewerbe",
+        "icon": "cup",
+        "modules": [
+          "cup",
+          "national-cup-config",
+          "leaguecup-fix-schedule",
+          "cup-match-diagnostics",
+          "fix-cup-matches",
+          "spiel-cup-schema-diagnostics"
+        ]
+      },
+      "international": {
+        "title": "Internationale Wettbewerbe",
+        "icon": "ball",
+        "modules": [
+          "international-competition-settings",
+          "international-qualification-overview",
+          "league_international_qualification",
+          "intcomp_generator"
+        ]
+      },
+      "nationalteams": {
+        "title": "Nationalmannschaften",
+        "icon": "users",
+        "modules": [
+          "nationalteam_tournaments",
+          "nationalteams_import"
+        ]
+      },
+      "freundschaft": {
+        "title": "Freundschaftsspiele",
+        "icon": "ball",
+        "modules": [
+          "friendly-tournaments-admin",
+          "friendlymatchblock"
+        ]
+      },
+      "verbaende": {
+        "title": "Verbände & Regelwerk",
+        "icon": "shield",
+        "modules": [
+          "federations",
+          "federation",
+          "federation-activity-check-admin",
+          "federation-messages",
+          "federationeventlog",
+          "federationmessagetemplate"
+        ]
+      },
+      "markierungen": {
+        "title": "Tabellenmarkierungen",
+        "icon": "list",
+        "modules": [
+          "tablemarker",
+          "tablemarker-bulk"
+        ]
+      },
+      "wettbewerbsmedien": {
+        "title": "Wettbewerbsmedien",
+        "icon": "news",
+        "modules": [
+          "competitionlogo"
+        ]
+      }
+    },
+    "simulation": {
+      "spielverwaltung": {
+        "title": "Spielverwaltung & Spielplanung",
+        "icon": "calendar",
+        "modules": [
+          "match",
+          "schedulegenerator"
+        ]
+      },
+      "engine": {
+        "title": "Match-Engine & Simulation",
+        "icon": "play",
+        "modules": [
+          "match-engine-settings",
+          "match-2d-prototype",
+          "match-engine-trace"
+        ]
+      },
+      "liveticker": {
+        "title": "Liveticker",
+        "icon": "news",
+        "modules": [
+          "matchtext",
+          "matchticker-icons",
+          "liveticker-import",
+          "liveticker-ai-generator",
+          "liveticker-context-qa"
+        ]
+      },
+      "schiedsrichter": {
+        "title": "Schiedsrichter",
+        "icon": "users",
+        "modules": [
+          "referee",
+          "referee-career",
+          "referee-bulk-import",
+          "referee-season-ratings"
+        ]
+      },
+      "berichte": {
+        "title": "Spielberichte & Spielvorschau",
+        "icon": "news",
+        "modules": [
+          "match-commentary-management",
+          "matchpreviewtext"
+        ]
+      },
+      "spielbedingungen": {
+        "title": "Spielbedingungen",
+        "icon": "gear",
+        "modules": [
+          "weather-config"
+        ]
+      }
+    },
+    "finance": {
+      "vereinsfinanzen": {
+        "title": "Vereinsfinanzen",
+        "icon": "server",
+        "modules": [
+          "economy-report",
+          "transaction"
+        ]
+      },
+      "sponsoring": {
+        "title": "Sponsoring",
+        "icon": "list",
+        "modules": [
+          "sponsor",
+          "sponsor-bulk-import",
+          "stadium-sponsoring-pool",
+          "stadium-sponsoring-bulk-import"
+        ]
+      },
+      "kredite": {
+        "title": "Banken & Kredite",
+        "icon": "server",
+        "modules": [
+          "creditbank"
+        ]
+      },
+      "erloese": {
+        "title": "TV-Rechte & Preisgelder",
+        "icon": "cup",
+        "modules": [
+          "tv-rights",
+          "intcomp_tv_rights",
+          "league_prize_money"
+        ]
+      },
+      "boerse": {
+        "title": "Börse & Aktionäre",
+        "icon": "list",
+        "modules": [
+          "stockmarket_monitor",
+          "stockmarket_investors"
+        ]
+      },
+      "transfers": {
+        "title": "Transfers",
+        "icon": "ball",
+        "modules": [
+          "transfer_offer",
+          "transfer-negotiation-admin",
+          "rmd-team-reviews",
+          "transfers",
+          "ai-transfer-admin"
+        ]
+      },
+      "auktionen": {
+        "title": "Spielerauktionen",
+        "icon": "bolt",
+        "modules": [
+          "player_auction",
+          "player-auction-create",
+          "player_auction_bid",
+          "player-auction-bid-audit",
+          "player_auction_template"
+        ]
+      },
+      "premium": {
+        "title": "Premium & Lizenzen",
+        "icon": "shield",
+        "modules": [
+          "license-fees",
+          "premiumstatement",
+          "premiumpayment"
+        ]
+      }
+    },
+    "infrastructure": {
+      "stadien": {
+        "title": "Stadionverwaltung",
+        "icon": "ball",
+        "modules": [
+          "stadium-center",
+          "stadium",
+          "stadium-final-hosting"
+        ]
+      },
+      "stadionbau": {
+        "title": "Stadionbau",
+        "icon": "gear",
+        "modules": [
+          "stadiumconstruction",
+          "stadiumbuilder",
+          "stadiumbuilder-bulk-import"
+        ]
+      },
+      "sektoren": {
+        "title": "Stadionsektoren & Ticketing",
+        "icon": "list",
+        "modules": [
+          "stadiumsector",
+          "office-ticket-designs",
+          "ticketing-diagnostics"
+        ]
+      },
+      "gelaende": {
+        "title": "Vereinsgelände",
+        "icon": "puzzle",
+        "modules": [
+          "campus-center",
+          "club-ground-editor"
+        ]
+      },
+      "gebaeude": {
+        "title": "Gebäude & Infrastruktur",
+        "icon": "gear",
+        "modules": [
+          "stadiumbuilding",
+          "stadiuminfrasanctionlog"
+        ]
+      },
+      "fanshop": {
+        "title": "Fanshop",
+        "icon": "list",
+        "modules": [
+          "fanshop_product",
+          "fanshop_product_category",
+          "fanshop_collection",
+          "fanshop_special_edition",
+          "fanshop_player_presentation",
+          "fanshop-diagnostics"
+        ]
+      }
+    },
+    "fans": {
+      "fans": {
+        "title": "Fanverwaltung",
+        "icon": "users",
+        "modules": [
+          "fan-ecosystem-admin"
+        ]
+      },
+      "fanclubs": {
+        "title": "Fanclubs & Derbys",
+        "icon": "chat",
+        "modules": [
+          "fanforum-admin"
+        ]
+      },
+      "museum": {
+        "title": "Museum & Ruhmeshalle",
+        "icon": "cup",
+        "modules": [
+          "museum-assets",
+          "halloffame_admin",
+          "halloffame_award_icons",
+          "badge"
+        ]
+      },
+      "storylines": {
+        "title": "Ereignisse & Storylines",
+        "icon": "calendar",
+        "modules": [
+          "randomevent",
+          "league_storyline_admin",
+          "advent-calendar-admin"
+        ]
+      }
+    },
+    "media": {
+      "news": {
+        "title": "News & Ankündigungen",
+        "icon": "news",
+        "modules": [
+          "news",
+          "club-news-admin",
+          "league_news_admin",
+          "competition_auto_news_admin",
+          "newsmagazine-admin",
+          "intcomp_newsmagazine_admin",
+          "newsletter"
+        ]
+      },
+      "spotlight": {
+        "title": "RMD Spotlight",
+        "icon": "bolt",
+        "modules": [
+          "rmd-spotlight"
+        ]
+      },
+      "fmtv": {
+        "title": "fmTV",
+        "icon": "play",
+        "modules": [
+          "fmtv"
+        ]
+      },
+      "fmmail": {
+        "title": "Nachrichten & fmMail",
+        "icon": "news",
+        "modules": [
+          "mailbox-admin"
+        ]
+      },
+      "medieninhalte": {
+        "title": "Medieninhalte",
+        "icon": "list",
+        "modules": [
+          "media-newsrooms",
+          "media-journalists",
+          "media-articles",
+          "rumorjournalist",
+          "rumortemplate"
+        ]
+      }
+    },
+    "community": {
+      "forum": {
+        "title": "Forum",
+        "icon": "chat",
+        "modules": [
+          "community-forum-admin"
+        ]
+      },
+      "chat": {
+        "title": "Chat",
+        "icon": "chat",
+        "modules": [
+          "community-chat-admin"
+        ]
+      },
+      "moderation": {
+        "title": "Moderation",
+        "icon": "shield",
+        "modules": [
+          "admincenter-moderation",
+          "home-shoutbox-reports",
+          "social-feed-reports"
+        ]
+      },
+      "community": {
+        "title": "Community-Verwaltung",
+        "icon": "users",
+        "modules": [
+          "rmd-community-cups",
+          "home-polls-admin",
+          "support-tickets-admin",
+          "supportbot"
+        ]
+      }
+    },
+    "website": {
+      "projektwebsite": {
+        "title": "Websiteverwaltung",
+        "icon": "puzzle",
+        "modules": [
+          "public-website",
+          "imprint",
+          "termsandconditions"
+        ]
+      },
+      "navigation": {
+        "title": "Navigation",
+        "icon": "list",
+        "modules": [
+          "frontend-navigation"
+        ]
+      },
+      "dashboard": {
+        "title": "Dashboard & fmPad",
+        "icon": "home",
+        "modules": [
+          "fmpad-admin"
+        ]
+      },
+      "gestaltung": {
+        "title": "Design & Branding",
+        "icon": "puzzle",
+        "modules": [
+          "ai-asset-generator"
+        ]
+      },
+      "profile": {
+        "title": "Profile",
+        "icon": "users",
+        "modules": [
+          "player-profile-settings"
+        ]
+      }
+    },
+    "data": {
+      "datenqualitaet": {
+        "title": "Datenqualität",
+        "icon": "list",
+        "modules": ["rmd-data-quality", "player-assessment-review"]
+      },
+      "stammdaten": {
+        "title": "Importe & Zuordnung",
+        "icon": "server",
+        "modules": ["player-data-engine", "import-governance", "rmd-import-reviews", "transfermarkt-squad-sync", "youthplayer-tm-create"]
+      }
+    },
+    "tests": {
+      "simulation": {
+        "title": "Simulation & Aufstellung",
+        "icon": "play",
+        "modules": ["rmd-simulation-lab", "simulationtest", "formationtest"]
+      }
+    },
+    "help": {
+      "dokumentation": {
+        "title": "Dokumentation",
+        "icon": "news",
+        "modules": ["game-guide-admin"]
+      }
+    }
+  },
+  "hubs": {
+    "jugendscouting": {
+      "title": "Jugendscouting",
+      "icon": "search",
+      "description": "Scout-Portraits, Einsätze, Importe und Quellen verwalten.",
+      "tabs": {
+        "youth-scout-portraits": "Scout-Portraits",
+        "youth-scout-missions": "Scout-Einsätze",
+        "youth-scout-bulk-import": "Massenimport",
+        "youth-scout-sources": "Datenquellen",
+        "youthscout": "Jugendscouts"
+      },
+      "summaries": {
+        "youth-scout-portraits": "Scout-Profile und Porträts pflegen.",
+        "youth-scout-missions": "Scouting-Einsätze und Aufträge verwalten.",
+        "youth-scout-bulk-import": "Mehrere Scouts aus einer Liste importieren.",
+        "youth-scout-sources": "Datenquellen und Transfermarkt-Verweise verwalten.",
+        "youthscout": "Stammdaten und Scouting-Werte bearbeiten."
+      }
+    },
+    "jugendliga": {
+      "title": "Jugendliga-Zentrale",
+      "icon": "cup",
+      "description": "Ligen, Teilnehmer, Spielpläne und Tabellen des Jugendspielbetriebs verwalten.",
+      "tabs": {
+        "youth_league": "Jugendligen",
+        "youth_league_membership": "Teilnehmer",
+        "youth_league_membership_bulk": "Bulk-Zuordnung",
+        "youth_league_generator": "Spielplan",
+        "youth_league_rebuild": "Tabellenberechnung",
+        "youthmatch": "Jugendspiele manuell ansetzen",
+        "youth-league-tablemarkers": "Tabellenmarkierungen",
+        "youth-match-diagnostics": "Spiel-Diagnose"
+      }
+    },
+    "liveticker": {
+      "title": "Liveticker-Zentrale",
+      "icon": "news",
+      "description": "Texte, Icons, Importe und Kontrolle des Livetickers.",
+      "tabs": {
+        "matchtext": "Liveticker-Texte",
+        "matchticker-icons": "Icons",
+        "liveticker-import": "Import",
+        "liveticker-ai-generator": "KI-Generator",
+        "liveticker-context-qa": "Kontextprüfung"
+      }
+    },
+    "schiedsrichter": {
+      "title": "Schiedsrichter-Zentrale",
+      "icon": "users",
+      "description": "Schiedsrichter, Laufbahnen und Saisonbewertungen verwalten.",
+      "tabs": {
+        "referee": "Schiedsrichter",
+        "referee-career": "Karriere & Anpassungen",
+        "referee-bulk-import": "Massenimport",
+        "referee-season-ratings": "Saison-Auswertung"
+      }
+    },
+    "verbaende": {
+      "title": "Verbandskommunikation",
+      "icon": "news",
+      "description": "Meldungen, Vorlagen und Protokolle für die Verbände.",
+      "tabs": {
+        "federation-messages": "Verbandsmeldungen",
+        "federationeventlog": "Protokoll",
+        "federationmessagetemplate": "Vorlagen"
+      }
+    },
+    "sponsoren": {
+      "title": "Sponsorenverwaltung",
+      "icon": "list",
+      "description": "Sponsoren pflegen und Sponsorenlisten importieren.",
+      "tabs": {
+        "sponsor": "Sponsoren",
+        "sponsor-bulk-import": "Massenimport"
+      }
+    },
+    "auktionen": {
+      "title": "Auktionszentrale",
+      "icon": "bolt",
+      "description": "Spielerauktionen, Gebote und Vorlagen verwalten.",
+      "tabs": {
+        "player_auction": "Spielerauktionen",
+        "player-auction-create": "Auktion mit neuem Spieler",
+        "player_auction_bid": "Auktionsgebote",
+        "player-auction-bid-audit": "Gebotsprüfung",
+        "player_auction_template": "Vorlagen"
+      }
+    },
+    "trainingslager": {
+      "title": "Trainingslagerverwaltung",
+      "icon": "calendar",
+      "description": "Trainingslager und bisherige Buchungen einsehen.",
+      "tabs": {
+        "trainingcamp": "Trainingslager",
+        "trainingcamp-history-admin": "Historie"
+      }
+    },
+    "tabellenmarkierungen": {
+      "title": "Tabellenmarkierungen",
+      "icon": "list",
+      "description": "Markierungen pflegen und Ziel-Ligen gesammelt zuordnen.",
+      "tabs": {
+        "tablemarker": "Tabellenmarkierungen",
+        "tablemarker-bulk": "Bulk-Zielliga"
+      }
+    },
+    "pokaldiagnose": {
+      "title": "Pokal-Systemdiagnose",
+      "icon": "info",
+      "description": "Pokal-Spielpläne und Datenkonsistenz prüfen oder gezielt reparieren.",
+      "tabs": {
+        "cup-match-diagnostics": "Pokal-Diagnose",
+        "fix-cup-matches": "Pokal-Datenreparatur",
+        "spiel-cup-schema-diagnostics": "Spiel- und Pokalschema"
+      }
+    }
+  }
+}

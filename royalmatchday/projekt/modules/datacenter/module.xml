@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<pages>
+		<page
+			id="datacenter"
+			template="datacenter"
+			model="DatacenterModel"
+			navitem="true"
+			navweight="3.26"
+			parentItem="leagues"
+			role="user,guest" />
+	</pages>
+
+</module>

@@ -1,0 +1,6 @@
+{% set activeIncidents = hc_incidents|default([])|filter(row => row.status in ['degraded','outage','monitoring']) %}
+{% if activeIncidents %}
+ <aside class="hc-notice"><strong>Bekannte Störungen</strong><ul>{% for row in activeIncidents|slice(0,3) %}<li>{{ row.title }}</li>{% endfor %}</ul>
+ <a href="{{ env.getInternalUrl('help-center','view=status') }}">Systemstatus ansehen</a></aside>
+{% endif %}
+

@@ -1,0 +1,17 @@
+{% if proposals %}
+<div class="club-management-list">{% for row in proposals %}
+<article class="club-management-item">
+<h3>{{ row.label }}</h3>
+<p>{{ row.employee }} · {{ row.quantity|number_format(0,',','.') }} geplante Einheiten</p>
+<small>Gültig bis {{ row.expires_at|date('d.m.Y H:i') }}</small>
+<details><summary>Vorgeschlagene Einheiten</summary><ul>
+{% for unit in row.units %}<li>{{ unit.day|date('d.m.Y') }} · {{ ['Vormittag','Nachmittag','Abend'][unit.slot-1] }} · {{ unit.label }}</li>{% endfor %}
+</ul></details>
+<form method="post" class="club-management-buttons">
+<input type="hidden" name="action" value="decide-club-training-proposal"><input type="hidden" name="page" value="{{ returnPage }}">
+<input type="hidden" name="approval_token" value="{{ token }}"><input type="hidden" name="proposal_id" value="{{ row.id }}">
+<button type="submit" class="club-management-btn" name="decision" value="decline">Ablehnen</button>
+<button type="submit" class="club-management-btn is-primary" name="decision" value="approve">Genehmigen</button>
+</form>
+</article>{% endfor %}</div>
+{% endif %}

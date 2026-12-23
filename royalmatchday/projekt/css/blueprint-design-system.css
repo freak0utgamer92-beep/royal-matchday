@@ -1,0 +1,82 @@
+/* Blueprint FM 2026: shared light UI foundation.  Page modules build on these
+   tokens instead of each introducing a second colour system. */
+:root {
+  --bg-top:#eaf3fc; --bg-main:#eaf3fc; --bg-peach:#f4f7fb; --bg-peach-strong:#dce7f5;
+  --surface:#ffffff; --surface-soft:#f4f7fb; --surface-blue:#eaf3fc; --surface-peach:#f4f7fb;
+  --text-primary:#1c2b45; --text-secondary:#52647d; --text-muted:#52647d; --text-inverse:#ffffff;
+  --blue-primary:#2869d8; --blue-hover:#1b51af; --blue-soft:#eaf3fc; --blue-border:#cbd8e8;
+  --peach-primary:#c8102e; --peach-hover:#a70d28; --peach-soft:#fff0f3; --peach-border:#cbd8e8;
+  --accent-teal:#20b7b0; --accent-teal-soft:#e5f8f6;
+  --success:#37b878; --success-soft:#e8f7ef; --warning:#e7aa37; --warning-soft:#fff5dc;
+  --danger:#c8102e; --danger-soft:#fff0f3;
+  --border:#cbd8e8; --border-soft:#eaf3fc;
+  --shadow-card:0 4px 18px rgba(35,60,90,.07); --shadow-hover:0 8px 24px rgba(35,60,90,.11);
+}
+
+html.rmd-stadium { color:var(--text-primary); background:#0b1730!important; }
+body { color:var(--text-primary); background-color:var(--bg-main); }
+a { color:var(--blue-primary); }
+a:hover { color:var(--blue-hover); }
+
+.bp-card,.bp-modal,.bp-popover,.hd3-panel,.hd3-club-card,.hd3-media,.hd3-right>.hd-feed-card,.hd3-right>.hd-side-card,
+.office-page .of-card,.office-page .of-hero,.office-page .of-calendar {
+  background:var(--surface)!important; color:var(--text-primary)!important; border:1px solid var(--border)!important;
+  border-radius:10px!important; box-shadow:var(--shadow-card)!important;
+}
+.bp-card-header,.hd3-panel>header,.hd3-panel>.hd-card__head,.hd3-right .hd-feed-card__head,.office-page .of-card header {
+  background:var(--surface-soft)!important; border-bottom:1px solid var(--border)!important; color:var(--text-primary)!important;
+}
+.bp-card-header h1,.bp-card-header h2,.bp-card-header h3,.hd3-panel h3,.hd3-right h3,.office-page h1,.office-page h2,.office-page h3 {
+  color:var(--text-primary)!important; text-shadow:none!important;
+}
+.bp-button,.bp-button-secondary,.btn-default { background:var(--surface)!important; border:1px solid var(--blue-border)!important; color:var(--text-primary)!important; border-radius:7px!important; }
+.bp-button-primary,.btn-primary { background:var(--peach-primary)!important; border-color:var(--peach-primary)!important; color:#fff!important; }
+.bp-button-primary:hover,.btn-primary:hover { background:var(--peach-hover)!important; }
+.bp-button-peach { background:var(--peach-primary)!important; border-color:var(--peach-primary)!important; color:#fff!important; }
+.bp-badge { border-radius:6px; padding:2px 6px; background:var(--blue-soft); color:var(--blue-primary); }
+.bp-input,input[type=text],input[type=search],input[type=email],textarea,select { color:var(--text-primary)!important; background:#fff!important; border-color:var(--blue-border)!important; }
+
+/* Common fallback for navigation before page-specific Stadium styling. */
+.wst-home-topbar,.wst-topbar,.navigationbar,.navbar { background:#0b1730!important; color:#fff!important; border-bottom:1px solid #425679!important; }
+.wst-home-topbar a,.wst-topbar a,.navigationbar a,.navbar a { color:#fff!important; text-shadow:none!important; }
+.wst-topbar-tools .ftg-topbar-tool,.forum-launcher,.wst-topbar-tools .ftg-topbar-tool.community-launcher { background:#172b4d!important; border:1px solid #425679!important; border-radius:7px!important; }
+.wst-topbar-tools .ftg-topbar-tool:hover,.forum-launcher:hover,.wst-topbar-tools .ftg-topbar-tool.community-launcher:hover { background:#243e64!important; border-color:#627798!important; }
+
+/* Context help is available through the normal help area; it must not cover dashboard cards. */
+#gameGuideContextHelp,.gg-context-help { display:none!important; }
+
+/* Office, chat and forum inherit the same surfaces even while their feature CSS
+   is still responsible for layout. */
+.office-page { --of-bg:var(--bg-main); --of-panel:var(--surface); --of-panel2:var(--surface-soft); --of-line:var(--border); --of-text:var(--text-primary); --of-muted:var(--text-secondary); --of-mint:var(--blue-primary); --of-green:var(--accent-teal); color:var(--text-primary)!important; background:transparent!important; }
+.office-page .of-match-block { background:var(--surface-soft)!important; border-color:var(--border)!important; }
+.office-page .of-btn { color:var(--text-primary)!important; background:#fff!important; border-color:var(--blue-border)!important; }
+.office-page .of-btn--primary { background:var(--blue-primary)!important; color:#fff!important; }
+
+.community-dialog,.community-surface { background:var(--surface)!important; color:var(--text-primary)!important; border-color:var(--border)!important; }
+.community-header,.community-grid,.community-left,.community-main,.community-live { background:var(--surface-soft)!important; border-color:var(--border)!important; }
+.community-dialog button,.community-surface button { background:#fff!important; color:var(--text-primary)!important; border-color:var(--blue-border)!important; }
+.community-tabs button.active,.community-compose button[type=submit] { background:var(--blue-primary)!important; border-color:var(--blue-primary)!important; color:#fff!important; }
+.community-message { background:var(--surface-peach)!important; border-color:var(--peach-border)!important; color:var(--text-primary)!important; }
+.community-message.own { background:var(--blue-soft)!important; border-color:var(--blue-border)!important; }
+.community-compose textarea { background:#fff!important; color:var(--text-primary)!important; border-color:var(--blue-border)!important; }
+
+.forum-dialog,.forum-head,.forum-main,.forum-side,.forum-category,.forum-post,.forum-quick-reply,.forum-titlebar,.forum-thread { background:var(--surface)!important; color:var(--text-primary)!important; border-color:var(--border)!important; }
+.forum-head,.forum-side { background:var(--surface-soft)!important; }
+.forum-primary { background:var(--blue-primary)!important; border-color:var(--blue-primary)!important; color:#fff!important; }
+.forum-board,.forum-thread,.forum-nav button,.forum-window,.forum-topic-actions button,.forum-post-actions button,.forum-editor-tools button { background:#fff!important; color:var(--text-primary)!important; border-color:var(--border)!important; }
+.forum-board:hover,.forum-thread:hover,.forum-nav button:hover { background:var(--blue-soft)!important; }
+.forum-author { background:var(--surface-blue)!important; border-color:var(--border)!important; }
+.forum-post-body>header,.forum-post-actions { border-color:var(--border)!important; }
+.forum-editor textarea,.forum-modal>input,.forum-search input { background:#fff!important; color:var(--text-primary)!important; border-color:var(--blue-border)!important; }
+
+/* Matchcentre: content stays functional, its frame uses the same light system. */
+.bp-match-workspace { background:transparent!important; color:var(--text-primary)!important; }
+.bp-match-card,.bp-timeline-card,.bp-lineup,.bp-match-bottom .mc-hub-column { background:var(--surface)!important; color:var(--text-primary)!important; border-color:var(--border)!important; box-shadow:var(--shadow-card)!important; }
+.bp-match-card__head,.bp-timeline-card>header,.bp-lineup__title { background:var(--surface-soft)!important; color:var(--text-primary)!important; border-color:var(--border)!important; }
+.bp-timeline-card .mc-event,.bp-timeline-card .mc-row { background:#fff!important; color:var(--text-primary)!important; border-color:var(--border-soft)!important; }
+.bp-timeline-card .mc-event--goal { background:var(--success-soft)!important; }
+.bp-timeline-card .mc-event--card-yellow { background:var(--warning-soft)!important; }
+.bp-timeline-card .mc-event--card-red { background:var(--danger-soft)!important; }
+.bp-lineup-pitch { border-color:var(--border)!important; }
+
+@media (max-width:760px) { .wst-topbar-tools .ftg-topbar-tool { background:transparent!important; border-color:transparent!important; } }

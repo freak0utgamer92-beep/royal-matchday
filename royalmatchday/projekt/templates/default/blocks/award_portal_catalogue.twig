@@ -1,0 +1,14 @@
+<section class="award-portal-panel">
+    <h2>{{ title }}</h2>
+    <div class="award-portal-grid">
+        {% for award in catalogue %}
+            <article class="award-gallery-card">
+                {% if award.trophy %}<img class="award-trophy-large" src="{{ assets }}/{{ award.trophy }}" alt="" loading="lazy">{% endif %}
+                <h3>{{ award.label }}</h3>
+                <p>{{ {community:'Manager und ergänzende Jury',jury:'Journalistenjury',auto:'Sportliche Saisonwertung',eleven:'Positionsbezogene Saisonwertung'}[award.mode]|default('Saisonwertung') }}</p>
+                {% if award.description %}<p>{{ award.description }}</p>{% endif %}
+                <a href="{{ env.getInternalUrl('halloffame','section=results&category=' ~ award.code ~ previewQuery) }}">Veröffentlichte Ergebnisse →</a>
+            </article>
+        {% endfor %}
+    </div>
+</section>

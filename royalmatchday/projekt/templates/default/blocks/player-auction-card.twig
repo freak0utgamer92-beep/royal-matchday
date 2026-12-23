@@ -1,0 +1,49 @@
+{% set ctx = env.getConfig("context_root") %}
+{% set currency = env.getConfig("game_currency", "€") %}
+{% set a = auction %}
+{% set p = a.card_player|default({}) %}
+{% set cd = a.countdown|default({}) %}
+{% set uv = a.undercover_visibility|default({}) %}
+{% set detailUrl = env.getInternalUrl("transfer-auction-detail", "id=" ~ a.id) %}
+
+<article class="pa-card pa-card--type-{{ a.auction_type|default('standard')|e('html_attr') }}{% if a.user_is_leading|default(false) %} pa-card--leading{% elseif a.user_has_bid|default(false) %} pa-card--outbid{% endif %}" data-auction-id="{{ a.id }}" data-pa-current-high="{{ a.high_amount|default(0) }}" data-pa-player-name="{{ a.player_display_name|e('html_attr') }}">
+	<span class="pa-card__type">{% if a.auction_type|default('standard') == 'deadline' %}Deadline{% elseif a.auction_type|default('standard') == 'hold24' %}24H halten{% elseif a.auction_type|default('standard') == 'undercover' %}Undercover{% else %}Standard{% endif %}</span>
+	<div class="pa-card__player">
+		<div class="pa-card__photo-wrap">
+			{% if p.picture|default('')|length > 0 %}<img class="pa-card__photo" src="{{ ctx }}/uploads/{{ p.picture_folder|default('player')|e('html_attr') }}/{{ p.picture|e('html_attr') }}" alt="" />{% else %}<span class="pa-card__photo pa-card__photo--fallback">{{ p.firstname|default('')|slice(0,1) }}{{ p.lastname|default('')|slice(0,1) }}</span>{% endif %}
+			{% if a.is_top_player|default(false) %}<span class="pa-card__top-badge" title="{{ i18n.getMessage('player_auction_badge_top') }}"><i class="icon-star"></i></span>{% endif %}
+		</div>
+		<div class="pa-card__identity">
+			<div class="pa-card__name-row">
+				{% if p.team_logo|default('')|length > 0 %}<img class="pa-card__club-logo" src="{{ ctx }}/uploads/club/{{ p.team_logo|e('html_attr') }}" alt="" />{% endif %}
+				<div><h3>{% if uv.player|default(true) %}<a href="{{ env.getInternalUrl('player', 'id=' ~ p.id) }}">{{ a.player_display_name|e }}</a>{% else %}{{ a.player_display_name|e }}{% endif %}</h3><span>{{ p.team_name|default('Vereinslos')|e }}</span></div>
+			</div>
+			<div class="pa-card__bio">
+				{% if p.player_nationality_filename|default('')|length > 0 %}<img src="{{ skin.getImage('flags/players/' ~ p.player_nationality_filename ~ '.png') }}" alt="" />{% endif %}
+				<span>{% if i18n.hasMessage('option_' ~ p.nationality) %}{{ i18n.getMessage('option_' ~ p.nationality) }}{% else %}{{ p.nationality|default('')|e }}{% endif %}{% if p.age_range|default('')|length %} · {{ p.age_range|e }} Jahre{% elseif p.age|default(0) > 0 %} · {{ p.age }} Jahre{% endif %}</span>
+			</div>
+			<div class="pa-card__positions">
+				{% for position in [p.position_main|default(''), p.position_second|default(''), p.position_third|default('')] %}{% if position|length > 0 %}<span>{{ position|e }}</span>{% endif %}{% endfor %}
+			</div>
+		</div>
+	</div>
+
+	<div class="pa-ovr{% if p.strength_hidden|default(false) %} pa-ovr--range{% endif %}"><span>GES</span><strong>{% if p.strength_hidden|default(false) %}{{ p.strength_range|default('?')|e }}{% else %}{{ p.strength|default(0)|strength }}{% endif %}</strong></div>
+
+	<div class="pa-card__economy">
+		<div><span>Marktwert</span><strong>{% if p.strength_hidden|default(false) %}Verdeckt{% else %}{{ format_market_value(p.marketvalue|default(0), currency) }}{% endif %}</strong></div>
+		<div><span>{{ i18n.getMessage("player_auction_current_high") }}</span><strong class="pa-card__bid-amount">{% if a.high_amount|default(0) > 0 %}{{ a.high_amount|number_format(0, ',', '.') }} {{ currency }}{% else %}{{ i18n.getMessage("player_auction_no_bids_yet") }}{% endif %}</strong><small class="pa-card__bid-change" hidden></small></div>
+		<div><span>Gebote</span><strong class="pa-card__bid-count">{{ a.bid_count|default(0) }}</strong></div>
+		{% if a.user_has_bid|default(false) %}<div class="pa-card__own-bid"><span>{% if a.user_is_leading|default(false) %}Du führst{% else %}Überboten{% endif %}</span><strong>Dein Gebot: {{ a.my_last_amount|default(0)|number_format(0, ',', '.') }} {{ currency }}</strong></div>{% endif %}
+	</div>
+
+	<div class="pa-card__auction">
+		<div class="pa-card__countdown pa-countdown--{{ cd.urgency|default('normal') }}{% if cd.scheduled|default(false) %} pa-countdown--scheduled{% endif %}" data-pa-countdown="{{ cd.target_ts|default(0) }}" data-pa-end-ts="{{ a.end_ts|default(0) }}" data-pa-scheduled="{% if cd.scheduled|default(false) %}1{% else %}0{% endif %}">
+			<span class="pa-card__countdown-label">{% if cd.scheduled|default(false) %}{{ i18n.getMessage("player_auction_starts") }}{% elseif a.auction_type|default('standard') == 'hold24' and a.hold_started_ts|default(0) > 0 %}Gebot hält noch{% else %}{{ i18n.getMessage("player_auction_countdown_label") }}{% endif %}</span>
+			<strong class="pa-card__countdown-time">{{ cd.label|default('00:00:00') }}</strong>
+			<small class="pa-card__countdown-date">{% if cd.scheduled|default(false) %}{{ a.start_ts_formatted|default('')|e }}{% else %}{{ a.end_ts_formatted|default('')|e }}{% endif %}</small>
+		</div>
+		<a class="pa-card__cta" href="{{ detailUrl }}">{% if a.user_has_bid|default(false) and not a.user_is_leading|default(false) %}Erneut bieten{% else %}{{ i18n.getMessage("player_auction_open_cta") }}{% endif %}</a>
+		<div class="pa-card__actions"><button type="button" data-pa-bid-history="{{ a.id }}">Gebotsverlauf</button><button type="button" class="pa-watch-btn" data-pa-watch="{{ a.id }}" title="{{ i18n.getMessage('player_auction_watch') }}" aria-label="{{ i18n.getMessage('player_auction_watch') }}"><span>Beobachten</span> ☆</button></div>
+	</div>
+</article>

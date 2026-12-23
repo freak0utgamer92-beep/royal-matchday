@@ -1,0 +1,135 @@
+{% import "macros/messagebox.twig" as messagebox %}
+{% set kpi = squad_kpi|default({}) %}
+{% set sb = squad_sidebar|default({}) %}
+{% set counts = sb.counts_by_main|default({}) %}
+{% set pitch_order = ['T','LV','IV','RV','DM','ZM','LM','OM','RM','LS','MS','RS'] %}
+{% set sp = squad_page|default('myteam') %}
+{% set intro_key = squad_intro_message_key|default('myteam_squad_intro') %}
+
+<div class="msq-layout">
+	<div class="msq-main">
+		<p class="msq-intro muted">{{ i18n.getMessage(intro_key) }}</p>
+
+		<div class="msq-kpi-row">
+			<div class="msq-kpi"><span class="msq-kpi-v">{{ kpi.count|default(0) }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_squad_size") }}</span></div>
+			<div class="msq-kpi"><span class="msq-kpi-v">{{ kpi.avg_strength|default(0)|strength }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_avg_strength") }}</span></div>
+			<div class="msq-kpi"><span class="msq-kpi-v">{{ kpi.avg_age|default(0) }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_avg_age") }}</span></div>
+			<div class="msq-kpi msq-kpi--wide"><span class="msq-kpi-v">{{ kpi.salary_season_total|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span><span class="msq-kpi-l">{{ i18n.getMessage("myteam_squad_kpi_salary_total") }}</span></div>
+		</div>
+
+		<div class="msq-toolbar">
+			<div class="msq-chips msq-chips--rows">
+				{% set sq = env.getRequestParameter("sq") %}
+				{% set sqqs = sq ? "&sq=" ~ sq|e('url') : "" %}
+				{% set pmc = env.getRequestParameter("pm")|default("")|upper %}
+				{% if pmc == "MS" %}{% set pmc = "ST" %}{% endif %}
+				<div class="msq-chip-row">
+					<a class="msq-chip{% if pmc == "" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, sq ? "sq=" ~ sq|e('url') : "") }}">{{ i18n.getMessage("myteam_squad_chip_all") }}</a>
+					<a class="msq-chip{% if pmc == "TW" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=TW" ~ sqqs) }}">TW</a>
+					<a class="msq-chip{% if pmc == "LV" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=LV" ~ sqqs) }}">LV</a>
+					<a class="msq-chip{% if pmc == "IV" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=IV" ~ sqqs) }}">IV</a>
+					<a class="msq-chip{% if pmc == "RV" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=RV" ~ sqqs) }}">RV</a>
+				</div>
+				<div class="msq-chip-row">
+					<a class="msq-chip{% if pmc == "DM" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=DM" ~ sqqs) }}" title="{{ i18n.getMessage('player_mainposition_DM') }}">{{ i18n.getMessage("myteam_squad_chip_zdm") }}</a>
+					<a class="msq-chip{% if pmc == "ZM" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=ZM" ~ sqqs) }}">ZM</a>
+					<a class="msq-chip{% if pmc == "LM" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=LM" ~ sqqs) }}">LM</a>
+					<a class="msq-chip{% if pmc == "OM" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=OM" ~ sqqs) }}">OM</a>
+					<a class="msq-chip{% if pmc == "RM" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=RM" ~ sqqs) }}">RM</a>
+				</div>
+				<div class="msq-chip-row">
+					<a class="msq-chip{% if pmc == "LS" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=LS" ~ sqqs) }}" title="{{ i18n.getMessage('player_mainposition_LS') }}">LA</a>
+					<a class="msq-chip{% if pmc == "ST" or pmc == "MS" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=ST" ~ sqqs) }}" title="{{ i18n.getMessage('myteam_squad_chip_st_title') }}">{{ i18n.getMessage("myteam_squad_chip_ms_label") }}</a>
+					<a class="msq-chip{% if pmc == "RS" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "pm=RS" ~ sqqs) }}" title="{{ i18n.getMessage('player_mainposition_RS') }}">RA</a>
+				</div>
+				{% if not squad_is_youth|default(false) %}
+				{% set vqc = filter_vq|default(env.getRequestParameter("vq")|default("")) %}
+				{% set vqqs = sq ? "&sq=" ~ sq|e('url') : "" %}
+				{% set pmqs = pmc ? "&pm=" ~ pmc|e('url') : "" %}
+				<div class="msq-chip-row msq-chip-row--veteran">
+					<a class="msq-chip{% if vqc == "" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, (sq ? "sq=" ~ sq|e('url') : "") ~ pmqs) }}">{{ i18n.getMessage("veteran_filter_all") }}</a>
+					<a class="msq-chip{% if vqc == "legend" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "vq=legend" ~ pmqs ~ vqqs) }}">{{ i18n.getMessage("veteran_tier_legend") }}</a>
+					<a class="msq-chip{% if vqc == "star" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "vq=star" ~ pmqs ~ vqqs) }}">{{ i18n.getMessage("veteran_tier_star") }}</a>
+					<a class="msq-chip{% if vqc == "talent" %} msq-chip--active{% endif %}" href="{{ env.getInternalUrl(sp, "vq=talent" ~ pmqs ~ vqqs) }}">{{ i18n.getMessage("veteran_tier_talent") }}</a>
+				</div>
+				{% endif %}
+			</div>
+			<form class="msq-search form-inline" method="get" action="{{ env.getInternalUrl(sp) }}">
+				<input type="hidden" name="page" value="{{ sp }}" />
+				{% if env.getRequestParameter("pm") %}<input type="hidden" name="pm" value="{{ env.getRequestParameter("pm")|e('html_attr') }}" />{% endif %}
+				<input type="search" name="sq" class="input-medium" placeholder="{{ i18n.getMessage('myteam_squad_search_placeholder') }}" value="{{ env.getRequestParameter("sq")|default("")|e('html_attr') }}" />
+				<button type="submit" class="btn btn-small">{{ i18n.getMessage("myteam_squad_search_submit") }}</button>
+			</form>
+		</div>
+
+		<p class="msq-count muted">
+			{{ i18n.getMessage("myteam_squad_filtered_count", [players_filtered_count|default(0), players_total|default(0)]) }}
+		</p>
+
+		{% if players is defined and players|length > 0 %}
+		<div class="tm-card-list msq-card-list">
+			{% for player in players %}
+				{% include "blocks/myteam-player-card.twig" %}
+			{% endfor %}
+		</div>
+		<div class="msq-salary-foot muted">
+			<strong>{{ i18n.getMessage("entity_player_vertrag_gehalt") }}:</strong>
+			{{ kpi.salary_season_total|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+		</div>
+		{% else %}
+			{{ messagebox.box(i18n.getMessage("myteam_squad_no_filter_results"), "", "info") }}
+		{% endif %}
+	</div>
+
+	<aside class="msq-sidebar">
+		<h4 class="msq-side-title">{{ i18n.getMessage("myteam_squad_sidebar_overview") }}</h4>
+		<div class="msq-pitch">
+			{% for code in pitch_order %}
+				{% set n = counts[code]|default(0) %}
+				{% if n > 0 %}
+				<div class="msq-pitch-cell"><span class="msq-pitch-code">{{ code }}</span><span class="msq-pitch-n">{{ n }}</span></div>
+				{% endif %}
+			{% endfor %}
+		</div>
+		<p class="muted small">{{ players_total }} / 30 {{ i18n.getMessage("myteam_squad_sidebar_squad_hint") }}</p>
+
+		<h4 class="msq-side-title">{{ i18n.getMessage("myteam_squad_sidebar_top_form") }}</h4>
+		{% if sb.top_form|default([])|length > 0 %}
+		<ol class="msq-top-list">
+			{% for tp in sb.top_form %}
+			<li>
+				<a href="{{ env.getInternalUrl(squad_profile_page|default('player'), "id=" ~ tp.id) }}">{{ player_display_name(tp.pseudonym|default(''),tp.firstname|default(''),tp.lastname|default('')) }}</a>
+				<span class="msq-top-meta">{{ tp.position_main|default('—') }} · {{ tp.card_stats.ges|default(tp.strength)|strength }}</span>
+				{% if tp.squad_form.rating is defined and tp.squad_form.rating > 0 %}
+				<span class="msq-top-rating">{{ tp.squad_form.rating|number_format(1, ',', '.') }}</span>
+				{% endif %}
+			</li>
+			{% endfor %}
+		</ol>
+		{% else %}
+		<p class="muted small">{{ i18n.getMessage("myteam_squad_top_form_empty") }}</p>
+		{% endif %}
+
+		<h4 class="msq-side-title">{{ i18n.getMessage("myteam_squad_sidebar_injuries") }}</h4>
+		{% if sb.injured_count|default(0) > 0 %}
+		<p class="msq-alert msq-alert--warn"><a href="{{ env.getInternalUrl("injury-list") }}">{{ i18n.getMessage("myteam_squad_injured_count", [sb.injured_count]) }}</a></p>
+		{% else %}
+		<p class="msq-alert msq-alert--ok">{{ i18n.getMessage("myteam_squad_no_injuries") }}</p>
+		{% endif %}
+
+		{% if veteranUi is defined %}
+		{% include "blocks/veteran_active_effects.twig" with { veteranUi: veteranUi } %}
+		{% endif %}
+
+		<h4 class="msq-side-title">{{ i18n.getMessage("myteam_squad_sidebar_contracts") }}</h4>
+		{% set crit_contracts = (sb.contract_ending|default(0)) + (sb.contract_expired|default(0)) %}
+		<ul class="msq-contract-legend small">
+			<li><span class="msq-dot msq-dot--good"></span> {{ i18n.getMessage("myteam_squad_contract_long_n", [sb.contract_long|default(0)]) }}</li>
+			<li><span class="msq-dot msq-dot--mid"></span> {{ i18n.getMessage("myteam_squad_contract_short_n", [sb.contract_short|default(0)]) }}</li>
+			<li><span class="msq-dot msq-dot--bad"></span> {{ i18n.getMessage("myteam_squad_contract_ending_n", [crit_contracts]) }}</li>
+			{% if sb.contract_on_loan|default(0) > 0 %}
+			<li class="muted">{{ i18n.getMessage("myteam_squad_contract_on_loan_n", [sb.contract_on_loan]) }}</li>
+			{% endif %}
+		</ul>
+	</aside>
+</div>

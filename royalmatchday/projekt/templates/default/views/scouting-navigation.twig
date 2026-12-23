@@ -1,0 +1,12 @@
+{% set scoutingPage = env.getRequestParameter("page")|default(env.getPageId())|default("") %}
+<nav class="scouting-subnav scouting-subnav--center" aria-label="Scouting Navigation">
+	<a href="{{ env.getInternalUrl("scouting-center") }}" class="{{ scoutingPage == 'scouting-center' ? 'active' : '' }}"><i class="icon-home"></i> Übersicht</a>
+	<a href="{{ env.getInternalUrl("scouting-scouts") }}" class="{{ scoutingPage == 'scouting-scouts' ? 'active' : '' }}"><i class="icon-user"></i> Scouts</a>
+	<a href="{{ env.getInternalUrl("scouting-regions") }}" class="{{ scoutingPage == 'scouting-regions' ? 'active' : '' }}"><i class="icon-globe"></i> Football Atlas</a>
+	{% if env.getConfig("youth_scouting_enabled") %}<a href="{{ env.getInternalUrl("youthscout") }}"><i class="icon-group"></i> Jugendscouting</a>{% endif %}
+	<a href="{{ env.getInternalUrl("scouting-search-orders") }}" class="{{ scoutingPage == 'scouting-search-orders' ? 'active' : '' }}"><i class="icon-search"></i> Suchaufträge</a>
+	<a href="{{ env.getInternalUrl("scouting-reports") }}" class="{{ scoutingPage == 'scouting-reports' ? 'active' : '' }}"><i class="icon-file"></i> Berichte{% if scouting_report_count is defined %} ({{ scouting_report_count }}){% endif %}</a>
+	<a href="{{ env.getInternalUrl("scouting-watchlist") }}" class="{{ scoutingPage == 'scouting-watchlist' and scouting_current_tab != 'stats' ? 'active' : '' }}"><i class="icon-star"></i> Beobachtungsliste</a>
+	<a href="{{ env.getInternalUrl("scouting-pool") }}" class="{{ scoutingPage == 'scouting-pool' ? 'active' : '' }}"><i class="icon-list"></i> Entdeckungen</a>
+	<a href="{{ env.getInternalUrl("scouting-watchlist", "tab=stats") }}" class="{{ scoutingPage == 'scouting-watchlist' and scouting_current_tab == 'stats' ? 'active' : '' }}"><i class="icon-signal"></i> Statistiken</a>
+</nav>

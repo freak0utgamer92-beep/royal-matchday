@@ -1,0 +1,10 @@
+{% macro item(pageId, label, isActive, itemUrl, icon) %}
+{% set isCustomKey = (pageId|default('') starts with 'custom_') %}
+{% set href = '#' %}
+{% if itemUrl|default('')|length > 0 %}
+	{% set href = itemUrl %}
+{% elseif not isCustomKey %}
+	{% set href = env.getInternalUrl(pageId) %}
+{% endif %}
+<li role="menuitem"{% if isActive %} class="active"{% endif %}><a href="{{ href }}">{% if icon|default('')|length > 0 %}<span class="wst-nav-icon" aria-hidden="true">{{ icon }}</span>{% endif %}<span class="wst-nav-label">{{ label }}</span></a></li>
+{% endmacro %}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="trainingcamp_navlabel">Training Camp</message>
+	<message id="trainingcamp-history-admin_navlabel">Training Camp History</message>
+	<message id="trainingcamp_history_admin_navlabel">Training Camp History</message>
+	
+	<message id="settings_label_trainingcamp_min_days">Minimum stay in training camp</message> 
+	<message id="settings_label_trainingcamp_min_days_help">days</message> 
+	
+	<message id="settings_label_trainingcamp_max_days">Maximum stay in training camp</message> 
+	<message id="settings_label_trainingcamp_max_days_help">days</message> 
+	
+	<message id="settings_label_trainingcamp_booking_max_days_in_future">Latest Booking</message> 
+	<message id="settings_label_trainingcamp_booking_max_days_in_future_help">in days; Up to how many days in the future a user can book a training camp.</message> 
+	<message id="settings_label_trainingcamp_training_effect_min_pct">Training camp: minimum training boost (%)</message>
+	<message id="settings_label_trainingcamp_training_effect_max_pct">Training camp: maximum training boost (%)</message>
+	<message id="settings_label_trainingcamp_form_bonus_min_pct">Training camp: minimum form bonus (%)</message>
+	<message id="settings_label_trainingcamp_form_bonus_max_pct">Training camp: maximum form bonus (%)</message>
+	<message id="settings_label_trainingcamp_freshness_load_min_pct">Training camp: minimum freshness load (%)</message>
+	<message id="settings_label_trainingcamp_freshness_load_max_pct">Training camp: maximum freshness load (%)</message>
+	<message id="settings_label_trainingcamp_injury_risk_min_pct">Training camp: minimum injury risk (%)</message>
+	<message id="settings_label_trainingcamp_injury_risk_max_pct">Training camp: maximum injury risk (%)</message>
+	<message id="settings_label_trainingcamp_duration_scale_min_pct">Training camp: minimum duration scaling (%)</message>
+	<message id="settings_label_trainingcamp_duration_scale_max_pct">Training camp: maximum duration scaling (%)</message>
+	<message id="settings_label_trainingcamp_friendly_training_effect_pct">Training camp: friendly training effect (%)</message>
+	<message id="settings_label_trainingcamp_location_bonus_enabled">Training camp: enable location bonuses</message>
+	
+</messages>

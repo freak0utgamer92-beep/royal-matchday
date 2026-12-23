@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="cancellation_navlabel">Cargo de mánager y cuenta</message>
+    <message id="cancellation_title">Cargo de mánager y cuenta</message>
+    
+    <message id="cancellation_intro">Usted no quiere jugar más con nosotros? ¡Qué lástima! Aquí usted puede salir del juego. Usted perderá su equipo y su cuenta de usuario se cerrará.</message>
+    <message id="cancellation_button">Salir</message>
+    <message id="cancellation_modal_title">Confirmar cancelación</message>
+    <message id="cancellation_modal_content">¿De verdad quieres cerrar tu cuenta de usuario?</message>
+    <message id="cancellation_modal_confirm">Sí, Borrar</message>
+    
+    <message id="cancellation_success">Su cuenta se ha cerrado con éxito. ¡Adiós!</message>
+
+    <message id="cancellation_resign_title">Renunciar solo como entrenador</message>
+    <message id="cancellation_resign_intro">¿Quiere dejar su club o selección pero mantener la cuenta? Use la renuncia como entrenador.</message>
+    <message id="cancellation_resign_rules">Reglas: nueva adquisición de equipo solo tras 24 horas y una vez por temporada.</message>
+    <message id="cancellation_resign_button">Renunciar como entrenador</message>
+    <message id="cancellation_resign_modal_title">Confirmar renuncia</message>
+    <message id="cancellation_resign_modal_content">¿Seguro que quiere renunciar como entrenador sin cerrar la cuenta?</message>
+    <message id="cancellation_resign_modal_confirm">Sí, renunciar</message>
+    <message id="cancellation_resign_success">Renuncia realizada. Su cuenta sigue activa. Puede tomar un nuevo equipo en %d horas.</message>
+    <message id="cancellation_resign_no_team_error">No gestiona ningún equipo del que pueda renunciar.</message>
+    <message id="cancellation_resign_pick_intro">Gestiona varios equipos. Elija de cuál desea renunciar (los demás siguen siendo suyos).</message>
+    <message id="cancellation_resign_pick_team_error">Seleccione un equipo válido para la renuncia.</message>
+    <message id="cancellation_resign_label_national">Selección</message>
+    <message id="cancellation_confirmation_required">Confirme la acción seleccionada en el diálogo de confirmación.</message>
+    <message id="cancellation_club_not_managed">No gestiona este club.</message>
+    <message id="cancellation_national_not_managed">No gestiona esta selección.</message>
+    <message id="cancellation_resign_once_per_season_error">Solo se permite una renuncia voluntaria al club por temporada.</message>
+    <message id="cancellation_national_resign_once_per_season_error">Solo se permite una renuncia voluntaria a la selección por temporada.</message>
+    <message id="cancellation_club_resign_success">Su renuncia al club se guardó. La cuenta sigue activa. Puede asumir otro club en %d horas.</message>
+    <message id="cancellation_national_resign_success">Su renuncia a la selección se guardó. El club y la cuenta siguen activos. Puede asumir otra selección en %d horas.</message>
+    <message id="cancellation_national_takeover_cooldown">Puede asumir otra selección a partir de %s.</message>
+    <message id="cancellation_national_takeover_season_lock">Tras una renuncia voluntaria no puede asumir otra selección esta temporada.</message>
+</messages>

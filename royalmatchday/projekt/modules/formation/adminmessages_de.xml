@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	
+	<message id="settings_label_formation_max_next_matches">Aufstellungsabgabe: Nächste Spiele</message> 
+	<message id="settings_label_formation_max_next_matches_help">Für wieviele Spiele in der Zukunft der Benutzer eine Aufstellung abgeben kann.</message>
+
+	<message id="settings_label_formation_max_templates">Aufstellungsabgabe: Speichern von Vorlagen</message> 
+	<message id="settings_label_formation_max_templates_help">Wieviele Aufstellungen als Vorlage zur Wiederverwendung gespeichert werden können. 0 für Deaktivierung der Funktion.</message>
+
+	<message id="settings_label_squad_planner_contract_warn_matches">Kaderplaner: Vertragswarnung (Legacy)</message>
+	<message id="settings_label_squad_planner_contract_warn_matches_help">Info: Die Vertragswarnung erfolgt jetzt bei letzter Saison (Restlaufzeit 1).</message>
+	<message id="settings_label_squad_planner_contract_notice_cooldown_hours">Kaderplaner: Cooldown Postfach-Hinweis (Stunden)</message>
+	<message id="settings_label_squad_planner_contract_notice_cooldown_hours_help">Verhindert zu häufige Hinweis-Mails: gleicher Hinweis frühestens wieder nach X Stunden.</message>
+<message id="settings_label_formation_ui_drag">Drag &amp; Drop aktivieren</message>
+<message id="settings_label_formation_ui_drag_help">Spieler können zusätzlich zu den Auswahlmenüs gezogen werden.</message>
+<message id="settings_label_formation_ui_auto">Automatische Positionszuordnung</message>
+<message id="settings_label_formation_ui_auto_help">Übernimmt beim Formationswechsel geeignete Spieler nach HP, NP und bisheriger Position.</message>
+<message id="settings_label_formation_ui_help">Hilfetexte anzeigen</message>
+<message id="settings_label_formation_ui_help_help">Zeigt Informationen zu den bestehenden Taktikeinstellungen.</message>
+<message id="settings_label_formation_ui_ratings">Positionsbewertungen anzeigen</message>
+<message id="settings_label_formation_ui_ratings_help">Farbige Kennzeichnung der bestehenden HP-/NP-Bewertung.</message>
+<message id="settings_label_formation_ui_warnings">Zusätzliche Positionswarnungen</message>
+<message id="settings_label_formation_ui_warnings_help">Zeigt Hinweise zu ungewohnten Positionen. Verbindliche Speicherprüfungen bleiben immer aktiv.</message>
+<message id="settings_label_formation_ui_extra">Zusatzwerte auf Spielerkarten</message>
+<message id="settings_label_formation_ui_extra_help">Kompakt zeigt Stärke und Frische. Erweitert zeigt zusätzlich Kondition, Form und Einzelattribute.</message>
+<message id="settings_label_formation_ui_formations">Angebotene Formationen</message>
+<message id="settings_label_formation_ui_formations_help">Wähle die angebotenen Systeme in der Liste. Ohne Auswahl werden alle Formationen angeboten. Bestehende gespeicherte Systeme bleiben ladbar.</message>
+<message id="settings_option_formation_ui_extra_compact">Kompakt: Stärke und Frische</message>
+<message id="settings_option_formation_ui_extra_extended">Erweitert: zusätzlich Kondition, Form und Attribute</message>
+</messages>

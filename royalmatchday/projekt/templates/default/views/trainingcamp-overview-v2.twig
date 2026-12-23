@@ -1,0 +1,62 @@
+{% set ctx = env.getConfig('context_root') %}
+{% set selected = camps|first %}
+<section class="tc2-shell" id="tc2App">
+  <header class="tc2-header">
+    <div>
+      <h2>TRAININGSLAGER</h2>
+      <p>Wähle das passende Trainingslager für die optimale Vorbereitung auf die neue Saison.</p>
+    </div>
+    <div class="tc2-budget"><i class="icon-briefcase"></i><span>VERFÜGBARES BUDGET<strong>{{ teamBudget|default(0)|number_format(0, ',', '.') }} {{ env.getConfig('game_currency', '€') }}</strong></span></div>
+  </header>
+
+  <nav class="tc2-tabs" aria-label="Trainingslager Bereiche">
+    <button type="button" class="is-active">ÜBERSICHT</button>
+    <button type="button" data-scroll-target="tc2BookingHint">MEINE BUCHUNGEN</button>
+    <button type="button" data-scroll-target="tc2Archive">ARCHIV</button>
+  </nav>
+
+  <div class="tc2-filterbar">
+    <select id="tc2Continent"><option value="all">Alle Kontinente</option><option>Europa</option><option>Suedamerika</option><option>Nordamerika</option><option>Afrika</option><option>Asien</option><option>Ozeanien</option><option>Sonstige</option></select>
+    <select id="tc2Focus"><option value="all">Alle Schwerpunkte</option><option value="athletics">Athletik & Pressing</option><option value="possession">Ballbesitz</option><option value="intensity">Intensität & Tempo</option><option value="defense">Defensive Organisation</option><option value="youth">Jugendförderung</option><option value="offense">Kreativität & Offensive</option><option value="regeneration">Fitness & Regeneration</option></select>
+    <select id="tc2Duration"><option value="all">Dauer: Alle</option><option value="3">3 Tage</option><option value="4">4 Tage</option><option value="5">5 Tage</option><option value="6">6 Tage</option><option value="7">7 Tage</option></select>
+    <select id="tc2Cost"><option value="all">Kosten: Alle</option><option value="150000">bis 150.000 €</option><option value="180000">bis 180.000 €</option><option value="200000">bis 200.000 €</option></select>
+    <label class="tc2-search"><input id="tc2Search" type="search" placeholder="Trainingslager suchen..."><i class="icon-search"></i></label>
+  </div>
+
+  <div class="tc2-layout">
+    <main class="tc2-main">
+      <div class="tc2-grid" id="tc2Grid">
+        {% for camp in camps %}
+          <article class="tc2-card{{ loop.first ? ' is-selected' : '' }}" tabindex="0"
+            data-page="{{ (loop.index0 / 8)|round(0, 'floor') + 1 }}"
+            data-name="{{ camp.display_name|e('html_attr') }}" data-country="{{ camp.country|e('html_attr') }}" data-continent="{{ camp.continent|e('html_attr') }}"
+            data-focus="{{ camp.focus_key|e('html_attr') }}" data-focus-label="{{ camp.focus_label|e('html_attr') }}" data-cost="{{ camp.costs }}"
+            data-image="{{ ctx }}/{{ camp.visual_path|e('html_attr') }}" data-flag-code="{{ camp.flag_code|default('world')|e('html_attr') }}" data-rating="{{ camp.rating }}" data-attrs="{{ camp.focus_attribute_labels|slice(0, 4)|join('|')|e('html_attr') }}"
+            data-training="{{ camp.infra_training }}" data-hotel="{{ camp.infra_hotel }}" data-food="{{ camp.infra_food }}" data-medical="{{ camp.infra_medical }}"
+            data-url="{{ env.getInternalUrl('camp-details', 'id=' ~ camp.id)|e('html_attr') }}">
+            <div class="tc2-card-image"><img src="{{ ctx }}/{{ camp.visual_path }}" alt="Trainingszentrum {{ camp.display_name }}"><span class="tc2-flag tc2-flag--{{ camp.flag_code|default('world') }}" role="img" aria-label="Flagge {{ camp.country }}"></span>{% if camp.recommended|default(0) == 1 %}<b class="tc2-recommended">EMPFOHLEN</b>{% endif %}</div>
+            <div class="tc2-card-title"><strong>{{ camp.display_name }}</strong><small>{{ camp.country }}</small></div>
+            <div class="tc2-card-meta"><span><i class="icon-time"></i> {{ camp.duration_label }}</span><span><i class="icon-tasks"></i> {{ camp.focus_label }}</span></div>
+            <div class="tc2-card-foot"><span class="tc2-stars">{% for i in 1..5 %}<b class="{{ i <= camp.stars_full ? 'on' : '' }}">★</b>{% endfor %} <small>({{ camp.rating|number_format(1, ',', '.') }})</small></span><strong>{{ camp.costs|number_format(0, ',', '.') }} €</strong></div>
+          </article>
+        {% endfor %}
+      </div>
+      <div class="tc2-pagination" id="tc2Pagination"></div>
+    </main>
+
+    {% if selected %}
+    <aside class="tc2-detail" id="tc2Detail">
+      <h3>AUSGEWÄHLTES TRAININGSLAGER</h3>
+      <div class="tc2-detail-hero"><img id="tc2DetailImage" src="{{ ctx }}/{{ selected.visual_path }}" alt=""><span id="tc2DetailFlag" class="tc2-flag tc2-flag--{{ selected.flag_code|default('world') }}" role="img" aria-label="Flagge {{ selected.country }}"></span><strong><span id="tc2DetailName">{{ selected.display_name }}</span>, <span id="tc2DetailCountry">{{ selected.country|upper }}</span></strong></div>
+      <div class="tc2-detail-facts"><div><i class="icon-calendar"></i><span>DAUER<strong>3 - 7 Tage</strong></span></div><div><i class="icon-group"></i><span>SCHWERPUNKT<strong id="tc2DetailFocus">{{ selected.focus_label }}</strong></span></div><div><i class="icon-briefcase"></i><span>KOSTEN / TAG<strong><span id="tc2DetailCost">{{ selected.costs|number_format(0, ',', '.') }}</span> €</strong></span></div></div>
+      <section class="tc2-panel"><h4>INFRASTRUKTUR</h4><div class="tc2-infra"><span>Trainingsplätze <b id="tc2InfraTraining">★★★★★</b></span><span>Unterkunft <b id="tc2InfraHotel">★★★★☆</b></span><span>Verpflegung <b id="tc2InfraFood">★★★★☆</b></span><span>Medizinische Versorgung <b id="tc2InfraMedical">★★★★★</b></span><span>Gesamtbewertung <b id="tc2InfraTotal">★★★★★</b></span></div></section>
+      <section class="tc2-panel"><h4>MÖGLICHE AUSWIRKUNGEN</h4><div class="tc2-effects"><div><h5>MANNSCHAFT</h5><p>◉ Teamchemie <b>+2 bis +4</b></p><p>◉ Selbstvertrauen <b>+1 bis +3</b></p><p>◉ Frische <b>+1 bis +2</b></p><p>◉ Eingespieltheit <b>+1 bis +3</b></p></div><div><h5>SCHWERPUNKTE DER SPIELVORBEREITUNG</h5><div id="tc2ProgressList">{% for label in selected.focus_attribute_labels|slice(0, 4) %}<p>{{ label }}</p>{% endfor %}</div></div></div></section>
+      <a class="tc2-select-btn" id="tc2SelectButton" href="{{ env.getInternalUrl('camp-details', 'id=' ~ selected.id) }}">TRAININGSLAGER AUSWÄHLEN <span>→</span></a>
+    </aside>
+    {% endif %}
+  </div>
+
+  <footer class="tc2-info" id="tc2BookingHint"><div><i class="icon-info-sign"></i><span><strong>WICHTIGE INFORMATIONEN</strong>Trainingslager beeinflussen nicht direkt Stärke oder Attribute. Sie verbessern die Voraussetzungen für eine erfolgreiche Saison.</span></div><div><i class="icon-time"></i><span><strong>DAUER</strong>3–7 Tage</span></div><div><i class="icon-group"></i><span><strong>AUSWIRKUNGEN</strong>Auf Mannschaft & Spieler</span></div><div><i class="icon-briefcase"></i><span><strong>KOSTEN</strong>Je nach Standort</span></div><div><i class="icon-leaf"></i><span><strong>EFFEKTE</strong>In ersten Spielen spürbar</span></div></footer>
+
+  {% if lastCampHistory %}<div id="tc2Archive" class="tc2-archive-note"><strong>LETZTES TRAININGSLAGER:</strong> {{ lastCampHistory.camp_name }} · {{ lastCampHistory.focus_label|default('Saisonvorbereitung') }} · abgeschlossen {{ env.getFormattedDate(lastCampHistory.completed_at) }}</div>{% else %}<div id="tc2Archive"></div>{% endif %}
+</section>

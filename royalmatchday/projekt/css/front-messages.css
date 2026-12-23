@@ -1,0 +1,89 @@
+/* Globale Frontmeldungen bleiben lesbar, bis der Nutzer sie schliesst. */
+#messages.ws-front-messages--visible {
+	position: fixed !important;
+	z-index: 1200;
+	top: 82px;
+	left: 50%;
+	width: min(720px, calc(100vw - 32px)) !important;
+	max-width: 720px !important;
+	margin: 0 !important;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
+#messages.ws-front-messages--visible > .alert {
+	position: relative;
+	margin: 0 0 8px !important;
+	padding: 14px 48px 14px 16px !important;
+	border-width: 1px !important;
+	border-style: solid !important;
+	border-radius: 5px !important;
+	box-shadow: 0 12px 32px rgba(0, 0, 0, .48) !important;
+	pointer-events: auto;
+}
+
+#messages.ws-front-messages--visible > .alert h4 {
+	margin: 0 0 4px;
+}
+
+.ws-front-message__close {
+	position: absolute;
+	top: 8px;
+	right: 9px;
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: rgba(0, 0, 0, .2);
+	color: inherit;
+	font: 700 22px/30px Arial, sans-serif;
+	text-align: center;
+	cursor: pointer;
+}
+
+.ws-front-message__close:hover,
+.ws-front-message__close:focus {
+	background: rgba(0, 0, 0, .38);
+	outline: 2px solid currentColor;
+	outline-offset: 1px;
+}
+
+@media (max-width: 720px) {
+	#messages.ws-front-messages--visible {
+		top: 70px;
+		width: calc(100vw - 20px) !important;
+	}
+}
+
+.rmd-navbar-mail{position:relative;align-self:center}
+.rmd-navbar-mail > summary{list-style:none;cursor:pointer}
+.rmd-navbar-mail > summary::-webkit-details-marker{display:none}
+.rmd-navbar-mail > summary:focus-visible{outline:2px solid #c5ddff;outline-offset:2px}
+.rmd-mail-preview{position:absolute;right:0;top:100%;z-index:1080;width:min(320px,calc(100vw - 18px));padding:10px;background:#fff;color:#101828;border:1px solid #c9d9ed;border-radius:12px;box-shadow:0 10px 28px #091f4650}
+.rmd-mail-preview > a{display:flex;gap:8px;align-items:center;padding:7px 0;color:#183967;border-bottom:1px solid #e1ebf8}
+.rmd-mail-preview small{display:block;color:#445f80}
+.rmd-mail-preview p{margin:6px 0}
+.rmd-mail-preview-mark{width:30px;height:30px;flex:none;display:grid;place-items:center;background:#eaf3fc;border-radius:50%;font-size:11px}
+.rmd-mail-preview-mark img{width:24px;height:24px;object-fit:contain}
+.rmd-mail-preview > .rmd-mail-preview-open{font-weight:700;border-bottom:0}
+@media(max-width:480px){.rmd-mail-preview{position:fixed;right:7px;top:55px}}
+ 
+.rmd-mail-preview{width:min(390px,calc(100vw - 18px));padding:12px}
+.rmd-mail-preview-title{display:block;padding:1px 0 8px;color:#101828}
+.rmd-mail-preview-filters{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid #dbe6f3;padding-bottom:8px}
+.rmd-mail-preview-filters button,.rmd-mail-preview-list form button{font:inherit;border:0;border-radius:6px;background:#eaf2fc;color:#172a49;padding:5px 8px;cursor:pointer}
+.rmd-mail-preview-filters button[aria-pressed=true]{background:#b90d2a;color:#fff}
+.rmd-mail-preview-item{display:flex;gap:8px;padding:8px 3px;color:#101828;border-bottom:1px solid #dbe6f3;text-decoration:none}
+.rmd-mail-preview-item:hover,.rmd-mail-preview-item:focus-visible{background:#eef5fd;color:#101828}
+.rmd-mail-preview-item.unread{border-inline-start:3px solid #b90d2a;background:#fff7f8}
+.rmd-mail-preview-mark{width:34px;height:38px;border-radius:7px;color:#234a78;font-size:15px;overflow:hidden}
+.rmd-mail-preview-mark img.mail-avatar-portrait{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.rmd-mail-preview-item-copy{min-width:0;width:100%}
+.rmd-mail-preview-item-copy b,.rmd-mail-preview-excerpt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmd-mail-preview-line{display:flex;justify-content:space-between;gap:6px;font-size:.78rem;color:#425675}
+.rmd-mail-preview-line time{white-space:nowrap}
+.rmd-mail-preview-action{color:#a00f29!important;font-weight:700}
+.rmd-mail-preview-list form{margin:7px 0;text-align:center}
+.rmd-mail-preview > .rmd-mail-preview-open{display:flex;justify-content:center;align-items:center;gap:8px;background:#b90d2a;color:#fff;margin-top:8px;border-radius:7px;padding:8px}
+.rmd-mail-preview > .rmd-mail-preview-open:hover{background:#900d25;color:#fff}

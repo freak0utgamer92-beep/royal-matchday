@@ -1,0 +1,67 @@
+{# UEFA tile-map (clickable countries). Each country is a rect tile with data-country. #}
+{# expects: i18n, env, selectedConf, countries #}
+<svg class="scoutmap-svg" viewBox="0 0 900 460" role="img" aria-label="UEFA Karte (Scouting)">
+	<rect x="0" y="0" width="900" height="460" rx="16" fill="rgba(10,4,4,0.35)"/>
+	{% set available = countries|default([]) %}
+	<g class="scoutmap-land">
+		{# Row 1 (north) #}
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Island') }}">
+			<rect class="scoutmap-country{% if 'Island' in available %} is-available{% endif %}" data-country="Island" x="150" y="50" width="70" height="46" rx="8"/>
+		</a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Norwegen') }}"><rect class="scoutmap-country{% if 'Norwegen' in available %} is-available{% endif %}" data-country="Norwegen" x="240" y="50" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Schweden') }}"><rect class="scoutmap-country{% if 'Schweden' in available %} is-available{% endif %}" data-country="Schweden" x="335" y="50" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Finnland') }}"><rect class="scoutmap-country{% if 'Finnland' in available %} is-available{% endif %}" data-country="Finnland" x="430" y="50" width="80" height="46" rx="8"/></a>
+		{# UK/IE #}
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Irland') }}"><rect class="scoutmap-country{% if 'Irland' in available %} is-available{% endif %}" data-country="Irland" x="130" y="110" width="70" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Schottland') }}"><rect class="scoutmap-country{% if 'Schottland' in available %} is-available{% endif %}" data-country="Schottland" x="210" y="100" width="70" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=England') }}"><rect class="scoutmap-country{% if 'England' in available %} is-available{% endif %}" data-country="England" x="290" y="110" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Wales') }}"><rect class="scoutmap-country{% if 'Wales' in available %} is-available{% endif %}" data-country="Wales" x="240" y="160" width="70" height="46" rx="8"/></a>
+
+		{# Benelux + DE/PL #}
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Niederlande') }}"><rect class="scoutmap-country{% if 'Niederlande' in available %} is-available{% endif %}" data-country="Niederlande" x="390" y="120" width="85" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Belgien') }}"><rect class="scoutmap-country{% if 'Belgien' in available %} is-available{% endif %}" data-country="Belgien" x="390" y="170" width="85" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Deutschland') }}"><rect class="scoutmap-country{% if 'Deutschland' in available %} is-available{% endif %}" data-country="Deutschland" x="485" y="145" width="95" height="56" rx="10"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Daenemark') }}"><rect class="scoutmap-country{% if 'Daenemark' in available %} is-available{% endif %}" data-country="Daenemark" x="485" y="105" width="70" height="34" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Polen') }}"><rect class="scoutmap-country{% if 'Polen' in available %} is-available{% endif %}" data-country="Polen" x="590" y="145" width="90" height="56" rx="10"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Tschechien') }}"><rect class="scoutmap-country{% if 'Tschechien' in available %} is-available{% endif %}" data-country="Tschechien" x="585" y="210" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Slowakei') }}"><rect class="scoutmap-country{% if 'Slowakei' in available %} is-available{% endif %}" data-country="Slowakei" x="670" y="210" width="80" height="46" rx="8"/></a>
+
+		{# West/South #}
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Frankreich') }}"><rect class="scoutmap-country{% if 'Frankreich' in available %} is-available{% endif %}" data-country="Frankreich" x="330" y="230" width="110" height="70" rx="12"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Schweiz') }}"><rect class="scoutmap-country{% if 'Schweiz' in available %} is-available{% endif %}" data-country="Schweiz" x="450" y="250" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Oesterreich') }}"><rect class="scoutmap-country{% if 'Oesterreich' in available %} is-available{% endif %}" data-country="Oesterreich" x="535" y="250" width="95" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Ungarn') }}"><rect class="scoutmap-country{% if 'Ungarn' in available %} is-available{% endif %}" data-country="Ungarn" x="635" y="260" width="85" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Rumaenien') }}"><rect class="scoutmap-country{% if 'Rumaenien' in available %} is-available{% endif %}" data-country="Rumaenien" x="730" y="270" width="95" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Bulgarien') }}"><rect class="scoutmap-country{% if 'Bulgarien' in available %} is-available{% endif %}" data-country="Bulgarien" x="740" y="320" width="95" height="46" rx="8"/></a>
+
+		{# Iberia/Italy #}
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Portugal') }}"><rect class="scoutmap-country{% if 'Portugal' in available %} is-available{% endif %}" data-country="Portugal" x="240" y="305" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Spanien') }}"><rect class="scoutmap-country{% if 'Spanien' in available %} is-available{% endif %}" data-country="Spanien" x="330" y="305" width="110" height="56" rx="10"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Italien') }}"><rect class="scoutmap-country{% if 'Italien' in available %} is-available{% endif %}" data-country="Italien" x="470" y="310" width="95" height="56" rx="10"/></a>
+
+		{# Balkans + Greece/Turkey #}
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Slowenien') }}"><rect class="scoutmap-country{% if 'Slowenien' in available %} is-available{% endif %}" data-country="Slowenien" x="560" y="310" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Kroatien') }}"><rect class="scoutmap-country{% if 'Kroatien' in available %} is-available{% endif %}" data-country="Kroatien" x="645" y="310" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Bosnien') }}"><rect class="scoutmap-country{% if 'Bosnien' in available %} is-available{% endif %}" data-country="Bosnien" x="615" y="360" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Serbien') }}"><rect class="scoutmap-country{% if 'Serbien' in available %} is-available{% endif %}" data-country="Serbien" x="700" y="360" width="80" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Montenegro') }}"><rect class="scoutmap-country{% if 'Montenegro' in available %} is-available{% endif %}" data-country="Montenegro" x="590" y="410" width="90" height="40" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Nordmazedonien') }}"><rect class="scoutmap-country{% if 'Nordmazedonien' in available %} is-available{% endif %}" data-country="Nordmazedonien" x="685" y="410" width="105" height="40" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Albanien') }}"><rect class="scoutmap-country{% if 'Albanien' in available %} is-available{% endif %}" data-country="Albanien" x="560" y="360" width="50" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Griechenland') }}"><rect class="scoutmap-country{% if 'Griechenland' in available %} is-available{% endif %}" data-country="Griechenland" x="800" y="370" width="90" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Tuerkei') }}"><rect class="scoutmap-country{% if 'Tuerkei' in available %} is-available{% endif %}" data-country="Tuerkei" x="820" y="310" width="80" height="56" rx="10"/></a>
+
+		{# East #}
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Ukraine') }}"><rect class="scoutmap-country{% if 'Ukraine' in available %} is-available{% endif %}" data-country="Ukraine" x="690" y="145" width="120" height="56" rx="10"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Weissrussland') }}"><rect class="scoutmap-country{% if 'Weissrussland' in available %} is-available{% endif %}" data-country="Weissrussland" x="680" y="95" width="120" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Litauen') }}"><rect class="scoutmap-country{% if 'Litauen' in available %} is-available{% endif %}" data-country="Litauen" x="600" y="95" width="75" height="46" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Lettland') }}"><rect class="scoutmap-country{% if 'Lettland' in available %} is-available{% endif %}" data-country="Lettland" x="600" y="50" width="75" height="42" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Estland') }}"><rect class="scoutmap-country{% if 'Estland' in available %} is-available{% endif %}" data-country="Estland" x="685" y="50" width="80" height="42" rx="8"/></a>
+		<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=Russland') }}"><rect class="scoutmap-country{% if 'Russland' in available %} is-available{% endif %}" data-country="Russland" x="770" y="50" width="120" height="150" rx="14"/></a>
+	</g>
+
+	<g class="scoutmap-labels">
+		<text x="22" y="40" class="scoutmap-title">UEFA</text>
+		<text x="22" y="66" class="scoutmap-sub">Klicke ein Land, um dort zu scouten.</text>
+	</g>
+</svg>
+

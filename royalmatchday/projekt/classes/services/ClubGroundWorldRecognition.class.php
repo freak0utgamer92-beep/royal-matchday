@@ -1,0 +1,36 @@
+<?php
+/** Untrusted, private image detections. No building creation, release or source-coordinate writes. */
+final class ClubGroundWorldRecognition {
+ public const MODEL='google/owlvit-base-patch32';
+ public const CATEGORIES=['stadium','pitch','building','parking','road','green','other'];
+ private static function fields($v,array $keys):void{if(!is_array($v)||array_is_list($v)||array_diff(array_keys($v),$keys)||array_diff($keys,array_keys($v)))throw new InvalidArgumentException('Ungültige Erkennungsfelder.');}
+ private static function text($v,int $max):string{if(!is_string($v)||mb_strlen($v)>$max||trim($v)==='')throw new InvalidArgumentException('Ungültiger Erkennungstext.');return trim($v);}
+ public static function context(array $m,array $world,array $a):string{return ClubGroundWorldVisual::signature([$m['sha256'],(int)$a['width'],(int)$a['height'],array_map(fn($r)=>array_diff_key($r,['placement'=>true]),$world['regions']),$world['facility_bindings']]);}
+ public static function normalize($v,array $m,array $world,array $a,array $selected):array{
+  self::fields($v,['schema_version','image_sha256','width','height','context_sha256','model','items']);
+  if($v['schema_version']!==1||$v['image_sha256']!==$m['sha256']||$v['width']!==(int)$a['width']||$v['height']!==(int)$a['height']||$v['context_sha256']!==self::context($m,$world,$a))throw new InvalidArgumentException('Erkennung gehört zu einem anderen Bild oder Quellenstand.');
+  self::fields($v['model'],['id','revision']);if(!in_array($v['model']['id'],[self::MODEL,'IDEA-Research/grounding-dino-tiny'],true)||!preg_match('/^[a-f0-9]{40}$/D',self::text($v['model']['revision'],40)))throw new InvalidArgumentException('Unbekanntes Erkennungsmodell oder fehlende Modellrevision.');
+  if(!is_array($v['items'])||!array_is_list($v['items'])||count($v['items'])>300)throw new InvalidArgumentException('Maximal 300 Erkennungsvorschläge.');$ids=[];$bindings=[];
+  foreach($v['items'] as &$d){self::fields($d,array_merge(['id','category','label','confidence','points','status','binding'],isset($d['original_points'])?['original_points']:[],isset($d['source_model'])?['source_model']:[]));$id=$d['id'];if(!is_string($id)||!preg_match('/^det_[a-f0-9]{16}$/D',$id)||isset($ids[$id])||!in_array($d['category'],self::CATEGORIES,true)||!in_array($d['status'],['proposed','accepted','dismissed'],true))throw new InvalidArgumentException('Ungültiger oder doppelter Erkennungsvorschlag.');$ids[$id]=true;$d['label']=self::text($d['label'],160);$score=$d['confidence'];if((!is_int($score)&&!is_float($score))||!is_finite((float)$score)||$score<0||$score>1)throw new InvalidArgumentException('Ungültiger Modellscore.');
+   if(isset($d['source_model'])){self::fields($d['source_model'],['id','revision']);if(!in_array($d['source_model']['id'],[self::MODEL,'IDEA-Research/grounding-dino-tiny'],true)||!preg_match('/^[a-f0-9]{40}$/D',self::text($d['source_model']['revision'],40)))throw new InvalidArgumentException('Unbekannter Detektorbeleg.');}
+   if(isset($d['original_points']))$d['original_points']=ClubGroundWorldVisual::mask(['top'=>0,'right'=>0,'bottom'=>0,'left'=>0,'polygon'=>$d['original_points']])['polygon'];
+   $d['points']=ClubGroundWorldVisual::mask(['top'=>0,'right'=>0,'bottom'=>0,'left'=>0,'polygon'=>$d['points']])['polygon'];if(!$d['points'])throw new InvalidArgumentException('Erkannte Fläche fehlt.');
+   if($d['binding']!==null){$b=$d['binding'];self::fields($b,['region_id','source_id','type','target_id']);foreach($b as $s)self::text($s,160);$plural=['object'=>'objects','slot'=>'slots','hotspot'=>'hotspots'][$b['type']]??null;if(!$plural||!isset($selected[$b['region_id']][$b['source_id']][$plural][$b['target_id']]))throw new InvalidArgumentException('Erkennung verweist auf kein ausgewähltes Quellelement.');$key=$b['region_id'].'/'.$b['source_id'].'/'.$b['type'].'/'.$b['target_id'];foreach($world['facility_bindings'] as $facility)if($facility['region_id']===$b['region_id'])foreach([$facility['primary'],...$facility['aliases']] as $alias)if($alias['source_id']===$b['source_id']&&$alias['type']===$b['type']&&$alias['id']===$b['target_id'])$key='facility/'.$facility['key'];if($d['status']!=='dismissed'&&isset($bindings[$key]))throw new InvalidArgumentException('Quellelement ist mehreren aktiven Erkennungen zugeordnet.');if($d['status']!=='dismissed')$bindings[$key]=true;}
+  }unset($d);return $v;
+ }
+ public static function manifest(int $team,int $worldId,int $version,array $view):array{
+  $doc=$view['document'];$m=$doc['composition']['master']??null;if(!$m)throw new InvalidArgumentException('Zuerst eine Gesamtgrafik laden.');$a=$view['visual']['master']['image'];$catalog=[];$anchors=[];
+  foreach($view['regions'] as $r)foreach($r['views'] as $s)foreach(['object'=>'objects','slot'=>'slots','hotspot'=>'hotspots'] as $type=>$list){$items=$type==='hotspot'?($s['scene']['artwork_map']['hotspots']??[]):($s['scene'][$list]??[]);foreach($items as $o)$catalog[]=['region_id'=>$r['id'],'source_id'=>$s['source_id'],'type'=>$type,'target_id'=>$o['id'],'name'=>$o['name']??$o['id'],'kind'=>$o['kind']??'','locked'=>$type==='slot'&&(empty($o['reviewed'])||empty($o['released']))];}
+  foreach($m['markers'] as $h){if(!$h['points'])continue;$r=array_values(array_filter($m['regions'],fn($r)=>$r['region_id']===$h['region_id']))[0];$binding=array_intersect_key($h,array_flip(['region_id','source_id','type','target_id']));$category=null;foreach($doc['facility_bindings'] as $b)if($b['region_id']===$h['region_id'])foreach([$b['primary'],...$b['aliases']] as $t)if($t['source_id']===$h['source_id']&&$t['type']===$h['type']&&$t['id']===$h['target_id'])$category=$b['key']==='STADIUM'?'stadium':null;
+   // A plot is an administrative entitlement, never inferred from pavement or empty pixels.
+   if($h['type']==='slot')continue;
+   $anchors[]=['binding'=>$binding,'category'=>$category,'name'=>$h['name'],'confirmed'=>$h['review']['confirmed'],'points'=>array_map(fn($p)=>['x'=>($r['frame']['x']+$p['x']*$r['frame']['width'])/$a['width'],'y'=>($r['frame']['y']+$p['y']*$r['frame']['height'])/$a['height']],$h['points'])];
+  }
+  return ['schema_version'=>1,'team_id'=>$team,'world_id'=>$worldId,'edit_version'=>$version,'image_sha256'=>$m['sha256'],'width'=>(int)$a['width'],'height'=>(int)$a['height'],'context_sha256'=>self::context($m,$doc,$a),'model_id'=>self::MODEL,'catalog'=>$catalog,'anchors'=>$anchors];
+ }
+ public static function import(array $job,array $manifest,array $view):array{
+  self::fields($job,['schema_version','team_id','world_id','edit_version','image_sha256','width','height','context_sha256','model','items']);foreach(['schema_version','team_id','world_id','edit_version','image_sha256','width','height','context_sha256'] as $k)if($job[$k]!==$manifest[$k])throw new InvalidArgumentException('Erkennung ist veraltet oder gehört zu einer anderen Welt. Auftrag neu exportieren.');
+  if(!is_array($job['items'])||count($job['items'])>300)throw new InvalidArgumentException('Ungültige Erkennungsliste.');foreach($job['items'] as &$d){if(!is_array($d))throw new InvalidArgumentException('Ungültiger Erkennungseintrag.');$d['status']='proposed';}unset($d);
+  return array_intersect_key($job,array_flip(['schema_version','image_sha256','width','height','context_sha256','model','items']));
+ }
+}

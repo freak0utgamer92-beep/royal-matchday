@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html class="rmd-stadium" lang="{{ i18n.getCurrentLanguage()|e('html_attr') }}">
+	{% set currentSite = env.getRequestParameter("site")|default("") %}
+	{% set requestedPage = env.getRequestParameter("page")|default("") %}
+	{# The AdminCenter opens the public preview as ?admin_preview=<token>.
+	   It is the public start page even though it carries no page parameter. #}
+	{% set currentPage = requestedPage|length ? requestedPage : (env.getRequestParameter("admin_preview") ? "home" : env.getPageId()|default("")) %}
+	{% set backgroundExcludedSites = ["international-competition", "club-world-ranking", "club-country-ranking", "fifa-world-ranking", "nationalteam-tournaments", "federations-overview", "federations"] %}
+	{% set backgroundExcludedPages = ["halloffame", "club-country-ranking", "fifa-world-ranking", "federations", "stadiumenvironment", "campus-public"] %}
+{% set pagesWithoutGlobalSidebar = ["help-center", "support-tickets", "support-ticket-create", "support-ticket-detail", "stadium", "stadiumenvironment", "campus-public", "tickets", "finances", "match", "player", "youthplayer", "fanshop", "nationalcup", "friendly-matches", "scouting-center", "scouting-watchlist", "scouting-search-orders", "scouting-scouts", "scouting-reports", "scouting-pool", "scouting-regions", "transferoffers", "transferforum", "player-bank", "notifications-center", "messages", "sponsor", "datacenter", "mitarbeiter", "absence", "youth-academy", "youth-leagues"] %}
+	{% set showGlobalBackground = currentSite not in backgroundExcludedSites and currentPage not in backgroundExcludedPages %}
+	{% set showGlobalSidebar = suppress_global_sidebar|default(false) ? false : currentPage not in pagesWithoutGlobalSidebar %}
+	{% set nationalTeamSidebarPages = ["nationalmatches", "nationalmatches-u19", "nationalteam-tournaments", "nationalteam-tournaments-u19"] %}
+	{% set useNationalTeamSidebar = currentPage in nationalTeamSidebarPages %}
+{% set showDefaultPageHeading = club_center is not defined and currentPage not in ["help-center", "support-tickets", "support-ticket-create", "support-ticket-detail", "stadium", "stadiumenvironment", "campus-public", "tickets", "finances", "sponsor", "stockmarket", "fan-ecosystem", "referees-directory", "squad-offer", "transferforum", "federation-activity-check", "newsmagazine", "international-competition", "league-news", "league-news-edit", "league-news-details", "club-news-edit", "club-news-details", "youth-matches", "youth-leagues", "nationalmatches", "nationalmatches-u19", "mitarbeiter", "cancellation", "absence", "advent-calendar"] %}
+	<head>
+		<title>{% block browser_title %}{{ block("page_title") }} · {{ env.getConfig('projectname') }}{% endblock %}</title>
+
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#0b1730">
+		<style>html.rmd-stadium { background: #0b1730; }</style>
+		<link rel="preload" href="{{ env.getConfig('context_root') }}/css/fonts/fontawesome-3.2.1.woff" as="font" type="font/woff" crossorigin>
+		<link rel="preload" href="{{ env.getConfig('context_root') }}/img/stadium-bg.webp" as="image">
+
+		{% if env.getRequestParameter("id") != null %}
+			{% set url = env.getInternalUrl(null, "id=" ~ env.getRequestParameter("id"), TRUE) %}
+		{% else %}
+			{% set url = env.getInternalUrl(null, null, TRUE) %}
+		{% endif %}
+		<link rel="canonical" href="{{ url }}"/>
+
+		{% for cssSource in skin.getCssSources() %}
+		<link href="{{ cssSource }}" media="all" rel="stylesheet" type="text/css" />
+		{% endfor %}
+		{% if cssReferences is defined %}
+			{% for cssSource in cssReferences %}
+			{% if not (stadium_formation|default(false) and cssSource|split('?')|first == 'formation.css') %}
+			{% if stadium_first_paint|default(false) and cssSource|split('?')|first == 'match-center.css' %}
+				{% set cssSource = 'match-center.css?v=20261120-stadium' %}
+			{% endif %}
+			<link href="{{ env.getConfig("context_root") }}/css/{{ cssSource }}" media="all" rel="stylesheet" type="text/css" />
+			{% endif %}
+			{% endfor %}
+		{% endif %}
+		<link href="{{ env.getConfig("context_root") }}/css/home-dashboard.css?v=31" media="all" rel="stylesheet" type="text/css" />
+		<link href="{{ env.getConfig("context_root") }}/css/front-messages.css?v=212" media="all" rel="stylesheet" type="text/css" />
+		<script defer src="{{ env.getConfig('context_root') }}/js/message-preview.js?v=212"></script>
+
+		{# Einheitliche rechte Sidebar: Position und Kartenstil wie auf der Startseite. #}
+		<style>
+		{% if showGlobalBackground %}
+		body {
+			background-color: #eaf3fc;
+			background-image: url('{{ env.getConfig("context_root") }}/img/stadium-bg.webp');
+			background-size: cover;
+			background-attachment: fixed;
+			background-position: center center;
+			background-repeat: no-repeat;
+		}
+		{% endif %}
+		.ws-sidebar-layout {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 380px;
+			gap: 14px;
+			align-items: start;
+			width: calc(100vw - 32px);
+			max-width: none;
+			margin: 10px 0 0 50% !important;
+			padding: 0;
+			transform: translateX(-50%);
+			box-sizing: border-box;
+		}
+		.ws-sidebar-layout--full {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.ws-sidebar-layout > .span8,
+		.ws-sidebar-layout > .span4 {
+			float: none !important;
+			width: auto !important;
+			margin-left: 0 !important;
+			min-width: 0;
+			box-sizing: border-box;
+		}
+		.ws-sidebar-layout::before,
+		.ws-sidebar-layout::after {
+			content: none !important;
+			display: none !important;
+		}
+		@media (max-width: 979px) {
+			.ws-sidebar-layout {
+				grid-template-columns: 1fr;
+				width: calc(100vw - 24px);
+				margin-top: 10px !important;
+			}
+		}
+		.home-sidebar {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			min-width: 0;
+		}
+		.home-sidebar > div,
+		.home-sidebar .box,
+		.home-sidebar .accordion-group {
+			margin-bottom: 0 !important;
+		}
+		.home-sidebar .box {
+			background: rgba(4, 18, 35, 0.92) !important;
+			border: 1px solid rgba(48, 93, 156, 0.72) !important;
+			border-radius: 6px;
+			color: #e6eefb !important;
+			box-shadow: inset 0 1px 0 rgba(255,255,255,.03), 0 6px 18px rgba(0,0,0,.28) !important;
+			overflow: hidden;
+		}
+		.home-sidebar .box > h4 {
+			background: linear-gradient(180deg, #2357d9 0%, #143083 100%) !important;
+			color: #ffd75c !important;
+			margin: -10px -10px 10px -10px !important;
+			padding: 8px 12px !important;
+			border-bottom: 1px solid rgba(74, 128, 220, 0.76) !important;
+			font-weight: bold !important;
+			text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+			text-transform: uppercase;
+		}
+		.home-sidebar .box > h4 a {
+			color: #fff !important;
+		}
+		/* Global dark theme override (must win against skin css) */
+		.main-container .box,
+		#contentArea .well,
+		#contentArea .thumbnail,
+		#contentArea .accordion-group,
+		#contentArea .tab-content,
+		#contentArea table.table {
+			background: rgba(18, 7, 7, 0.78) !important;
+			border: 1px solid rgba(255, 170, 90, 0.26) !important;
+			color: #f2dfcc !important;
+			box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 6px 18px rgba(0,0,0,.28) !important;
+		}
+		.main-container .page-header,
+		.main-container .box > h1,
+		.main-container .box > h2,
+		.main-container .box > h3,
+		.main-container .box > h4 {
+			border-bottom-color: rgba(255, 190, 120, .22) !important;
+			color: #f6e4cf !important;
+		}
+		#contentArea table.table thead th {
+			background: rgba(120, 20, 20, .50) !important;
+			border-color: rgba(255, 190, 120, .20) !important;
+			color: #fff0dc !important;
+		}
+		#contentArea table.table-striped tbody > tr:nth-child(odd) > td {
+			background: rgba(255,255,255,.03) !important;
+		}
+		#contentArea .infolabel {
+			background: rgba(255,255,255,.06) !important;
+			color: #f4e5d4 !important;
+		}
+		#contentArea .nav-tabs > li > a {
+			background: rgba(24, 10, 10, .65) !important;
+			border-color: rgba(255, 170, 90, .25) !important;
+			color: #ead8c3 !important;
+		}
+		#contentArea .nav-tabs > .active > a,
+		#contentArea .nav-tabs > .active > a:hover,
+		#contentArea .nav-tabs > .active > a:focus {
+			background: rgba(120, 20, 20, .55) !important;
+			color: #fff0dc !important;
+			border-color: rgba(255, 190, 120, .35) !important;
+		}
+		/* Home feed cards (liga/social/club news) */
+		#contentArea .ln-home-wrap {
+			background: rgba(18, 7, 7, 0.62) !important;
+			border: 1px solid rgba(255, 170, 90, 0.22) !important;
+		}
+		#contentArea .ln-home-wrap .ln-col,
+		#contentArea .ln-home-wrap .ln-col-body,
+		#contentArea .ln-home-wrap .sf-home-more {
+			background: rgba(20, 8, 8, 0.78) !important;
+			border-color: rgba(255, 170, 90, 0.20) !important;
+			color: #ead8c3 !important;
+		}
+		#contentArea .ln-home-wrap .ln-item,
+		#contentArea .ln-home-wrap .sf-home-item,
+		#contentArea .ln-home-wrap .cn-h-item {
+			border-bottom-color: rgba(255,255,255,.08) !important;
+		}
+		#contentArea .ln-home-wrap .ln-meta,
+		#contentArea .ln-home-wrap .sf-home-time,
+		#contentArea .ln-home-wrap .sf-home-foot,
+		#contentArea .ln-home-wrap .cn-h-meta,
+		#contentArea .ln-home-wrap .ln-placeholder {
+			color: #c9b49f !important;
+		}
+		#contentArea .ln-home-wrap .ln-title a,
+		#contentArea .ln-home-wrap .cn-h-title a,
+		#contentArea .ln-home-wrap .sf-home-text a.sf-home-teaser {
+			color: #f2dfcc !important;
+		}
+		/* Unified link colors for dark theme (remove default blue) */
+		.main-container a,
+		#contentArea a,
+		.home-sidebar a {
+			color: #f2dfcc !important;
+		}
+		.main-container a:hover,
+		.main-container a:focus,
+		#contentArea a:hover,
+		#contentArea a:focus,
+		.home-sidebar a:hover,
+		.home-sidebar a:focus {
+			color: #ffce9a !important;
+		}
+		.main-container a:visited,
+		#contentArea a:visited,
+		.home-sidebar a:visited {
+			color: #e6c9ad !important;
+		}
+		.home-sidebar .sidebar-highscore__link {
+			display: block;
+			text-decoration: none;
+		}
+		.home-sidebar .sidebar-highscore__link:hover .sidebar-highscore__value,
+		.home-sidebar .sidebar-highscore__link:focus .sidebar-highscore__value {
+			color: #ffce9a !important;
+			text-decoration: underline;
+		}
+		.home-sidebar .sidebar-highscore__value {
+			font-size: 15px;
+			color: #f0d080 !important;
+		}
+		/* Sidebar lists/tables */
+		.home-sidebar table.table,
+		.home-sidebar table.table td,
+		.home-sidebar table.table th,
+		.home-sidebar .table-striped tbody > tr:nth-child(odd) > td {
+			background: rgba(4, 18, 35, 0.78) !important;
+			color: #e6eefb !important;
+			border-color: rgba(74, 128, 220, 0.26) !important;
+		}
+		/* Global form-actions + form controls dark consistency */
+		#contentArea .form-actions {
+			background: rgba(20, 8, 8, 0.82) !important;
+			border-top: 1px solid rgba(255, 170, 90, 0.22) !important;
+			border-left: 1px solid rgba(255, 170, 90, 0.12) !important;
+			border-right: 1px solid rgba(255, 170, 90, 0.12) !important;
+			border-bottom: 1px solid rgba(255, 170, 90, 0.12) !important;
+		}
+		#contentArea .control-label,
+		#contentArea .controls label,
+		#contentArea .help-inline,
+		#contentArea .help-block,
+		#contentArea legend {
+			color: #111 !important;
+		}
+		#contentArea input[type="text"],
+		#contentArea input[type="password"],
+		#contentArea input[type="email"],
+		#contentArea input[type="number"],
+		#contentArea input[type="url"],
+		#contentArea input[type="search"],
+		#contentArea select,
+		#contentArea textarea {
+			background: #f8fafc !important;
+			color: #111 !important;
+			border: 1px solid #a7b8ce !important;
+		}
+		#contentArea input::placeholder,
+		#contentArea textarea::placeholder {
+			color: #43556e !important;
+			opacity: 1;
+		}
+		/* Global button readability */
+		#contentArea .btn,
+		.main-container .btn {
+			background: rgba(120, 20, 20, 0.92) !important;
+			border: 1px solid rgba(255, 170, 90, 0.34) !important;
+			color: #fff0dc !important;
+			text-shadow: none !important;
+			box-shadow: none !important;
+		}
+		#contentArea .btn:hover,
+		#contentArea .btn:focus,
+		.main-container .btn:hover,
+		.main-container .btn:focus {
+			background: rgba(149, 30, 30, 0.95) !important;
+			color: #ffffff !important;
+			border-color: rgba(255, 190, 120, 0.50) !important;
+		}
+		#contentArea .btn-primary,
+		.main-container .btn-primary {
+			background: #7a0f0f !important;
+			border-color: #a03828 !important;
+			color: #fff6ea !important;
+		}
+		/* Support-Tickets: Tab-Links (sonst überschreibt #contentArea a { color } die Pillen) */
+		#contentArea .st-wrap .st-tabs a {
+			background: rgba(24, 10, 10, 0.88) !important;
+			color: #fff0dc !important;
+			border: 1px solid rgba(255, 170, 90, 0.32) !important;
+			font-weight: 600;
+		}
+		#contentArea .st-wrap .st-tabs a:hover,
+		#contentArea .st-wrap .st-tabs a:focus {
+			color: #ffce9a !important;
+			background: rgba(48, 18, 18, 0.95) !important;
+			border-color: rgba(255, 190, 120, 0.45) !important;
+		}
+		#contentArea .st-wrap .st-tabs a.st-active {
+			background: #7a0f0f !important;
+			color: #ffffff !important;
+			border-color: rgba(255, 190, 120, 0.5) !important;
+		}
+		/* Native select: Dropdown-Liste in Firefox/Chrome lesbar */
+		#contentArea select option,
+		#contentArea select optgroup {
+			background-color: #f8fafc !important;
+			color: #111 !important;
+		}
+		#contentArea input[type="file"] {
+			color: #ead8c3 !important;
+			font-size: 13px;
+		}
+		#contentArea input[type="file"]::file-selector-button,
+		#contentArea input[type="file"]::-webkit-file-upload-button {
+			background: rgba(120, 20, 20, 0.92) !important;
+			color: #fff0dc !important;
+			border: 1px solid rgba(255, 170, 90, 0.34) !important;
+			padding: 6px 14px !important;
+			border-radius: 3px !important;
+			cursor: pointer !important;
+			margin-right: 12px !important;
+			font-size: 13px !important;
+		}
+		/* Bootstrap-Dropdowns im Inhalt (z. B. Aufstellung „Aufstellen“): nicht weiß + blasse Links */
+		#contentArea .dropdown-menu {
+			background: rgba(22, 10, 10, 0.98) !important;
+			border: 1px solid rgba(255, 170, 90, 0.38) !important;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+		}
+		#contentArea .dropdown-menu > li > a {
+			color: #f2dfcc !important;
+		}
+		#contentArea .dropdown-menu > li > a:hover,
+		#contentArea .dropdown-menu > li > a:focus {
+			background: rgba(120, 20, 20, 0.88) !important;
+			color: #ffffff !important;
+		}
+		#contentArea .dropdown-menu .divider {
+			background-color: rgba(255, 255, 255, 0.12) !important;
+			border: none !important;
+			height: 1px !important;
+			margin: 5px 1px !important;
+		}
+		/* Support-Ticket Thread (Detail): Karten dunkel wie Rest-Theme */
+		#contentArea .st-thread .st-msg-user {
+			background: rgba(28, 14, 14, 0.92) !important;
+			border: 1px solid rgba(255, 170, 90, 0.28) !important;
+		}
+		#contentArea .st-thread .st-msg-staff {
+			background: rgba(14, 22, 38, 0.92) !important;
+			border: 1px solid rgba(120, 160, 220, 0.35) !important;
+		}
+		#contentArea .st-thread .st-meta {
+			color: #c9b49f !important;
+		}
+		#contentArea .st-thread .st-body {
+			color: #f2dfcc !important;
+		}
+		#contentArea .st-bug-extra {
+			background: rgba(20, 10, 10, 0.9) !important;
+			border-left: 3px solid #b94a48 !important;
+			color: #ead8c3 !important;
+		}
+		#contentArea .st-bug-extra h4 {
+			color: #fff0dc !important;
+		}
+		#contentArea .muted {
+			color: #c9b49f !important;
+		}
+		#contentArea label.checkbox,
+		#contentArea label.checkbox input[type="checkbox"] + strong,
+		#contentArea .checkbox {
+			color: #ead8c3 !important;
+		}
+		/* Global modal dark style */
+		.modal {
+			background: rgba(18, 7, 7, 0.97) !important;
+			border: 1px solid rgba(255, 170, 90, 0.30) !important;
+			color: #f2dfcc !important;
+		}
+		.modal .modal-header {
+			background: rgba(122, 15, 15, 0.92) !important;
+			border-bottom: 1px solid rgba(255, 190, 120, 0.30) !important;
+			color: #fff0dc !important;
+		}
+		.modal .modal-header h3 { color: #fff0dc !important; }
+		.modal .modal-body {
+			background: rgba(20, 8, 8, 0.88) !important;
+			color: #f2dfcc !important;
+		}
+		.modal .modal-footer {
+			background: rgba(20, 8, 8, 0.96) !important;
+			border-top: 1px solid rgba(255, 170, 90, 0.30) !important;
+		}
+		.modal .close {
+			color: #ffe2c2 !important;
+			opacity: .85 !important;
+			text-shadow: none !important;
+		}
+		.modal .close:hover { opacity: 1 !important; }
+		/* Notifications popover dark style */
+		.popover {
+			background: rgba(18, 7, 7, 0.97) !important;
+			border: 1px solid rgba(255, 170, 90, 0.30) !important;
+			color: #f2dfcc !important;
+		}
+		.popover .popover-title {
+			background: rgba(122, 15, 15, 0.92) !important;
+			border-bottom: 1px solid rgba(255, 190, 120, 0.30) !important;
+			color: #fff0dc !important;
+		}
+		.popover .popover-content { color: #f2dfcc !important; }
+		.popover .muted { color: #c9b49f !important; }
+		.popover .arrow:after { border-bottom-color: rgba(18, 7, 7, 0.97) !important; }
+		.popover.bottom .arrow:after { border-bottom-color: rgba(18, 7, 7, 0.97) !important; }
+		.popover.top .arrow:after { border-top-color: rgba(18, 7, 7, 0.97) !important; }
+		.popover.left .arrow:after { border-left-color: rgba(18, 7, 7, 0.97) !important; }
+		.popover.right .arrow:after { border-right-color: rgba(18, 7, 7, 0.97) !important; }
+		/* Footer readability + theme consistency */
+		footer {
+			margin-top: 8px;
+			padding: 8px 10px;
+			background: rgba(18, 7, 7, 0.68);
+			border: 1px solid rgba(255, 170, 90, 0.20);
+			border-radius: 3px;
+		}
+		footer p {
+			margin: 0;
+			color: #c9b49f !important;
+			font-size: 12px;
+			line-height: 1.4;
+		}
+		footer a {
+			color: #f2dfcc !important;
+		}
+		footer a:hover,
+		footer a:focus {
+			color: #ffce9a !important;
+		}
+		footer i {
+			color: #d4af37 !important;
+		}
+		#contentArea .hd-card__foot .btn,
+		#contentArea .hd-card__foot a.btn,
+		#contentArea .hd-btn-gold,
+		.main-container .hd-card__foot .btn,
+		.main-container .hd-card__foot a.btn,
+		.main-container .hd-btn-gold {
+			background: transparent !important;
+			border: 1px solid rgba(212, 175, 55, 0.72) !important;
+			color: #f0d080 !important;
+			border-radius: 5px !important;
+			box-shadow: none !important;
+		}
+		#contentArea .hd-card__foot .btn:hover,
+		#contentArea .hd-card__foot a.btn:hover,
+		#contentArea .hd-btn-gold:hover,
+		.main-container .hd-card__foot .btn:hover,
+		.main-container .hd-card__foot a.btn:hover,
+		.main-container .hd-btn-gold:hover {
+			background: rgba(212, 175, 55, 0.12) !important;
+			color: #fff2be !important;
+			border-color: rgba(240, 208, 128, 0.9) !important;
+		}
+		</style>
+
+		<script>
+		// Home shoutbox UX (Phase 3): pause refresh while typing, new-message hint, scroll behavior.
+		(function () {
+			function isAtBottom(el) {
+				if (!el) return true;
+				return (el.scrollTop + el.clientHeight) >= (el.scrollHeight - 6);
+			}
+			function scrollToBottom(el) {
+				if (!el) return;
+				el.scrollTop = el.scrollHeight;
+			}
+			function key(channel) { return "home_shoutbox_lastid_" + channel; }
+			function draftKey(channel) { return "home_shoutbox_draft_" + channel; }
+
+			function initHomeShoutbox(root) {
+				if (!root) return;
+				var state = root.querySelector("#homeShoutboxState");
+				if (!state) return;
+				var channel = state.getAttribute("data-channel") || "chat";
+				var lastId = parseInt(state.getAttribute("data-lastid") || "0", 10) || 0;
+
+				var list = root.querySelector(".home-shoutbox-list");
+				var hint = root.querySelector("#homeShoutboxNewHint");
+				var input = root.querySelector("input[name='msgtext']");
+				var block = document.getElementById("homeShoutboxBlock");
+				if (!block) return;
+				$("#homeShoutboxBlock").data("refreshpaused", false);
+
+				var firstRender = !$("#homeShoutboxBlock").data("initialized");
+				var prevBottom = firstRender || !!$("#homeShoutboxBlock").data("wasatbottom") || !!$("#homeShoutboxBlock").data("forcescrollbottom");
+				var prevSeen = parseInt(window.localStorage ? (localStorage.getItem(key(channel)) || "0") : "0", 10) || 0;
+
+				// If user is at bottom, auto-scroll and mark as seen
+				if (prevBottom) {
+					scrollToBottom(list);
+					if (window.localStorage) localStorage.setItem(key(channel), String(lastId));
+					if (hint) hint.style.display = "none";
+				} else {
+					// show hint if new messages arrived
+					if (lastId > prevSeen && hint) {
+						hint.style.display = "block";
+					}
+				}
+				$("#homeShoutboxBlock").data("initialized", true).data("forcescrollbottom", false);
+
+				if (hint) {
+					hint.onclick = function () {
+						scrollToBottom(list);
+						if (window.localStorage) localStorage.setItem(key(channel), String(lastId));
+						hint.style.display = "none";
+					};
+				}
+
+				// Draft persistence: keep typed text across auto-refreshes (and even reloads).
+				if (input) {
+					try {
+						if (window.localStorage) {
+							var draft = localStorage.getItem(draftKey(channel)) || "";
+							// Only restore if input is currently empty (avoid clobbering a newer draft).
+							if (!input.value && draft) {
+								input.value = draft;
+							}
+						}
+					} catch (e) {}
+					input.addEventListener("input", function () {
+						try {
+							if (window.localStorage) localStorage.setItem(draftKey(channel), String(input.value || ""));
+						} catch (e) {}
+					});
+					// Clear draft on submit (both inline + modal forms)
+					var form = input.closest ? input.closest("form") : null;
+					if (form) {
+						form.addEventListener("submit", function () {
+							try { if (window.localStorage) localStorage.removeItem(draftKey(channel)); } catch (e) {}
+						});
+					}
+
+					// Pause auto refresh while typing
+					input.addEventListener("focus", function () { $("#homeShoutboxBlock").data("refreshpaused", true); });
+					input.addEventListener("blur", function () {
+						$("#homeShoutboxBlock").data("refreshpaused", false);
+					});
+				}
+			}
+
+			document.addEventListener("DOMContentLoaded", function () {
+				$(document).on("ws:blockRendered", "#homeShoutboxBlock", function () {
+					initHomeShoutbox(this);
+				});
+			});
+		})();
+		</script>
+
+		<link rel="shortcut icon" type="image/x-icon" href="{{ env.getConfig('project_favicon', '') ?: (env.getConfig('context_root') ~ '/favicon.ico') }}" />
+
+		{{ env.getConfig("head_code", "")|raw }}
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/frontend-navigation-base.css?v=1">
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/blueprint-theme.css?v=5">
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/blueprint-design-system.css?v=3">
+		{# Supplies the established home-grid geometry; colours are normalised by the Stadium styles below. #}
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/blueprint-home-2026.css?v=3">
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/konzept-stadium.css?v=3">
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/navigation-center.css?v=20261218-1">
+		{% if env.user.id %}
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/community-chat.css?v=4">
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/community-chat-v2.css?v=20261220-r15">
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/community-forum.css?v=14">
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/community-forum-stadium.css?v=20261105-r13a">
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/community-forum-thread.css?v=20261105-r11">
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/community-forum-editor.css?v=20261105-r12">
+		{% endif %}
+		{% block page_head_assets %}{% endblock %}
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-dashboard.css?v=9">
+		{# Must remain last: individual legacy page assets must not restyle the shared shell. #}
+		<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-frontend-guard.css?v=1">
+    </head>
+	<body class="page-{{ currentPage|default('')|e('html_attr') }}{% if stadium_formation|default(false) %} ftg-lineup-page{% endif %}{% if frontend_status_page|default(false) %} rmd-status-page{% endif %}">
+
+		{% block navigation %}
+		{% include 'navigationbar.twig' %}
+		{% endblock %}
+
+		<div class="container{% block page_container_class %}{% endblock %}">
+
+			{% block page_header %}
+			{% endblock %}
+
+			{% block page_columns %}
+			<div class="row ws-sidebar-layout{% if not showGlobalSidebar %} ws-sidebar-layout--full{% endif %}">
+				<div class="span8" id="contentArea">
+					<div class="box">
+
+						{% if showDefaultPageHeading %}
+							{% include 'breadcrumb.twig' %}
+
+							{% block default_page_heading %}
+							<div class="page-header">
+							<h1>{{ block("page_title") }}</h1>
+							</div>
+							{% endblock %}
+						{% endif %}
+
+						<div id="messages">
+						{% block messages_block %}
+						{{ viewHandler.renderBlock("messagesblock")|raw }}
+						{% endblock %}
+						</div>
+
+						<div id="pagecontent">
+						{% if blocks.content_top is defined %}
+							{% for uiBlock in blocks.content_top %}
+								<div id="{{ uiBlock.id }}_block">
+								{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+								</div>
+							{% endfor %}
+						{% endif %}
+
+
+						{{ block("page_content") }}
+                        {% if env.getUser().id and env.getPageId() in ['player','match','youth-match','transfer-negotiation','finances','stadium','training','league','livematch','formation','office','scouting'] %}
+                            {% set contextKeys = {'transfer-negotiation':'offer_id','training':'training_match','finances':'booking'} %}
+                            {% set objectId = env.getRequestParameter(contextKeys[env.getPageId()]|default('id'))|default('0') %}
+                            {% if objectId matches '/^[0-9]{1,10}$/' %}<p class="muted"><a href="{{ env.getInternalUrl('support-ticket-create','source=' ~ env.getPageId() ~ '&object=' ~ objectId) }}"><i class="icon-flag" aria-hidden="true"></i> Problem melden</a></p>{% endif %}
+                        {% endif %}
+                        {% if rmdTechnology|default(null) %}
+                            <p class="muted"><small><a href="{{ env.getInternalUrl('public-technology','technologie=' ~ rmdTechnology.key) }}">Powered by RMD {{ rmdTechnology.name }}</a></small></p>
+                        {% endif %}
+
+						{% if blocks.content_bottom is defined %}
+							{% for uiBlock in blocks.content_bottom %}
+								<div id="{{ uiBlock.id }}_block">
+								{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+								</div>
+							{% endfor %}
+						{% endif %}
+						</div>
+
+					</div>
+				</div>
+				{% if showGlobalSidebar %}
+				<div class="span4 hd-right home-sidebar stadium-sidebar">
+					{% if useNationalTeamSidebar %}{{ viewHandler.renderOptionalBlock('nationalteam-dashboard-sidebar')|raw }}{% else %}{{ viewHandler.renderOptionalBlock('home-dashboard-sidebar')|raw }}{% endif %}
+				</div>
+				{% endif %}
+			</div>
+			{% endblock %}
+
+			{% set footerBrand %}{% block footer_brand %}{{ env.getConfig('projectname') }}{% endblock %}{% endset %}
+			<footer class="bp-footer rmd-footer" aria-label="{{ footerBrand }} Footer">
+				<div class="bp-footer-main">
+					<div class="bp-footer-brand"><div class="bp-footer-brandmark">{% if env.getConfig('project_logo', '') %}<img class="rmd-brand-image" src="{{ env.getConfig('project_logo') }}" alt="">{% endif %}<span><strong>{{ footerBrand }}</strong><small>Online Football Manager</small></span></div><p>Manage. Compete. Build your legacy.</p></div>
+					<nav class="bp-footer-links" aria-label="Footer-Navigation">
+						<section><h3>Spiel &amp; Hilfe</h3><a href="{{ env.getInternalUrl('public-home') }}">Öffentliche Projektwebsite</a><a href="{{ env.getInternalUrl("game-guide") }}">Spielanleitung</a><a href="{{ env.getInternalUrl("game-guide", "topic=rules") }}">Regelwerk</a><a href="{{ env.getInternalUrl("game-guide", "topic=faq") }}">FAQ</a><a href="{{ env.getInternalUrl("help-center") }}">Hilfe &amp; Kontakt</a></section>
+						<section><h3>Community</h3>{% if env.user.id %}<button type="button" data-dashboard-forum="home">Forum</button>{% else %}<a href="{{ env.getInternalUrl("home") }}#messages">Forum</a>{% endif %}<a href="{{ env.getConfig("blueprint_team_url", "")|length > 0 ? env.getConfig("blueprint_team_url", "") : env.getInternalUrl("community") }}">RMD-Team</a><a href="{{ env.getInternalUrl("help-center", "view=contact") }}">Kontakt</a>{% if env.getConfig('discord_url', '') %}<a href="{{ env.getConfig('discord_url') }}">Discord</a>{% endif %}<a href="{{ env.getConfig("blueprint_partner_url", "")|length > 0 ? env.getConfig("blueprint_partner_url", "") : env.getInternalUrl("help-center", "view=contact") }}">Partner</a></section>
+						<section><h3>Rechtliches</h3><a href="{{ env.getInternalUrl("imprint") }}">Impressum</a>{% if env.getConfig("privacypolicy_url", "")|length > 0 %}<a href="{{ env.getConfig("privacypolicy_url", "") }}">Datenschutz</a>{% endif %}<a href="{{ env.getInternalUrl("termsandconditions") }}">Nutzungsbedingungen</a></section>
+					</nav>
+				</div>
+				<div class="bp-footer-bottom"><span>© {{ "now"|date("Y") }} {{ footerBrand }}</span>{% if not frontend_offline|default(false) %}<span class="bp-footer-status"><i aria-hidden="true"></i> Spielserver erreichbar</span>{% endif %}<span class="bp-footer-version">{{ env.getConfig('project_display_version','Beta 0.9.0') }}</span><time>{{ env.getFormattedDatetime(null) }}</time></div>
+			</footer>
+			<a id="gameGuideContextHelp" class="gg-context-help" data-base="{{ env.getInternalUrl("game-guide") }}" href="{{ env.getInternalUrl("game-guide") }}" style="position:fixed;z-index:1000;right:18px;top:88px;background:#164ca6;border:1px solid #4384db;color:#fff;padding:9px 14px;border-radius:4px;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)">? Hilfe</a>
+	        	<script src="{{ env.getConfig('context_root') }}/js/game-guide-context.js?v=4"></script>
+
+		</div>
+
+		<div id="ajaxLoaderPage"></div>
+		{% if env.user.id %}
+		<div id="community-chat" data-root="{{ env.getConfig('context_root') }}"></div>
+		<script defer src="{{ env.getConfig('context_root') }}/js/community-chat-v2.js?v=20261220-rmd5"></script>
+		<div id="community-forum" data-root="{{ env.getConfig('context_root') }}"></div>
+		<script defer src="{{ env.getConfig('context_root') }}/js/community-forum-bbcode.js?v=20261105-r12"></script>
+		<script defer src="{{ env.getConfig('context_root') }}/js/community-forum-editor.js?v=20261105-r12"></script>
+		<script defer src="{{ env.getConfig('context_root') }}/js/community-forum-thread.js?v=20261105-r12"></script>
+		<script defer src="{{ env.getConfig('context_root') }}/js/community-forum.js?v=20261220-competition"></script>
+		{% endif %}
+
+		{% if blocks.custom is defined %}
+		{% for uiBlock in blocks.custom %}
+		{% if (uiBlock.id == 'supportbot_widget' and not (currentPage == 'help-center' and env.getRequestParameter('view') == 'assistant')) or uiBlock.id == 'managerphone_widget' %}
+		{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+		{% endif %}
+		{% endfor %}
+		{% endif %}
+
+		{% for jsSource in skin.getJavaScriptSources() %}
+		<script src="{{ jsSource }}" ></script>
+		{% endfor %}
+		{% if scriptReferences is defined %}
+			{% for jsSource in scriptReferences %}
+			{% if stadium_formation|default(false) and jsSource|split('?')|first == 'formationws4.js' %}
+				{% set jsSource = 'formationws4.js?v=20261120-squads' %}
+			{% endif %}
+			<script src="{{ env.getConfig("context_root") }}/js/{{ jsSource }}" ></script>
+			{% endfor %}
+		{% endif %}
+		<script src="{{ env.getConfig('context_root') }}/js/front-messages.js?v=1"></script>
+
+		<!--[if lt IE 9]>
+		<script src="js/extcanvas/excanvas.compiled.js"></script>
+		<![endif]-->
+	</body>
+</html>

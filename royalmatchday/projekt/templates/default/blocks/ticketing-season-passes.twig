@@ -1,0 +1,140 @@
+{% macro calculator(t,p) %}
+<section class="tk-panel">
+<header class="tk-head"><h2>Dauerkarten-Kalkulator</h2></header>
+<p class="tk-basis">Rechenbeispiel mit frei wählbarer Verkaufsquote.</p><div data-pass-calculator class="tk-pass-fields">
+<label>Kontingent <input type="number" name="quota" min="0" max="{{ max(1,t.capacity) }}" value="{{ p.projected.quota|default(0) ?: min(1000,t.capacity) }}"></label>
+<label>Einzelkartenpreis <input type="number" name="daily" min="1" max="{{ t.max }}" value="{{ max(1,t.passDaily) }}"></label>
+<label>Heimspiele <input type="number" name="matches" min="1" max="100" value="{{ p.calendar.home_games|default(0) ?: 17 }}"></label>
+<label>Rabatt in % <input type="number" name="discount" min="0" max="90" value="{{ t.passDiscount }}"></label>
+<label>Angenommene Verkaufsquote in % <input type="number" name="fill" min="0" max="100" value="85"></label>
+<dl class="tk-list" aria-live="polite"><div><dt>Saisonpreis</dt><dd data-calc="price"></dd></div><div><dt>Verkaufte Karten</dt><dd data-calc="sold"></dd></div><div><dt>Dauerkartenerlös im Szenario</dt><dd data-calc="income"></dd></div><div><dt>Einzelkarten derselben Menge</dt><dd data-calc="retail"></dd></div><div><dt>Rabattvolumen</dt><dd data-calc="difference"></dd></div></dl>
+</div></section>
+{% endmacro %}
+{% import 'views/tickets.twig' as ui %}
+{% set p=t.passes %}
+{% if t.passStatus %}
+<section class="tk-panel">
+<header class="tk-head tk-dark"><h2>{{ t.tab == 'exchange' ? 'Dauerkartenbörse' : 'Dauerkarten' }}</h2></header>
+<div class="tk-notice">
+{% if t.passStatus == 'disabled' %}
+<strong>Das Dauerkartensystem ist deaktiviert.</strong> Die Einstellung findest du im AdminCenter unter den Spieleinstellungen. Vorhandene Saisonabrechnungen bleiben einsehbar.
+{% elseif t.passStatus == 'migration' %}
+<strong>Die Einrichtung der Dauerkarten steht aus.</strong> Im AdminCenter muss die Datenbankmigration 202611260002 für die Ticketzentrale 2.1 ausgeführt werden.
+{% elseif t.passStatus == 'no_season' %}
+<strong>Für deinen Verein ist noch keine Spielweltsaison hinterlegt.</strong> Sobald seine Liga eine Saison mit angesetzten Heimspielen hat, kannst du das Dauerkartenangebot in der Planungsphase konfigurieren.
+{% elseif t.passStatus == 'no_fixtures' %}
+<strong>Für diese Saison sind noch keine Ligaheimspiele angesetzt.</strong> Sobald der Spielplan vorliegt, gelten seine Termine für Planung, Verlängerungen und Verkauf.
+{% else %}
+<strong>Für diesen Verein oder diese Saison steht kein Dauerkartenangebot zur Verfügung.</strong>
+{% endif %}
+{% if t.tab == 'exchange' and not p %}<a href="{{ env.getInternalUrl('tickets','tab=passes') }}">Zur Dauerkartenübersicht →</a>{% endif %}
+</div></section>
+{% endif %}
+{% if t.tab == 'exchange' and p %}
+<section class="tk-panel">
+<header class="tk-head tk-dark"><h2>Dauerkartenbörse · {{ t.period.name }}</h2></header>
+<div class="tk-metrics">
+{% for key,label in {'exchange':'Bruttoerlös','rebates':'Rückvergütungen','refunds':'Kapazitätserstattungen'} %}
+<div><span>{{ label }}</span><strong>{{ ui.number(t.stats.passLedger[key],0,t.currency) }}</strong></div>
+{% endfor %}
+<div><span>Nettoerlös der Börse</span><strong>{{ ui.number(t.stats.passLedger.exchange+t.stats.passLedger.rebates,0,t.currency) }}</strong></div>
+</div></section>
+{% for match in t.stats.done|reverse if match.sale.passes is defined and match.context == 'league' %}
+{% set a=match.sale.passes %}
+<details class="tk-panel tk-pass-match"><summary><strong>{{ match.opponent }}</strong><span>{{ match.datum|date('d.m.Y') }} · {{ ui.number(a.exchange_gross-a.rebate,0,t.currency) }}</span></summary>
+<dl class="tk-list">
+<div><dt>Dauerkarten mit nutzbarem Platz</dt><dd>{{ ui.number(a.prepaid_sold) }}</dd></div>
+<div><dt>Verhinderte Dauerkarteninhaber</dt><dd>{{ ui.number(a.prepaid_sold-a.present) }}</dd></div>
+<div><dt>Freigegebene Plätze</dt><dd>{{ ui.number(a.released) }}</dd></div>
+<div><dt>Erneut verkaufte Plätze</dt><dd>{{ ui.number(a.resold) }}</dd></div>
+<div><dt>Bruttoerlös · Rückvergütung</dt><dd>{{ ui.number(a.exchange_gross,0,t.currency) }} · {{ ui.number(-a.rebate,0,t.currency) }}</dd></div>
+</dl></details>
+{% else %}<p class="tk-notice">Für diese Saison liegen noch keine Börsenabrechnungen vor.</p>{% endfor %}
+{% elseif t.tab == 'passes' and p %}
+<section class="tk-panel tk-pass-banner">
+<header class="tk-head tk-dark"><h2>Dauerkartenverkauf · {{ p.calendar.name }}</h2><span class="tk-pass-badge">{{ p.phaseLabel }}</span></header>
+<div class="tk-pass-banner-body">
+<div><span>Verkauftes Kontingent</span><strong>{{ ui.number(p.totals.sold) }} / {{ ui.number(p.totals.quota ?: p.projected.quota) }}</strong></div>
+<div><span>Gebuchte Dauerkartenerlöse</span><strong class="tk-green">{{ ui.number(t.stats.passLedger.advance,0,t.currency) }}</strong></div>
+<div><span>Enthaltene Ligaheimspiele</span><strong>{{ ui.number(p.pass.home_games|default(p.calendar.home_games)) }}</strong></div>
+</div>
+{% if p.totals.quota or p.projected.quota %}<progress value="{{ p.totals.sold }}" max="{{ p.totals.quota ?: p.projected.quota }}" aria-label="Verkauftes Kontingent"></progress>{% endif %}
+{% if p.calendar.kickoff %}<ol class="tk-pass-calendar">
+<li><b>Verlängerung ab</b><time>{{ p.phases.renewal|date('d.m. · H:i') }}</time></li>
+<li><b>Freier Verkauf ab</b><time>{{ p.phases.sale|date('d.m. · H:i') }}</time></li>
+<li><b>Abrechnung ab</b><time>{{ p.phases.closed|date('d.m. · H:i') }}</time></li>
+<li><b>Ligastart</b><time>{{ p.phases.running|date('d.m. · H:i') }}</time></li>
+</ol>{% endif %}
+</section>
+{% if p.canEdit %}
+<form method="post" class="tk-panel tk-pass-config" data-pass-config action="{{ env.getInternalUrl('tickets','tab=passes&season=' ~ t.period.id) }}">
+{{ ui.hidden(t,'season_pass') }}
+<input type="hidden" name="pass_season" value="{{ t.period.id }}">
+<header class="tk-head tk-dark"><h2>Dauerkartenangebot konfigurieren</h2></header>
+<p class="tk-basis">Bis zu {{ p.quotaLimit }} % je Heimplatzbereich. Gästeplätze sind für den Tagesverkauf reserviert.</p>
+<div class="tk-pass-grid">
+{% for key,row in p.supply %}
+{% set saved=attribute(p.offers,key)|default({}) %}
+<article class="tk-pass-option" data-pass-option data-base="{{ row.base }}" data-recommended="{{ row.recommended }}">
+<header><div><h3>{{ row.name }}</h3><small>{{ t.sectors[row.pool][1] }} · {{ ui.number(row.capacity) }} Plätze</small></div><output data-quota-share>0 %</output></header>
+<div class="tk-pass-fields">
+<label>Kontingent <input name="pass_offer[{{ key }}][quota]" type="number" value="{{ saved.quota|default(0) }}" min="0" max="{{ row.max }}" data-pool="{{ row.capacity }}" data-quota required></label>
+<label>Preis pro Saison <input name="pass_offer[{{ key }}][price]" type="number" value="{{ saved.price|default(row.recommended) }}" min="{{ p.bounds[0] }}" max="{{ p.bounds[1] }}" data-pass-price required></label>
+<label>Kartenmodell <select name="pass_offer[{{ key }}][model]">{% for code,model in row.models %}<option value="{{ code }}" {{ saved.model|default('') == code ? 'selected' : '' }}>{{ model }}</option>{% endfor %}</select></label>
+<button class="tk-secondary" type="button" data-use-pass-price>Empfehlung · {{ ui.number(row.recommended,0,t.currency) }}</button>
+</div><progress max="{{ row.capacity }}" value="{{ saved.quota|default(0) }}" aria-label="Anteil des Heimplatzbereichs"></progress>
+</article>
+{% else %}<p>Für dieses Stadion sind keine Heimplätze erfasst.</p>{% endfor %}
+</div>
+<div class="tk-pass-extras">
+<label class="tk-checkbox"><input name="pass_exchange" type="checkbox" {{ p.pass.options.exchange|default(false) ? 'checked' : '' }}> Dauerkartenbörse</label>
+<label class="tk-checkbox"><input name="pass_cup" type="checkbox" {{ p.pass.options.cup|default(false) ? 'checked' : '' }}> Vorkaufsrecht für Pokalheimspiele</label>
+<label class="tk-checkbox"><input name="pass_international" type="checkbox" {{ p.pass.options.international|default(false) ? 'checked' : '' }}> Vorkaufsrecht für internationale Heimspiele</label>
+{% if p.hospitality %}<label class="tk-checkbox"><input name="pass_hospitality" type="checkbox" {{ p.pass.options.hospitality|default(false) ? 'checked' : '' }}> Hospitality für VIP und Business-VIP einplanen</label>{% endif %}
+{% if p.parking %}<label>Parkplatz-Dauerkarten <input type="number" name="pass_parking_quota" min="0" max="{{ p.parking }}" value="{{ p.pass.options.parking_quota|default(0) }}"></label>
+<label>Parkplatzpreis pro Saison <input type="number" name="pass_parking_price" min="{{ p.bounds[0] }}" max="{{ p.bounds[1] }}" value="{{ p.pass.options.parking_price|default(50) ?: 50 }}"></label>{% endif %}
+</div>
+<button class="tk-primary tk-full" type="submit">Dauerkartenangebot speichern</button>
+</form>
+{% elseif p.sales %}
+<section class="tk-panel"><header class="tk-head"><h2>Verkauf nach Stadionbereich</h2></header>
+<div class="tk-table-scroll"><table class="tk-table"><thead><tr><th>Bereich</th><th>Modell</th><th>Saisonpreis</th><th>Verkauft</th><th>Verlängert</th><th>Warteliste</th></tr></thead><tbody>
+{% for item in p.sales %}<tr><th>{{ item.name }}<small>{{ t.sectors[item.pool][1] }}</small></th><td>{{ attribute(p.modelNames,item.model) }}</td><td>{{ ui.number(item.price,0,t.currency) }}</td><td>{{ ui.number(item.sold) }} / {{ ui.number(item.quota) }}</td><td>{{ ui.number(item.renewed) }}</td><td>{{ ui.number(item.waiting) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if p.pass.sales.parking %}<p>{{ ui.number(p.pass.sales.parking) }} Parkplatz-Dauerkarten · {{ ui.number(p.pass.sales.parking_amount,0,t.currency) }}</p>{% endif %}
+</section>
+{% else %}<p class="tk-notice">{{ p.calendar.home_games ? 'Für diese Saison ist kein Dauerkartenverkauf erfasst.' : 'Sobald der Ligaspielplan vorliegt, kann das Angebot geplant werden.' }}</p>{% endif %}
+<div class="tk-grid tk-two">
+<section class="tk-panel">
+<header class="tk-head"><h2>Nachfrageprognose</h2></header>
+<dl class="tk-list">{% for label,value in p.factors %}<div><dt>{{ label }}</dt><dd>{{ ui.number(value) }} / 100</dd></div><progress max="100" value="{{ value }}" aria-label="{{ label }}"></progress>{% endfor %}</dl>
+{% if p.projected.quota %}
+<div class="tk-metrics"><div><span>Erwartete Nachfrage</span><strong>{{ ui.number(p.projected.demand*0.91) }}–{{ ui.number(p.projected.demand*1.09) }}</strong></div><div><span>Angebotenes Kontingent</span><strong>{{ ui.number(p.projected.quota) }}</strong></div></div>
+<p class="tk-basis">{{ p.projected.demand > p.projected.quota ? 'Die Nachfrage könnte das Kontingent übersteigen.' : 'Ein Teil des Kontingents könnte frei bleiben.' }} Die Spanne ist eine Schätzung.</p>
+{% else %}<p class="tk-basis">Die Verkaufsspanne erscheint nach dem Speichern eines Kontingents.</p>{% endif %}
+</section>
+{{ _self.calculator(t,p) }}</div>
+<section class="tk-panel"><header class="tk-head"><h2>Kapazitätsverteilung</h2></header>
+{% set guest=t.input.capacities.guest|default(0) %}
+{% set vip=t.input.capacities.vip|default(0) %}
+{% set prepaidVip=0 %}{% for group in p.sales if group.pool == 'vip' %}{% set prepaidVip=prepaidVip+group.sold %}{% endfor %}
+{% set vipFree=max(0,vip-prepaidVip) %}
+{% set sold=min(t.capacity-guest,p.totals.sold) %}
+{% set daily=max(0,t.capacity-guest-vipFree-sold) %}
+{% set planCap=max(1,t.capacity) %}
+<div class="tk-pass-distribution" aria-hidden="true"><span style="width:{{ sold/planCap*100 }}%"></span><span style="width:{{ daily/planCap*100 }}%"></span><span style="width:{{ guest/planCap*100 }}%"></span><span style="width:{{ vipFree/planCap*100 }}%"></span></div>
+<div class="tk-metrics">
+{% for label,amount in {'Dauerkarten':sold,'Tageskarten':daily,'Gästeplätze':guest,'VIP-Tageskarten':vipFree} %}<div><span>{{ label }}</span><strong>{{ ui.number(amount) }}</strong></div>{% endfor %}
+</div><p class="tk-basis">Aktuell nutzbarer Stadionbestand. Bei einem Kapazitätsausfall wird der betroffene Spielanteil erstattet.</p></section>
+<section class="tk-panel"><header class="tk-head"><h2>Verlängerungen und Warteliste</h2></header>
+{% set previous=p.pass.sales.prior|default(0) %}
+<div class="tk-metrics">
+{% for label,value in {'Verlängert':p.totals.renewed,'Neu verkauft':p.totals.sold-p.totals.renewed,'Nicht verlängert':max(0,previous-p.totals.renewed),'Warteliste':p.totals.waiting} %}
+<div><span>{{ label }}</span><strong>{{ ui.number(value) }}</strong></div>{% endfor %}
+{% if previous %}<div><span>Verlängerungsquote</span><strong>{{ ui.number(100*p.totals.renewed/previous,1,'%') }}</strong></div>{% endif %}
+</div></section>
+{% set points=[] %}{% for season in p.history|reverse %}{% set points=points|merge([{'label':season.name,'bars':season.sold}]) %}{% endfor %}
+{{ ui.chart('Verkaufte Dauerkarten pro Saison',points,'Dauerkarten','',t.currency) }}
+{% elseif t.tab == 'passes' %}{{ _self.calculator(t,p) }}
+{% endif %}
+

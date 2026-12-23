@@ -1,0 +1,49 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("myschedule_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+
+{% set hub = schedule_hub|default(null) %}
+{% set sf = schedule_filter|default('all') %}
+
+{% if hub %}
+<div id="scheduleHubRoot" class="schedule-hub">
+{% include "blocks/myschedule-hub-fragment.twig" %}
+</div>
+{% else %}
+<p class="muted">{{ i18n.getMessage("feature_requires_team") }}</p>
+{% endif %}
+
+<script>
+(function () {
+	if (window.__ftgScheduleCollapseBound) return;
+	window.__ftgScheduleCollapseBound = true;
+	document.addEventListener('click', function (event) {
+		var button = event.target.closest ? event.target.closest('[data-sched-collapse]') : null;
+		if (!button) return;
+		var root = button.closest('#scheduleHubRoot');
+		if (!root) return;
+		var cards = root.querySelectorAll('.sched-card__disclosure');
+		var shouldOpen = false;
+		for (var i = 0; i < cards.length; i++) {
+			if (!cards[i].hasAttribute('open')) {
+				shouldOpen = true;
+				break;
+			}
+		}
+		for (var j = 0; j < cards.length; j++) {
+			if (shouldOpen) cards[j].setAttribute('open', 'open');
+			else cards[j].removeAttribute('open');
+		}
+		button.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+		button.innerHTML = shouldOpen
+			? 'Alle zuklappen <span aria-hidden="true">⌃</span>'
+			: 'Alle aufklappen <span aria-hidden="true">⌄</span>';
+	});
+}());
+</script>
+
+{% endblock %}

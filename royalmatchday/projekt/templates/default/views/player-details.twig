@@ -1,0 +1,111 @@
+{% extends 'layoutwithoutsidebar.twig' %}
+{% block page_title %}Spielerprofil{% endblock %}
+{% block page_head_assets %}{{ parent() }}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/player-profile.css?v=20261208"><link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/player-profile-stadium.css?v=20261109-p2">{% if award_preview|default(false) %}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/rmd-award-portal.css?v=3.4">{% endif %}{% endblock %}
+{% block page_content %}
+<script>document.body.classList.add('ftg-player-page');</script>
+{% set currency=env.getConfig('game_currency','€') %}
+{% set countryLabelHero=player.player_nationality|default('Keine Angabe') %}
+{% if not player.player_nationality|default('') and player.player_nationality_filename|default('') and i18n.hasMessage('option_' ~ player.player_nationality_filename) %}{% set countryLabelHero=i18n.getMessage('option_' ~ player.player_nationality_filename) %}{% endif %}
+{% set profileAccess=profile.visible %}
+<div id="ftgPlayerProfile" class="pf-page {{ profile.theme }}">
+{% if award_preview|default(false) %}
+{% include 'blocks/award_preview_bar.twig' %}
+<section class="pf-card pf-award-preview-picker">
+    <header><h2>Spielerprofil für die Award-Vorschau</h2></header>
+    <div class="pf-legacy-body">
+        {% if previewPlayerError|default('') %}<p role="alert">{{ previewPlayerError }}</p>{% endif %}
+        <form method="get" action="{{ env.getConfig('context_root') }}/">
+            <input type="hidden" name="page" value="player"><input type="hidden" name="award_preview" value="1"><input type="hidden" name="tab" value="awards">
+            <label>Spielername <input type="search" name="player_search" value="{{ previewPlayerSearch }}" maxlength="100"></label>
+            <button type="submit" class="pf-button">Suchen</button>
+        </form>
+        {% if previewPlayers or previewSelectedPlayer|default(null) %}
+        <form method="get" action="{{ env.getConfig('context_root') }}/">
+            <input type="hidden" name="page" value="player"><input type="hidden" name="award_preview" value="1"><input type="hidden" name="tab" value="awards">
+            <input type="hidden" name="player_search" value="{{ previewPlayerSearch }}">
+            <label>Spieler <select name="id">
+                {% if previewSelectedPlayer|default(null) and previewSelectedPlayer.id not in previewPlayers|column('id') %}
+                <option value="{{ previewSelectedPlayer.id }}" selected>{{ previewSelectedPlayer.vorname }} {{ previewSelectedPlayer.nachname }}</option>
+                {% endif %}
+                {% for option in previewPlayers %}
+                <option value="{{ option.id }}"{% if option.id == previewSelectedPlayer.id|default(0) %} selected{% endif %}>{{ option.vorname }} {{ option.nachname }}{% if option.club %} · {{ option.club }}{% endif %}</option>
+                {% endfor %}
+            </select></label>
+            <label>Auszeichnungen <select name="preview_awards">
+                <option value="example"{% if previewAwardMode|default('example') == 'example' %} selected{% endif %}>Test-Auszeichnungen</option>
+                <option value="actual"{% if previewAwardMode|default('') == 'actual' %} selected{% endif %}>Gespeicherte Auszeichnungen</option>
+            </select></label>
+            <button type="submit" class="pf-button pf-primary">Profil öffnen</button>
+        </form>
+        {% else %}<p>Für diese Suche wurden keine Spieler gefunden.</p>{% endif %}
+        <p>{{ previewSelectedPlayer|default(null) ? (previewAwardMode == 'example' ? 'Originalprofil mit Test-Auszeichnungen' : 'Originalprofil mit gespeicherten Auszeichnungen') : 'Beispielprofil · Wähle einen Spieler für die Originalansicht.' }}</p>
+    </div>
+</section>
+{% endif %}
+{% if not profile.ready %}<div class="pf-card pf-empty">Das Spielerprofil wird eingerichtet. Bitte die Datenbankmigration „Spielerprofil 2.0“ im AdminCenter ausführen.</div>
+{% elseif not profile.logged and not profile.public_youth|default(false) %}<div class="pf-card pf-empty">Bitte melde dich an, um das Spielerprofil zu öffnen.</div>
+{% else %}
+{% if not award_preview|default(false) %}<div class="pf-breadcrumb"><a href="{{ env.getInternalUrl(profile_is_youth|default(false) ? 'youth-team' : 'myteam') }}">Kader</a><span>›</span><span>Spielerprofil</span></div>{% endif %}
+<div class="pf-top">
+{% if profileAccess.name or profileAccess.image or profileAccess.overall or profileAccess.potential %}
+<section class="pf-hero">
+{% if profileAccess.image %}<div class="pf-photo">{% if profile_is_youth|default(false) and player.portrait_url|default('') %}<img src="{{ player.portrait_url }}" alt="Spielerbild">{% elseif player.player_picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/{{ player.player_picture_folder|default('player') }}/{{ player.player_picture }}" alt="Spielerbild">{% else %}<span aria-label="Kein Spielerbild">{{ player.player_firstname|default('')|first }}{{ player.player_lastname|default('')|first }}</span>{% endif %}</div>{% endif %}
+<div class="pf-identity">
+{% if profileAccess.name %}
+{% set placeholderNames=['', '-', '–', '—'] %}
+{% set firstName=player.player_firstname|default('')|trim %}
+{% set lastName=player.player_lastname|default('')|trim %}
+{% set displayName=player_display_name(player.player_pseudonym|default(''),'','') %}
+{% set fullName=player.player_identity_full_name|default('')|trim %}
+<h1>{% if displayName not in placeholderNames %}<strong>{{ displayName }}</strong>{% else %}
+{% if firstName not in placeholderNames %}<small>{{ firstName }}</small>{% endif %}{% if lastName not in placeholderNames %}<strong>{{ lastName }}</strong>{% endif %}
+{% set displayName=((firstName in placeholderNames ? '' : firstName) ~ ' ' ~ (lastName in placeholderNames ? '' : lastName))|trim %}
+{% endif %}{% if profileAccess.number and profile.values.number>0 %}<em>#{{ profile.values.number }}</em>{% endif %}</h1>
+{% if fullName not in placeholderNames and fullName != displayName %}<div class="pf-meta"><span>{{ fullName }}</span></div>{% endif %}
+{% endif %}
+{% if profileAccess.main_position %}<p class="pf-position">{{ i18n.getMessage('option_' ~ player.player_position_main) }}</p>{% endif %}
+<div class="pf-meta">{% if profileAccess.nationality %}{% include 'blocks/player-nationality-flags.twig' with {nationality: countryLabelHero, nationalities: player.player_nationalities|default([]), show_labels: true} %}{% endif %}{% if profileAccess.age and player.player_age is defined %}<span>{{ player.player_age }} Jahre</span>{% endif %}{% if profileAccess.birthday and player.player_birthday|default('') %}<span>{{ player.player_birthday|date(env.getConfig('date_format')) }}</span>{% endif %}</div>
+<div class="pf-meta">{% if profileAccess.height and player.player_groesse|default(0)>0 %}<span>{{ player.player_groesse }} cm</span>{% endif %}{% if profileAccess.foot and player.player_starker_fuss|default('') %}<span>{{ i18n.getMessage('option_' ~ player.player_starker_fuss) }}</span>{% endif %}{% if profileAccess.character and profile.values.character %}<span>{{ profile.values.character }}</span>{% endif %}</div>
+{% if profileAccess.club %}
+{% set clubLabel %}{% if pp_team_logo|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ pp_team_logo }}" alt="">{% endif %}{{ player.team_name|default('Vereinslos') }}{% endset %}
+{% if award_preview|default(false) %}<span class="pf-club">{{ clubLabel }}</span>{% else %}<a class="pf-club" href="{{ env.getInternalUrl('team','id=' ~ player.team_id|default(0)) }}">{{ clubLabel }}</a>{% endif %}
+{% endif %}
+{% if profileAccess.loan_status and activeLoan %}<p class="pf-loan">Ausgeliehen von {{ activeLoan.lender_name }} · Rückkehr nach {{ activeLoan.loan_seasons_remaining }} Saison(en)</p>{% endif %}
+{% if profileAccess.awards and player_reputation.has_reputation|default(false) %}<span class="pf-reputation">{{ i18n.getMessage(player_reputation.tier_label_key) }}</span>{% endif %}<div class="pf-actions">
+{% if ypp_is_own_player|default(false) %}<a class="pf-button pf-primary" href="{{ env.getInternalUrl('youthplayer-makeprofessional','id=' ~ player.player_id) }}">Als Profi verpflichten</a>{% elseif ypp_can_transfer_offer|default(false) %}<a class="pf-button" href="{{ env.getInternalUrl('youth-directtransfer-offer','id=' ~ player.player_id ~ '&loadformdata=1&offer_mode=buy') }}">Transferangebot machen</a>{% endif %}
+{% if env.user.id and profile_page|default('player') == 'player' and not award_preview|default(false) %}<a class="pf-button" href="{{ env.getInternalUrl('royal-football-database','section=players&player=' ~ player.player_id) }}">Saisonchronik im RFD</a>{% endif %}
+{% if profile.actions.watch %}<a class="pf-button pf-primary" href="{{ env.getInternalActionUrl('add-scouting-watchlist','id=' ~ player.player_id,'player') }}">Spieler beobachten</a>{% endif %}
+{% if profile.actions.transfer %}<a class="pf-button" href="{{ env.getInternalUrl('transfer-negotiation','id=' ~ player.player_id ~ '&offer_mode=buy') }}">Transferangebot machen</a>{% endif %}
+{% if profile.actions.contract %}<a class="pf-button" href="{{ env.getInternalUrl('extend-contract','id=' ~ player.player_id) }}">Vertrag verhandeln</a>{% endif %}
+</div>
+{% if can_upload_missing_player_picture|default(false) %}<details class="pf-upload"><summary>Fehlendes Spielerbild ergänzen</summary><form method="post" enctype="multipart/form-data" action="{{ env.getInternalActionUrl('upload-missing-player-picture','id=' ~ player.player_id,'player') }}"><input type="hidden" name="MAX_FILE_SIZE" value="2097152"><label>JPG, PNG oder WEBP · maximal 2 MB<input type="file" name="picture" accept="image/jpeg,image/png,image/webp" required></label><button class="pf-button" type="submit">Bild speichern</button></form></details>{% endif %}
+</div>
+<div class="pf-keyfacts">
+{% if profileAccess.overall %}<div class="pf-overall"><span>Gesamtstärke</span>{% if profile.values.overall is not null %}<strong class="pf-ring" style="--score:{{ max(0,min(100,profile.values.overall)) }}%">{{ profile.values.overall|strength }}</strong>{% else %}<strong>–</strong>{% endif %}</div>{% endif %}
+{% if profileAccess.potential %}<div class="pf-potential"><span>Potenzial</span><strong>{{ profile.values.potential is not null ? profile.values.potential : 'Keine Angabe' }}</strong>{% if profile.values.potential_range %}<small>{{ profile.values.potential_range }}</small>{% endif %}</div>{% endif %}
+</div>
+</section>{% endif %}
+{% if profileAccess.market_value or profileAccess.market_history %}{% include 'blocks/player_profile_market_v3.twig' %}{% endif %}
+</div>
+<nav class="pf-tabs" aria-label="Spielerprofil">{% for key,label in profile.tabs %}<a class="{{ key==profile.tab ? 'active' : '' }}" {% if key==profile.tab %}aria-current="page"{% endif %} href="{{ env.getInternalUrl(profile_page|default('player'),award_preview|default(false) ? 'award_preview=1' ~ (previewSelectedPlayer|default(null) ? '&id=' ~ previewSelectedPlayer.id ~ '&preview_awards=' ~ previewAwardMode ~ '&tab=' ~ key : '') : 'id=' ~ player.player_id ~ '&tab=' ~ key) }}">{{ label }}</a>{% endfor %}</nav>
+<main class="pf-content" id="profile-{{ profile.tab }}">
+{% if profile.tab=='overview' %}<div class="pf-dashboard">{% for column in profile.columns %}<div class="pf-column">{% for section in column %}{% include 'blocks/player_profile_card_v3.twig' %}{% endfor %}{% if loop.first %}{% include 'blocks/player_profile_legacy_v3.twig' %}{% endif %}</div>{% endfor %}</div>
+{% elseif profile.tab=='attributes' %}
+{% if profileAccess.overall %}{% include 'blocks/position_ratings.twig' %}{% endif %}
+{% include 'blocks/player_profile_attributes_v3.twig' %}
+{% elseif profile.tab=='contract' %}{% include 'blocks/player_profile_card_v3.twig' with {'section':{'key':'contract','label':'Vertrag & Finanzen'}} %}
+{% elseif profile.tab=='statistics' %}<div class="pf-legacy pp-statistic-tab">{% include 'blocks/player_profile_statistic_tab.twig' with {'iconBase':playerStatsIconBase,'uploadsLeagueBase':playerStatsLeagueUploadBase,'isGk':profileStatsIsGk,'seasonStats':profileSeasonStats,'careerStats':profileCareerStats,'grades':grades,'mvChart':mvChart,'hofAwardProfile':hofAwardProfile,'halloffame_enabled':halloffame_enabled,'statsDetailDefaultSeasonId':statsDetailDefaultSeasonId} %}</div>
+{% elseif profile.tab=='season' %}<div class="pf-legacy">{% include 'blocks/player_profile_evolution.twig' %}{% include 'blocks/player_profile_matchdata_tab.twig' with {'profile_match_tab':'season'} %}</div>
+{% elseif profile.tab=='history' %}<div class="pf-legacy">{% include 'blocks/player_profile_transfer_tab.twig' %}</div>
+{% elseif profile.tab=='injuries' %}<div class="pf-legacy">{% include 'blocks/player_profile_injury_tab.twig' %}</div>
+{% elseif profile.tab=='awards' %}{% include 'blocks/player_profile_legacy_v3.twig' %}{% include 'blocks/profile_ceremony_awards.twig' %}<section class="pf-card"><header><h2>Auszeichnungen</h2></header><div class="pf-awards">{% for section in hofAwardProfile.sections|default([]) %}{% for award in section.groups %}<article>{% if award.icon_url|default('') %}<img src="{{ award.icon_url }}" alt="">{% endif %}<h3>{{ award.award_name }}</h3><strong>{{ award.win_count }}× gewonnen</strong><p>{{ award.summary_stat_line|default('') }}</p></article>{% endfor %}{% else %}<p class="pf-empty">Für diesen Spieler sind noch keine Auszeichnungen hinterlegt.</p>{% endfor %}</div></section>{% endif %}
+{% if profile.tab == 'overview' %}{% include 'blocks/royal-media-profile-links.twig' with {card_class:'pf-card'} %}{% endif %}
+</main>
+{% if profile.actions.language %}<dialog id="pfLanguageDialog" aria-labelledby="pfLanguageTitle"><form method="dialog"><button class="pf-dialog-close" aria-label="Schließen">×</button></form><h2 id="pfLanguageTitle">Sprachkurs</h2><p>Kosten: <strong>{{ env.getConfig('language_course_cost_per_week',30000)|number_format(0,',','.') }} {{ currency }} pro Woche</strong></p>
+{% if profile.course_active %}<p>Aktueller Lernfortschritt</p><progress max="{{ max(1,profile.course_total) }}" value="{{ max(0,profile.course_total-profile.course_remaining) }}"></progress><p>Noch {{ profile.course_remaining }} von {{ profile.course_total }} Wochen.</p>
+{% elseif profile.course_options|length %}<form method="post" action="{{ env.getInternalActionUrl('start-language-course','id=' ~ player.player_id,'player') }}"><label for="pfLanguageSlot">Verfügbare Sprache</label><select id="pfLanguageSlot" name="slot" required>{% for option in profile.course_options %}<option value="{{ option.slot }}">{{ i18n.hasMessage('option_' ~ option.code) ? i18n.getMessage('option_' ~ option.code) : option.code|upper }} · Lernstufe {{ option.level }}</option>{% endfor %}</select><p>Mit der Bestätigung wird der bestehende Sprachkurs gestartet und wöchentlich berechnet.</p><button type="submit" class="pf-button pf-primary">Kostenpflichtig starten</button></form>
+{% else %}<p>Aktuell ist kein weiterer Sprachkurs verfügbar.</p>{% endif %}</dialog>{% endif %}
+{% if statsDetailOpen|default(false) and profileAccess.statistics %}{% include 'blocks/player_profile_stats_detail_modal.twig' %}{% endif %}
+{% endif %}
+</div><script src="{{ env.getConfig('context_root') }}/js/player-profile-stadium.js?v=20261109-p1" defer></script>
+{% endblock %}

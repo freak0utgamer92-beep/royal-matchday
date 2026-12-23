@@ -1,0 +1,9 @@
+{% set section = portalSection|default('ballots') %}
+<nav class="award-breadcrumb" aria-label="Brotkrumennavigation">
+    <a href="{{ env.getInternalUrl('awards-center','section=overview' ~ previewQuery) }}">Awards Center</a>
+    <span aria-hidden="true">›</span>
+    {% if section == 'detail' and awardCeremony.details|default(null) %}
+        <a href="{{ env.getInternalUrl('halloffame','section=results&ceremony=' ~ awardCeremony.selected.id ~ previewQuery) }}">Ranglisten &amp; Ergebnisse</a>
+        <span aria-hidden="true">›</span><span aria-current="page">{{ awardCeremony.details.label }}</span>
+    {% else %}<span aria-current="page">{{ portalSections[section].label|default('Auszeichnungen') }}</span>{% endif %}
+</nav>

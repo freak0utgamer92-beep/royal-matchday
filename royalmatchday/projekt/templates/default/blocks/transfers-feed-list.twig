@@ -1,0 +1,189 @@
+{% import "macros/paginator.twig" as pagination %}
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% set ctx = env.getConfig("context_root") %}
+{% set filters = tf_filters|default({}) %}
+{% set ui = tf_filter_ui|default({}) %}
+{% set feedView = tf_view|default('latest') %}
+{% set embedded = tf_embedded|default(false) %}
+{% set feedPage = embedded ? 'transferroom' : 'transfermarket' %}
+{% set feedBaseQuery = embedded ? 'tab=market&type=latest' : '' %}
+{% set rumorQuery = embedded ? feedBaseQuery ~ '&tf_view=rumors' : 'tf_view=rumors' %}
+{% set recordQuery = embedded ? feedBaseQuery ~ '&tf_view=records' : 'tf_view=records' %}
+{% set currency = env.getConfig("game_currency", "€") %}
+
+<div class="tm-feed" id="tmFeedLastTransfers">
+	<div class="tm-feed-toolbar">
+		<nav class="tm-feed-subnav" aria-label="Transfermarkt Ansichten">
+			<a class="tm-feed-subnav__tab{% if feedView == 'latest' %} is-active{% endif %}" href="{{ env.getInternalUrl(feedPage, feedBaseQuery) }}">Neueste Transfers</a>
+			<a class="tm-feed-subnav__tab{% if feedView == 'rumors' %} is-active{% endif %}" href="{{ env.getInternalUrl(feedPage, rumorQuery) }}">Transfergerüchte</a>
+			<a class="tm-feed-subnav__tab{% if feedView == 'records' %} is-active{% endif %}" href="{{ env.getInternalUrl(feedPage, recordQuery) }}">Rekordtransfers</a>
+		</nav>
+		<div class="tm-feed-toolbar__meta">
+			<strong>{{ tf_total_count|default(0) }} Transfers</strong>
+			{% if feedView != 'rumors' and tf_seasons|default([])|length > 0 %}
+			<form method="get" action="{{ env.getInternalUrl(feedPage) }}">
+				<input type="hidden" name="page" value="{{ feedPage }}" />
+				{% if embedded %}<input type="hidden" name="tab" value="market" /><input type="hidden" name="type" value="latest" />{% endif %}
+				{% if feedView != 'latest' %}<input type="hidden" name="tf_view" value="{{ feedView }}" />{% endif %}
+				<select name="tf_season" onchange="this.form.submit()" aria-label="Saison auswählen">
+					{% for season in tf_seasons %}<option value="{{ season.id }}"{% if season.id == tf_selected_season %} selected{% endif %}>{{ season.name }}</option>{% endfor %}
+				</select>
+			</form>
+			{% endif %}
+		</div>
+	</div>
+
+	{% if feedView == 'rumors' %}
+		{% if tm_rumor_posts|default([])|length > 0 %}
+		<div class="tm-feed-rumors">
+			{% for p in tm_rumor_posts %}
+			<article class="tm-rumor-card">
+				<div class="tm-rumor-card__hd">
+					<div class="tm-rumor-card__ava">
+						{% if p.logo_url|default('')|length > 0 %}
+						<img src="{{ p.logo_url|e }}" alt="" />
+						{% else %}
+						<span class="tm-rumor-card__ava-fb">{{ p.initials|default('??')|e }}</span>
+						{% endif %}
+					</div>
+					<div class="tm-rumor-card__meta">
+						<div class="tm-rumor-card__author{% if p.author_type == 'journalist' %} tm-rumor-card__author--journalist{% endif %}">
+							{{ p.verein_name|e }}
+							<span class="tm-rumor-card__handle">@{{ p.handle|e }}</span>
+							{% if p.author_type == 'journalist' %}<span class="tm-rumor-card__badge">Journalist</span>{% endif %}
+						</div>
+						<div class="tm-rumor-card__time">· {{ p.time_rel|e }}</div>
+					</div>
+				</div>
+				<div class="tm-rumor-card__body">{{ p.text|e|nl2br }}</div>
+				<div class="tm-rumor-card__foot">
+					{% if p.player_id|default(0) > 0 %}
+					<a class="btn btn-mini" href="{{ env.getInternalUrl("player", "id=" ~ p.player_id) }}">{{ i18n.getMessage("entity_player") }}</a>
+					{% endif %}
+					<a class="btn btn-mini" href="{{ env.getInternalUrl("social-feed", "post=" ~ p.id) }}">{{ i18n.getMessage("transfermarket_feed_rumor_link") }}</a>
+				</div>
+			</article>
+			{% endfor %}
+		</div>
+		{{ pagination.paginator(paginator) }}
+		{% else %}
+		{{ messagebox.box(i18n.getMessage("transfermarket_feed_rumors_empty"), "", "info") }}
+		{% endif %}
+
+	{% elseif completedtransfers is defined and completedtransfers|length > 0 %}
+	<div class="tm-feed-table-wrap">
+		<table class="table tm-feed-table">
+			<thead>
+				<tr>
+					{% if feedView == 'records' %}<th class="tm-feed-table__col-rank">#</th>{% endif %}
+					<th class="tm-feed-table__col-date">{{ i18n.getMessage("transfer_date") }}</th>
+					<th class="tm-feed-table__col-player">{{ i18n.getMessage("entity_player") }}</th>
+					<th class="tm-feed-table__col-flow">{{ i18n.getMessage("transfer_from") }}</th>
+					<th class="tm-feed-table__col-fee">{{ i18n.getMessage("transfer_bid_amount") }}</th>
+					<th class="tm-feed-table__col-detail"></th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for transfer in completedtransfers %}
+				<tr class="tm-feed-row tm-feed-row--{{ transfer.transfer_type|default(transfer.is_loan ? 'loan' : 'buy') }}">
+					{% if feedView == 'records' %}
+					<td class="tm-feed-row__rank">{{ loop.index + (paginator.pageNo|default(1) - 1) * paginator.eps|default(25) }}</td>
+					{% endif %}
+					<td class="tm-feed-row__date">{{ env.getFormattedDate(transfer.transfer_date) }}</td>
+					<td class="tm-feed-row__player">
+						<a class="tm-feed-player" href="{{ env.getInternalUrl("player", "id=" ~ transfer.player_id) }}">
+							<span class="tm-feed-player__photo-wrap">
+								{% if transfer.player_picture|default('')|length > 0 %}
+								<img class="tm-feed-player__photo" src="{{ ctx }}/uploads/player/{{ transfer.player_picture|e('html_attr') }}" alt="" />
+								{% else %}
+								<span class="tm-feed-player__photo tm-feed-player__photo--empty" aria-hidden="true"></span>
+								{% endif %}
+								{% if transfer.player_nationality_flag|default('')|length > 0 %}
+								<img class="tm-feed-player__flag" src="{{ skin.getImage("flags/players/" ~ transfer.player_nationality_flag ~ ".png") }}" alt="" />
+								{% endif %}
+							</span>
+							<span class="tm-feed-player__meta">
+								<span class="tm-feed-player__name">{{ transfer.player_display_name|default(transfer.player_firstname ~ ' ' ~ transfer.player_lastname) }}</span>
+								<span class="tm-feed-player__sub">
+									{% if transfer.player_age|default(0) > 0 %}{{ transfer.player_age }} {{ i18n.getMessage("transfermarket_age_suffix") }}{% endif %}
+									{% if transfer.player_position_main|default('')|length %} · {{ transfer.player_position_main }}{% elseif transfer.player_position|default('')|length %} · {{ transfer.player_position }}{% endif %}
+								</span>
+								<span class="tm-feed-player__facts">Stärke {{ transfer.player_strength|default(0)|strength }} · MW {{ transfer.player_marketvalue|default(0)|number_format(0, ',', '.') }} {{ currency }}</span>
+							</span>
+						</a>
+					</td>
+					<td class="tm-feed-row__flow">
+						<div class="tm-feed-clubs">
+							<div class="tm-feed-club tm-feed-club--from">
+								{% if transfer.from_id|default(0) > 0 %}
+								<a href="{{ env.getInternalUrl("team", "id=" ~ transfer.from_id) }}" class="tm-feed-club__link">
+									{% if transfer.from_picture|default('')|length > 0 %}
+									<img class="tm-feed-club__logo" src="{{ ctx }}/uploads/club/{{ transfer.from_picture|e('html_attr') }}" alt="" />
+									{% else %}
+									<span class="tm-feed-club__logo tm-feed-club__logo--empty" aria-hidden="true"></span>
+									{% endif %}
+									<span class="tm-feed-club__text">
+										<span class="tm-feed-club__name">{{ transfer.from_name }}</span>
+										{% if transfer.from_league_name|default('')|length %}
+										<span class="tm-feed-club__league">{{ transfer.from_league_name }}</span>
+										{% endif %}
+									</span>
+								</a>
+								{% else %}
+								<span class="tm-feed-club__name text-muted">—</span>
+								{% endif %}
+							</div>
+							<span class="tm-feed-clubs__arrow" aria-hidden="true">→</span>
+							<div class="tm-feed-club tm-feed-club--to">
+								<a href="{{ env.getInternalUrl("team", "id=" ~ transfer.to_id) }}" class="tm-feed-club__link">
+									{% if transfer.to_picture|default('')|length > 0 %}
+									<img class="tm-feed-club__logo" src="{{ ctx }}/uploads/club/{{ transfer.to_picture|e('html_attr') }}" alt="" />
+									{% else %}
+									<span class="tm-feed-club__logo tm-feed-club__logo--empty" aria-hidden="true"></span>
+									{% endif %}
+									<span class="tm-feed-club__text">
+										<span class="tm-feed-club__name">{{ transfer.to_name }}</span>
+										{% if transfer.to_league_name|default('')|length %}
+										<span class="tm-feed-club__league">{{ transfer.to_league_name }}</span>
+										{% endif %}
+									</span>
+								</a>
+							</div>
+						</div>
+					</td>
+					<td class="tm-feed-row__fee">
+						{% if transfer.is_loan %}
+						<span class="tm-feed-badge tm-feed-badge--loan">{{ i18n.getMessage("transfer_list_badge_loan") }}</span>
+						{% if transfer.fee_display|default(0) > 0 %}
+						<p class="tm-feed-fee">{{ i18n.getMessage("transfer_advanced_loan_fee") }}: {{ transfer.fee_display|number_format(0, ',', ' ') }} {{ currency }}</p>
+						{% endif %}
+						{% elseif transfer.transfer_type|default('buy') == 'free' %}
+						<span class="tm-feed-badge tm-feed-badge--free">Ablösefrei</span>
+						<p class="tm-feed-fee">0 {{ currency }}</p>
+						{% else %}
+						<span class="tm-feed-badge tm-feed-badge--buy">{{ i18n.getMessage("transfermarket_feed_badge_buy") }}</span>
+						{% if transfer.fee_display|default(0) > 0 %}
+						<p class="tm-feed-fee tm-feed-fee--highlight">{{ transfer.fee_display|number_format(0, ',', ' ') }} {{ currency }}</p>
+						{% endif %}
+						{% endif %}
+					</td>
+					<td class="tm-feed-row__detail">
+						<a class="btn btn-mini tm-feed-detail-btn" href="{{ env.getInternalUrl('player', 'id=' ~ transfer.player_id) }}" title="{{ i18n.getMessage("transfermarket_feed_details") }}"><i class="icon-search"></i></a>
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	{% set feedStart = ((paginator.pageNo|default(1) - 1) * paginator.eps|default(25)) + 1 %}
+	{% set feedEnd = feedStart + completedtransfers|length - 1 %}
+	<div class="tm-feed-pagination">
+		<span>Zeige {{ feedStart }} bis {{ feedEnd }} von {{ tf_total_count }} Transfers</span>
+		{{ pagination.paginator(paginator) }}
+		<span>{{ paginator.eps|default(25) }} pro Seite</span>
+	</div>
+	{% else %}
+	{{ messagebox.box(i18n.getMessage("transfers_no_transfers"), "", "info") }}
+	{% endif %}
+</div>

@@ -1,0 +1,127 @@
+{% extends "base.twig" %}
+
+{% block page_title %}{{ i18n.getMessage("player_auction_title") }}{% endblock %}
+
+{% block page_columns %}
+<main class="pa-shell" id="contentArea">
+	<div id="messages">{{ viewHandler.renderBlock("messagesblock")|raw }}</div>
+	{{ block("page_content") }}
+</main>
+{% endblock %}
+
+{% block page_content %}
+{% set ctx = env.getConfig("context_root") %}
+{% set currency = env.getConfig("game_currency", "€") %}
+{% set stats = pa_stats|default({}) %}
+{% set tab = pa_tab|default('running') %}
+{% set sort = pa_sort|default('end_asc') %}
+{% set pagination = pa_pagination|default({}) %}
+{% set pollUrl = env.getInternalActionUrl("player-auction-poll") %}
+{% set historyUrl = env.getInternalActionUrl("player-auction-bid-history") %}
+{% set pageBase = 'tab=' ~ tab ~ '&pa_sort=' ~ sort %}
+
+<div class="pa-page">
+	<header class="pa-page-head">
+		<div class="pa-page-head__icon"><i class="icon-legal"></i></div>
+		<div>
+			<h1>{{ i18n.getMessage("player_auction_title") }}</h1>
+			<p>{{ i18n.getMessage("player_auction_subtitle") }}</p>
+		</div>
+		{% if stats.next_start_seconds|default(0) > 0 %}
+		<div class="pa-page-head__next" data-pa-next-start="{{ stats.next_start_ts|default(0) }}">
+			<span>{{ i18n.getMessage("player_auction_next_start_label") }}</span>
+			<strong id="paNextStartCd">{{ stats.next_start_seconds|default(0) }}</strong>
+		</div>
+		{% endif %}
+	</header>
+
+	<section class="pa-studio" aria-label="Auktionshaus live aus dem Studio">
+		<div class="pa-studio__heading">
+			<span>Live aus dem Studio</span>
+			<h2>Auktionshaus</h2>
+		</div>
+		<div class="pa-studio__players pa-studio__players--{{ pa_stage_auctions|default([])|length }}">
+			{% for a in pa_stage_auctions|default([]) %}
+			{% set p = a.card_player|default({}) %}
+			{% set cd = a.countdown|default({}) %}
+			<a class="pa-stage-player pa-stage-player--{{ loop.index }}" href="{{ env.getInternalUrl('transfer-auction-detail', 'id=' ~ a.id) }}">
+				<span class="pa-stage-player__badge{% if loop.index == 2 %} is-gold{% endif %}{% if cd.urgency|default('normal') in ['urgent','critical'] %} is-urgent{% endif %}">
+					{% if cd.scheduled|default(false) %}Startet bald{% elseif a.auction_type|default('standard') == 'undercover' %}Undercover-Auktion{% elseif a.auction_type|default('standard') == 'hold24' %}24H-Gebot halten{% elseif a.auction_type|default('standard') == 'deadline' %}Deadline-Auktion{% elseif cd.urgency|default('normal') in ['urgent','critical'] %}Endspurt{% elseif loop.index == 2 %}Live-Auktion{% else %}Im Fokus{% endif %}
+				</span>
+				<span class="pa-stage-player__portrait">
+					{% if p.picture|default('')|length > 0 %}<img src="{{ ctx }}/uploads/{{ p.picture_folder|default('player')|e('html_attr') }}/{{ p.picture|e('html_attr') }}" alt="" />{% else %}<span>{{ p.firstname|default('')|slice(0,1) }}{{ p.lastname|default('')|slice(0,1) }}</span>{% endif %}
+				</span>
+				<strong class="pa-stage-player__name">{{ a.player_display_name|e }}</strong>
+				<span class="pa-stage-player__timer pa-countdown--{{ cd.urgency|default('normal') }}" data-pa-countdown="{{ cd.target_ts|default(0) }}" data-pa-scheduled="{% if cd.scheduled|default(false) %}1{% else %}0{% endif %}">
+					<small>{% if cd.scheduled|default(false) %}Startet in{% elseif a.auction_type|default('standard') == 'hold24' and a.hold_started_ts|default(0) > 0 %}Gebot hält noch{% else %}Endet in{% endif %}</small>
+					<b class="pa-card__countdown-time">{{ cd.label|default('00:00:00') }}</b>
+				</span>
+			</a>
+			{% else %}
+			<div class="pa-studio__empty">Die nächste Show wird vorbereitet.</div>
+			{% endfor %}
+		</div>
+	</section>
+
+	<section class="pa-overview">
+		<div class="pa-stats-grid" id="paStatsGrid">
+			<a class="pa-stat-card" href="{{ env.getInternalUrl('transfer-auctions', 'tab=running') }}"><i class="icon-legal"></i><strong data-pa-stat="active">{{ stats.active|default(0) }}</strong><span>{{ i18n.getMessage("player_auction_stat_active") }}</span></a>
+			<a class="pa-stat-card" href="{{ env.getInternalUrl('transfer-auctions', 'tab=ending') }}"><i class="icon-time"></i><strong data-pa-stat="ending_today">{{ stats.ending_today|default(0) }}</strong><span>{{ i18n.getMessage("player_auction_stat_ending_today") }}</span></a>
+			<a class="pa-stat-card" href="{{ env.getInternalUrl('transfer-auctions', 'tab=mybids') }}"><i class="icon-hand-up"></i><strong data-pa-stat="my_bids">{{ stats.my_bids|default(0) }}</strong><span>{{ i18n.getMessage("player_auction_stat_my_bids") }}</span></a>
+			<a class="pa-stat-card" href="{{ env.getInternalUrl('transfer-auctions', 'tab=won') }}"><i class="icon-trophy"></i><strong data-pa-stat="won">{{ stats.won|default(0) }}</strong><span>{{ i18n.getMessage("player_auction_stat_won") }}</span></a>
+		</div>
+
+		{% if pa_highlight %}
+		{% set h = pa_highlight %}
+		{% set hp = h.card_player|default({}) %}
+		<a class="pa-highlight" href="{{ env.getInternalUrl('transfer-auction-detail', 'id=' ~ h.id) }}">
+			<div class="pa-highlight__accent"></div>
+			<div class="pa-highlight__photo">{% if hp.picture|default('')|length > 0 %}<img src="{{ ctx }}/uploads/{{ hp.picture_folder|default('player')|e('html_attr') }}/{{ hp.picture|e('html_attr') }}" alt="" />{% endif %}</div>
+			<div class="pa-highlight__player">
+				<span>{{ i18n.getMessage("player_auction_highlight_label") }}</span>
+				<strong>{{ h.player_display_name|e }}</strong>
+				<small>{{ hp.team_name|default('Vereinslos')|e }}{% if hp.position_main|default('')|length %} · {{ hp.position_main|e }}{% endif %}{% if hp.age_range|default('')|length %} · {{ hp.age_range|e }} Jahre{% elseif hp.age|default(0) > 0 %} · {{ hp.age }} Jahre{% endif %}</small>
+			</div>
+			<div class="pa-highlight__bid"><span>{{ i18n.getMessage("player_auction_current_high") }}</span><strong>{% if h.high_amount|default(0) > 0 %}{{ h.high_amount|number_format(0, ',', '.') }} {{ currency }}{% else %}{{ i18n.getMessage("player_auction_no_bids_yet") }}{% endif %}</strong><small>{{ h.bid_count|default(0) }} Gebote</small></div>
+			<span class="pa-highlight__cta">{{ i18n.getMessage("player_auction_open_cta") }}</span>
+		</a>
+		{% endif %}
+	</section>
+
+	<div class="pa-toolbar">
+		<nav class="pa-tabs" aria-label="{{ i18n.getMessage('player_auction_tabs_label')|e }}">
+			{% set tabs = {'running':'player_auction_tab_list','ending':'player_auction_tab_ending','popular':'player_auction_tab_popular','mybids':'player_auction_tab_mybids','top':'player_auction_tab_top','won':'player_auction_tab_won'} %}
+			{% for key, msgKey in tabs %}<a class="pa-tab{% if tab == key %} is-active{% endif %}" href="{{ env.getInternalUrl('transfer-auctions', 'tab=' ~ key ~ '&pa_sort=' ~ sort) }}">{{ i18n.getMessage(msgKey) }}</a>{% endfor %}
+		</nav>
+		<form class="pa-sort" method="get" action="{{ env.getInternalUrl('transfer-auctions') }}">
+			<input type="hidden" name="page" value="transfer-auctions" />
+			<input type="hidden" name="tab" value="{{ tab|e('html_attr') }}" />
+			<label for="paSort">Sortierung</label>
+			<select id="paSort" name="pa_sort" onchange="this.form.submit()">
+				<option value="end_asc"{% if sort == 'end_asc' %} selected{% endif %}>Endet zuerst</option>
+				<option value="end_desc"{% if sort == 'end_desc' %} selected{% endif %}>Endet zuletzt</option>
+				<option value="popular"{% if sort == 'popular' %} selected{% endif %}>Meiste Gebote</option>
+				<option value="strength"{% if sort == 'strength' %} selected{% endif %}>Höchste Stärke</option>
+				<option value="bid_high"{% if sort == 'bid_high' %} selected{% endif %}>Höchstes Gebot</option>
+				<option value="new"{% if sort == 'new' %} selected{% endif %}>Neu eingestellt</option>
+			</select>
+		</form>
+	</div>
+
+	<div id="paOutbidToast" class="pa-outbid-toast" role="alert" aria-live="polite" hidden></div>
+	<div id="paLiveBidToast" class="pa-live-bid-toast" role="status" aria-live="polite" hidden><i class="icon-legal"></i><span><small>Neues Gebot</small><strong></strong><em></em></span></div>
+	<div class="pa-card-list" id="paCardList" data-pa-poll-url="{{ pollUrl|e('html_attr') }}" data-pa-history-url="{{ historyUrl|e('html_attr') }}" data-pa-outbid-msg="{{ i18n.getMessage('player_auction_outbid_toast')|e('html_attr') }}" data-pa-currency="{{ currency|e('html_attr') }}" data-pa-time-offset="{{ env.getConfig('time_offset')|default(0) }}">
+		{% if pa_auctions|default([])|length < 1 %}<p class="pa-empty">{{ i18n.getMessage("player_auction_list_empty") }}</p>{% else %}{% for a in pa_auctions %}{% include "blocks/player-auction-card.twig" with { auction: a } only %}{% endfor %}{% endif %}
+	</div>
+
+	{% if pagination.pages|default(1) > 1 %}
+	<nav class="pa-pagination" aria-label="Seitennavigation">
+		{% if pagination.page > 1 %}<a href="{{ env.getInternalUrl('transfer-auctions', pageBase ~ '&pa_page=' ~ (pagination.page - 1)) }}" aria-label="Vorherige Seite"><i class="icon-chevron-left"></i></a>{% endif %}
+		{% for pageNumber in 1..pagination.pages %}{% if pageNumber == 1 or pageNumber == pagination.pages or (pageNumber >= pagination.page - 2 and pageNumber <= pagination.page + 2) %}<a class="{% if pageNumber == pagination.page %}is-active{% endif %}" href="{{ env.getInternalUrl('transfer-auctions', pageBase ~ '&pa_page=' ~ pageNumber) }}">{{ pageNumber }}</a>{% elseif pageNumber == pagination.page - 3 or pageNumber == pagination.page + 3 %}<span>…</span>{% endif %}{% endfor %}
+		{% if pagination.page < pagination.pages %}<a href="{{ env.getInternalUrl('transfer-auctions', pageBase ~ '&pa_page=' ~ (pagination.page + 1)) }}" aria-label="Nächste Seite"><i class="icon-chevron-right"></i></a>{% endif %}
+	</nav>
+	{% endif %}
+</div>
+
+<div id="paBidHistoryModal" class="pa-modal" hidden aria-hidden="true"><div class="pa-modal__backdrop" data-pa-modal-close></div><div class="pa-modal__panel" role="dialog" aria-labelledby="paBidHistoryTitle"><header class="pa-modal__head"><h3 id="paBidHistoryTitle">{{ i18n.getMessage("player_auction_bid_history_title") }}</h3><button type="button" class="pa-modal__close" data-pa-modal-close aria-label="{{ i18n.getMessage('button_close') }}">×</button></header><div class="pa-modal__body" id="paBidHistoryBody"><p class="muted">{{ i18n.getMessage("player_auction_bid_history_loading") }}</p></div></div></div>
+{% endblock %}

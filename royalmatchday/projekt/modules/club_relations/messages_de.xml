@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="club-relations_navlabel">Vereinsbeziehungen &amp; Fankultur</message>
+	<message id="clubrelations_title">Vereinsbeziehungen &amp; Fankultur</message>
+	<message id="clubrelations_no_team">Du hast aktuell keinen Verein.</message>
+
+	<message id="clubrelations_partners_title">Partnervereine</message>
+	<message id="clubrelations_derbies_title">Derbyvereine</message>
+	<message id="clubrelations_incoming_title">Eingehende Anfragen</message>
+	<message id="clubrelations_outgoing_title">Ausgehende Anfragen</message>
+	<message id="clubrelations_fanclub_title">Fanclub</message>
+	<message id="clubrelations_fanclub_existing_title">Aktive Fanclubs</message>
+
+	<message id="clubrelations_propose_partner">Partnerschaft vorschlagen</message>
+	<message id="clubrelations_propose_derby">Derby vorschlagen</message>
+	<message id="clubrelations_propose_submit">Anfrage senden</message>
+	<message id="clubrelations_propose_target">Zielverein</message>
+	<message id="clubrelations_filter_country">Land</message>
+	<message id="clubrelations_filter_league">Liga</message>
+	<message id="clubrelations_filter_all_countries">Alle Länder</message>
+	<message id="clubrelations_filter_all_leagues">Alle Ligen</message>
+	<message id="clubrelations_filter_apply">Filter anwenden</message>
+	<message id="clubrelations_filter_hint">Du kannst die Vereinsliste nach Land und Liga eingrenzen.</message>
+
+	<message id="clubrelations_status">Status</message>
+	<message id="clubrelations_h2h">Bilanz</message>
+	<message id="clubrelations_actions">Aktionen</message>
+	<message id="clubrelations_empty">Keine Einträge vorhanden.</message>
+	<message id="clubrelations_request_from">von</message>
+	<message id="clubrelations_request_to">an</message>
+	<message id="clubrelations_type_partner">Partner</message>
+	<message id="clubrelations_type_derby">Derby</message>
+	<message id="clubrelations_decision_accept">Annehmen</message>
+	<message id="clubrelations_decision_reject">Ablehnen</message>
+	<message id="clubrelations_dissolve_request">Auflösung anfragen</message>
+	<message id="clubrelations_dissolve_pending">Auflösung angefragt</message>
+
+	<message id="clubrelations_partner_status_good">Freundschaft gut</message>
+	<message id="clubrelations_partner_status_neutral">Freundschaft neutral</message>
+	<message id="clubrelations_partner_status_tense">Freundschaft angespannt</message>
+
+	<message id="clubrelations_derby_status_light">Leichte Rivalität</message>
+	<message id="clubrelations_derby_status_normal">Normale Rivalität</message>
+	<message id="clubrelations_derby_status_strong">Starke Rivalität</message>
+
+	<message id="clubrelations_fanclub_name">Fanclub-Name</message>
+	<message id="clubrelations_fanclub_description">Beschreibung</message>
+	<message id="clubrelations_fanclub_members">Mitglieder werden automatisch berechnet</message>
+	<message id="clubrelations_fanclub_submit">Fanclub speichern</message>
+	<message id="clubrelations_fanclub_creator">Gründer</message>
+	<message id="clubrelations_fanclub_created">Gegründet</message>
+
+	<message id="clubrelations_propose_success">Anfrage wurde gespeichert.</message>
+	<message id="clubrelations_notification_request_received"><strong>{senderclub}</strong> hat dir eine {relationtype}-Anfrage gesendet.</message>
+	<message id="clubrelations_accept_success">Anfrage wurde angenommen.</message>
+	<message id="clubrelations_reject_success">Anfrage wurde abgelehnt.</message>
+	<message id="clubrelations_dissolve_request_success">Auflösung wurde angefragt.</message>
+	<message id="clubrelations_dissolve_accept_success">Beziehung wurde aufgelöst.</message>
+	<message id="clubrelations_dissolve_reject_success">Auflösung wurde abgelehnt.</message>
+	<message id="clubrelations_fanclub_success">Fanclub wurde gespeichert.</message>
+
+	<message id="clubrelations_err_invalid_club">Ungültige Vereinsauswahl.</message>
+	<message id="clubrelations_err_target_no_manager">Anfragen sind nur an Vereine mit Manager möglich.</message>
+	<message id="clubrelations_err_max_reached">Maximal 5 Beziehungen dieses Typs erreicht.</message>
+	<message id="clubrelations_err_other_max_reached">Gegenverein hat bereits das Maximum erreicht.</message>
+	<message id="clubrelations_err_exists">Diese Beziehung existiert bereits.</message>
+	<message id="clubrelations_err_pending_exists">Für diese Paarung existiert bereits eine offene Anfrage.</message>
+	<message id="clubrelations_err_invalid_request">Ungültige Anfrage.</message>
+	<message id="clubrelations_err_not_allowed">Du darfst diese Anfrage nicht beantworten.</message>
+	<message id="clubrelations_fanclub_err_invalid">Ungültige Fanclub-Daten.</message>
+</messages>
+

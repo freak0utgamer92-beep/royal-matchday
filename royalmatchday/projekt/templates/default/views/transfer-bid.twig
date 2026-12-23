@@ -1,0 +1,202 @@
+
+{% extends "base.twig" %}
+{% import "macros/formelements.twig" as formelements %}
+
+{% block page_title %}
+{{ i18n.getMessage("transfer_bid_title", player.player_firstname ~ " " ~ player.player_lastname) }}
+{% endblock %}
+
+{% block page_content %}
+<style>
+	.tb-bid { width:calc(100vw - 54px); max-width:none; margin-left:calc(50% - 50vw + 27px); color:#e9f1fb; }
+	.tb-bid .tb-hero {
+		display: flex; align-items: stretch; gap: 16px; flex-wrap: wrap;
+		border: 1px solid rgba(255,255,255,.12); border-radius: 10px;
+		background: linear-gradient(145deg, rgba(8,31,57,.98) 0%, rgba(4,18,35,.98) 100%);
+		padding: 16px 18px; margin-bottom: 18px;
+		box-shadow: 0 8px 28px rgba(0,0,0,.35);
+	}
+	.tb-bid .tb-hero-photo {
+		width: 96px; height: 96px; border-radius: 12px; overflow: hidden; flex-shrink: 0;
+		border: 1px solid rgba(255,216,106,.25); background: #120d0c;
+	}
+	.tb-bid .tb-hero-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+	.tb-bid .tb-hero-main { flex: 1; min-width: 200px; }
+	.tb-bid .tb-hero-main h2 { margin: 0 0 6px; font-size: 22px; font-weight: 700; color: #f5ebe0; letter-spacing: .02em; }
+	.tb-bid .tb-hero-meta { color: #b9a89a; font-size: 13px; line-height: 1.45; }
+	.tb-bid .tb-card {
+		border: 1px solid #244967; border-radius: 8px;
+		background: linear-gradient(145deg,#0a213b,#06172b); margin-bottom: 16px; overflow: hidden;
+	}
+	.tb-bid .tb-card-h {
+		margin: 0; padding: 12px 16px; font-size: 14px; font-weight: 700;
+		color: #efbc59; background: #0a2947; border-bottom: 1px solid #21445f; text-transform:uppercase;
+	}
+	.tb-bid .tb-card-body { padding: 14px 16px 18px; }
+	.tb-bid .tb-stat-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		gap: 10px 14px;
+	}
+	.tb-bid .tb-stat {
+		display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+		padding: 8px 10px; border-radius: 8px;
+		background: rgba(0,0,0,.18); border: 1px solid rgba(255,255,255,.06);
+		font-size: 13px;
+	}
+	.tb-bid .tb-stat-label { color: #a89484; }
+	.tb-bid .tb-stat-val { color: #f2e6d9; font-weight: 600; text-align: right; word-break: break-word; }
+	.tb-bid .tb-link-profile { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+	.tb-bid .tb-info-soft.alert { border-radius: 8px; border: 1px solid rgba(110,180,255,.25); background: rgba(25,40,55,.45); color: #cfe8ff; }
+	.tb-bid .tb-card-h-note { margin: 0; padding: 12px 16px; font-size: 13px; font-weight: 600; color: #d4c4b4; border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(0,0,0,.15); }
+	/* Form block (transfer-bid-block) */
+	.tb-bid .tb-form-modern.form-horizontal .control-group { margin-bottom: 12px; }
+	.tb-bid .tb-form-modern.form-horizontal .control-label {
+		float: none; width: 100%; max-width: none; text-align: left; padding-top: 0; margin-bottom: 4px;
+		color: #dccfc4; font-size: 13px; font-weight: 600;
+	}
+	.tb-bid .tb-form-modern.form-horizontal .controls { margin-left: 0 !important; }
+	.tb-bid .tb-form-modern input[type="text"],
+	.tb-bid .tb-form-modern input[type="number"] {
+		width: 100%; max-width: 100%; box-sizing: border-box; min-height: 36px;
+		border-radius: 6px; border: 1px solid #315473; background: #061629; color: #f5f8fc;
+		padding: 8px 12px;
+	}
+	.tb-bid .tb-form-modern input::placeholder { color: rgba(255,255,255,.35); }
+	.tb-bid .tb-section { margin-bottom: 20px; }
+	.tb-bid .tb-section > h4 {
+		font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: #9f8f7d; margin: 0 0 12px; font-weight: 700;
+		border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: 6px;
+	}
+	.tb-bid .tb-form-modern .form-actions {
+		padding: 18px 0 8px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,.1); background: transparent;
+		display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+	}
+	.tb-bid .tb-form-modern .form-actions .btn-primary { font-weight: 700; padding: 10px 22px; border-radius: 8px; }
+	.tb-bid table.table { background: rgba(0,0,0,.2); border-radius: 8px; border: 1px solid rgba(255,255,255,.08); }
+	.tb-bid table.table th { color: #e8dccf; border-color: rgba(255,255,255,.1); }
+	.tb-bid table.table td { border-color: rgba(255,255,255,.08); color: #efe3d6; vertical-align: middle; }
+	.tb-bid .tb-refresh-row { margin: 12px 0 18px; }
+	.tb-bid .checkbox label { color: #dccfc4; font-size: 13px; }
+	/* Tabs (transfer-bid-block, bidder only) */
+	.tb-bid.tb-transfer-tabs .tb-tabnav {
+		display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+		padding: 4px;
+		border-radius: 10px;
+		background: rgba(0,0,0,.28);
+		border: 1px solid rgba(255,255,255,.1);
+	}
+	.tb-bid.tb-transfer-tabs .tb-tab-btn {
+		flex: 1 1 auto; min-width: 120px;
+		margin: 0; padding: 10px 14px; cursor: pointer;
+		font-size: 13px; font-weight: 700; color: #d4c4b4;
+		background: transparent; border: none; border-radius: 8px;
+		transition: background .15s, color .15s;
+	}
+	.tb-bid.tb-transfer-tabs .tb-tab-btn:hover { color: #f5ebe0; background: rgba(255,255,255,.06); }
+	.tb-bid.tb-transfer-tabs .tb-tab-btn.is-active {
+		color: #1a120f;
+		background: linear-gradient(180deg, #e8c89a 0%, #c49a6c 100%);
+		box-shadow: 0 2px 10px rgba(0,0,0,.35);
+	}
+	.tb-bid.tb-transfer-tabs[data-tb-tab="offers"] .tb-visible-bid { display: none !important; }
+	.tb-bid.tb-transfer-tabs[data-tb-tab="transfer"] .tb-visible-offers-only,
+	.tb-bid.tb-transfer-tabs[data-tb-tab="loan"] .tb-visible-offers-only,
+	.tb-bid.tb-transfer-tabs[data-tb-tab="bid"] .tb-visible-offers-only { display: none !important; }
+	.tb-bid.tb-transfer-tabs[data-tb-tab="offers"] .tb-visible-offers-only { display: block !important; }
+	.tb-bid.tb-transfer-tabs[data-tb-tab="transfer"] .tb-visible-bid,
+	.tb-bid.tb-transfer-tabs[data-tb-tab="loan"] .tb-visible-bid,
+	.tb-bid.tb-transfer-tabs[data-tb-tab="bid"] .tb-visible-bid { display: block !important; }
+	.tb-bid.tb-transfer-tabs[data-tb-tab="transfer"] .tb-loan-only,
+	.tb-bid.tb-transfer-tabs[data-tb-tab="bid"] .tb-loan-only,
+	.tb-bid.tb-transfer-tabs[data-tb-tab="offers"] .tb-loan-only { display: none !important; }
+	.tb-bid.tb-transfer-tabs[data-tb-tab="loan"] .tb-loan-only { display: block !important; }
+	.tb-bid.tb-transfer-tabs[data-tb-tab="loan"] .tb-transfer-only { display: none !important; }
+	@media (max-width: 520px) {
+		.tb-bid{width:auto;margin-left:0}
+		.tb-bid .tb-stat { flex-direction: column; align-items: flex-start; }
+		.tb-bid .tb-stat-val { text-align: left; }
+	}
+	.tb-negotiation-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:13px 18px;margin-bottom:14px;border:1px solid #244968;border-radius:8px;background:#06182d}.tb-negotiation-step{display:flex;align-items:center;gap:10px;color:#7f91a6}.tb-negotiation-step b{display:grid;place-items:center;width:32px;height:32px;border:2px solid #63758b;border-radius:50%}.tb-negotiation-step.done{color:#dce8f5}.tb-negotiation-step.done b{background:#238253;border-color:#46bd78;color:white}.tb-negotiation-step.active{color:white}.tb-negotiation-step.active b{background:#dfa23e;border-color:#efbd60;color:#07182b}.tb-dialogue{display:grid;grid-template-columns:56px 1fr;gap:12px;padding:16px;margin-bottom:16px;border:1px solid #27506f;border-radius:8px;background:#09213b}.tb-dialogue-avatar{width:52px;height:52px;border-radius:50%;overflow:hidden;background:#173d61;display:grid;place-items:center;color:#efbc59;font-weight:900}.tb-dialogue-avatar img{width:100%;height:100%;object-fit:cover}.tb-dialogue-bubble{padding:13px 15px;border:1px solid #2a5270;border-radius:7px;background:#0c2c4e;line-height:1.55}.tb-dialogue-bubble strong{display:block;color:#efbc59;margin-bottom:6px}.tb-bid .tb-stat{background:#071a30;border-color:#1e405d}.tb-bid .tb-stat-label{color:#9eb0c3}.tb-bid .tb-stat-val{color:#f2f6fb}@media(max-width:760px){.tb-negotiation-steps{grid-template-columns:1fr}}
+</style>
+
+{% set _pic = player.player_picture|default('') %}
+
+<div class="tb-bid">
+	<div class="tb-negotiation-steps">
+		<div class="tb-negotiation-step done"><b>1</b><span>Vereinsangebot<br><small>{% if player.team_id > 0 %}Transferkonditionen{% else %}entfällt · vereinslos{% endif %}</small></span></div>
+		<div class="tb-negotiation-step active"><b>2</b><span>Vertragsangebot<br><small>An den Spieler</small></span></div>
+		<div class="tb-negotiation-step"><b>3</b><span>Abschluss<br><small>Entscheidung</small></span></div>
+	</div>
+	<div class="tb-hero">
+		{% if _pic|length > 0 %}
+		<div class="tb-hero-photo">
+			<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ _pic|e('html_attr') }}" alt="">
+		</div>
+		{% endif %}
+		<div class="tb-hero-main">
+			<h2>{{ player.player_firstname }} {{ player.player_lastname }}</h2>
+			<div class="tb-hero-meta">
+				{% if player.player_position_main|default('')|length > 0 %}
+					{{ i18n.getMessage('player_mainposition_' ~ player.player_position_main) }}
+					{% if player.team_name|default('')|length > 0 %} · {% endif %}
+				{% endif %}
+				{% if player.team_name|default('')|length > 0 %}
+					{{ player.team_name }}
+				{% else %}
+					{{ i18n.getMessage("transfermarket_without_team") }}
+				{% endif %}
+			</div>
+		</div>
+	</div>
+	{% if player.team_id < 1 %}<div class="tb-dialogue"><div class="tb-dialogue-avatar">{% if _pic|length > 0 %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{_pic|e('html_attr')}}">{% else %}SP{% endif %}</div><div class="tb-dialogue-bubble"><strong>{{ player.player_firstname }} {{ player.player_lastname }}</strong>Guten Tag,<br><br>vielen Dank für Ihr Interesse. Da ich derzeit vereinslos bin, können wir direkt über meinen Vertrag sprechen. Ich prüfe Gehalt, Laufzeit und sämtliche Prämien als Gesamtpaket. Falls einzelne Konditionen nicht passen, können Sie Ihr Angebot verbessern.</div></div>{% endif %}
+
+	{% if player.team_id > 0 %}
+	<div class="tb-card">
+		<div class="tb-card-body">
+			<p class="muted" style="margin:0;line-height:1.5">{{ i18n.getMessage("transfermarket_manual_offer_info") }}</p>
+		</div>
+	</div>
+	{% else %}
+	<div class="tb-card">
+		<div class="tb-card-body">
+			<p class="muted" style="margin:0 0 10px">Ablösefreier Spieler – der Spieler entscheidet über Vertragsangebote.</p>
+			<div class="alert tb-info-soft" style="margin:0">
+				{% if player.transfer_end|default(0) > 0 %}
+					Entscheidung voraussichtlich bis: <strong>{{ env.getFormattedDatetime(player.transfer_end) }}</strong>.
+					Der Spieler nimmt danach das beste Vertragsangebot an.
+				{% else %}
+					Der Spieler entscheidet automatisch beim nächsten Transferlauf über das beste Vertragsangebot.
+				{% endif %}
+			</div>
+		</div>
+	</div>
+	{% endif %}
+
+	<div class="tb-card">
+		<h3 class="tb-card-h">{{ i18n.getMessage("transfer_bid_playerinfo") }}</h3>
+		<div class="tb-card-body">
+			<div class="tb-stat-grid">
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_transfer_mindestgebot") }}</span><span class="tb-stat-val">{% if player.transfer_min_bid|default(0) > 0 %}{{ player.transfer_min_bid|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}{% else %}Kein Mindestgebot{% endif %}</span></div>
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_marktwert") }}</span><span class="tb-stat-val">{{ format_market_value(player.player_marketvalue, env.getConfig("game_currency", "€")) }}</span></div>
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_gehalt") }}</span><span class="tb-stat-val">{{ player.player_contract_salary|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_torpraemie") }}</span><span class="tb-stat-val">{{ player.player_contract_goalbonus|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_einsatzpraemie") }}</span><span class="tb-stat-val">{{ player.player_contract_appearance_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_vorlagenpraemie") }}</span><span class="tb-stat-val">{{ player.player_contract_assist_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_zu_null_praemie") }}</span><span class="tb-stat-val">{{ player.player_contract_clean_sheet_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_titelpraemie") }}</span><span class="tb-stat-val">{{ player.player_contract_title_bonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_ausstiegsklausel") }}</span><span class="tb-stat-val">{{ player.player_contract_release_clause|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</span></div>
+				<div class="tb-stat"><span class="tb-stat-label">{{ i18n.getMessage("entity_player_vertrag_spiele") }}</span><span class="tb-stat-val">{{ player.player_contract_matches }}</span></div>
+			</div>
+			<p class="tb-link-profile muted">
+				<i class="icon-user"></i>
+				<a href="{{ env.getInternalUrl("player", "id=" ~ player.player_id) }}">{{ i18n.getMessage("extend-contract_link_profile") }}</a>
+			</p>
+		</div>
+	</div>
+
+	<div id="bidmessages">{% block messages_block %}
+	{{ parent() }}
+	{% endblock %}</div>
+</div>
+{% endblock %}

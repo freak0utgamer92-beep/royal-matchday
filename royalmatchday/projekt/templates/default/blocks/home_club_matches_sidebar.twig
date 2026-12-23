@@ -1,0 +1,134 @@
+{# Profis / Reserve / Jugend — Sidebar: Logos linksbündig; letztes Ergebnis → Spielbericht #}
+<style>
+.home-club-matches-acc { margin-bottom: 0; }
+.home-club-matches-acc .accordion-group { margin-bottom: 10px; border: 1px solid rgba(48, 93, 156, 0.72); border-radius: 6px; overflow: hidden; background: rgba(4, 18, 35, 0.92); }
+.home-club-matches-acc .accordion-heading {
+	background: linear-gradient(180deg, #2357d9 0%, #143083 100%) !important;
+	margin: 0;
+}
+.home-club-matches-acc .accordion-heading a.accordion-toggle {
+	display: block;
+	padding: 9px 14px;
+	color: #ffd75c !important;
+	background: transparent !important;
+	font-weight: bold;
+	text-decoration: none;
+	text-shadow: 0 1px 0 rgba(0,0,0,.25);
+	text-transform: uppercase;
+	letter-spacing: .04em;
+}
+.home-club-matches-acc .accordion-heading a.accordion-toggle:hover { color: #f4e3e3 !important; }
+.home-club-matches-acc .accordion-inner { padding: 10px 12px 12px; background: rgba(4, 18, 35, 0.86); color: #e6eefb; }
+.home-match-datetime { font-size: 11px; margin: 2px 0 5px; color: #aebad0; }
+.home-match-logos {
+	text-align: center;
+	margin: 5px 0;
+	line-height: 38px;
+	vertical-align: middle;
+}
+.home-match-logo { max-width: 34px; max-height: 34px; vertical-align: middle; margin: 0 10px; border-radius: 3px; }
+.home-match-logo:last-of-type { margin-right: 0; }
+.home-match-logo-ph {
+	display: inline-block; width: 34px; height: 34px; line-height: 34px; margin: 0 10px;
+	background: rgba(255,255,255,.08); color: #d8e8ff; font-weight: bold; text-align: center; vertical-align: middle; border-radius: 3px;
+}
+.home-match-score { display: inline-block; min-width: 34px; font-size: 16px; font-weight: bold; margin: 0; vertical-align: middle; text-align: center; color: #fff7eb; }
+.home-match-comp { font-size: 11px; color: #aebad0; margin: 4px 0 0; line-height: 1.3; text-align: center; }
+.home-match-section-title { color: #ffd75c; font-weight: 700; margin: 8px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.home-match-section-title:first-child { margin-top: 0; }
+.home-match-result-link {
+	display: block;
+	color: inherit !important;
+	text-decoration: none !important;
+	margin: 0 -4px;
+	padding: 4px;
+	border-radius: 3px;
+}
+.home-match-result-link:hover { background: rgba(255,255,255,.06); }
+</style>
+
+<div class="accordion home-club-matches-acc" id="homeClubMatchesAccordion">
+{% for tier in home_match_tiers %}
+	<div class="accordion-group">
+		<div class="accordion-heading">
+			<a class="accordion-toggle" data-toggle="collapse" data-parent="#homeClubMatchesAccordion" href="#{{ tier.id }}">
+				{{ i18n.getMessage(tier.titleKey) }}
+			</a>
+		</div>
+		<div id="{{ tier.id }}" class="accordion-body collapse in">
+			<div class="accordion-inner">
+				{% if tier.unavailableKey %}
+					<p class="muted" style="margin:0">{{ i18n.getMessage(tier.unavailableKey) }}</p>
+				{% else %}
+					<div class="home-match-section-title">{{ i18n.getMessage('home_club_matches_next_label') }}</div>
+					{% if tier.next %}
+						<p class="home-match-datetime">{{ env.getFormattedDatetime(tier.next.timestamp) }}</p>
+						<div class="home-match-logos">
+							{% if tier.next.home_picture|length %}
+								<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ tier.next.home_picture }}" alt="" class="home-match-logo"/>
+							{% else %}
+								<span class="home-match-logo-ph">?</span>
+							{% endif %}
+							<span class="home-match-score">:</span>
+							{% if tier.next.guest_picture|length %}
+								<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ tier.next.guest_picture }}" alt="" class="home-match-logo"/>
+							{% else %}
+								<span class="home-match-logo-ph">?</span>
+							{% endif %}
+						</div>
+						<p class="home-match-comp">{{ tier.next.competition }}</p>
+					{% else %}
+						<p class="muted" style="margin:0">{{ i18n.getMessage('home_club_matches_none') }}</p>
+					{% endif %}
+
+					<div class="home-match-section-title">{{ i18n.getMessage('home_club_matches_last_label') }}</div>
+					{% if tier.last %}
+						{% if tier.last.match_id > 0 %}
+							{% if tier.is_youth %}
+								{% set lastReportUrl = env.getInternalUrl("youth-match", "id=" ~ tier.last.match_id) %}
+							{% else %}
+								{% set lastReportUrl = env.getInternalUrl("match", "id=" ~ tier.last.match_id) %}
+							{% endif %}
+							<a href="{{ lastReportUrl }}" class="home-match-result-link" title="{{ i18n.getMessage("match_navlabel") }}">
+								<p class="home-match-datetime">{{ env.getFormattedDatetime(tier.last.timestamp) }}</p>
+								<div class="home-match-logos">
+									{% if tier.last.home_picture|length %}
+										<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ tier.last.home_picture }}" alt="" class="home-match-logo"/>
+									{% else %}
+										<span class="home-match-logo-ph">?</span>
+									{% endif %}
+									<span class="home-match-score">{{ tier.last.home_goals }}:{{ tier.last.guest_goals }}</span>
+									{% if tier.last.guest_picture|length %}
+										<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ tier.last.guest_picture }}" alt="" class="home-match-logo"/>
+									{% else %}
+										<span class="home-match-logo-ph">?</span>
+									{% endif %}
+								</div>
+								<p class="home-match-comp">{{ tier.last.competition }}</p>
+							</a>
+						{% else %}
+							<p class="home-match-datetime">{{ env.getFormattedDatetime(tier.last.timestamp) }}</p>
+							<div class="home-match-logos">
+								{% if tier.last.home_picture|length %}
+									<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ tier.last.home_picture }}" alt="" class="home-match-logo"/>
+								{% else %}
+									<span class="home-match-logo-ph">?</span>
+								{% endif %}
+								<span class="home-match-score">{{ tier.last.home_goals }}:{{ tier.last.guest_goals }}</span>
+								{% if tier.last.guest_picture|length %}
+									<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ tier.last.guest_picture }}" alt="" class="home-match-logo"/>
+								{% else %}
+									<span class="home-match-logo-ph">?</span>
+								{% endif %}
+							</div>
+							<p class="home-match-comp">{{ tier.last.competition }}</p>
+						{% endif %}
+					{% else %}
+						<p class="muted" style="margin:0">{{ i18n.getMessage('home_club_matches_none') }}</p>
+					{% endif %}
+				{% endif %}
+			</div>
+		</div>
+	</div>
+{% endfor %}
+</div>

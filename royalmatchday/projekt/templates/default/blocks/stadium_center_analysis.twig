@@ -1,0 +1,45 @@
+{% import 'views/stadium.twig' as ui %}
+<section class="sz-panel"><header class="sz-head"><h2>{{ s.tab=='history' ? 'Stadionhistorie' : 'Stadionwirtschaft' }}</h2><a href="{{ env.getInternalUrl('finances','tab=journal' ~ (s.period ? '&season=' ~ s.period.id : '')) }}">Finanzjournal →</a></header>
+{% if s.periods %}
+<form class="sz-filter" method="get"><input type="hidden" name="page" value="stadium"><input type="hidden" name="stadium_tab" value="{{ s.tab }}">
+<label>Saison <select name="stadium_season">{% for period in s.periods %}<option value="{{ period.id }}" {{ period.id == s.period.id ? 'selected' : '' }}>{{ period.name }}{{ period.closed ? ' · abgeschlossen' : '' }}</option>{% endfor %}</select></label>
+<button class="sz-button">Anzeigen</button></form>
+{% endif %}</section>
+{% if s.tab=='economy' %}
+<div class="sz-pair">
+<section class="sz-panel"><header class="sz-head"><h2>Gebuchte Stadioneinnahmen und -ausgaben</h2></header>
+<dl class="sz-list">
+{% for key,label in {'tickets':'Ticketverkäufe','ads':'Bandenwerbung','naming':'Namensrechte','finals':'Finalbewerbungen und Vergütung','operations':'Sonstige Stadionbuchungen','maintenance':'Wartung und Aufwertung','expansion':'Ausbau'} %}
+{{ ui.row(label,ui.number(s.financial[key],currency)) }}
+{% endfor %}
+<div class="sz-total"><dt>Stadionergebnis</dt><dd class="{{ s.financial.net < 0 ? 'sz-negative' : 'sz-positive' }}">{{ ui.number(s.financial.net,currency) }}</dd></div>
+</dl><p>Grundlage sind gebuchte Zahlungen. Stadionkredite und ihre Rückzahlungen zählen zur Finanzierung.</p></section>
+<section class="sz-panel"><header class="sz-head"><h2>Ticketeinnahmen nach Platzart</h2></header>
+{% set portions=[] %}{% set total=0 %}{% for key,item in s.stats.sectors %}{% set total=total+item.revenue %}{% endfor %}
+{% for key,item in s.stats.sectors %}{% if item.revenue > 0 %}{% set portions=portions|merge([{'label':{'stands':'Stehplätze','seats':'Sitzplätze','guest':'Gäste','stands_grand':'Haupttribüne Steh','seats_grand':'Haupttribüne Sitz','vip':'VIP'}[key],'value':item.revenue}]) %}{% endif %}{% endfor %}
+{% if portions %}
+<div class="sz-donut-layout"><div class="sz-donut" data-donut="{{ portions|json_encode|e('html_attr') }}"><strong>{{ ui.number(total,currency) }}</strong></div>
+<dl class="sz-list">{% for part in portions %}{{ ui.row(part.label,ui.number(part.value,currency) ~ ' · ' ~ ui.number(100*part.value/total,'%',1)) }}{% endfor %}</dl></div>
+{% else %}<p>Für diese Saison ist noch keine Aufteilung nach Platzarten erfasst.</p>{% endif %}
+{% if s.stats.unallocated %}<p>{{ ui.number(s.stats.unallocated,currency) }} sind ohne belegte Aufteilung nach Platzarten gebucht.</p>{% endif %}</section>
+</div>
+{% else %}
+<div class="sz-pair">
+<section class="sz-panel"><header class="sz-head"><h2>Zuschauerentwicklung</h2></header>
+<dl class="sz-list">{{ ui.row('Ø Zuschauer',ui.number(s.stats.avg)) }}{{ ui.row('Durchschnittliche Auslastung',ui.number(s.stats.occupancy,'%',1)) }}
+{{ ui.row('Ausverkaufte Spiele',ui.number(s.stats.measured ? s.stats.soldOut : null)) }}</dl>
+{% set bars=[] %}{% for match in s.stats.done %}{% if match.zuschauer is not null %}{% set bars=bars|merge([{'label':match.opponent,'attendance':match.zuschauer,'full':match.sale.capacity|default(0) > 0 and match.zuschauer == match.sale.capacity}]) %}{% endif %}{% endfor %}
+{% if bars %}<div class="sz-chart" data-bars="{{ bars|json_encode|e('html_attr') }}" aria-hidden="true"></div>
+<details><summary>Heimspiele anzeigen</summary><dl class="sz-list">{% for bar in bars %}{{ ui.row(bar.label,ui.number(bar.attendance)) }}{% endfor %}</dl></details>
+{% else %}<p>Für diese Saison sind noch keine Zuschauerzahlen erfasst.</p>{% endif %}
+</section>
+<section class="sz-panel"><header class="sz-head"><h2>Auslastung nach Stadionblock</h2></header>
+<dl class="sz-list">
+{% for item in s.bookedBlocks %}
+{{ ui.row(item.name,ui.number(item.capacity ? 100*item.sold/item.capacity : null,'%',1)) }}
+{% if item.capacity %}<progress max="{{ item.capacity }}" value="{{ item.sold }}" aria-label="{{ item.name }}"></progress>{% endif %}
+{% else %}<div>Für diese Saison sind noch keine Abrechnungen je Block erfasst.</div>{% endfor %}
+</dl></section></div>
+<section class="sz-panel"><header class="sz-head"><h2>Abgeschlossene Bauprojekte</h2></header>
+<dl class="sz-list">{% for entry in modularExpansionHistory %}{{ ui.row(i18n.getMessage('stadium_modular_tribune_' ~ entry.tribune_code), (entry.capacity_add > 0 ? '+' : '') ~ ui.number(entry.capacity_add) ~ ' Plätze' ~ ({'conversion':' · Umbau','demolition':' · Rückbau'}[entry.project_size]|default('')) ~ (entry.completed_at ? ' · ' ~ entry.completed_at|date('d.m.Y') : '')) }}{% else %}<div>Im Bauarchiv sind noch keine Projekte erfasst.</div>{% endfor %}</dl></section>
+{% endif %}

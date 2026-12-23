@@ -1,0 +1,569 @@
+{% import "macros/formelements.twig" as formelements %}
+{% import "macros/paginator.twig" as pagination %}
+{% import "macros/profileelements.twig" as profile %}
+
+{% extends "layoutwithoutsidebar.twig" %}
+
+{% block page_head_assets %}
+<link href="{{ env.getConfig('context_root') }}/css/trainingcamp2.css?v=4" media="all" rel="stylesheet" type="text/css" />
+<link href="{{ env.getConfig('context_root') }}/css/trainingcamp2-overrides.css?v=4" media="all" rel="stylesheet" type="text/css" />
+<script defer src="{{ env.getConfig('context_root') }}/js/trainingcamp2.js?v=5"></script>
+<link href="{{ env.getConfig('context_root') }}/css/trainingcamp-booked2.css?v=4" media="all" rel="stylesheet" type="text/css" />
+<script defer src="{{ env.getConfig('context_root') }}/js/trainingcamp-booked2.js?v=4"></script>
+{% endblock %}
+
+{% block page_title %}
+{{ i18n.getMessage("trainingcamp_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+
+{% if bookedCamp is defined and bookedCamp|length > 0 %}
+	{% include "views/trainingcamp-booked-v2.twig" %}
+	{% if false %}
+	<style>
+		.tcamp-wrap { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+		.tcamp-card { border: 1px solid #5a2a2a; background: #1b1111; box-shadow: inset 0 0 0 1px #2a1717; margin-bottom: 12px; }
+		.tcamp-head { background: linear-gradient(90deg, #4c0909, #6c0f0f); color: #f1e8d7; padding: 8px 10px; font-weight: bold; text-transform: uppercase; }
+		.tcamp-body { padding: 10px; color: #e7dcc8; }
+		.tcamp-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
+		.tcamp-pill { background: #271717; border: 1px solid #5a2a2a; color: #d9cfbd; padding: 6px 9px; border-radius: 4px; font-size: 12px; }
+		.tcamp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+		.tcamp-logo img { width: 100%; max-height: 210px; object-fit: cover; border: 1px solid #4a2a2a; }
+		.tcamp-kv div { margin-bottom: 6px; }
+		.tcamp-kv b { color: #f3ead9; min-width: 105px; display: inline-block; }
+		.tcamp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+		.tcamp-table th, .tcamp-table td { border-bottom: 1px solid #3f2323; padding: 7px 6px; }
+		.tcamp-table th { color: #d8cab2; font-weight: bold; text-align: left; background: #211212; }
+		.tcamp-pos { color: #5fd07b; font-weight: bold; }
+		.tcamp-neg { color: #ff8a8a; font-weight: bold; }
+		.tcamp-neu { color: #e1d6c2; }
+		.tcamp-note { color: #bfb19b; font-size: 12px; margin-top: 7px; }
+		.tcamp-side-list { margin: 0; padding: 0; list-style: none; }
+		.tcamp-side-list li { display: flex; justify-content: space-between; border-bottom: 1px solid #3f2323; padding: 7px 2px; }
+		.tcamp-foot-flex { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+		@media (max-width: 1180px) { .tcamp-wrap { grid-template-columns: 1fr; } }
+	</style>
+
+	<div class="tcamp-top">
+		<h3 style="margin:0;">{{ i18n.getMessage("trainingcamp_bookedcamp") }}</h3>
+		<div class="tcamp-pill">
+			Aktives Trainingslager: <b>{{ bookedCamp.name }}</b> |
+			Tag {{ activeCampUi.current_day|default(1) }} von {{ activeCampUi.total_days|default(1) }} |
+			noch {{ activeCampUi.days_left|default(0) }} Tage
+		</div>
+	</div>
+	<div class="tcamp-note" style="margin:0 0 10px 0;">
+		Schwerpunkt: <span class="tcamp-pos">{{ activeCampUi.focus_label|default('Saisonvorbereitung') }}</span> —
+		Das Camp sammelt Trainingsfortschritt und verändert weder Stärke noch Marktwert direkt.
+	</div>
+
+	<div style="margin: 6px 0 12px;">
+		<ul class="nav nav-tabs">
+			<li class="active"><a href="#tcamp-overview" data-toggle="tab">Übersicht</a></li>
+			<li><a href="#tcamp-dev" data-toggle="tab">Spielerentwicklung</a></li>
+			<li><a href="#tcamp-history" data-toggle="tab">Verlauf</a></li>
+		</ul>
+	</div>
+
+	<div class="tab-content">
+		<div class="tab-pane active" id="tcamp-overview">
+		<div class="tcamp-wrap">
+		<div>
+			<div class="tcamp-card">
+				<div class="tcamp-head">Trainingslager - Übersicht</div>
+				<div class="tcamp-body">
+					<div class="tcamp-hero">
+						<div class="tcamp-logo">
+							{% if bookedCamp.logo|default('')|length > 0 %}
+								<img src="{{ env.getConfig("context_root") }}/uploads/trainingcamp/{{ bookedCamp.logo|e('html_attr') }}" alt="{{ bookedCamp.name|e('html_attr') }}">
+							{% else %}
+								<div style="height:210px;display:flex;align-items:center;justify-content:center;border:1px solid #4a2a2a;background:#1f1515;color:#9f8f76;">Kein Bild</div>
+							{% endif %}
+						</div>
+						<div class="tcamp-kv">
+							<div><b>Typ</b> {{ bookedCamp.name }}</div>
+							<div><b>Ort</b> {{ bookedCamp.country }}</div>
+							<div><b>Dauer</b> {{ activeCampUi.total_days|default(1) }} Tage ({{ env.getFormattedDate(bookedCamp.date_start) }} - {{ env.getFormattedDate(bookedCamp.date_end) }})</div>
+							<div><b>Kosten</b> {{ bookedCamp.costs|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }} / Spieler / Tag</div>
+							<div><b>Verbleibende relevante Freundschaftsspiele</b> {{ activeCampUi.remaining_relevant_friendlies|default(5) }} / 5</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="tcamp-card">
+				<div class="tcamp-head">Freundschaftsspiele im Trainingslager</div>
+				<div class="tcamp-body">
+					<table class="tcamp-table">
+						<thead>
+							<tr>
+								<th>Datum</th>
+								<th>Gegner</th>
+								<th>Ergebnis</th>
+								<th>Durchschnittsnote</th>
+								<th>Trainingsimpuls</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% set fRows = activeCampUi.friendly_rows|default([]) %}
+							{% for row in fRows %}
+								<tr>
+									<td>{{ env.getFormattedDate(row.date) }}</td>
+									<td>{{ row.opponent }}</td>
+									<td>{{ row.result }}</td>
+									<td class="{{ row.avg_rating >= 7.0 ? 'tcamp-pos' : (row.avg_rating > 0 ? 'tcamp-neu' : 'tcamp-neg') }}">{{ row.avg_rating > 0 ? row.avg_rating|number_format(1, ',', '.') : '-' }}</td>
+									<td class="{{ row.potential_delta > 0 ? 'tcamp-pos' : 'tcamp-neu' }}">{{ row.potential_delta > 0 ? ('+' ~ row.potential_delta|number_format(1, ',', '.')) : '-' }}</td>
+								</tr>
+							{% endfor %}
+							{% if fRows|length < 5 %}
+								{% for i in 1..(5 - fRows|length) %}
+									<tr>
+										<td colspan="5" class="tcamp-note">Noch kein Spiel bestritten</td>
+									</tr>
+								{% endfor %}
+							{% endif %}
+						</tbody>
+					</table>
+					<p class="tcamp-note">Es zählen maximal 5 Freundschaftsspiele für die Spielerentwicklung.</p>
+				</div>
+			</div>
+
+			<div class="tcamp-card">
+				<div class="tcamp-head">Hinweise</div>
+				<div class="tcamp-body">
+					<div>- Nur Spieler mit mindestens 30 Minuten Einsatzzeit werden berücksichtigt.</div>
+					<div>- Stärke, Marktwert und Attribute werden im Camp nicht direkt erhöht.</div>
+					<div>- Fortschritt wird gespeichert und reift erst durch späteres reguläres Training.</div>
+					<div>- Alter, Potenzial, Zufriedenheit und Verletzungen beeinflussen den individuellen Nutzen.</div>
+				</div>
+			</div>
+		</div>
+
+		<div>
+			<div class="tcamp-card">
+				<div class="tcamp-head">Aktive Effekte</div>
+				<div class="tcamp-body">
+					<ul class="tcamp-side-list">
+						<li><span>Schwerpunkt</span><span class="tcamp-pos">{{ activeCampUi.focus_label|default('-') }}</span></li>
+						<li><span>Trainingsfortschritt</span><span class="tcamp-pos">individuell</span></li>
+						<li><span>Frischeverbrauch</span><span class="tcamp-neg">+{{ activeCampUi.mods.freshness_load_pct|default(0) }}%</span></li>
+						<li><span>Verletzungsrisiko</span><span class="tcamp-neg">+{{ activeCampUi.mods.injury_risk_pct|default(0) }}%</span></li>
+					</ul>
+					<p class="tcamp-note">Die Effekte gelten waehrend des gesamten Trainingslagers.</p>
+				</div>
+			</div>
+
+			<div class="tcamp-card">
+				<div class="tcamp-head">Spielerentwicklung (Prognose)</div>
+				<div class="tcamp-body">
+					<table class="tcamp-table">
+						<thead>
+							<tr><th>Spieler</th><th>Alter</th><th>Fortschritt</th><th>Prognose</th></tr>
+						</thead>
+						<tbody>
+							{% for p in activeCampUi.dev_report.top6|default(activeCampUi.player_forecast|default([])) %}
+								<tr>
+									<td>{{ p.name }}</td>
+									<td>{{ p.age }}</td>
+									<td>{{ p.progress_gain|default(0)|number_format(1, ',', '.') }}%</td>
+									<td class="{{ p.progress_gain|default(0) >= 5 ? 'tcamp-pos' : 'tcamp-neu' }}">{{ p.prognosis }}</td>
+								</tr>
+							{% else %}
+								<tr><td colspan="4" class="tcamp-note">Noch keine Prognose verfuegbar.</td></tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<div class="tcamp-card">
+				<div class="tcamp-head">Voraussichtlicher Gesamteffekt</div>
+				<div class="tcamp-body">
+					<div class="tcamp-pos" style="font-size:18px;">Vorbereitung für die ersten 6 Pflichtspiele</div>
+					<div class="tcamp-note">Bessere Abstimmung, Konzentration und Laufbereitschaft; der Effekt nimmt mit jedem Spiel ab.</div>
+				</div>
+				<div class="tcamp-body" style="padding-top:0;">
+					<p class="tcamp-note">Kein direkter Stärke- oder Marktwerteffekt. Die spätere Entwicklung bleibt an Training, Einsätze, Leistungen und Potenzial gebunden.</p>
+				</div>
+			</div>
+
+			<form method="post" style="margin-top:8px;">
+				<div class="form-actions">
+					<button type="submit" class="btn"><i class="icon-remove-sign"></i> {{ i18n.getMessage('trainingcamp_delete') }}</button>
+				</div>
+				<input type="hidden" name="page" value="trainingcamp"/>
+				<input type="hidden" name="action" value="cancel-camp"/>
+				<input type="hidden" name="bookingid" value="{{ bookedCamp.id }}"/>
+			</form>
+		</div>
+	</div>
+	</div>
+	</div>
+
+	<div class="tab-pane" id="tcamp-dev">
+		<style>
+			.dev-grid { display:grid; grid-template-columns: 1.4fr .9fr; gap: 14px; }
+			.dev-card { border: 1px solid #5a2a2a; background: #1b1111; box-shadow: inset 0 0 0 1px #2a1717; }
+			.dev-head { background: linear-gradient(90deg, #4c0909, #6c0f0f); color: #f1e8d7; padding: 8px 10px; font-weight: bold; text-transform: uppercase; }
+			.dev-body { padding: 10px; color: #e7dcc8; }
+			.dev-kpis { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
+			.dev-kpi { border:1px solid #3f2323; background:#130c0c; border-radius:6px; padding:8px 10px; min-width: 160px; }
+			.dev-kpi .k { display:block; font-size:10px; color:#bca98f; text-transform:uppercase; }
+			.dev-kpi .v { display:block; font-size:18px; font-weight:800; color:#ffe8b0; margin-top:2px; }
+			.risk-low { color:#5fd07b; font-weight:800; }
+			.risk-mid { color:#e0bf4f; font-weight:800; }
+			.risk-high { color:#ff8a8a; font-weight:800; }
+		</style>
+		<div class="dev-grid">
+			<div class="dev-card">
+				<div class="dev-head">Individueller Trainingsfortschritt – Prognose</div>
+				<div class="dev-body">
+					<div class="dev-kpis">
+						<div class="dev-kpi"><span class="k">positive Entwicklung</span><span class="v">{{ activeCampUi.dev_report.summary.positive|default(0) }}</span></div>
+						<div class="dev-kpi"><span class="k">leichte Entwicklung</span><span class="v">{{ activeCampUi.dev_report.summary.neutral|default(0) }}</span></div>
+						<div class="dev-kpi"><span class="k">keine Entwicklung</span><span class="v">{{ activeCampUi.dev_report.summary.none|default(0) }}</span></div>
+					</div>
+					<table class="tcamp-table">
+						<thead>
+							<tr>
+								<th>Spieler</th>
+								<th>Alter</th>
+								<th>Trainingswertung</th>
+								<th>Spielwertung</th>
+								<th>Fortschritt</th>
+								<th>Prognose</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for p in activeCampUi.dev_report.all|default([]) %}
+								<tr>
+									<td>{{ p.name }}</td>
+									<td>{{ p.age }}</td>
+									<td>{{ p.training_label }}</td>
+									<td>{{ p.match_avg > 0 ? p.match_avg|number_format(1, ',', '.') : '-' }}{% if p.match_label is defined and p.match_label|length %}<span class="tcamp-note" style="margin-left:6px;">({{ p.match_label }})</span>{% endif %}</td>
+									<td class="tcamp-pos">+{{ p.progress_gain|default(0)|number_format(1, ',', '.') }}%</td>
+									<td class="{{ p.progress_gain|default(0) >= 5 ? 'tcamp-pos' : 'tcamp-neu' }}">{{ p.prognosis }}</td>
+								</tr>
+							{% else %}
+								<tr><td colspan="5" class="tcamp-note">Noch keine Daten vorhanden.</td></tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div class="dev-card">
+				<div class="dev-head">Entwicklungsfaktoren & Risiko</div>
+				<div class="dev-body">
+					<p class="tcamp-note">Junge Spieler und Spieler mit Potenzial-Spielraum lernen schneller. Unzufriedenheit, geringes Potenzial und Verletzungen reduzieren den Fortschritt.</p>
+					<div style="height:10px;"></div>
+					<table class="tcamp-table">
+						<thead>
+							<tr><th>Spieler</th><th>Frische</th><th>Risiko</th></tr>
+						</thead>
+						<tbody>
+							{% for p in activeCampUi.dev_report.all|default([]) %}
+								{% set rcls = (p.risk == 'Niedrig') ? 'risk-low' : ((p.risk == 'Mittel') ? 'risk-mid' : 'risk-high') %}
+								<tr>
+									<td>{{ p.name }}</td>
+									<td>{{ p.freshness_pct|number_format(0, ',', '.') }}%</td>
+									<td class="{{ rcls }}">{{ p.risk }}</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+					<p class="tcamp-note" style="margin-top:8px;">Alles ist eine LIVE-Prognose waehrend des Trainingslagers (keine exakten Formeln).</p>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="tab-pane" id="tcamp-history">
+		<div class="dev-grid">
+			<div class="dev-card">
+				<div class="dev-head">Tageschronik</div>
+				<div class="dev-body">
+					{% for d in activeCampUi.timeline_report.days|default([]) %}
+						<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #3f2323;">
+							<div style="font-weight:800;">Tag {{ d.day }}</div>
+							{% for it in d.items %}
+								<div class="tcamp-note">{{ it }}</div>
+							{% endfor %}
+						</div>
+					{% else %}
+						<p class="tcamp-note">Noch kein Verlauf vorhanden.</p>
+					{% endfor %}
+				</div>
+			</div>
+			<div class="dev-card">
+				<div class="dev-head">Formkurven (Tageswerte)</div>
+				<div class="dev-body">
+					<table class="tcamp-table">
+						<thead><tr><th>Tag</th><th>Form</th><th>Frische</th><th>Belastung</th><th>Teamchemie</th></tr></thead>
+						<tbody>
+							{% for d in activeCampUi.timeline_report.days|default([]) %}
+								<tr>
+									<td>{{ d.day }}</td>
+									<td>{{ d.form }}%</td>
+									<td>{{ d.fresh }}%</td>
+									<td>{{ d.load }}%</td>
+									<td>{{ d.chem }}%</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+		<div class="dev-grid">
+			<div class="dev-card">
+				<div class="dev-head">Freundschaftsspiel-Analyse</div>
+				<div class="dev-body">
+					<table class="tcamp-table">
+						<thead><tr><th>Gegner</th><th>Ergebnis</th><th>Bewertung</th></tr></thead>
+						<tbody>
+							{% for r in activeCampUi.timeline_report.friendlies|default([]) %}
+								{% set rating = r.avg_rating|default(0) %}
+								{% set label = rating > 0 ? (rating <= 2.2 ? 'Sehr gut' : (rating <= 3.2 ? 'Solide' : 'Schwach')) : '-' %}
+								<tr><td>{{ r.opponent }}</td><td>{{ r.result }}</td><td>{{ label }}</td></tr>
+							{% else %}
+								<tr><td colspan="3" class="tcamp-note">Noch keine Freundschaftsspiele.</td></tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<div class="dev-card">
+				<div class="dev-head">Beste Spieler & Vorfälle</div>
+				<div class="dev-body">
+					<div style="font-weight:800;margin-bottom:6px;">Top-Entwicklung</div>
+					{% for p in activeCampUi.timeline_report.top_players|default([]) %}
+						<div class="tcamp-note">{{ p.name }} — {{ p.prognosis }}</div>
+					{% else %}
+						<div class="tcamp-note">Noch keine Topliste.</div>
+					{% endfor %}
+					<div style="font-weight:800;margin:10px 0 6px;">Probleme & Vorfälle</div>
+					{% for it in activeCampUi.timeline_report.incidents|default([]) %}
+						<div class="tcamp-note">{{ it }}</div>
+					{% endfor %}
+					<div style="font-weight:800;margin:10px 0 6px;">Trainer-Fazit</div>
+					<div class="tcamp-note">{{ activeCampUi.timeline_report.coach_summary|default('') }}</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{% endif %}
+{% else %}
+	{% include "views/trainingcamp-overview-v2.twig" %}
+	{% if false %}
+
+	{% if camps is not defined or camps|length < 1 %}
+		<p>{{ i18n.getMessage("trainingcamp_nocamps") }}</p>
+	{% else %}
+		{% if lastCampHistory is defined %}
+			<style>
+				.tcamp-last { border: 1px solid #5a2a2a; background: #1b1111; box-shadow: inset 0 0 0 1px #2a1717; margin-bottom: 14px; }
+				.tcamp-last-head { background: linear-gradient(90deg, #4c0909, #6c0f0f); color: #f1e8d7; padding: 8px 10px; font-weight: bold; text-transform: uppercase; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+				.tcamp-last-body { padding: 10px; color: #e7dcc8; }
+				.tcamp-last-kv { display:flex; gap:14px; flex-wrap:wrap; align-items:center; }
+				.tcamp-last-kv .kv { background:#130c0c; border:1px solid #3f2323; border-radius:6px; padding:8px 10px; min-width: 190px; }
+				.tcamp-last-kv .k { display:block; font-size:10px; color:#bca98f; text-transform:uppercase; }
+				.tcamp-last-kv .v { display:block; font-size:14px; font-weight:800; color:#ffe8b0; margin-top:2px; }
+			</style>
+			<div class="tcamp-last">
+				<div class="tcamp-last-head">
+					<span>Letztes Trainingslager</span>
+					{% if lastCampHistory %}
+						<span class="tcamp-note" style="margin:0;">
+							Abgeschlossen: {{ env.getFormattedDate(lastCampHistory.completed_at) }}
+						</span>
+					{% endif %}
+				</div>
+				<div class="tcamp-last-body">
+					{% if lastCampHistory %}
+						<div class="tcamp-last-kv">
+							<div class="kv">
+								<span class="k">Camp</span>
+								<span class="v">{{ lastCampHistory.camp_name }} ({{ lastCampHistory.camp_country }})</span>
+							</div>
+							<div class="kv">
+								<span class="k">Zeitraum</span>
+								<span class="v">{{ env.getFormattedDate(lastCampHistory.datum_start) }} - {{ env.getFormattedDate(lastCampHistory.datum_ende) }}</span>
+							</div>
+							<div class="kv">
+								<span class="k">Schwerpunkt</span>
+								<span class="v">{{ lastCampHistory.focus_label|default('Saisonvorbereitung') }}</span>
+							</div>
+						</div>
+						<div style="height:10px;"></div>
+						<div class="tcamp-last-kv">
+							<div class="kv"><span class="k">Teamchemie</span><span class="v tcamp-pos">+{{ lastCampHistory.team_chemistry|default(0) }}</span></div>
+							<div class="kv"><span class="k">Selbstvertrauen</span><span class="v tcamp-pos">+{{ lastCampHistory.team_confidence|default(0) }}</span></div>
+							<div class="kv"><span class="k">Frische</span><span class="v tcamp-pos">+{{ lastCampHistory.team_freshness|default(0) }}</span></div>
+							<div class="kv"><span class="k">Eingespieltheit</span><span class="v tcamp-pos">+{{ lastCampHistory.team_cohesion|default(0) }}</span></div>
+						</div>
+						<div style="height:10px;"></div>
+						<div style="font-weight:800;margin-bottom:6px;">Trainingsfortschritt (Kaderdurchschnitt)</div>
+						{% for a in lastCampHistory.attribute_summary|default([]) %}
+							<span class="tcamp-pill" style="display:inline-block;margin:0 5px 5px 0;">{{ a.label }} <span class="tcamp-pos">+{{ a.average|number_format(1, ',', '.') }}%</span></span>
+						{% endfor %}
+						<div style="height:8px;"></div>
+						<div style="font-weight:800;margin-bottom:6px;">Spieler mit größtem Fortschritt</div>
+						<table class="tcamp-table">
+							<thead>
+								<tr>
+									<th>Spieler</th>
+									<th>Fortschritt</th>
+									<th>Stärkste Bereiche</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for p in lastCampHistory.top_players|default([]) %}
+									<tr>
+										<td>⭐ {{ p.name }}</td>
+										<td class="tcamp-pos">+{{ p.progress_total|default(0)|number_format(1, ',', '.') }}%</td>
+										<td>{% for a in p.progress|default([])|slice(0, 2) %}{{ a.attribute_label }} +{{ a.progress_pct|number_format(1, ',', '.') }}%{% if not loop.last %}, {% endif %}{% endfor %}</td>
+									</tr>
+								{% else %}
+									<tr><td colspan="3" class="tcamp-note">Keine Details verfügbar.</td></tr>
+								{% endfor %}
+							</tbody>
+						</table>
+						<p class="tcamp-note">{{ lastCampHistory.summary_text|default('Das Trainingslager hat die Grundlage für die kommenden Saisonwochen gelegt.') }}</p>
+					{% else %}
+						<p class="tcamp-note">Noch kein abgeschlossenes Trainingslager mit gespeicherter Auswertung vorhanden.</p>
+						<p class="tcamp-note">Ab dem naechsten abgeschlossenen Trainingslager wird dieser Bereich automatisch gefuellt. Aeltere Trainingslager (vor dem History-Update) koennen hier leer bleiben.</p>
+					{% endif %}
+				</div>
+			</div>
+		{% endif %}
+
+		<style>
+			.tcamp-list-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:10px; flex-wrap:wrap; }
+			.tcamp-filter { background:#1e1313; border:1px solid #5a2a2a; color:#e7dcc8; padding:6px 9px; border-radius:4px; }
+			.tcamp-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:14px; }
+			.tcamp-item { border:1px solid #6a2f2f; background:#170d0d; box-shadow: inset 0 0 0 1px #2a1717, 0 8px 20px rgba(0,0,0,.25); border-radius: 4px; overflow: hidden; }
+			.tcamp-item-head { background:linear-gradient(90deg, #681212, #8c1818); color:#f8eedc; padding:8px 10px; font-weight:bold; font-size:13px; letter-spacing:.2px; }
+			.tcamp-item-body { padding:10px; color:#dfd2bd; font-size:12px; }
+			.tcamp-item-logo-wrap {
+				width: 100%;
+				height: 180px;
+				border: 1px solid #4f2b2b;
+				background: #130d0d;
+				overflow: hidden;
+				margin-bottom: 10px;
+				border-radius: 3px;
+			}
+			.tcamp-item-logo {
+				width: 100%;
+				height: 100%;
+				display: block;
+				object-fit: cover;
+				object-position: center center;
+				transform: scale(1.02);
+				filter: saturate(1.08) contrast(1.06) brightness(1.03);
+			}
+			.tcamp-item-logo--fallback {
+				width: 100%;
+				height: 100%;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				color: #9f8f76;
+				font-size: 12px;
+			}
+			.tcamp-price { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; color:#efe3cd; }
+			.tcamp-price b { color:#ffe8b0; font-size:13px; }
+			.tcamp-stats { display:grid; grid-template-columns: repeat(3, 1fr); gap:6px; margin-bottom:10px; }
+			.tcamp-stat { border:1px solid #3f2323; background:#130c0c; border-radius:3px; padding:5px 4px; text-align:center; }
+			.tcamp-stat .k { display:block; font-size:10px; color:#bca98f; margin-bottom:2px; text-transform:uppercase; }
+			.tcamp-stat .v { display:block; font-size:13px; color:#f5ead7; font-weight:bold; }
+			.tcamp-row { display:flex; justify-content:space-between; border-bottom:1px solid #3f2323; padding:3px 0; }
+			.tcamp-row:last-child { border-bottom:0; }
+			.tcamp-country { color:#bca98f; font-size:11px; margin-bottom:8px; }
+			.tcamp-btn { margin-top:8px; width:100%; padding:6px 0; font-weight:bold; }
+			@media (max-width: 1220px) { .tcamp-item-logo-wrap { height: 160px; } }
+			@media (max-width: 980px) { .tcamp-grid { grid-template-columns: 1fr; } .tcamp-item-logo-wrap { height: 190px; } }
+		</style>
+
+		<div class="tcamp-list-top">
+			<h3 style="margin:0;">Trainingslager</h3>
+			<div class="tcamp-note" style="margin:0 8px 0 auto;">3–7 Tage · Kosten abhängig von Dauer und Kadergröße · keine direkten Attribut-, Stärke- oder Marktwertsteigerungen</div>
+			<div>
+				<label for="campContinentFilter" style="margin-right:6px;">Kontinent:</label>
+				<select id="campContinentFilter" class="tcamp-filter">
+					<option value="all">Alle</option>
+					<option value="Europa">Europa</option>
+					<option value="Nordamerika">Nordamerika</option>
+					<option value="Suedamerika">Suedamerika</option>
+					<option value="Afrika">Afrika</option>
+					<option value="Asien">Asien</option>
+					<option value="Ozeanien">Ozeanien</option>
+					<option value="Sonstige">Sonstige</option>
+				</select>
+				<label for="campFocusFilter" style="margin:0 6px 0 10px;">Schwerpunkt:</label>
+				<select id="campFocusFilter" class="tcamp-filter">
+					<option value="all">Alle</option>
+					<option value="athletics">Athletik & Pressing</option>
+					<option value="possession">Ballbesitz</option>
+					<option value="intensity">Intensität & Tempo</option>
+					<option value="defense">Defensive Organisation</option>
+					<option value="youth">Jugendförderung</option>
+					<option value="offense">Kreativität & Offensive</option>
+					<option value="regeneration">Fitness & Regeneration</option>
+				</select>
+			</div>
+		</div>
+
+		<div class="tcamp-grid" id="campCardsGrid">
+			{% for camp in camps %}
+				<div class="tcamp-item" data-continent="{{ camp.continent|default('Sonstige')|e('html_attr') }}" data-focus="{{ camp.focus_key|default('athletics')|e('html_attr') }}">
+					<div class="tcamp-item-head">{{ camp.name }}</div>
+					<div class="tcamp-item-body">
+						<div class="tcamp-item-logo-wrap">
+							{% if camp.logo|default('')|length > 0 %}
+								<img class="tcamp-item-logo" src="{{ env.getConfig("context_root") }}/uploads/trainingcamp/{{ camp.logo|e('html_attr') }}" alt="{{ camp.name|e('html_attr') }}">
+							{% else %}
+								<div class="tcamp-item-logo--fallback">Kein Bild vorhanden</div>
+							{% endif %}
+						</div>
+						<div class="tcamp-country">{{ camp.country }} - {{ camp.continent|default('Sonstige') }}</div>
+						<div class="tcamp-price">
+							<span>Kosten / Spieler / Tag</span>
+							<b>{{ camp.costs|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b>
+						</div>
+						<div class="tcamp-stats">
+							<div class="tcamp-stat" style="grid-column:span 3;"><span class="k">Schwerpunkt</span><span class="v">{{ camp.focus_label|default('Saisonvorbereitung') }}</span></div>
+							{% for label in camp.focus_attribute_labels|default([])|slice(0, 5) %}
+								<div class="tcamp-stat"><span class="k">Fortschritt</span><span class="v">{{ label }}</span></div>
+							{% endfor %}
+						</div>
+						<a href="{{ env.getInternalUrl("camp-details", "id=" ~ camp.id) }}" class="btn tcamp-btn"><i class="icon-hand-right"></i> {{ i18n.getMessage("button_choose") }}</a>
+					</div>
+				</div>
+			{% endfor %}
+		</div>
+
+		<script type="text/javascript">
+			(function() {
+				var sel = document.getElementById('campContinentFilter');
+				var focus = document.getElementById('campFocusFilter');
+				if (!sel || !focus) return;
+				var applyFilters = function() {
+					var val = sel.value;
+					var focusVal = focus.value;
+					var cards = document.querySelectorAll('#campCardsGrid .tcamp-item');
+					for (var i = 0; i < cards.length; i++) {
+						var c = cards[i].getAttribute('data-continent') || 'Sonstige';
+						var f = cards[i].getAttribute('data-focus') || 'athletics';
+						cards[i].style.display = ((val === 'all' || c === val) && (focusVal === 'all' || f === focusVal)) ? '' : 'none';
+					}
+				};
+				sel.addEventListener('change', applyFilters);
+				focus.addEventListener('change', applyFilters);
+			})();
+		</script>
+	
+	{% endif %}
+	{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,534 @@
+
+/* Award transmission. The surrounding fmPad and draw studios keep their own layout. */
+.fmtv-award-watch .fmtv-stage:has(.cer-broadcast) {display:block; position:relative; padding:0; overflow:hidden; background:#06070b}
+.fmtv-award-watch .fmtv-stage .fmtv-scene.cer-broadcast {
+  position:relative; display:block; min-height:0; width:100%; height:auto; aspect-ratio:16/9;
+  margin:auto; overflow:hidden; isolation:isolate; color:#fff; background:#08090d; container-type:size;
+}
+.fmtv-award-watch .cer-broadcast::before,.fmtv-award-watch .cer-broadcast::after,.cer-broadcast .fmtv-film,.cer-broadcast .fmtv-room {display:none!important}
+.fmtv-award-watch .cer-broadcast .fmtv-graphics,.cer-room,.cer-shot,.cer-scene,.cer-atmosphere {position:absolute;inset:0;width:100%;height:100%;padding:0}
+.cer-room {z-index:-1;background:#08090d}
+.cer-shot {background-position:center;background-size:cover}
+.cer-broadcast[data-quality=low] video {opacity:0}
+.cer-broadcast .fmtv-graphics {display:block;overflow:hidden;padding:0}
+.cer-scene {text-align:center; font-family:system-ui,sans-serif; text-shadow:0 2px 8px #000; overflow:hidden; background:linear-gradient(180deg,#05050835,transparent 28%,transparent 78%,#050508a1)}
+.cer-atmosphere {pointer-events:none;z-index:3}
+.cer-scene :is(h3,h4,p,ol,ul) {margin:0;color:inherit}
+.cer-title {position:absolute;inset:14% 12% 19%;display:grid;align-content:center;justify-items:center;gap:1.9cqh}
+.cer-title h3 {font-size:clamp(13px,6.4cqw,100px);line-height:.98;font-weight:840;text-wrap:balance;letter-spacing:-.055em}
+.cer-title p,.cer-kicker {font-size:clamp(8px,2.1cqw,25px);font-weight:730}
+.cer-kicker {color:#f5dcad;letter-spacing:.13em;text-transform:uppercase;line-height:1.2}
+.cer-crown,.cer-league-mark {width:13cqw;height:19cqh;object-fit:contain;filter:drop-shadow(0 3px 12px #fff3)}
+.cer-broadcast[data-production=golden] .cer-title h3 {font-family:Georgia,serif;font-weight:500;letter-spacing:-.055em;color:#ffe9bf}
+.cer-broadcast[data-production=league] .cer-title {inset:16% 9% 23%;align-content:center;justify-items:start;text-align:left;border-left:.65cqw solid var(--cer-accent);padding-left:3cqw;background:linear-gradient(94deg,#0c1022d9 8%,transparent 96%)}
+.cer-broadcast[data-production=league] .cer-kicker {color:white}
+.cer-broadcast[data-sequence=trophy] .cer-title,.cer-broadcast[data-sequence=suspense] .cer-title {inset:10% 12% 63%}
+.cer-broadcast[data-sequence=trophy] .cer-title h3,.cer-broadcast[data-sequence=suspense] .cer-title h3 {font-size:clamp(11px,4.7cqw,65px)}
+.cer-broadcast[data-sequence=suspense] .cer-scene {background:#08080da8}
+.cer-broadcast[data-production=league][data-sequence=trophy] .cer-title,.cer-broadcast[data-production=league][data-sequence=suspense] .cer-title {inset:23% 46% 27% 9%}
+.cer-trophy {position:absolute;display:grid;justify-items:center}
+.cer-trophy-model {position:relative;filter:drop-shadow(0 0 2cqw #ffd98688)}
+.cer-trophy-halo {
+  position:absolute;inset:-22% -25% -7%;background:radial-gradient(ellipse at 50% 76%,#eeb46e4d,transparent 66%);
+  opacity:.55;pointer-events:none
+}
+.cer-board-title {position:absolute;top:7%;inset-inline:11%;text-align:center}
+.cer-board-title h3,.cer-xi-title h3 {font-size:clamp(11px,4.6cqw,65px);line-height:1}
+.cer-candidates {position:absolute;inset:29% 7% 14%;display:grid;grid-template-columns:repeat(var(--cer-columns),minmax(0,1fr));gap:1.4cqw}
+.cer-candidate {display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;min-width:0;background:#0a0a13dd;border:1px solid #e6b6789e;box-shadow:0 0 1.4cqw #ebae632a;text-align:left}
+.cer-broadcast[data-production=league] .cer-candidate {border-color:#82b5df9e;clip-path:polygon(5% 0,100% 0,100% 100%,0 100%,0 12%);background:linear-gradient(160deg,#10274d,#060b15 70%);border-bottom:2px solid var(--cer-accent)}
+.cer-person-image {height:100%;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden}
+.cer-person-image img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.cer-candidates .cer-person-image img:not(.cer-person-crest-only) {object-fit:cover;object-position:center 25%}
+.cer-initials {color:#d7e3edcc;font-size:7cqw;font-weight:800;letter-spacing:-.065em}
+.cer-candidate-name {background:linear-gradient(90deg,#151020,#08090df7);padding:1cqh .9cqw;font-size:clamp(7px,1.44cqw,18px);line-height:1.15;display:flex;flex-wrap:wrap;align-items:center;gap:.45cqw}
+.cer-candidate-name :is(strong,small,span) {overflow-wrap:anywhere;max-width:100%}
+.cer-candidate-name :is(small,span) {flex-basis:100%}
+.cer-candidate-name .cer-crest,.cer-crest {width:3.2cqh;height:3.2cqh;object-fit:contain}
+.cer-candidate-values {color:#ffe0a2}
+.cer-ranking {position:absolute;inset:29% 15% 15%;display:grid;grid-auto-rows:minmax(0,1fr);gap:1cqh;padding:0!important;list-style:none}
+.cer-ranking .cer-initials {font-size:2cqw}
+.cer-place {margin:auto;color:#f5d399;font-size:2.5cqw}
+.cer-page {position:absolute;inset:auto 8% 4% auto;display:flex;gap:.4em}
+.cer-page button {font-size:clamp(11px,2.4cqw,30px)!important;line-height:1;padding:.12em .53em!important;background:#10172ce8;color:#fff}
+.cer-broadcast .cer-winner {position:absolute;inset:6% 6% 7%;display:grid;grid-template-columns:46% minmax(0,1fr);align-items:stretch;gap:2%;text-align:left;background:transparent;padding:0;border:0;transform:none;width:auto;height:auto}
+.cer-winner::before {content:"";position:absolute;inset:13% 0 4%;background:linear-gradient(90deg,#0d091142,#0c0a10ee 50%,#08080aa3);z-index:-1;border-bottom:1px solid #e9b57486}
+.cer-winner .cer-person-image img:not(.cer-person-crest-only) {object-fit:contain;filter:drop-shadow(0 0 2cqw #06080fe3)}
+.cer-winner[data-subject=club] .cer-person-image img {inset:16% 12%;width:76%;height:68%;object-position:center;filter:drop-shadow(0 0 3cqw #fff3)}
+.cer-broadcast[data-production=league] .cer-winner[data-subject=club]::before {background:linear-gradient(112deg,#9a0d26cd,#131326f5 45%,#102334ba);border-bottom:.5cqw solid var(--cer-accent)}
+.cer-broadcast[data-hero=ballon] .cer-winner {grid-template-columns:48% minmax(0,1fr)}
+.cer-winner-info {align-self:center;display:grid;gap:1.65cqh;min-width:0;position:relative;padding-right:2cqw}
+.cer-broadcast .cer-winner h3 {font-size:clamp(12px,6.1cqw,88px);line-height:.94;text-wrap:balance;overflow-wrap:anywhere;font-weight:850;letter-spacing:-.055em}
+.cer-broadcast[data-hero=ballon] .cer-winner h3 {color:#ffe4ad;font-family:Georgia,serif;font-weight:600}
+.cer-winner-context {display:flex;align-items:center;gap:1cqw;font-size:clamp(8px,1.75cqw,21px)}
+.cer-stats {display:flex;flex-wrap:wrap;gap:.6cqw;max-width:84%}
+.cer-stat {min-width:6.5cqw;flex:0 0 auto;display:grid;gap:.3cqh;padding:.65cqh .7cqw;background:#090e1acf;border-top:1px solid var(--cer-accent);transform-origin:left}
+.cer-stat strong {font-variant-numeric:tabular-nums;font-size:clamp(9px,2.6cqw,32px);line-height:1}
+.cer-stat small,.cer-evidence,.cer-goal-clock {font-size:clamp(7px,1.48cqw,17px)}
+.cer-goal-clock {font-weight:800;color:#ffe7ac}
+.cer-xi {position:absolute;inset:0;background:radial-gradient(ellipse at center,#09182bc2,#040a18d4 72%)}
+.cer-xi-title {position:absolute;left:4%;top:5%;z-index:1;text-align:left}
+.cer-xi-title h3 {font-size:4cqw}
+.cer-pitch {position:absolute;inset:20% 12% 10%;transform-origin:50% 85%}
+.cer-field {position:absolute;inset:0;border:1px solid #a9dec385;box-shadow:0 0 2.4cqw #49dd9e72;background:repeating-linear-gradient(0deg,#142c34 0% 12.5%,#193e42 12.5% 25%)}
+.cer-field-half,.cer-field-circle,.cer-box {position:absolute;left:50%;transform:translateX(-50%);border:1px solid #aaddcd90}
+.cer-field-half {width:100%;top:50%;border-width:1px 0 0}
+.cer-field-circle {top:39%;height:22%;aspect-ratio:1;border-radius:100%}
+.cer-box {width:39%;height:18%}.cer-box-top{top:0}.cer-box-bottom{bottom:0}
+.cer-slot {position:absolute;width:12%;height:22%;transform:translate(-50%,-50%);display:grid;grid-template-rows:minmax(0,1fr) auto;box-shadow:0 0 7px #fcbd4c8f;background:#06131ff2;border:1px solid #d5ab73;z-index:2}
+.cer-slot b {position:absolute;top:0;left:0;padding:0 2px;background:#141a28;font-size:clamp(5px,1.3cqw,16px)}
+.cer-slot strong {font-size:clamp(5px,1.29cqw,17px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.12;background:#0a1620f0}
+.cer-slot .cer-initials {font-size:2.2cqw}
+.cer-xi-feature {position:absolute;z-index:3;inset:21% 6% 13% auto;width:27%;padding:1.1cqw;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto auto;gap:.35cqh;background:linear-gradient(130deg,#0d1524f7,#08121bf5);border:1px solid #d3ac74;box-shadow:-10px 6px 24px #040b14a6;text-align:left}
+.cer-xi-feature h4 {font-size:clamp(8px,2.5cqw,30px);line-height:1.02;overflow-wrap:anywhere}
+.cer-xi-feature p {font-size:clamp(6px,1.4cqw,16px);line-height:1.1}
+.cer-xi-feature .cer-kicker {font-size:clamp(6px,1.6cqw,18px)}
+.cer-pitch.is-complete .cer-field {box-shadow:0 0 3.25cqw #5be3a493,inset 0 0 3cqw #68cc9a5c}
+.cer-xi .cer-bench {position:absolute;bottom:2%;right:3%;z-index:4;font-size:clamp(7px,1.65cqw,18px);background:#121c2e;padding:.25em .6em;text-align:left}
+.cer-xi .cer-bench ul {padding:0;list-style:none}
+.cer-broadcast [hidden] {display:none!important}
+.fmtv-award-watch .cer-view-controls {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;padding:.3rem .6rem}
+.fmtv-award-watch .cer-view-controls input[type=range] {width:min(20vw,86px)}
+.fmtv-award-watch .cer-program-status {padding:.25rem .65rem;display:flex;justify-content:space-between;gap:.55rem;flex-wrap:wrap;font-size:.81rem}
+.fmtv-award-watch .cer-program-status:empty {display:none}
+.fmtv-award-watch .cer-program-status span {overflow-wrap:anywhere}
+.fmtv-award-watch .fmtv-progress-row {align-items:center}
+.fmtv-award-watch .fmtv-replay-controls {max-width:100%}
+.fmtv-award-watch .fmtv-replay-controls input[type=range] {min-width:36px}
+.fmtv-award-watch.cer-cinema,.fmtv-award-watch.cer-faux-full {
+  position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;
+  max-height:none!important;margin:0!important;background:#05070e!important;z-index:100020!important;overflow:auto!important;
+}
+.fmtv-award-watch.cer-cinema .fmtv-workspace,.fmtv-award-watch.cer-faux-full .fmtv-workspace,.fmtv-award-watch:fullscreen .fmtv-workspace {display:block}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-workspace > :not(.fmtv-stage) {display:none}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .cer-broadcast {width:min(100%,calc((100dvh - 9rem) * 16 / 9))!important}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-stage-ribbon {display:none}
+.fmtv-award-watch .fmtv-draw-header select,.cer-view-controls select{max-width:100%}
+@media (orientation:landscape) and (max-height:520px) {
+  .fmtv-award-watch:is(.is-tv,.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-draw-header{min-height:0;padding:.24rem .45rem}
+  .fmtv-award-watch:is(.is-tv,.cer-cinema,.cer-faux-full,:fullscreen) .cer-broadcast{width:min(100%,calc((100dvh - 6.2rem) * 16 / 9))!important}
+  .fmtv-award-watch:is(.is-tv,.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-footer{padding:.1rem .25rem}
+  .fmtv-award-watch:is(.is-tv,.cer-cinema,.cer-faux-full,:fullscreen) .cer-program-status{display:none}
+}
+@media (prefers-reduced-motion: reduce) {
+  .cer-atmosphere{opacity:0!important}
+}
+
+.fmtv-award-watch .fmtv-stage:has(.cer-broadcast) {display:grid;place-items:center;container-type:size}
+.fmtv-award-watch .fmtv-stage:has(.cer-broadcast) .fmtv-stage-ribbon {display:none}
+.fmtv-award-watch .fmtv-stage .fmtv-scene.cer-broadcast {width:min(100%,177.777cqh)}
+.fmtv-award-watch .cer-scene :is(.cer-page,.cer-bench) {pointer-events:auto}
+:is(#fmpad,.fmtv) .cer-scene :is(h3,h4,p) {margin:0;line-height:1.04}
+:is(#fmpad,.fmtv) .cer-title h3 {font-size:clamp(16px,7cqw,100px);line-height:.98;font-weight:840}
+:is(#fmpad,.fmtv) .cer-broadcast[data-production=golden] .cer-title h3 {font-family:Georgia,serif;font-weight:500;letter-spacing:-.055em}
+:is(#fmpad,.fmtv) .cer-board-title h3,:is(#fmpad,.fmtv) .cer-xi-title h3,
+:is(#fmpad,.fmtv) .cer-broadcast:is([data-sequence=trophy],[data-sequence=suspense]) .cer-title h3 {font-size:clamp(14px,4.7cqw,65px)}
+:is(#fmpad,.fmtv) .cer-winner h3 {font-size:clamp(16px,6.1cqw,88px);line-height:.97}
+:is(#fmpad,.fmtv) .cer-broadcast[data-hero=ballon] .cer-winner h3 {font-family:Georgia,serif}
+:is(#fmpad,.fmtv) .cer-candidate-name small,:is(#fmpad,.fmtv) .cer-stat small {font-size:clamp(7px,1.48cqw,17px)}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-stage:has(.cer-broadcast) {height:100%}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .cer-broadcast {width:min(100%,177.777cqh)!important}
+@media (max-width:680px) and (orientation:portrait) {
+  .fmtv-award-watch .fmtv-stage:has(.cer-broadcast){display:block;container-type:normal;min-height:0}
+  .fmtv-award-watch .fmtv-stage .fmtv-scene.cer-broadcast {width:100%}
+  .fmtv-award-watch .fmtv-workspace:has(.cer-broadcast){grid-template-rows:auto auto minmax(0,1fr)}
+}
+.fmtv-award-watch .cer-room {pointer-events:none}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-workspace {display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,1fr);grid-template-areas:"stage"}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-stage {min-height:0}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-footer {position:relative;z-index:5}
+.fmtv-award-watch .cer-award-programme {font-size:.77rem;max-height:7rem;overflow:auto}
+.fmtv-award-watch .cer-award-programme summary {cursor:pointer}
+.fmtv-award-watch .cer-award-programme ol {margin:0;padding-left:1.75em}
+
+.cer-sr-only{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;padding:0!important;margin:0!important}
+.cer-award-programme {flex:1 0 100%}
+
+.fmtv-award-watch .fmtv-stage:has(.cer-broadcast) {grid-template-rows:minmax(0,1fr)}
+.fmtv-award-watch .fmtv-stage:has(.cer-broadcast) .cer-broadcast {grid-row:1}
+@media (orientation:landscape) and (max-height:520px) {
+  .fmtv-award-watch:not(.is-tv,.cer-cinema,.cer-faux-full) .fmtv-workspace:has(.cer-broadcast) {
+    grid-template-columns:minmax(0,1fr) minmax(0,26%);
+    grid-template-areas:"stage results";grid-template-rows:minmax(0,1fr);
+  }
+  .fmtv-award-watch:not(.is-tv,.cer-cinema,.cer-faux-full) .fmtv-workspace:has(.cer-broadcast) :is(.fmtv-participants,.fmtv-panel-tabs) {display:none}
+  .fmtv-award-watch .cer-view-controls {padding:.1rem .25rem}
+  .fmtv-award-watch .cer-program-status {padding:.1rem .25rem}
+}
+
+.cer-countdown{padding:.17em .44em;border:1px solid #d5b78b;font-variant-numeric:tabular-nums;font-size:clamp(11px,3cqw,38px);font-weight:760;color:#fcdeb1}
+.cer-goal-marker {height:13%;min-height:11px;width:78%;position:relative;display:grid;align-items:center;transform-origin:left}
+.cer-goal-marker i {height:2px;background:linear-gradient(90deg,#d9bd89,var(--cer-accent));width:100%}
+.cer-goal-marker b {position:absolute;left:var(--shot-minute);width:7px;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 10px #ffc967}
+@media (orientation:landscape) and (max-height:520px) {
+  .fmtv-award-watch .fmtv-draw-header{padding:.12rem .25rem}
+  #fmpad .fmtv-award-watch .fmtv-draw-name p{margin:0}
+  .fmtv-award-watch .fmtv-footer{gap:2px}
+  #fmpad .fmtv-award-watch .fmtv-footer :is(.cer-view-controls,.fmtv-controls),
+  .fmtv-award-watch .fmtv-footer :is(.cer-view-controls,.fmtv-controls) {
+    display:flex;flex-flow:row nowrap;justify-content:flex-start;align-items:center;gap:4px;
+    min-width:0;max-width:100%;padding:0;overflow-x:auto;scrollbar-width:thin
+  }
+  #fmpad .fmtv-award-watch .fmtv-footer :is(.cer-view-controls,.fmtv-controls)[hidden],
+  .fmtv-award-watch .fmtv-footer :is(.cer-view-controls,.fmtv-controls)[hidden] {display:none}
+  #fmpad .fmtv-award-watch .fmtv-footer :is(button,select),
+  .fmtv-award-watch .fmtv-footer :is(button,select) {flex:0 0 auto;width:auto;min-width:0;padding:2px 6px;max-width:fit-content}
+  #fmpad .fmtv-award-watch .fmtv-footer .fmtv-show-controls label {flex:0 1 auto;min-width:min(40vw,260px)}
+  #fmpad .fmtv-award-watch .fmtv-footer .fmtv-show-controls select {max-width:29vw}
+  .fmtv-award-watch .fmtv-footer .fmtv-replay-controls input[type=range] {flex:1 1 11rem;min-width:3rem}
+  .fmtv-award-watch .cer-program-status {display:none}
+}
+
+.cer-report{pointer-events:auto;font-size:clamp(7px,1.4cqw,17px);color:#fff3d4;text-decoration:underline;text-underline-offset:.18em}
+
+@media (orientation:landscape) and (max-height:520px) {
+  #fmpad .fmtv-award-watch:has(.cer-broadcast):not(:fullscreen){
+    position:fixed;inset:0;width:100vw;height:100dvh;z-index:30;
+    background:#080d18;padding:4px max(5px,env(safe-area-inset-right)) 4px max(5px,env(safe-area-inset-left));gap:3px;
+  }
+  .fmtv-award-watch .fmtv-workspace:has(.cer-broadcast){
+    grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"stage"!important;
+  }
+  .fmtv-award-watch .fmtv-workspace:has(.cer-broadcast) > :not(.fmtv-stage){display:none}
+  #fmpad .fmtv-award-watch .fmtv-footer :is(input,select),.fmtv-award-watch .fmtv-footer :is(input,select){padding:2px 5px}
+  .fmtv-award-watch .fmtv-footer :is(.cer-view-controls,.fmtv-controls){max-height:32px}
+}
+
+.fmtv-award-watch.cer-preview-mobile .fmtv-stage .cer-broadcast {max-width:380px}
+@media (orientation:landscape) and (max-height:520px) {
+  #fmpad:has(.fmtv-award-watch .cer-broadcast) :is(.fp-status,.fp-bottom){visibility:hidden}
+}
+
+.cer-candidates .cer-person-image[data-kind=crest] img {object-fit:contain;object-position:center;padding:1.75cqh}
+
+/* The LED and pedestal are part of the locked wide shot, above the audience. */
+.cer-broadcast .cer-scene {background:none}
+.cer-broadcast[data-sequence=suspense] .cer-scene {background:#08080d42}
+.cer-led {
+  position:absolute; inset:15.8% 5.2% 34% 6.5%; overflow:hidden; container-type:size;
+  isolation:isolate; color:#fff9eb; background:radial-gradient(ellipse at 50% 30%,#50381980,#100b0b 80%);
+  box-shadow:inset 0 0 2cqw #f7bd7030,0 0 1.7cqw #e3aa5226;
+  border:1px solid #ba8e5366;
+}
+.cer-led::after {
+  content:""; position:absolute; inset:0; z-index:4; pointer-events:none; opacity:.075;
+  background:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px);
+}
+.cer-broadcast[data-production=league] .cer-led {
+  inset:12.4% 5% 39% 5%;
+  background:linear-gradient(116deg,#171e31,#0b1428 65%,color-mix(in srgb,var(--cer-accent),#0b1428 74%));
+  border-color:#93c4f060;box-shadow:inset 0 0 2cqw #538ed156,0 0 1.7cqw #508bdd31;
+}
+.cer-broadcast .cer-led .cer-title,
+.cer-broadcast:is([data-sequence=trophy],[data-sequence=suspense]) .cer-led .cer-title,
+.cer-broadcast[data-production=league] .cer-led .cer-title,
+.cer-broadcast[data-production=league]:is([data-sequence=trophy],[data-sequence=suspense]) .cer-led .cer-title {
+  inset:7% 9% 9%; justify-items:center; text-align:center;
+  border:0; padding:0; background:none;
+}
+/* Frame just the official mark from the supplied stage artwork. */
+.cer-golden-intro {
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(88%,212cqh);aspect-ratio:1056 / 432;overflow:hidden;
+  mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),
+    linear-gradient(to bottom,transparent,#000 2%,#000 93%,transparent);
+  mask-composite:intersect;
+}
+.cer-led .cer-golden-intro img {
+  position:absolute;left:-32.01%;top:-31.944%;width:158.34%;height:auto;
+  max-width:none!important;max-height:none!important;
+}
+.cer-golden-clock {
+  position:absolute;right:3%;bottom:5%;z-index:1;display:grid;justify-items:end;gap:.12em;
+  background:#161009eb;font-size:clamp(8px,2.1cqw,29px);line-height:1.15;
+}
+.cer-golden-clock small {font-size:.46em;font-weight:600}
+.cer-trophy-preview-page {
+  position:absolute;top:0;right:0;color:#ead0a2;font-size:clamp(6px,1.15cqw,16px);
+  font-variant-numeric:tabular-nums;
+}
+.cer-led .cer-trophy-preview {
+  position:absolute;inset:23% 5% 5%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));gap:1cqh 1.15cqw;list-style:none;padding:0;margin:0;
+}
+.cer-trophy-preview-card {
+  position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
+  justify-items:center;align-items:center;text-align:center;padding:1.05cqh 1cqw;
+  border:1px solid #bc9865a0;background:radial-gradient(ellipse at 50% 35%,#564124,#16121b 85%);
+}
+.cer-trophy-preview-card::before {
+  position:absolute;top:11%;left:5%;content:attr(data-order);
+  color:#e4c697;font-size:clamp(6px,1.3cqw,19px);font-variant-numeric:tabular-nums;
+}
+.cer-led .cer-trophy-preview-card img {width:100%;height:100%;min-height:0;object-fit:contain}
+.cer-trophy-preview-card strong {
+  grid-row:2;color:#fff4db;font-size:clamp(7px,1.6cqw,24px);line-height:1.08;overflow-wrap:anywhere;
+}
+.cer-led .cer-crown,.cer-led .cer-league-mark{height:23cqh;width:17cqw}
+.cer-led .cer-board-title{top:5%;inset-inline:4%}
+:is(#fmpad,.fmtv) .cer-led .cer-board-title h3 {font-size:clamp(11px,3.8cqw,63px)}
+.cer-led .cer-board-title .cer-kicker {font-size:clamp(6px,1.3cqw,18px)}
+.cer-led .cer-candidates {inset:30% 3.2% 5%; justify-content:center; gap:1cqw;
+  grid-template-columns:repeat(var(--cer-columns),minmax(0,1fr))}
+.cer-led .cer-candidates[data-count="3"] {inset-inline:15%}
+.cer-led .cer-candidates[data-count="2"] {inset-inline:26%}
+.cer-led .cer-candidates[data-count="1"] {inset-inline:38%}
+.cer-led .cer-candidate {box-shadow:none;border-color:#c49c64aa}
+#fmpad .cer-led .cer-candidates .cer-person-image img,.cer-led .cer-candidates .cer-person-image img {
+  width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;padding:0;
+}
+.cer-led .cer-candidates .cer-person-image {background:radial-gradient(ellipse,#a2a3b736,transparent 84%)}
+.cer-led .cer-candidates .cer-candidate {
+  min-height:0;grid-template-rows:minmax(0,1fr) 42%;
+}
+.cer-led .cer-candidates .cer-candidate-name {
+  display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;gap:.22cqh;
+  align-items:center;overflow:hidden;min-height:0;
+}
+.cer-identity {
+  min-width:0;min-height:0;display:grid;align-content:center;gap:.45cqh;
+  font-size:clamp(6px,1.3cqw,20px);line-height:1.04;color:#e5e9f1;
+}
+.cer-identity-row {display:flex;align-items:center;gap:.44em;min-width:0;min-height:0}
+.cer-identity-row span {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+.cer-identity-row .cer-identity-icon {
+  display:block;flex:0 0 1.15em;width:1.15em;height:1.05em;object-fit:contain;overflow:visible;
+}
+.cer-identity-nation {color:#bac7db}
+.cer-flag {aspect-ratio:4/3}
+.cer-winner-info .cer-identity,.cer-xi-feature .cer-identity {font-size:clamp(6px,1.4cqw,23px)}
+.cer-led .cer-candidates .cer-candidate-name :is(strong,small) {
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+  overflow-wrap:anywhere;line-height:1.05;min-width:0;max-height:2.1em;
+}
+.cer-led .cer-candidates .cer-candidate-values {
+  height:1em;font-size:clamp(5px,1.15cqw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cer-led .cer-candidate-name {background:#100e16;padding:.8cqh .65cqw;line-height:1.04}
+.cer-led .cer-candidate-name :is(strong,small) {font-size:clamp(6px,1.52cqw,21px)}
+.cer-led .cer-candidate-name small {font-size:clamp(6px,1.13cqw,15px)}
+.cer-led .cer-crest {width:5.7cqh;height:5.7cqh}
+.cer-led .cer-ranking {inset:27% 9% 6%;grid-template-rows:repeat(4,minmax(0,1fr));gap:.9cqh}
+.cer-rank-row {
+  min-width:0;min-height:0;overflow:hidden;display:grid;align-items:stretch;
+  grid-template-columns:8% 12% minmax(0,1fr) max-content;gap:1.1cqw;
+  border:1px solid #c49c64aa;background:linear-gradient(90deg,#231923,#0a0c16);
+  text-align:left;padding-right:2cqw;
+}
+.cer-rank-row .cer-place {align-self:center;text-align:center;color:#ffdd9e;font-variant-numeric:tabular-nums}
+.cer-rank-caption {
+  min-width:0;min-height:0;display:grid;align-content:center;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:.65cqw;
+}
+.cer-rank-caption .cer-entry-name {
+  font-size:clamp(7px,1.75cqw,30px);line-height:1.08;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;min-width:0;text-decoration:none;
+}
+.cer-rank-points {align-self:center;color:#ffdd9e;font-size:clamp(6px,1.3cqw,22px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cer-broadcast[data-production=league] .cer-rank-row {background:linear-gradient(90deg,#142c54,#0a0c16);border-color:#6188b6}
+.cer-led .cer-page {inset:0 0 auto auto;align-items:center;font-size:clamp(7px,1.2cqw,16px);font-variant-numeric:tabular-nums}
+.cer-led .cer-page button {font-size:clamp(10px,2cqw,24px)!important}
+.cer-criteria {
+  position:absolute;inset:5% 7% 7%;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  gap:1.55cqh;text-align:center;
+}
+.cer-criteria .cer-kicker {font-size:clamp(6px,1.25cqw,19px);color:#e8c99a}
+:is(#fmpad,.fmtv) .cer-criteria h3 {margin:0;font-size:clamp(11px,3.8cqw,61px);line-height:1.04}
+.cer-criteria-summary {display:grid;gap:.45cqh;font-size:clamp(7px,1.55cqw,23px);line-height:1.13}
+.cer-criteria-summary span {color:#ebd5b5}
+.cer-criteria-weights {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6cqh .7cqw;width:100%;margin:0;padding:0;list-style:none;
+}
+.cer-criteria-weights li {
+  display:flex;align-items:center;justify-content:space-between;gap:.35cqw;padding:.7cqh .75cqw;text-align:left;
+  border:1px solid #d5ab674d;background:#0d0e17da;font-size:clamp(6px,1.35cqw,19px);line-height:1.05;
+}
+.cer-criteria-weights strong {white-space:nowrap;color:#ffe1a4}
+.cer-broadcast[data-dais=true] .cer-criteria,
+.cer-broadcast[data-dais=true] .cer-led :is(.cer-candidates,.cer-ranking) {bottom:19%}
+/* The trophy rests on the raised dais already visible in the Golden Night set. */
+.cer-broadcast[data-production=golden] .cer-scene .cer-trophy {
+  width:12%; height:10%; left:57.8%; right:auto; bottom:32.7%;
+  transform:translateX(-50%);align-content:stretch; align-items:end;
+  isolation:isolate; z-index:2;
+}
+.cer-broadcast .cer-scene .cer-trophy-model {
+  width:100%; max-width:none; height:100%; min-height:0;
+  object-fit:contain; object-position:50% 100%; margin-bottom:-.32cqh;z-index:2;
+}
+.cer-broadcast[data-dais=true] .cer-xi :is(.cer-pitch,.cer-xi-feature) {bottom:19%}
+.cer-broadcast[data-production=golden] .cer-trophy::after {
+  content:"";position:absolute;inset:auto 18% -.35cqh;height:1.55cqh;
+  background:radial-gradient(ellipse,#060301da,transparent 71%);z-index:1;
+}
+.cer-league-trophy {
+  position:absolute;right:4%;top:14%;width:19%;height:72%;
+  display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at center,#96b9e82e,#0c10204d 70%,transparent);
+}
+.cer-league-trophy img {
+  display:block;width:100%;height:100%;object-fit:contain;
+  max-width:none!important;max-height:none!important;
+}
+.cer-broadcast[data-production=league] .cer-led .cer-title.has-league-trophy {
+  inset:0;padding:0 27% 0 5%;
+}
+.cer-criteria.has-league-trophy {inset:3% 4% 4%;padding-right:22%}
+.cer-criteria .cer-league-trophy {right:0}
+.cer-led :is(.cer-board-title,.cer-xi-title) .cer-league-trophy {
+  left:0;right:auto;top:0;width:10%;height:100%;
+}
+.cer-led .cer-board-title.has-league-trophy {padding-inline:13%}
+.cer-led .cer-xi-title.has-league-trophy {right:4%;padding-left:12%}
+.cer-broadcast[data-production=golden][data-dais=true] .cer-led .cer-title {bottom:25%}
+.cer-broadcast .cer-led .cer-winner {
+  inset:0;grid-template-columns:43% minmax(0,1fr);gap:0;
+  background:radial-gradient(ellipse at 31% 50%,#aa74395b,#25170f 50%,#09080d);
+}
+.cer-broadcast[data-production=league] .cer-led .cer-winner {
+  background:linear-gradient(112deg,#183955 6%,#0f182b 55%,color-mix(in srgb,var(--cer-accent),#151326 72%));
+}
+.cer-broadcast .cer-led .cer-winner::before {display:none}
+.cer-led .cer-person-image.has-portrait .cer-initials {display:none}
+.cer-broadcast[data-production=golden][data-dais=true] .cer-led .cer-winner {
+  padding-bottom:25cqh;
+}
+.cer-broadcast[data-production=league] .cer-led .cer-winner.has-league-trophy {
+  grid-template-columns:37% minmax(0,1fr);padding-right:26%;
+}
+.cer-led .cer-winner .cer-person-image:not([data-kind=crest]) {
+  background:radial-gradient(ellipse at center,#b7b2c235,transparent 77%);
+}
+.cer-led .cer-winner .cer-person-image:not([data-kind=crest]) > img:not(.cer-person-crest-only) {
+  display:block;position:absolute;inset:0;width:100%!important;height:100%!important;min-width:0;max-width:none!important;max-height:none!important;
+  object-fit:contain;object-position:center;
+}
+.cer-led .cer-winner .cer-person-image[data-kind=crest] > img {
+  display:block;max-width:none!important;max-height:none!important;width:76%!important;height:68%!important;object-fit:contain;
+}
+.cer-led .cer-winner-info {padding:0 5cqw 0 2cqw;gap:2.5cqh}
+:is(#fmpad,.fmtv) .cer-broadcast .cer-led .cer-winner h3 {font-size:var(--cer-winner-fit,clamp(13px,5.3cqw,86px));text-decoration:none;border:0}
+.cer-led .cer-winner[data-subject=club] h3 {white-space:nowrap;overflow-wrap:normal;min-width:0;text-wrap:nowrap}
+.cer-led .cer-winner[data-subject=club]:not(.has-league-trophy) {grid-template-columns:29% minmax(0,1fr)}
+.cer-led .cer-winner-season {font-size:clamp(7px,1.65cqw,24px);color:#e8c995}
+.cer-led .cer-winner-context {font-size:clamp(7px,1.55cqw,21px)}
+.cer-led .cer-winner .cer-kicker {font-size:clamp(8px,1.73cqw,24px)}
+.cer-led .cer-xi {background:radial-gradient(ellipse at 33% 44%,#21413b,#070c19 85%)}
+.cer-led .cer-xi-title {left:4%;top:5%;display:flex;align-items:baseline;gap:1.4cqw}
+:is(#fmpad,.fmtv) .cer-led .cer-xi-title h3 {font-size:clamp(10px,3.4cqw,47px)}
+.cer-led .cer-xi-title .cer-kicker {font-size:clamp(7px,1.55cqw,20px)}
+.cer-led .cer-pitch {inset:25% 35% 6% 6%;transition:right .6s ease,left .6s ease}
+.cer-led .cer-xi.is-complete .cer-pitch {inset-inline:17%}
+.cer-led .cer-slot {width:17%;height:23%}
+.cer-led .cer-slot strong {font-size:clamp(5px,1.18cqw,15px)}
+.cer-led .cer-xi-feature {inset:23% 4% 6% auto;width:25%;padding:.9cqw}
+.cer-led .cer-xi-feature h4 {font-size:clamp(7px,2.1cqw,29px)}
+.cer-led .cer-xi .cer-bench {bottom:3%;right:2%;max-width:15%;max-height:65%;overflow:auto}
+.fmtv-award-watch .fmtv-stage:has(.cer-broadcast) {border:0;background:transparent}
+.fmtv-award-watch .fmtv-stage .cer-broadcast {border-radius:.5rem}
+#fmpad .fmtv-award-watch .cer-view-controls select,.fmtv-award-watch .cer-view-controls select {
+  flex:0 1 auto;width:auto;min-width:0;max-width:8.5rem;padding:.19rem .38rem
+}
+.fmtv-award-watch .cer-studio-tools {min-width:0;font-size:.8rem}
+.fmtv-award-watch .cer-studio-tools > summary {cursor:pointer;width:max-content;max-width:100%;padding:.15rem .4rem}
+.fmtv-award-watch .fmtv-footer .cer-view-controls {padding:.16rem .35rem}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen):has(.cer-broadcast) {
+  padding:0!important;grid-template-rows:minmax(0,1fr);gap:0;background:#020305;
+}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-workspace {grid-row:1;grid-column:1}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-stage .cer-broadcast {border-radius:0}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) > .fmtv-draw-header,
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) > .fmtv-footer {
+  position:absolute;inset-inline:0;z-index:6;border:0;color:white;
+}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) > .fmtv-draw-header {
+  inset-block-start:0;background:linear-gradient(#05070ce8,#05070c00);padding:.45rem .7rem;
+}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) > .fmtv-footer {
+  inset-block-end:0;background:linear-gradient(transparent,#05070ce8 65%);padding:.35rem .7rem;max-height:30%;overflow:auto;
+}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .cer-program-status {display:none}
+@media (max-width:540px) and (orientation:portrait){
+  .cer-led .cer-page span {display:none}
+  .cer-led .cer-candidates .cer-candidate-name {grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .cer-led .cer-candidate-values {display:none}
+}
+
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen)[data-chrome=quiet] > :is(.fmtv-draw-header,.fmtv-footer):not(:hover,:focus-within) {opacity:0}
+.fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) > :is(.fmtv-draw-header,.fmtv-footer) {transition:opacity .28s}
+
+@container (min-width: 760px) {
+  .fmtv-award-watch:not(.is-tv,.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-workspace:has(.cer-broadcast) {
+    grid-template-columns:minmax(0,14fr) minmax(0,72fr) minmax(0,14fr);
+  }
+  .fmtv-award-watch:not(.is-tv,.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-award-gala:has(.cer-broadcast) {
+    grid-template-columns:minmax(0,80fr) minmax(0,20fr);
+  }
+}
+
+.cer-side-wall {position:absolute;pointer-events:none;z-index:1}
+.cer-shot[data-angle=wide] .cer-side-wall-right {
+  top:15%;bottom:19%;right:0;width:5.4%;
+}
+.cer-broadcast[data-production=golden] .cer-side-wall-left {display:none}
+.cer-broadcast[data-production=golden] .cer-side-wall-right {
+  background-image:var(--cer-wide-poster);background-size:1851.85% 151.52%;
+  background-position:left 44.12%;transform:scaleX(-1);
+  mask-image:linear-gradient(to right,#000 76%,transparent),linear-gradient(to bottom,transparent,#000 6%,#000 94%,transparent);
+  mask-composite:intersect;
+}
+.cer-broadcast[data-production=league] .cer-side-wall {
+  top:12.4%;bottom:23%;width:5.1%;
+  background:
+    radial-gradient(ellipse at 50% 91%,#86c6ff8c 0%,#3277b04d 10%,transparent 36%),
+    repeating-linear-gradient(90deg,#09121f 0 15%,#223b57 16% 21%,#577da4 22% 24%,#14243a 25% 35%);
+  mask-image:linear-gradient(to bottom,transparent,#000 5%,#000 89%,transparent);
+}
+.cer-broadcast[data-production=league] .cer-side-wall-left {left:0;transform:scaleX(-1)}
+.cer-broadcast[data-production=league] .cer-side-wall-right {right:0}
+
+
+.cer-mobile-details {display:none}
+@media (max-width:680px) and (orientation:portrait) {
+  #fmpad .fp-tv-watch:has(.fmtv-award-watch .cer-broadcast) {overflow-y:auto;overscroll-behavior:contain}
+  #fmpad .fp-tv-watch:has(.fmtv-award-watch .cer-broadcast) :is(.fp-appview,.fp-appcontent) {height:auto}
+  .fmtv-award-watch:has(.cer-broadcast) {
+    height:auto;container-type:inline-size;align-content:start;grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"heading" "stage" "tabs" "footer" "panel";
+    grid-template-rows:auto;gap:8px;
+  }
+  .fmtv-award-watch:has(.cer-broadcast) > .fmtv-draw-header {grid-area:heading}
+  .fmtv-award-watch:has(.cer-broadcast) > .fmtv-footer {grid-area:footer}
+  .fmtv-award-watch:has(.cer-broadcast) .fmtv-workspace {display:contents}
+  .fmtv-award-watch:has(.cer-broadcast) .fmtv-draw-header {flex-wrap:wrap}
+  #fmpad .fmtv-award-watch .fmtv-draw-name h3,.fmtv-award-watch .fmtv-draw-name h3 {font-size:.94rem}
+  .fmtv-award-watch .fmtv-draw-header .fmtv-full {max-width:6.5rem;min-height:36px}
+  .fmtv-award-watch .fmtv-stage:has(.cer-broadcast) {grid-area:stage;width:100%;height:auto;min-height:56.25cqw;aspect-ratio:16/9;align-self:start}
+  .fmtv-award-watch .fmtv-stage .fmtv-scene.cer-broadcast {width:100%!important;max-width:none;aspect-ratio:16/9}
+  .fmtv-award-watch .fmtv-panel-tabs {grid-area:tabs}
+  .fmtv-award-watch .fmtv-pane {grid-area:panel;max-height:14rem}
+  .fmtv-award-watch .fmtv-footer {gap:6px;min-width:0}
+  .fmtv-award-watch .cer-mobile-details:not([hidden]) {
+    display:block;padding:.36rem .6rem;border:1px solid #395171;border-radius:.5rem;
+    color:#f0f5ff;background:#111e33;font:inherit;line-height:1.35;
+  }
+  .cer-mobile-details summary {cursor:pointer;padding:.2rem 0;font-weight:650}
+  .cer-mobile-details :is(ul,ol) {padding-inline-start:1.35rem}
+  .cer-mobile-details li+li {margin-top:.35rem}
+  .cer-mobile-details li span {display:block;color:#cedaee}
+  .cer-mobile-details p {margin:.3rem 0}
+  .cer-mobile-pagination {display:flex;flex-wrap:wrap;gap:.45rem}
+  #fmpad .fmtv-award-watch .fmtv-footer :is(button,select),.fmtv-award-watch .fmtv-footer :is(button,select) {min-height:33px}
+  .fmtv-award-watch.cer-preview-mobile .fmtv-stage .cer-broadcast {max-width:none}
+  .fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen):has(.cer-broadcast) {
+    grid-template-areas:"heading" "stage" "footer";grid-template-rows:auto auto auto;
+    align-content:start;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+      max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
+    overflow:auto;
+  }
+  .fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-workspace {display:contents}
+  .fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) .fmtv-stage:has(.cer-broadcast) {height:auto}
+  .fmtv-award-watch:is(.cer-cinema,.cer-faux-full,:fullscreen) > :is(.fmtv-draw-header,.fmtv-footer) {
+    position:static;max-height:none;overflow:visible;background:none;opacity:1!important;
+  }
+}

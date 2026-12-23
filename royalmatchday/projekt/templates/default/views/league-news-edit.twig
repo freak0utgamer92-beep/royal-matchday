@@ -1,0 +1,128 @@
+{% extends "layoutwithoutsidebar.twig" %}
+{% block page_container_class %}{{ " rmd-media-container" }}{% endblock %}
+
+{% block page_title %}{{ i18n.getMessage("league-news-edit_navlabel") }}{% endblock %}
+
+{% block page_head_assets %}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/royal-media.css?v=5">{% endblock %}
+{% block page_content %}
+{% if ln_test_editor is defined %}
+    {{ ln_test_editor|raw }}
+{% else %}
+<div class="royal-media royal-media--embedded">
+<div class="rm-embedded-content">
+
+<style>
+.ln-editor{--ln-gold:#d4af37;--ln-blue:#2563eb;--ln-line:#24466e;--ln-panel:#07182a;color:#eef4ff}.ln-editor *{box-sizing:border-box}.ln-editor-hero{position:relative;min-height:170px;margin:0 0 14px;border:1px solid var(--ln-line);border-radius:8px;overflow:hidden;background-position:center;background-size:cover}.ln-editor-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,14,27,.97) 0%,rgba(5,27,51,.9) 58%,rgba(4,18,34,.55) 100%)}.ln-editor-hero-inner{position:relative;z-index:1;display:flex;align-items:center;gap:22px;min-height:170px;padding:24px 26px}.ln-editor-league-logo{display:flex;align-items:center;justify-content:center;width:88px;height:88px;flex:0 0 88px;border:1px solid rgba(212,175,55,.55);border-radius:6px;background:rgba(3,13,24,.72);overflow:hidden}.ln-editor-league-logo img{max-width:76px;max-height:76px}.ln-editor-league-fallback{font-weight:800;color:var(--ln-gold);font-size:18px}.ln-editor-kicker{font-size:27px;line-height:1;font-weight:900;text-transform:uppercase}.ln-editor-title{margin:5px 0 8px!important;font-size:31px!important;line-height:1.05!important;letter-spacing:0!important;text-transform:uppercase;color:#f3cb55!important}.ln-editor-subtitle{margin:0;color:#b9c9dd;font-size:15px}.ln-editor-back{margin-left:auto;align-self:flex-end;border-color:#4776aa!important;background:rgba(4,23,42,.82)!important;color:#fff!important}.ln-editor-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.83fr);gap:14px}.ln-editor-card{margin:0 0 14px;padding:18px;border:1px solid var(--ln-line);border-radius:8px;background:linear-gradient(145deg,rgba(7,25,44,.98),rgba(4,17,31,.98));box-shadow:0 12px 28px rgba(0,0,0,.16)}.ln-card-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}.ln-card-icon{display:flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;border-radius:5px;background:#15335b;color:#f3c94e;font-size:18px}.ln-card-title{margin:0;color:#f4ce57;font-size:19px;line-height:1.2;text-transform:uppercase}.ln-card-copy{margin:3px 0 0;color:#9fb2ca;font-size:13px}.ln-form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ln-news-form label{display:block;margin-bottom:6px;color:#e8eff8;font-weight:700}.ln-news-form input[type=text],.ln-news-form textarea,.ln-news-form select{width:100%!important;max-width:100%;min-height:42px;margin:0;padding:9px 12px;border:1px solid #31547b;border-radius:5px;background:#081727;color:#eef5ff;box-shadow:none}.ln-news-form textarea{min-height:130px;resize:vertical}.ln-field{margin-bottom:14px}.ln-field:last-child{margin-bottom:0}.ln-help{margin:6px 0 0;color:#879db7;font-size:12px}.ln-title-meta{display:flex;justify-content:space-between;gap:10px}.ln-count{color:#7890aa;font-size:11px;font-weight:400}.ln-category-badge{display:inline-flex;align-items:center;margin:0 0 9px;padding:4px 9px;border-left:3px solid #c0392b;border-radius:3px;background:rgba(192,57,43,.22);color:#ffb5aa;font-size:11px;font-weight:800;text-transform:uppercase}.ln-category-badge[data-category="spieltag_bericht"]{border-color:#2563eb;background:rgba(37,99,235,.22);color:#a9c6ff}.ln-category-badge[data-category="saison_analyse"]{border-color:#d4af37;background:rgba(212,175,55,.18);color:#f2d77d}.ln-category-badge[data-category="transfer_analyse"]{border-color:#10b981;background:rgba(16,185,129,.18);color:#8ee9ca}.ln-category-badge[data-category="sonder"]{border-color:#8b5cf6;background:rgba(139,92,246,.2);color:#d0b9ff}.ln-cover{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #31547b;border-radius:6px}.ln-cover-note{margin:10px 0 0;text-align:center;color:#91a6bf;font-size:12px}.ln-cover-upload{display:block;margin:10px 0;padding:12px;border:1px dashed #52759a;border-radius:5px;text-align:center;cursor:pointer}.ln-cover-upload:hover{border-color:#d4af37}.ln-cover-upload input{display:none}.ln-cover-actions{display:flex;gap:7px;justify-content:center}.ln-block-toolbar{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px}.ln-block-toolbar .btn{margin:0!important;padding:8px 14px;border-color:#366fc5;background:#1247a5;color:#fff;text-shadow:none}.ln-block-toolbar .btn:hover{border-color:#d4af37;color:#ffe58a}.ln-block-item{margin:0 0 12px!important;padding:0!important;border:1px solid #24466e!important;border-radius:6px!important;background:#061524!important;color:#eef5ff!important;overflow:hidden;box-shadow:none!important}.ln-block-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-bottom:1px solid #203e60;background:#0a1d32}.ln-block-handle{cursor:move;color:#edf4fd;font-weight:800;text-transform:uppercase}.ln-block-actions{display:flex;gap:8px}.ln-block-action{border:0;background:transparent;color:#b5c4d7;font-size:12px}.ln-block-action:hover{color:#f4ce57}.ln-remove-block:hover{color:#ff6b6b}.ln-block-body{padding:13px}.ln-block-body label{color:#a9bdd3}.ln-char-count{text-align:right;color:#7189a2;font-size:11px}.ln-divider-preview{margin:16px 0;border:0;border-top:1px solid #d4af37}.ln-editor-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 0 4px}.ln-editor-actions .btn{min-height:42px;padding:10px 18px}.ln-preview-btn{border-color:#49698e!important;background:#07182a!important;color:#fff!important}.ln-publish-btn{border-color:#f0c747!important;background:linear-gradient(#f5d260,#d7aa2a)!important;color:#111!important;font-weight:800;text-shadow:none!important}.ln-preview-overlay{display:none;position:fixed;z-index:10050;inset:0;padding:5vh 18px;background:rgba(0,5,12,.82);overflow:auto}.ln-preview-dialog{max-width:850px;margin:0 auto;border:1px solid #37618d;border-radius:8px;background:#07182a;color:#eaf2fc;box-shadow:0 25px 70px #000}.ln-preview-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid #24466e}.ln-preview-content{padding:24px}.ln-preview-content h2{color:#f2cd59!important;letter-spacing:0!important}.ln-preview-meta{color:#88a2bd}.ln-preview-close{border:0;background:transparent;color:#fff;font-size:24px}.ln-preview-block{margin:15px 0;line-height:1.65}.ln-preview-block ul{margin-left:22px}.ln-preview-divider{border:0;border-top:1px solid #d4af37}.ln-empty-preview{color:#8298b0;font-style:italic}@media(max-width:900px){.ln-editor-grid{grid-template-columns:1fr}.ln-editor-hero-inner{align-items:flex-start;flex-wrap:wrap}.ln-editor-back{margin-left:110px;align-self:auto}.ln-form-row{grid-template-columns:1fr}}@media(max-width:560px){.ln-editor-hero-inner{padding:18px}.ln-editor-league-logo{width:64px;height:64px;flex-basis:64px}.ln-editor-kicker{font-size:20px}.ln-editor-title{font-size:24px!important}.ln-editor-back{margin-left:0;width:100%}.ln-editor-actions{flex-wrap:wrap}.ln-editor-actions .btn{flex:1 1 auto}}
+</style>
+<style>
+.royal-media .ln-editor .ln-editor-hero{min-height:0;background:#fff!important}
+.ln-editor .ln-editor-hero:before{display:none}
+.ln-editor .ln-editor-hero-inner{min-height:0;padding:16px 18px;gap:14px}
+.ln-editor .ln-editor-league-logo{width:50px;height:50px;flex-basis:50px;border:0;background:#eaf3fc}
+.ln-editor .ln-editor-league-logo img{max-height:42px;max-width:42px}
+.ln-editor .ln-editor-league-fallback{color:#0b1730}
+.ln-editor .ln-editor-title,.ln-editor .ln-card-title,.ln-editor .ln-block-handle{text-transform:none}
+.ln-editor .ln-editor-title{font-size:clamp(23px,3vw,30px)!important}
+.ln-editor .ln-editor-kicker{font-size:13px}
+.ln-editor .ln-card-icon{background:#eaf3fc;color:#172b4d}
+.ln-editor .ln-go-match{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.ln-editor .ln-go-match label{flex:1 1 190px}
+.ln-editor .ln-go-match select{display:block;width:100%}
+.ln-editor .ln-match-format{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ln-editor .ln-match-format button{background:#eaf3fc;color:#172b4d;border:1px solid #cbd9ea;border-radius:4px;padding:4px 8px}
+.ln-editor .ln-block-item{scroll-margin:120px}.ln-editor-split{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}.ln-inline-preview{min-width:0;background:#eaf3fc;border-radius:12px;padding:12px}.ln-inline-preview h2{color:#0b1730;margin:0 0 12px}.ln-editor .ln-cover{max-height:180px}.ln-editor .ln-block-item{background:#eaf3fc!important}.ln-editor .ln-news-form select{min-height:44px;height:auto;line-height:1.4}.ln-editor .ln-card-title{font-size:17px}.ln-editor .ln-block-toolbar .btn{font-size:13px}@media (max-width:980px){.ln-editor-split{grid-template-columns:1fr}}
+</style>
+
+<style>.ln-preview-cover{display:block;width:100%;max-height:390px;object-fit:cover;aspect-ratio:16/7}</style>
+<style>
+.ln-editor .ln-editor-hero,.ln-editor .ln-editor-card,.ln-editor .ln-block-item,.ln-editor .ln-block-head,.ln-preview-dialog{background:#fff!important;color:#1c2b45!important;border-color:#cfdaea!important;box-shadow:none!important}
+.ln-editor .ln-editor-title,.ln-editor .ln-card-title,.ln-editor .ln-block-handle,.ln-editor .ln-field label,.ln-editor .ln-block-body label,.ln-preview-content h2{color:#0b1730!important}
+.ln-editor .ln-card-copy,.ln-editor .ln-editor-subtitle,.ln-editor .ln-help,.ln-editor .ln-block-action,.ln-preview-close{color:#526486!important}
+.ln-editor .ln-editor-kicker{color:#a90e29!important}.ln-editor input:not([type=file]),.ln-editor textarea,.ln-editor select{background:#f4f8fc!important;color:#1c2b45!important;border-color:#b7c8de!important;max-width:100%;box-sizing:border-box}
+.ln-editor .ln-publish-btn{background:#b20f29!important;border-color:#b20f29!important;color:white!important}.ln-editor .ln-block-toolbar .btn,.ln-editor .ln-preview-btn,.ln-editor .ln-editor-back{background:#eaf3fc!important;color:#173253!important;border-color:#b7c8de!important}.ln-editor .ln-match-text{display:block;width:100%;min-height:8em;font:inherit}.ln-editor .ln-match-heading{display:block;width:100%;margin-bottom:10px}
+</style>
+<script type="application/json" id="ln-json-ui">{{ ln_editor_ui_json|raw }}</script>
+<script type="application/json" id="ln-json-clubs">{{ ln_edit_clubs_json|raw }}</script>
+<script type="application/json" id="ln-json-matches">{{ ln_edit_matches_json|raw }}</script>
+<script type="application/json" id="ln-json-blocks">{{ ln_edit_blocks_json|raw }}</script>
+
+<div class="ln-editor">
+	<header class="ln-editor-hero" style="background-image:url('{{ ln_edit_header_background_url|e }}')">
+		<div class="ln-editor-hero-inner">
+			<div class="ln-editor-league-logo">
+				{% if ln_edit_league.logo %}<img src="{{ env.getConfig('context_root') }}/uploads/league/{{ ln_edit_league.logo|e }}" alt="{{ ln_edit_league.name|e }}" />{% else %}<span class="ln-editor-league-fallback">{{ ln_edit_league.kurz|default('FTG')|e }}</span>{% endif %}
+			</div>
+			<div>
+				<div class="ln-editor-kicker">Liga-News · {{ ln_edit_league.name }}</div>
+				<h1 class="ln-editor-title">{% if ln_edit_news %}Spieltagsbericht bearbeiten{% else %}Spieltagsbericht erstellen{% endif %}</h1>
+			</div>
+			<a class="btn ln-editor-back" href="{{ env.getInternalUrl("league-news", "id=" ~ ln_edit_liga_id) }}"><i class="icon-arrow-left"></i> Zurück zu den News</a>
+		</div>
+	</header>
+    {% if ln_is_admin %}<p><a class="btn ln-editor-back" href="{{ env.getInternalUrl('league-news-edit','matchday_test=1') }}">Ligaleiter-Editor mit fiktiven Daten testen</a></p>{% endif %}
+
+    {% if ln_edit_seasons and not ln_edit_news %}
+    <form method="get" class="ln-editor-card">
+        <input type="hidden" name="page" value="league-news-edit"><input type="hidden" name="liga" value="{{ ln_edit_liga_id }}">
+        <label>Saison <select name="season">{% for season in ln_edit_seasons %}<option value="{{ season.id }}" {% if season.id == ln_edit_season %}selected{% endif %}>{{ season.name|e }}</option>{% endfor %}</select></label>
+        <button type="submit" class="btn">Saison laden</button>
+    </form>
+    {% endif %}
+	<div class="ln-editor-split"><form class="ln-news-form" method="post" enctype="multipart/form-data">
+		<div class="ln-editor-grid" style="display:block">
+			<section class="ln-editor-card">
+				<div class="ln-card-head"><span class="ln-card-icon"><i class="icon-edit"></i></span><div><h2 class="ln-card-title">Grunddaten</h2><p class="ln-card-copy">Lege fest, wo und als welcher Beitrag die News veröffentlicht wird.</p></div></div>
+				<div class="ln-field">
+					<div class="ln-title-meta"><label for="ln-news-title">Hauptüberschrift</label><span class="ln-count" id="ln-title-count">0 / 255</span></div>
+					<input id="ln-news-title" type="text" name="title" maxlength="255" required value="{% if ln_edit_news %}{{ ln_edit_news.title|e }}{% endif %}" />
+				</div>
+				<div class="ln-form-row">
+					<div class="ln-field"><label for="ln-news-league">{{ i18n.getMessage("league_news_field_league") }}</label><select id="ln-news-league" name="liga_id" required {% if ln_edit_news %}disabled{% endif %}>{% for L in ln_edit_leagues %}<option value="{{ L.id|e }}" {% if L.id == ln_edit_liga_id %}selected{% endif %}>{{ L.name|e }}</option>{% endfor %}</select>{% if ln_edit_news %}<input type="hidden" name="liga_id" value="{{ ln_edit_news.liga_id|e }}" />{% endif %}</div>
+					<div class="ln-field"><label for="ln-news-category">{{ i18n.getMessage("league_news_field_category") }}</label><div id="ln-category-badge" class="ln-category-badge"></div><select id="ln-news-category" name="category" required>{% for ck in ln_categories %}<option value="{{ ck|e }}" {% if ln_edit_news and ln_edit_news.category == ck %}selected{% elseif not ln_edit_news and loop.first %}selected{% endif %}>{{ i18n.getMessage("league_news_cat_" ~ ck) }}</option>{% endfor %}</select></div>
+				</div>
+				<input id="ln-news-phase" type="hidden" name="matchday_phase" value="{{ ln_edit_news.matchday_phase|default('')|e }}">
+                <label for="ln-news-intro">Einleitung</label><textarea id="ln-news-intro" rows="4"></textarea>
+			</section>
+
+			
+		</div>
+
+		<section class="ln-editor-card">
+			<div class="ln-card-head"><span class="ln-card-icon"><i class="icon-th-large"></i></span><div><h2 class="ln-card-title">Begegnungen und Redaktion</h2></div></div>
+            <div class="ln-go-match">
+                <label>Spieltag / K.-o.-Runde<select id="ln-pick-day"><option value="">Bitte wählen</option>{% for key,label in ln_edit_rounds %}<option value="{{ key }}" {% if key == ln_edit_selected_round %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% if not ln_edit_rounds %}<p>Für diese Saison sind noch keine Begegnungen angesetzt.</p>{% endif %}
+                <label>Begegnung<select id="ln-direct-match"><option value="">Bitte wählen</option></select></label>
+                <button class="btn" type="button" id="ln-open-match">Begegnung bearbeiten</button>
+                <button class="btn" type="button" id="ln-add-round">Alle Begegnungen übernehmen</button>
+            </div>
+            <p id="ln-round-feedback" role="status"></p>
+			<div class="ln-block-toolbar">
+				<button type="button" class="btn" id="ln-add-text"><i class="icon-plus"></i> Text</button><button type="button" class="btn" id="ln-add-team"><i class="icon-plus"></i> Verein</button><button type="button" class="btn" id="ln-add-match"><i class="icon-plus"></i> Spiel</button><button type="button" class="btn" id="ln-add-list"><i class="icon-plus"></i> Liste</button><button type="button" class="btn" id="ln-add-div"><i class="icon-plus"></i> Trenner</button>
+			</div>
+			<div id="ln-blocks"></div>
+			<input type="hidden" name="blocks_json" id="blocks_json" value="" />
+		</section>
+
+		<details class="ln-editor-card"><summary>Beitragsbild bearbeiten</summary>
+				<div class="ln-card-head"><span class="ln-card-icon"><i class="icon-picture"></i></span><div><h2 class="ln-card-title">Beitragsbild</h2><p class="ln-card-copy">Das Standardmotiv folgt automatisch der gewählten Kategorie.</p></div></div>
+				<img id="ln-editor-cover" class="ln-cover" src="{{ ln_hero_image_url|default(ln_edit_default_cover_url)|e }}" alt="Titelbild" data-custom-cover="{{ ln_hero_image_url|default('')|e }}" data-preview-cover="{{ ln_edit_default_cover_url|e }}" data-report-cover="{{ ln_edit_default_cover_url|e }}" data-table-cover="{{ ln_edit_default_cover_url|e }}" data-cup-cover="{{ ln_edit_default_cover_url|e }}" data-default-cover="{{ ln_edit_default_cover_url|e }}" />
+				<label class="ln-cover-upload" for="ln-hero-file"><i class="icon-upload"></i> Eigenes Titelbild hochladen<input id="ln-hero-file" type="file" name="ln_hero_image" accept="image/jpeg,image/png,image/webp" /></label>
+				<div class="ln-cover-actions"><button type="button" class="btn btn-small" id="ln-remove-hero"><i class="icon-trash"></i> Bild entfernen</button><button type="button" class="btn btn-small" id="ln-default-hero">Standardmotiv verwenden</button></div>
+				<input type="hidden" name="existing_hero_image" value="{{ ln_hero_image_file|default('')|e }}" /><input type="hidden" name="remove_hero_image" id="ln-remove-hero-value" value="0" />
+				<p class="ln-cover-note">So bleibt jede News-Card vollständig, auch ohne eigenen Upload.</p>
+			</details>
+<div class="ln-editor-actions">
+			<a href="{{ env.getInternalUrl("league-news", "id=" ~ ln_edit_liga_id) }}" class="btn">{{ i18n.getMessage("button_cancel") }}</a>
+			<button type="submit" formnovalidate class="btn ln-preview-btn" id="ln-preview-report" name="ln_save_mode" value="preview">Vorschau aktualisieren</button>
+            <button type="button" class="btn ln-preview-btn" id="ln-preview-article"><i class="icon-eye-open"></i> Vorschau</button>
+			{% if not ln_edit_news or not ln_edit_news.published %}<button type="submit" name="ln_save_mode" value="draft" class="btn">Entwurf speichern</button>{% endif %}
+			<button type="submit" name="ln_save_mode" value="publish" class="btn ln-publish-btn"><i class="icon-ok"></i> {% if ln_edit_news %}Änderungen speichern{% else %}Beitrag veröffentlichen{% endif %}</button>
+		</div>
+		<input type="hidden" name="page" value="league-news-edit" /><input type="hidden" name="action" value="save-league-news" /><input type="hidden" name="league_news_csrf" value="{{ ln_edit_token|e }}"><input type="hidden" name="news_id" value="{% if ln_edit_news %}{{ ln_edit_news.id|e }}{% else %}0{% endif %}" />
+	</form><aside class="ln-inline-preview" aria-label="Berichtsvorschau"><h2>Berichtsvorschau</h2><div id="ln-inline-preview">{{ ln_initial_report|default('')|raw }}{% if not ln_initial_report %}<p>Wähle Spieltag oder K.-o.-Runde und aktualisiere die Vorschau.</p>{% endif %}</div></aside></div>
+</div>
+
+<div class="ln-preview-overlay" id="ln-preview-overlay" aria-hidden="true"><div class="ln-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="ln-preview-title"><div class="ln-preview-head"><strong>Beitragsvorschau</strong><button type="button" class="ln-preview-close" aria-label="Vorschau schließen">&times;</button></div><img id="ln-preview-cover" class="ln-preview-cover" alt=""><article class="ln-preview-content"><div id="ln-preview-category" class="ln-category-badge"></div><h2 id="ln-preview-title"></h2><p id="ln-preview-meta" class="ln-preview-meta"></p><div id="ln-preview-body"></div></article></div></div>
+</div></div>
+{% endif %}
+{% endblock %}

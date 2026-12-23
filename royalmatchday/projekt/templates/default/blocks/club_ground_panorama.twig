@@ -1,0 +1,62 @@
+<section id="clubGround" class="cg-layout cg-panorama-layout" data-timezone="{{ ground.profile.timezone }}" data-now="{{ ground.now }}">
+ <header class="cg-header">
+  <div class="cg-title">
+   {% if ground.team.logo %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ ground.team.logo }}" alt="">{% endif %}
+   <div><h1>{{ ground.team.name }}</h1><p>Vereinsgelände – Stadion, Trainingszentrum und alle Einrichtungen im Überblick.</p></div>
+  </div>
+  <div class="cg-local"><span>{{ ground.profile.city }}</span><small data-local-date>{{ ground.now|date('d.m.Y', ground.profile.timezone) }}</small><strong data-local-clock>{{ ground.now|date('H:i', ground.profile.timezone) }} Uhr</strong></div>
+ </header>
+ <div class="cg-toolbar">
+  <nav class="cg-area-tabs" aria-label="Standortansichten">
+   <button type="button" data-area="" data-details="{{ env.getInternalUrl('stadiumenvironment', 'ground_tab=facilities&site=' ~ ground.site) }}" aria-pressed="{{ ground.panorama.focus == '' ? 'true' : 'false' }}">Gesamtansicht</button>
+   {% for role,area in ground.panorama.areas %}<button type="button" data-area="{{ role }}" data-details="{{ env.getInternalUrl('stadiumenvironment', 'ground_tab=facilities&site=' ~ area.site) }}" aria-pressed="{{ ground.panorama.focus == role ? 'true' : 'false' }}">{{ area.name }}</button>{% endfor %}
+  </nav>
+  <nav class="cg-mode-tabs" aria-label="Geländefunktionen">
+   <button type="button" class="cg-current">▧ &nbsp; 2D-Ansicht</button>
+   <a href="{{ env.getInternalUrl('stadiumenvironment', 'ground_tab=facilities&site=' ~ ground.site) }}">⚒ &nbsp; Details &amp; Ausbau</a>
+  </nav>
+ </div>
+ <section class="cg-map-card cg-panorama-card" aria-label="Interaktive 2D-Vereinswelt">
+  <div class="cg-viewport" tabindex="0" aria-label="2D-Vereinswelt. Pfeiltasten zum Verschieben, Plus und Minus zum Zoomen.">
+   <div class="cg-world">
+    <img class="cg-terrain" src="{{ env.getConfig('context_root') }}/{{ ground.panorama.asset }}" alt="Stilisierte Gesamtillustration mit Allianz Arena, Säbener Straße und FC Bayern Campus" draggable="false" fetchpriority="high">
+    {% for sprite in ground.panorama.sprites %}<button type="button" class="cg-building-sprite" data-sprite="{{ sprite.role }}" style="left:{{ sprite.x }}%;top:{{ sprite.y }}%;width:{{ sprite.width }}%" aria-label="{{ ground.panorama.areas[sprite.role].name }} auswählen"><img src="{{ env.getConfig('context_root') }}/{{ sprite.asset }}" alt="" draggable="false"></button>{% endfor %}
+    {% for role,area in ground.panorama.areas %}
+    <button type="button" class="cg-pin" style="left:{{ area.x }}%;top:{{ area.y }}%" data-area-pin="{{ role }}" aria-pressed="false"><i class="{{ area.icon }}" aria-hidden="true"></i><span><b>{{ area.name }}</b><small>{% if area.level is not null %}Stufe {{ area.level }}{% else %}Standortinformationen{% endif %}</small></span></button>
+    {% endfor %}
+   </div>
+   <div class="cg-weather" aria-hidden="true"></div>
+  </div>
+  <div class="cg-map-controls"><button type="button" data-map="fullscreen" aria-label="Vollbild">⛶</button><button type="button" data-map="in" aria-label="Vergrößern">+</button><button type="button" data-map="out" aria-label="Verkleinern">−</button><button type="button" data-map="reset" aria-label="Gesamtansicht">▱</button></div>
+ </section>
+ <div class="cg-panorama-info" aria-live="polite">
+  <article class="cg-card cg-overview-card">
+   <div class="cg-overview-thumb" aria-hidden="true"><div class="cg-overview-mini"><img src="{{ env.getConfig('context_root') }}/{{ ground.panorama.asset }}" alt="">{% for sprite in ground.panorama.sprites %}<img class="cg-mini-sprite" style="left:{{ sprite.x }}%;top:{{ sprite.y }}%;width:{{ sprite.width }}%" src="{{ env.getConfig('context_root') }}/{{ sprite.asset }}" alt="">{% endfor %}</div></div>
+   <div><h2 data-area-title>Vereinsgelände (Gesamt)</h2><p data-area-description>Allianz Arena, Säbener Straße und FC Bayern Campus in einer gemeinsamen Vereinswelt.</p><a class="cg-button" data-area-details href="{{ env.getInternalUrl('stadiumenvironment', 'ground_tab=facilities&site=' ~ ground.site) }}">Übersicht &amp; Kennzahlen &nbsp; ›</a></div>
+  </article>
+  <article class="cg-card"><h2>Kapazitäten &amp; Nutzung</h2><dl class="cg-facts">
+   {% if ground.panorama.capacity is not null %}<div><dt>Stadionkapazität</dt><dd>{{ ground.panorama.capacity|number_format(0, ',', '.') }}</dd></div>{% endif %}
+   <div><dt>Einrichtungen in Betrieb</dt><dd>{{ ground.panorama.buildings }}</dd></div>
+   <div><dt>Belegte Bereiche</dt><dd>{{ campus.occupiedSlots }} / {{ campus.totalSlots }}</dd></div>
+  </dl></article>
+  <article class="cg-card"><h2>Effekte (gesamt)</h2><dl class="cg-facts">
+   <div><dt>Training</dt><dd class="cg-good">+{{ campus.effectTotals.training }} %</dd></div>
+   <div><dt>Jugendförderung</dt><dd class="cg-good">+{{ campus.effectTotals.youthscouting }} %</dd></div>
+   <div><dt>Einnahmen pro Heimspiel</dt><dd>{{ campus.effectTotals.income_per_home_match|number_format(0, ',', '.') }} {{ currency }}</dd></div>
+  </dl></article>
+  <article class="cg-card"><h2>Nächste Bauprojekte</h2>
+   {% for building in campus.activeProjects %}<a class="cg-option" href="{{ env.getInternalUrl('stadiumenvironment','ground_tab=construction&site=' ~ ground.site) }}"><strong>{{ building.display_name }}</strong><span>Stufe {{ building.campus_level }} · {{ building.construction_progress }} %</span></a>{% else %}
+   <p>Aktuell sind keine Bauprojekte im Bau.</p>{% endfor %}
+   <a class="cg-button" href="{{ env.getInternalUrl('stadiumenvironment', 'ground_tab=construction&site=' ~ ground.site) }}">Bau &amp; Ausbau &nbsp; ›</a>
+  </article>
+ </div>
+ <footer class="cg-artwork-footer">
+  <span>{{ ground.panorama.notice }}</span>
+  <details><summary>Darstellung &amp; Ansichtsoptionen</summary><p>Die Einzelansichten fokussieren Bereiche derselben Illustration. Stadion, Hauptgebäude der Säbener Straße und Campus werden als einzelne transparente 2D-Sprites auf der Umgebungsebene dargestellt. Reale Gebäudegrundrisse und geprüfte Einzelgrafiken sind in den Standortkarten einsehbar. Die Abbildung besitzt keine Bestätigung als exakte Architekturreproduktion.</p>
+   <div class="cg-render-options"><label>Licht <select data-art-light><option value="original">Abendansicht</option><option value="day">Tagvorschau</option><option value="night">Nachtvorschau</option></select></label><label>Wettervorschau <select data-art-weather><option value="clear">Klar</option><option value="rain">Regen</option><option value="snow">Schnee</option><option value="fog">Nebel</option></select></label><label><input type="checkbox" data-art-motion checked> Animationen</label></div>
+   <div class="cg-source-links">{% for role,area in ground.panorama.areas %}<a href="{{ env.getInternalUrl('stadiumenvironment','ground_tab=sites&site=' ~ area.site) }}">Standortkarte {{ area.name }} ↗</a>{% endfor %}</div>
+  </details>
+ </footer>
+ <script type="application/json" id="cgPanoramaData">{{ {'areas': ground.panorama.areas, 'focus': ground.panorama.focus, 'routes':ground.panorama.routes}|json_encode(15)|raw }}</script>
+ <script src="{{ env.getConfig('context_root') }}/js/club-ground-panorama.js?v=20261111-2d" defer></script>
+</section>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="player_talk_sender_advisor">Advisor of %s</message>
+	<message id="player_talk_msg_subject_more_playtime">%s wants more playing time</message>
+	<message id="player_talk_msg_body_more_playtime">Hello Coach,\n\nmy player %s is unhappy with the current situation.\nHe feels ready for more responsibility and expects significantly more playing time.\n\nHow do you want to respond?</message>
+
+	<message id="player_talk_btn_promise">You'll play more</message>
+	<message id="player_talk_btn_wait">Be patient</message>
+	<message id="player_talk_btn_deny">You'll stay (no change)</message>
+	<message id="player_talk_decision_saved">Decision saved.</message>
+	<message id="player_talk_err_not_open">This talk is no longer active.</message>
+</messages>
+

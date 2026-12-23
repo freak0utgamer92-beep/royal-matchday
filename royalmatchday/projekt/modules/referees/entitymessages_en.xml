@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="entity_referee">Referee</message>
+	<message id="entity_referee_name">Name</message>
+	<message id="entity_referee_is_real">Real referee</message>
+	<message id="entity_referee_base_rating">Starting rating (1.0–10.0)</message>
+	<message id="entity_referee_nation">Nationality</message>
+	<message id="entity_referee_career_level">Career tier</message>
+	<message id="entity_referee_matches_total">Matches officiated</message>
+	<message id="entity_referee_rating_season_n">Rated matches (season)</message>
+	<message id="entity_referee_active">Active</message>
+	<message id="entity_referee_age">Age</message>
+	<message id="entity_referee_picture">Profile image</message>
+	<message id="entity_referee_liga_id">Fixed domestic league</message>
+	<message id="entity_referee_home_region">Home region / association</message>
+	<message id="entity_referee_national_status">National status</message>
+	<message id="entity_referee_attr_erfahrung_spiele">Experience (matches, manual)</message>
+	<message id="entity_referee_attr_strenge">Strictness (0–100)</message>
+	<message id="entity_referee_attr_kulanz">Leniency (0–100)</message>
+	<message id="entity_referee_attr_laufstaerke">Fitness / positioning (0–100)</message>
+	<message id="entity_referee_attr_autoritaet">Authority (0–100)</message>
+	<message id="entity_referee_attr_stressresistenz">Stress resistance (0–100)</message>
+	<message id="entity_referee_attr_var_kompetenz">VAR competence (0–100)</message>
+	<message id="entity_referee_attr_fairness">Fairness (0–100)</message>
+	<message id="entity_referee_attr_entscheidungsqualitaet">Decision quality (0–100)</message>
+	<message id="entity_referee_comm_style">Communication style</message>
+	<message id="entity_referee_tend_quick_yellow">Quick yellow cards</message>
+	<message id="entity_referee_tend_few_fouls">Few fouls whistled</message>
+	<message id="entity_referee_tend_home_friendly">Home-team friendly</message>
+	<message id="entity_referee_tend_stops_often">Stops play often</message>
+	<message id="entity_referee_tend_advantage">Lets advantage play</message>
+	<message id="entity_referee_tend_physical">Likes physical play</message>
+	<message id="entity_referee_tend_body_contact_fast">Whistles contact quickly</message>
+	<message id="entity_referee_tend_rustic">Rustic style</message>
+	<message id="entity_referee_tend_nervous_big_games">Nervous in big games</message>
+	<message id="entity_referee_international_prestige">International prestige (0–100)</message>
+	<message id="entity_referee_international_allowed">Allowed international appointments</message>
+	<message id="entity_referee_international_category">International category</message>
+	<message id="entity_referee_international_since">International since (year)</message>
+	<message id="entity_referee_international_experience">International experience (matches)</message>
+	<message id="entity_referee_min_rest_days">Minimum rest between appointments (days)</message>
+	<message id="entity_referee_max_season_matches">Maximum appointments per season (0 = unlimited)</message>
+	<message id="entity_referee_available_national">Available nationally</message>
+	<message id="entity_referee_available_international">Available internationally</message>
+	<message id="entity_referee_available_cup">Available for domestic cups</message>
+	<message id="entity_referee_top_match_suitability">Top-match suitability</message>
+	<message id="entity_referee_derby_suitability">Derby suitability</message>
+	<message id="entity_referee_style_short_profile">Short style profile</message>
+	<message id="entity_referee_matches_derby">Top/cup matches (counter)</message>
+	<message id="entity_referee_matches_international">International matches (counter)</message>
+	<message id="entity_referee_matches_finals">Finals (counter)</message>
+	<message id="entity_referee_rating_season_points">Season: sum of ratings ×10</message>
+	<message id="entity_referee_suspended_until">Suspended until (Unix time, 0=none)</message>
+
+	<message id="entity_refereeliga">Referee ↔ league</message>
+	<message id="entity_refereeliga_liga_id">League</message>
+	<message id="entity_refereeliga_referee_id">Referee</message>
+	<message id="entity_refereeliga_priority">Priority (top / normal / backup)</message>
+	<message id="entity_refereeliga_sort_order">Sort order</message>
+
+	<message id="option_wenig">low</message>
+	<message id="option_normal">normal</message>
+	<message id="option_viel">high</message>
+	<message id="option_top">Top (first choice)</message>
+	<message id="option_backup">Backup</message>
+	<message id="option_A">Tier A (top / international)</message>
+	<message id="option_B">Tier B (first divisions)</message>
+	<message id="option_C">Tier C (2nd–3rd divisions)</message>
+	<message id="option_D">Tier D (amateur)</message>
+	<message id="option_active">Active</message>
+	<message id="option_paused">Paused</message>
+	<message id="option_retired">Retired</message>
+	<message id="option_none">No international licence</message>
+	<message id="option_international">International</message>
+	<message id="option_first">First</message>
+	<message id="option_elite">Elite</message>
+	<message id="option_low">Low</message>
+	<message id="option_medium">Medium</message>
+	<message id="option_high">High</message>
+	<message id="option_very_high">Very high</message>
+</messages>

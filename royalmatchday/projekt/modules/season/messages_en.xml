@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    <message id="seasonpicker_currentmachday">Current Match Day</message>
+	<message id="seasonpicker_previous">Previous</message>
+	<message id="seasonpicker_next">Next</message>
+	
+	<message id="seasontarget_failed_penalty_subject">Penalty for not accomplishing the season target</message>
+	<message id="seasontarget_accomplished_reward_subject">Rward for accomplishing the season target</message>
+	<message id="season_reserve_reward_subject">Reserve reward for season placement</message>
+	<message id="season_league_prize_money_subject">League prize money for placement</message>
+	<message id="infra_sanction_fine_subject">Federation fine for club campus violations</message>
+	<message id="infra_sanction_distribution_subject">Bonus from federation fines</message>
+	<message id="federation_fund_distribution_subject">Payout from federation fund</message>
+</messages>

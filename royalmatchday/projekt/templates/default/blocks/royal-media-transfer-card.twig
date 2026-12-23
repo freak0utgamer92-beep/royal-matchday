@@ -1,0 +1,10 @@
+<article class="rm-panel rm-transfer-object">
+  <div class="rm-transfer-person">
+    {% if transfer.player_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ transfer.player_picture|url_encode }}" alt="" loading="lazy">{% endif %}
+    <div><small class="rm-transfer-confirmed">Bestätigter Transfer</small><h3><a href="{{ env.getInternalUrl('player','id=' ~ transfer.player_id) }}">{{ transfer.player_display_name }}</a></h3><small>{{ transfer.player_position_main|default(transfer.player_position) }} · {{ transfer.player_age }} Jahre</small></div>
+  </div>
+  <div class="rm-transfer-club">{% if transfer.from_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ transfer.from_picture|url_encode }}" alt="">{% endif %}{% if transfer.from_id %}<a href="{{ env.getInternalUrl('team','id=' ~ transfer.from_id) }}">{{ transfer.from_name }}</a>{% else %}{{ transfer.from_name }}{% endif %}</div>
+  <i class="icon-arrow-right" aria-hidden="true"></i>
+  <div class="rm-transfer-club">{% if transfer.to_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ transfer.to_picture|url_encode }}" alt="">{% endif %}<a href="{{ env.getInternalUrl('team','id=' ~ transfer.to_id) }}">{{ transfer.to_name }}</a></div>
+  <div class="rm-transfer-price"><strong>{{ transfer.fee_display|number_format(0,',','.') }} €</strong><small>{{ transfer.transfer_type_label }}{% if transfer.transfer_date %} · Transferdatum {{ transfer.transfer_date|date('d.m.Y') }}{% endif %}</small></div>
+</article>

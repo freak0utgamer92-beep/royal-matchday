@@ -1,0 +1,36 @@
+{% extends "views/help-center-shell.twig" %}
+{% set hc_active = 'mine' %}
+{% block hc_subtitle %}Meine Anfragen & Spielsupport{% endblock %}
+{% block hc_body %}
+ <div class="hc-metrics">
+  {% for key,item in {'offen':['Offen','icon-inbox'],'in_bearbeitung':['In Bearbeitung','icon-cog'],'unread':['Ungelesene Antworten','icon-comments'],'geschlossen':['Abgeschlossen','icon-ok']} %}
+   <div class="hc-metric"><i class="{{ item[1] }}" aria-hidden="true"></i><div><strong>{{ key == 'unread' ? st_unread : st_ticket_summary[key] }}</strong>{{ item[0] }}</div></div>
+  {% endfor %}
+ </div>
+ <section class="hc-card"><h2>{{ st_archive ? 'Archivierte Anfragen' : 'Meine Anfragen' }}</h2><div class="hc-body">
+  <form class="hc-search" method="get" action="{{ env.getConfig('context_root') }}/">
+   <input type="hidden" name="page" value="support-tickets">{% if st_archive %}<input type="hidden" name="archive" value="1">{% endif %}
+   <label>Suche<input type="search" name="q" value="{{ st_search }}" placeholder="Betreff oder Referenz"></label>
+   <label>Status<select name="st_status"><option value="alle">Alle</option>{% for state in ['offen','in_bearbeitung','beantwortet','geschlossen'] %}<option value="{{ state }}" {{ st_filter_status == state ? 'selected' : '' }}>{{ i18n.getMessage('support_ticket_status_' ~ state) }}</option>{% endfor %}</select></label>
+   <label>Kategorie<select name="st_cat">{% for key,label in st_categories_tabs %}<option value="{{ key }}" {{ st_filter_cat == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+   <label>Bereich<select name="st_area"><option value="alle">Alle</option>{% for key,area in st_support_areas %}<option value="{{ key }}" {{ st_filter_area == key ? 'selected' : '' }}>{{ area.label }}</option>{% endfor %}</select></label>
+   <label>Priorität<select name="st_priority"><option value="">Alle</option>{% for priority in st_priorities %}<option value="{{ priority }}" {{ st_priority == priority ? 'selected' : '' }}>{{ i18n.getMessage('support_ticket_priority_' ~ priority) }}</option>{% endfor %}</select></label>
+   <label>Erstellt ab<input type="date" name="st_from" value="{{ st_from }}"></label><button class="hc-button">Filtern</button>
+   <a class="hc-button hc-secondary" href="{{ env.getInternalUrl('support-tickets',st_archive?'':'archive=1') }}">{{ st_archive ? 'Aktuelle Anfragen' : 'Archiv' }}</a>
+  </form>
+  {% for row in st_tickets %}
+   <a class="hc-row{{ row.unread ? ' unread' : '' }}" href="{{ env.getInternalUrl('support-ticket-detail','id=' ~ row.id) }}">
+    <span><small>RMD-{{ row.id }} · {{ row.support_area_label }}</small><strong>{{ row.title }}</strong>{% if row.unread %}<small>Neue Antwort</small>{% endif %}</span>
+    <span class="hc-tag {{ row.status }}">{{ row.status_label }}</span><time>{{ row.created_at|date('d.m.Y') }}</time>
+   </a>
+  {% else %}<p class="hc-notice">{{ st_archive ? 'Dein Archiv ist leer.' : 'Für diese Auswahl gibt es keine Anfragen.' }} <a href="{{ env.getInternalUrl('support-ticket-create') }}">Neue Anfrage erstellen</a></p>{% endfor %}
+  {% if st_pages > 1 %}
+   <nav class="hc-actions" aria-label="Anfragenseiten">
+    <span>Seite {{ st_page }} von {{ st_pages }}</span>
+    {% if st_page > 1 %}<a class="hc-button hc-secondary" href="{{ env.getInternalUrl('support-tickets',st_query ~ '&pg=' ~ (st_page-1)) }}">Zurück</a>{% endif %}
+    {% if st_page < st_pages %}<a class="hc-button hc-secondary" href="{{ env.getInternalUrl('support-tickets',st_query ~ '&pg=' ~ (st_page+1)) }}">Weiter</a>{% endif %}
+   </nav>
+  {% endif %}
+ </div></section>
+{% endblock %}
+

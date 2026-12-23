@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	<message id="newsmagazine_navlabel">Newsmagazin</message>
+	<message id="newsmagazine_title">Ingame Newsmagazin</message>
+	<message id="newsmagazine_no_team">Du hast aktuell keinen Verein.</message>
+	<message id="newsmagazine_archive">Archiv</message>
+	<message id="newsmagazine_empty">Noch keine veröffentlichten Ausgaben vorhanden.</message>
+	<message id="newsmagazine_issue_meta">Ausgabe</message>
+</messages>

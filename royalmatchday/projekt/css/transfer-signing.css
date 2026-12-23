@@ -1,0 +1,144 @@
+.sd {
+  display: grid;
+  gap: 14px;
+}
+.sd-hero {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(16px,4vw,48px);
+  overflow: hidden;
+  padding: clamp(14px,3vw,34px);
+  min-height: 138px;
+  color: #fff;
+  background: #0b1730;
+  border-radius: 12px;
+}
+.sd-hero--finished {
+  min-height: clamp(220px,29vw,420px);
+}
+.sd-stadium {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.sd-hero--finished::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, #0b1730b8 12%, #0b1730eb 45%, #172b4d80);
+}
+.sd-portrait {
+  width: clamp(56px,15vw,190px);
+  max-height: 245px;
+  object-fit: contain;
+  align-self: end;
+  border-radius: 10px;
+}
+.sd-hero-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sd-hero h1 {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(1.7rem,5vw,4.4rem);
+  line-height: 1.06;
+}
+.sd-hero:not(.sd-hero--finished) h1 { font-size: clamp(1.45rem,3vw,2.4rem); }
+.sd-hero p { margin: 7px 0; }
+.sd-eyebrow { color: #f0f7ff; font-weight: 750; letter-spacing: .035em; }
+.sd-clubs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+}
+.sd-clubs img,.sd-signature img { width: 38px; height: 38px; object-fit: contain; }
+.sd-grid,.sd-effects {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items: start;
+  gap: 12px;
+}
+.sd-grid--two { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.sd-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(150px,100%),1fr));
+  gap: 10px;
+}
+.sd-facts div,.sd-check {
+  background: #fff;
+  border: 1px solid #c8d8e9;
+  border-radius: 12px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.sd-facts small,.sd-approvals dd small,.sd-signature small {
+  display: block;
+  color: #536985;
+}
+.sd-facts strong { font-size: 1.14rem; }
+.sd-check { margin: 14px 0; background: #eaf3fc; }
+.sd-check h3 { margin-top: 0; font-size: 1rem; }
+.sd-signature { min-width: 0; overflow-wrap: anywhere; }
+.sd-signature img { display: block; margin: 0 auto 4px; }
+.sd-ink {
+  display: block;
+  padding: 2px 6px;
+  color: #183966;
+  font-family: 'Segoe Script','Bradley Hand','Brush Script MT',cursive;
+  font-size: clamp(1.05rem,2vw,1.55rem);
+  line-height: 1.16;
+}
+.sd-sign-form { display: grid; gap: 10px; }
+.sd-sign-form input { width:auto; }
+.sd-sign-form button { min-height: 45px; white-space: normal; }
+.sd-approvals .tn-ok { display: inline-block; }
+.sd-history summary { cursor: pointer; }
+.sd-history article { border-bottom: 1px solid #dce5ef; }
+.sd-history article p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sd-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.sd-effects article { border-bottom: 1px solid #dce5ef; margin: 8px 0; }
+.sd-effects meter,.sd-effects progress,.sd-hype meter { width: 100%; }
+.sd-sentiment { display:flex; height: 10px; border-radius: 99px; overflow:hidden; }
+.sd-sentiment span:nth-child(1) { background:#159a59; }
+.sd-sentiment span:nth-child(2) { background:#71829c; }
+.sd-sentiment span:nth-child(3) { background:#c8102e; }
+@media (max-width: 1050px) {
+  .sd-grid,.sd-effects { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .sd-grid > :last-child,.sd-effects > :last-child { grid-column:1 / -1; }
+}
+@media (max-width: 620px) {
+  .sd-grid,.sd-effects { grid-template-columns: minmax(0,1fr); }
+  .sd-clubs img { width: 26px; height: 26px; }
+}
+@media print {
+  .tn-print-document .sd .sd-grid,.tn-print-document .sd .sd-history { display:block!important; }
+}
+
+.sd-monogram {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  align-self: center;
+  flex: none;
+  background: #eaf3fc;
+  color: #172b4d;
+  font-size: clamp(1.7rem,6vw,4rem);
+  font-weight: 750;
+}
+.sd-forecast {
+  display: grid;
+  grid-template-columns: repeat(14,minmax(0,1fr));
+  align-items: end;
+  gap: 3px;
+  min-height: 100px;
+}
+.sd-forecast i { display: block; background:#c8102e; border-radius:3px 3px 0 0; }

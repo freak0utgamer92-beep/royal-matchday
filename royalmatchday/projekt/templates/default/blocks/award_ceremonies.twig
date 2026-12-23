@@ -1,0 +1,94 @@
+{% set previewQuery = previewQuery|default('') %}
+{% set assets = env.getConfig('context_root') %}
+{% set section = portalSection|default('results') %}
+<section class="award-portal-programme" id="award-programm" aria-label="Award-Galas">
+    {% if section == 'galas' %}
+        <header class="award-portal-hero"><p>fmTV · Programm und Wiederholungen</p><h1>Gala- &amp; Saisonarchiv</h1></header>
+        <div class="award-portal-panel award-portal-filters" data-event-filters>
+            <label>Saison<select data-event-select="season"><option value="">Alle Saisons</option>
+                {% for value in awards.eventFilters.season|default([]) %}<option>{{ value }}</option>{% endfor %}
+            </select></label>
+            <label>Land<select data-event-select="country"><option value="">Alle Länder</option>
+                {% for value in awards.eventFilters.country|default([]) %}<option>{{ value }}</option>{% endfor %}
+            </select></label>
+            <label>Liga<select data-event-select="league"><option value="">Alle Ligen</option>
+                {% for value in awards.eventFilters.league|default([]) %}<option>{{ value }}</option>{% endfor %}
+            </select></label>
+            <label>Veranstaltung<select data-event-select="scope"><option value="">Alle</option><option value="league">Liga Awards</option><option value="global">The Golden Night</option><option value="international">International</option></select></label>
+        </div>
+        <p class="award-portal-panel" data-event-empty hidden>Für diese Filter gibt es keine Gala.</p>
+        <div class="award-portal-grid">
+            {% for event in awards.events|default([]) %}
+                <article class="award-portal-panel award-event{% if loop.first %} award-event-featured{% endif %}" data-event-card data-season="{{ event.season }}"
+                    data-country="{{ event.country|default('') }}" data-league="{{ event.league|default('') }}"
+                    data-scope="{{ event.scope in ['league','global'] ? event.scope : 'international' }}">
+                    <img src="{{ assets }}/{{ event.image }}" alt="" loading="lazy">
+                    <div><p>{{ event.type }} · {{ event.status }}</p><h2>{{ event.title }}</h2>
+                    <p>{{ event.season }}{% if event.league|default('') %} · {{ event.league }}{% endif %}</p>
+                    {% if event.award_count|default(0) %}<p>{{ event.revealed_count }}/{{ event.award_count }} Awards enthüllt{% if event.duration|default(0) and event.watch %} · {{ (event.duration / 60)|round(0,'ceil') }} Min.{% endif %}</p>{% endif %}
+                    {% if event.scheduled_at %}<p><time datetime="{{ event.scheduled_at|date('c') }}">{{ event.scheduled_at|date('d.m.Y H:i') }}</time></p>{% endif %}
+                    <a class="award-action" href="{{ env.getInternalUrl('halloffame','section=results&ceremony=' ~ event.id ~ previewQuery) }}#award-programm">Programm und Ergebnisse →</a>
+                    {% if event.watch %}<a class="award-action" href="{{ env.getInternalUrl('home','fmtv=' ~ event.show_id) }}">{{ event.status == 'Wiederholung' ? 'Wiederholung ansehen' : 'Jetzt auf fmTV' }} →</a>{% endif %}
+                    </div>
+                </article>
+            {% else %}<p class="award-portal-panel">Für die Galas sind noch keine Termine veröffentlicht.</p>{% endfor %}
+        </div>
+        <div class="award-portal-panel"><a class="award-action" href="{{ env.getInternalUrl('halloffame','tab=history' ~ previewQuery) }}">Saisonarchiv mit Gewinnern öffnen →</a></div>
+    {% else %}
+        <header class="award-portal-hero">
+            {% if awards.details.icon|default('') %}<img class="award-hero-trophy" src="{{ awards.details.icon }}" alt="">{% endif %}
+            <div><p>{{ awards.selected.title|default('Royal Matchday Awards') }}{% if awards.selected.season|default('') %} · {{ awards.selected.season }}{% endif %}</p>
+                <h1>{{ section == 'jury' ? 'Jury & Stimmen' : (awards.details.label|default('Ranglisten & Ergebnisse')) }}</h1>
+                {% if section == 'jury' and awards.details.label|default('') %}<p>{{ awards.details.label }}</p>{% endif %}
+            </div>
+        </header>
+        {% if awards.events|default([]) %}
+            <form method="get" action="{{ assets }}/" class="award-portal-panel award-portal-filters award-results-toolbar" data-results-filters>
+                <input type="hidden" name="page" value="halloffame"><input type="hidden" name="section" value="{{ section }}">
+                {% if previewQuery %}<input type="hidden" name="award_preview" value="1">{% endif %}
+                {% if awards.details.code|default('') %}<input type="hidden" name="award" value="{{ awards.details.code }}">{% endif %}
+                <label>Saison<select data-results-filter="season"><option value="">Alle Saisons</option>
+                    {% for row in awards.eventFilters.season|default([]) %}<option>{{ row }}</option>{% endfor %}
+                </select></label>
+                <label>Bereich<select data-results-filter="scope"><option value="">Alle Bereiche</option><option value="league">Liga Awards</option><option value="global">The Golden Night</option><option value="international">International</option></select></label>
+                <label>Liga<select data-results-filter="league"><option value="">Alle Ligen</option>
+                    {% for row in awards.eventFilters.league|default([]) %}<option>{{ row }}</option>{% endfor %}
+                </select></label>
+                <label>Gala<select name="ceremony">
+                    {% for event in awards.events %}<option value="{{ event.id }}" data-season="{{ event.season }}" data-league="{{ event.league|default('') }}"
+                        data-scope="{{ event.scope in ['league','global'] ? event.scope : 'international' }}"{% if event.id == awards.selected.id|default(0) %} selected{% endif %}>{{ event.season }} · {{ event.title }}</option>{% endfor %}
+                </select></label>
+                <button type="submit" class="award-portal-button">Öffnen</button>
+            </form>
+            {% if awards.selected %}
+                {% set resultCards = [] %}
+                {% for award in awards.awards %}
+                    {% set published = award.released_at > 0 and award.released_at <= 'now'|date('U') %}
+                    {% if section != 'jury' or (published and award.paper_count|default(0)) %}
+                        {% set resultCards = resultCards|merge([award|merge({
+                            status: section == 'jury' ? award.paper_count ~ ' veröffentlichte Stimmzettel' : (published ? 'Ergebnis veröffentlicht' : 'Enthüllung ausstehend'),
+                            positive:published, action:section == 'jury' ? 'Stimmzettel ansehen' : 'Ergebnis ansehen',
+                            url:published ? env.getInternalUrl('halloffame','section=' ~ section ~ '&ceremony=' ~ awards.selected.id ~ '&award=' ~ award.code ~ previewQuery) : ''
+                        })]) %}
+                    {% endif %}
+                {% endfor %}
+                {% if resultCards %}
+                    <section class="award-portal-panel award-trophy-panel award-result-cards" aria-label="Auszeichnungen dieser Gala">
+                        {% include 'blocks/award_trophy_grid.twig' with {trophyCards:resultCards,selectedCode:awards.details.code|default('')} %}
+                        {% if section == 'results' and awards.details %}<a class="award-result-detail-link award-action" href="{{ env.getInternalUrl('halloffame','section=detail&ceremony=' ~ awards.selected.id ~ '&award=' ~ awards.details.code ~ previewQuery) }}">Award-Detailseite →</a>{% endif %}
+                    </section>
+                {% endif %}
+                {% if awards.details %}
+                    {% if section == 'jury' %}
+                        {% include 'blocks/award_portal_jury.twig' %}
+                    {% else %}
+                        {% include 'blocks/award_portal_result.twig' %}
+                    {% endif %}
+                {% elseif section == 'jury' %}
+                    <section class="award-portal-panel award-result-empty"><i class="icon-list-alt" aria-hidden="true"></i><h2>Keine veröffentlichten Stimmzettel</h2>
+                        <p>Für diese Auswahl sind nach der Enthüllung noch keine Einzelstimmen zur Einsicht verfügbar.</p></section>
+                {% elseif section == 'results' and not resultCards %}<p class="award-portal-panel">Für diese Gala sind noch keine Ergebnisse veröffentlicht.</p>{% endif %}
+            {% else %}<section class="award-portal-panel award-result-empty"><h2>Diese Auswahl ist nicht verfügbar</h2><p>Wähle eine andere Saison oder Gala.</p></section>{% endif %}
+        {% else %}<section class="award-portal-panel award-result-empty"><h2>{{ section == 'jury' ? 'Keine veröffentlichten Stimmzettel' : 'Noch keine Ergebnisse veröffentlicht' }}</h2></section>{% endif %}
+    {% endif %}
+</section>

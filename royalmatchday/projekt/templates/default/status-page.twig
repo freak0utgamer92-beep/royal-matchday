@@ -1,0 +1,16 @@
+{% extends 'layout.twig' %}
+{% set frontend_status_page = true %}
+
+{% block page_columns %}
+<main class="stadium-status" aria-labelledby="stadium-status-title">
+	<header>
+		<h1 id="stadium-status-title">{{ block('page_title') }}</h1>
+	</header>
+	<div class="stadium-status__body">
+		{% block status_content %}{% endblock %}
+		{% if not frontend_offline|default(false) %}
+			<a class="stadium-primary" href="{{ env.getInternalUrl('home') }}">Zur Startseite</a>
+		{% endif %}
+	</div>
+</main>
+{% endblock %}

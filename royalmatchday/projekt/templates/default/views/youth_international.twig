@@ -1,0 +1,63 @@
+{% extends "base.twig" %}
+{% block page_title %}UEFA Youth League{% endblock %}
+{% block page_content %}
+<h1><img src="img/rmd-youth-league.png" width="56" height="56" alt=""> UEFA Youth League</h1>
+<p><a href="{{ env.getInternalUrl('youth-matches') }}">Jugendspielbetrieb</a></p>
+{% if seasons %}
+<form method="get" action="index.php" class="form-inline">
+  <input type="hidden" name="page" value="youth-international">
+  <label for="youth-int-season">Saison</label>
+  <select id="youth-int-season" name="season_id">
+    {% for season in seasons %}<option value="{{ season.id }}"{% if season.id == selected_season %} selected{% endif %}>{{ season.name }}</option>{% endfor %}
+  </select>
+  <button class="btn" type="submit">Anzeigen</button>
+</form>
+<nav aria-label="Wettbewerbsübersicht">
+  <a href="#youth-int-table">Ligatabelle</a> · <a href="#youth-int-fixtures">Spielplan und K.-o.-Phase</a> ·
+  <a href="#youth-int-stats">Spielerstatistik</a> ·
+  <a href="#youth-int-history">Titelhistorie</a>
+</nav>
+<h2 id="youth-int-table">Ligatabelle</h2>
+<div class="table-responsive"><table class="table table-striped">
+<thead><tr><th>Platz</th><th>Jugendmannschaft</th><th>Spiele</th><th>S</th><th>U</th><th>N</th><th>Tore</th><th>Punkte</th><th>Heim S/U/N</th><th>Auswärts S/U/N</th></tr></thead>
+<tbody>{% for row in youth_competition.table %}<tr>
+  <td>{{ loop.index }}</td><td>{{ row.name }}</td><td>{{ row.played }}</td><td>{{ row.w }}</td><td>{{ row.d }}</td><td>{{ row.l }}</td>
+  <td>{{ row.gf }}:{{ row.ga }}</td><td>{{ row.points }}</td><td>{{ row.home|join("/") }}</td><td>{{ row.away|join("/") }}</td></tr>
+{% else %}<tr><td colspan="10">Die Ligaphase wurde noch nicht veröffentlicht.</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2 id="youth-int-fixtures">Spielplan und K.-o.-Phase</h2>
+<div class="table-responsive"><table class="table table-striped">
+<thead><tr><th>Runde</th><th>Termin</th><th>Heim</th><th>Gast</th><th>Ergebnis</th></tr></thead>
+<tbody>{% for match in youth_competition.fixtures %}<tr>
+  <td>{{ match.round }}</td><td>{{ match.matchdate|date('d.m.Y H:i') }}</td><td>{{ match.home_name }}</td><td>{{ match.away_name }}</td>
+  <td><a href="{{ env.getInternalUrl('youth-match', 'id=' ~ match.id) }}">{{ match.result }}</a></td></tr>
+{% else %}<tr><td colspan="5">Es gibt noch keinen veröffentlichten Spielplan.</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2 id="youth-int-stats">Spielerstatistik</h2>
+<div class="table-responsive"><table class="table table-striped">
+<thead><tr><th>Spieler</th><th>Einsätze</th><th>Minuten</th><th>Tore</th><th>Vorlagen</th><th>Scorer</th><th>Ø Note</th><th>Gelb</th><th>Rot</th><th>Weiße Westen</th></tr></thead>
+<tbody>{% for player in youth_competition.stats %}
+<tr><td>{{ player.name }}</td><td>{{ player.games }}</td><td>{{ player.minutes }}</td><td>{{ player.goals }}</td>
+<td>{{ player.assists }}</td><td>{{ player.goals + player.assists }}</td><td>{{ player.grade }}</td><td>{{ player.yellow }}</td>
+<td>{{ player.red }}</td><td>{{ player.clean_sheets }}</td></tr>
+{% else %}<tr><td colspan="10">Es liegen noch keine Einsatzdaten vor.</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2>Nachwuchskoeffizienten</h2>
+<p>Gewertet werden bis zu fünf abgeschlossene Spielzeiten. Ein Sieg zählt zwei Punkte, ein Unentschieden einen. Dazu kommen die erreichte K.-o.-Stufe und drei Punkte für einen Titel.</p>
+<ol>{% for row in youth_competition.coefficients %}<li>{{ row[0] }} · {{ row[1] }} Punkte</li>
+{% else %}<li>Die Wertung beginnt nach dem ersten Finale.</li>{% endfor %}</ol>
+<h2>Ausgeschüttete Preisgelder</h2>
+{% if youth_competition.budget %}
+  <p>{{ youth_competition.budget.spent|number_format(0, ',', '.') }} € aus {{ youth_competition.budget.available|number_format(0, ',', '.') }} € Saisonbudget gebucht.</p>
+{% else %}
+  <p>Für die gewählte Saison ist kein Preisgeldbudget hinterlegt.</p>
+{% endif %}
+<h2 id="youth-int-history">Titelhistorie</h2>
+<ul>{% for title in youth_competition.titles %}
+<li><a href="{{ env.getInternalUrl('youth-match', 'id=' ~ title.match_id) }}">{{ title.season_name }} · {{ title.winner_name }}</a></li>
+{% else %}<li>Es wurde noch kein Finale entschieden.</li>{% endfor %}</ul>
+{% else %}
+<p>Für die UEFA Youth League wurde noch keine Saison freigegeben.</p>
+{% endif %}
+{% endblock %}
+

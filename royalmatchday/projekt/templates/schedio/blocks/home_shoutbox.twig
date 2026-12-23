@@ -1,0 +1,181 @@
+<style>
+.home-shoutbox-inline {
+	margin: 8px 0 10px;
+	padding: 8px 10px;
+	border: 1px solid rgba(255,170,90,.22);
+	border-radius: 4px;
+	background: rgba(18,7,7,.62);
+}
+.home-shoutbox-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.home-shoutbox-tab {
+	padding: 5px 10px;
+	border: 1px solid rgba(255,170,90,.24);
+	border-radius: 4px;
+	background: rgba(24,10,10,.62);
+	color: #ead8c3;
+	text-decoration: none;
+	font-size: 12px;
+}
+.home-shoutbox-tab.is-on { background: #7a0f0f; color: #fff; border-color: #a03828; }
+.home-shoutbox-list {
+	max-height: 120px;
+	overflow-y: auto;
+	padding: 6px;
+	border: 1px solid rgba(255,170,90,.22);
+	border-radius: 4px;
+	background: rgba(20,8,8,.74);
+	margin-bottom: 8px;
+}
+.home-shoutbox-item { margin-bottom: 5px; font-size: 11px; line-height: 1.28; }
+.home-shoutbox-item:last-child { margin-bottom: 0; }
+.home-shoutbox-meta { color: #c9b49f; font-size: 11px; }
+.home-shoutbox-user { color: #f2dfcc; font-weight: 700; }
+.home-shoutbox-msg { color: #f7e8d4; }
+.home-shoutbox-row { display: flex; gap: 8px; align-items: flex-start; }
+.home-shoutbox-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.home-shoutbox-del,
+.home-shoutbox-report,
+.home-shoutbox-mute { color: #c9b49f; text-decoration: none; font-size: 12px; line-height: 1; margin-top: 2px; }
+.home-shoutbox-del:hover,
+.home-shoutbox-report:hover,
+.home-shoutbox-mute:hover { color: #ffce9a; text-decoration: none; }
+.home-shoutbox-newhint {
+	display: none;
+	margin: 6px 0 10px;
+	padding: 6px 8px;
+	border-radius: 4px;
+	border: 1px solid rgba(255,190,120,.25);
+	background: rgba(120,20,20,.30);
+	color: #ffce9a;
+	font-size: 12px;
+	cursor: pointer;
+}
+.home-shoutbox-empty { color: #c9b49f; font-style: italic; font-size: 12px; }
+.home-shoutbox-form { display: flex; gap: 8px; }
+.home-shoutbox-form input[type=text] {
+	flex: 1 1 auto;
+	background: rgba(255,255,255,.06);
+	border: 1px solid rgba(255,170,90,.24);
+	color: #f2dfcc;
+	padding: 6px 8px;
+	border-radius: 4px;
+}
+.home-shoutbox-form input[type=text]::placeholder {
+	color: #d8c0a8;
+	opacity: 1;
+}
+.home-shoutbox-form .btn { padding: 2px 8px !important; font-size: 11px !important; line-height: 1.1; }
+.home-shoutbox-more { text-align: right; margin: 0 0 6px; }
+.home-shoutbox-more .btn { padding: 2px 8px; font-size: 11px; }
+</style>
+
+<div class="home-shoutbox-inline">
+<div id="homeShoutboxMessages"></div>
+
+{% set c = hs_channel|default('chat') %}
+<div class="home-shoutbox-tabs">
+	<a class="home-shoutbox-tab ajaxLink {% if c == 'chat' %}is-on{% endif %}" href="#"
+		data-ajaxtarget="homeShoutboxBlock" data-ajaxblock="home-shoutbox" data-ajaxquerystr="hs_channel=chat">{{ i18n.getMessage('home_shoutbox_tab_chat') }}</a>
+	<a class="home-shoutbox-tab ajaxLink {% if c == 'friendly' %}is-on{% endif %}" href="#"
+		data-ajaxtarget="homeShoutboxBlock" data-ajaxblock="home-shoutbox" data-ajaxquerystr="hs_channel=friendly">{{ i18n.getMessage('home_shoutbox_tab_friendly') }}</a>
+	<a class="home-shoutbox-tab ajaxLink {% if c == 'transfer' %}is-on{% endif %}" href="#"
+		data-ajaxtarget="homeShoutboxBlock" data-ajaxblock="home-shoutbox" data-ajaxquerystr="hs_channel=transfer">{{ i18n.getMessage('home_shoutbox_tab_transfer') }}</a>
+</div>
+
+<div id="homeShoutboxNewHint" class="home-shoutbox-newhint">Neue Nachrichten anzeigen</div>
+
+<div class="home-shoutbox-list">
+	{% if hs_messages|default([])|length < 1 %}
+		<div class="home-shoutbox-empty">{{ i18n.getMessage('home_shoutbox_empty') }}</div>
+	{% else %}
+		{% set compactMessages = hs_messages|slice(-3) %}
+		{% for m in compactMessages %}
+		{% set canDelete = env.user.id and (env.user.isAdmin() or (m.user_id|default(0) == env.user.id)) %}
+		{% set canReport = env.user.id and (m.user_id|default(0) != env.user.id) %}
+		<div class="home-shoutbox-item">
+			<div class="home-shoutbox-meta">[{{ env.getFormattedDatetime(m.created_at, i18n) }}]</div>
+			<div class="home-shoutbox-row">
+				<div style="flex:1 1 auto; min-width:0;">
+					<span class="home-shoutbox-user">{{ m.user_name|e }}</span>{% if m.club_name|default('')|length > 0 %} <small class="muted">({{ m.club_name|e }})</small>{% endif %}: <span class="home-shoutbox-msg">{{ m.message|e }}</span>
+				</div>
+				<div class="home-shoutbox-actions">
+					{% if canReport %}
+						<a href="#" class="home-shoutbox-report ajaxLink" title="{{ i18n.getMessage('home_shoutbox_report') }}"
+							data-ajaxtarget="homeShoutboxBlock" data-ajaxblock="home-shoutbox"
+							data-ajaxquerystr="hs_channel={{ c }}&action=home-shoutbox-report&mid={{ m.id|e('html_attr') }}">⚑</a>
+					{% endif %}
+					{% if env.user.isAdmin() %}
+						<a href="#" class="home-shoutbox-mute ajaxLink" title="Mute 10m"
+							data-ajaxtarget="homeShoutboxBlock" data-ajaxblock="home-shoutbox"
+							data-ajaxquerystr="hs_channel={{ c }}&action=home-shoutbox-mute&uid={{ m.user_id|default(0) }}&mins=10">⏱</a>
+						<a href="#" class="home-shoutbox-mute ajaxLink" title="Unmute"
+							data-ajaxtarget="homeShoutboxBlock" data-ajaxblock="home-shoutbox"
+							data-ajaxquerystr="hs_channel={{ c }}&action=home-shoutbox-unmute&uid={{ m.user_id|default(0) }}">⏹</a>
+					{% endif %}
+					{% if canDelete %}
+						<a href="#" class="home-shoutbox-del ajaxLink" title="{{ i18n.getMessage('home_shoutbox_delete') }}"
+							data-ajaxtarget="homeShoutboxBlock" data-ajaxblock="home-shoutbox"
+							data-ajaxquerystr="hs_channel={{ c }}&action=home-shoutbox-delete&mid={{ m.id|e('html_attr') }}">✕</a>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		{% endfor %}
+	{% endif %}
+</div>
+<div class="home-shoutbox-more">
+	<a href="#homeShoutboxAllModal" data-toggle="modal" class="btn btn-mini">Alle anzeigen</a>
+</div>
+
+{% if env.user.id %}
+<form method="post" class="home-shoutbox-form">
+	<input type="hidden" name="action" value="home-shoutbox-post" />
+	<input type="hidden" name="hs_channel" value="{{ c }}" />
+	<input type="text" name="msgtext" maxlength="220" data-preserveonrefresh="true" placeholder="{{ i18n.getMessage('home_shoutbox_messageinput_placeholder') }}" required />
+	<button type="submit" class="btn btn-small ajaxSubmit"
+		data-ajaxtarget="homeShoutboxBlock" data-ajaxblock="home-shoutbox"
+		data-ajaxquerystr="hs_channel={{ c }}" data-messagetarget="homeShoutboxMessages">{{ i18n.getMessage('home_shoutbox_send') }}</button>
+</form>
+{% else %}
+	<p><small>{{ i18n.getMessage('home_shoutbox_login_required') }}</small></p>
+{% endif %}
+
+<span id="homeShoutboxState"
+	data-channel="{{ c|e('html_attr') }}"
+	data-lastid="{{ (hs_messages|default([])|length > 0 ? (hs_messages|last).id : 0) }}"></span>
+
+<div id="homeShoutboxAllModal" class="modal hide fade" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-header">
+		<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+		<h3>{{ i18n.getMessage('home_shoutbox_title') }} — {{ i18n.getMessage('home_shoutbox_tab_' ~ c) }}</h3>
+	</div>
+	<div class="modal-body">
+		<div class="home-shoutbox-list" style="max-height: 56vh;">
+			{% if hs_messages|default([])|length < 1 %}
+				<div class="home-shoutbox-empty">{{ i18n.getMessage('home_shoutbox_empty') }}</div>
+			{% else %}
+				{% for m in hs_messages %}
+				<div class="home-shoutbox-item">
+					<div class="home-shoutbox-meta">[{{ env.getFormattedDatetime(m.created_at, i18n) }}]</div>
+					<div><span class="home-shoutbox-user">{{ m.user_name|e }}</span>{% if m.club_name|default('')|length > 0 %} <small class="muted">({{ m.club_name|e }})</small>{% endif %}: <span class="home-shoutbox-msg">{{ m.message|e }}</span></div>
+				</div>
+				{% endfor %}
+			{% endif %}
+		</div>
+		{% if env.user.id %}
+		<form method="post" class="home-shoutbox-form" style="margin-top:8px;">
+			<input type="hidden" name="action" value="home-shoutbox-post" />
+			<input type="hidden" name="hs_channel" value="{{ c }}" />
+			<input type="text" name="msgtext" maxlength="220" data-preserveonrefresh="true" placeholder="{{ i18n.getMessage('home_shoutbox_messageinput_placeholder') }}" required />
+			<button type="submit" class="btn btn-small ajaxSubmit"
+				data-ajaxtarget="homeShoutboxBlock" data-ajaxblock="home-shoutbox"
+				data-ajaxquerystr="hs_channel={{ c }}" data-messagetarget="homeShoutboxMessages">{{ i18n.getMessage('home_shoutbox_send') }}</button>
+		</form>
+		{% endif %}
+	</div>
+	<div class="modal-footer">
+		<a href="#" class="btn" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage('button_close') }}</a>
+	</div>
+</div>
+</div>
+

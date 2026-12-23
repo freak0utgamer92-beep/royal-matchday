@@ -1,0 +1,112 @@
+{
+  "schema": "blueprint-fm.asset-production-queue.v1",
+  "generated_at": "2026-11-11T14:07:20.860925+00:00",
+  "status": "production_briefs_only",
+  "architecture_verified": false,
+  "publish_allowed": false,
+  "accepted_reference_count": 3,
+  "tasks": [
+    {
+      "object_id": "auto_stadium_osm_relation_7115752_0",
+      "name": "Parkhaus der Allianz-Arena",
+      "reference_file": "references/auto_stadium_osm_relation_7115752_0.jpg",
+      "reference_present_locally": true,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Parkhaus_der_Allianz-Arena_01.jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "asset_status": "brief_ready_not_generated",
+      "review_required": true,
+      "brief": {
+        "goal": "Originalgetreues 2.5D/isometrisches Architektur-Asset für Blueprint FM",
+        "reference_scope": "Foto ist eine visuelle Referenz, kein Nachweis aller Gebäudeseiten",
+        "requirements": [
+          "Gebäudeform, Fassadenmaterial, Dachform und Proportionen aus verifizierten Referenzen ableiten",
+          "Keine erfundenen Originaldetails oder generischen Glasfassaden als gesicherte Architektur ausgeben",
+          "Transparenter Hintergrund, konsistente Kamera und Maßstab für Spielszene",
+          "OSM-Grundriss und Ausrichtung erst beim späteren Szenen-Mapping verbindlich abgleichen",
+          "Quellen-/Lizenzhinweise dokumentieren; vor Veröffentlichung Rechte und nötige Attribution prüfen",
+          "Tag/Nacht-Varianten optional erst nach Freigabe des Grundassets"
+        ],
+        "missing_evidence": [
+          "Geprüfte Mehrseitenansichten und Dachansicht",
+          "Geprüfte Gebäudehöhe, Orientierung und Maße",
+          "Geprüfter Szenen-Grundriss/Asset-Anker"
+        ],
+        "approval_gates": [
+          "asset_rendered",
+          "architecture_reviewed",
+          "geometry_aligned",
+          "admin_approved"
+        ]
+      }
+    },
+    {
+      "object_id": "auto_stadium_osm_way_937020587_0",
+      "name": "Allianz Arena Gästeparkhaus",
+      "reference_file": "references/auto_stadium_osm_way_937020587_0.jpg",
+      "reference_present_locally": true,
+      "source_url": "https://commons.wikimedia.org/wiki/File:G%C3%A4steparkhaus_Allianz_Arena_Werner-Heisenberg-Allee_(M%C3%BCnchen)_01.jpg",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "asset_status": "brief_ready_not_generated",
+      "review_required": true,
+      "brief": {
+        "goal": "Originalgetreues 2.5D/isometrisches Architektur-Asset für Blueprint FM",
+        "reference_scope": "Foto ist eine visuelle Referenz, kein Nachweis aller Gebäudeseiten",
+        "requirements": [
+          "Gebäudeform, Fassadenmaterial, Dachform und Proportionen aus verifizierten Referenzen ableiten",
+          "Keine erfundenen Originaldetails oder generischen Glasfassaden als gesicherte Architektur ausgeben",
+          "Transparenter Hintergrund, konsistente Kamera und Maßstab für Spielszene",
+          "OSM-Grundriss und Ausrichtung erst beim späteren Szenen-Mapping verbindlich abgleichen",
+          "Quellen-/Lizenzhinweise dokumentieren; vor Veröffentlichung Rechte und nötige Attribution prüfen",
+          "Tag/Nacht-Varianten optional erst nach Freigabe des Grundassets"
+        ],
+        "missing_evidence": [
+          "Geprüfte Mehrseitenansichten und Dachansicht",
+          "Geprüfte Gebäudehöhe, Orientierung und Maße",
+          "Geprüfter Szenen-Grundriss/Asset-Anker"
+        ],
+        "approval_gates": [
+          "asset_rendered",
+          "architecture_reviewed",
+          "geometry_aligned",
+          "admin_approved"
+        ]
+      }
+    },
+    {
+      "object_id": "auto_stadium_osm_relation_18413487_0",
+      "name": "Allianz Arena.",
+      "reference_file": "references/auto_stadium_osm_relation_18413487_0_4e.jpg",
+      "reference_present_locally": true,
+      "source_url": "https://commons.wikimedia.org/wiki/File:Allianz_arena_daylight_Richard_Bartz.jpg",
+      "license": "CC BY-SA 2.5",
+      "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+      "asset_status": "brief_ready_not_generated",
+      "review_required": true,
+      "brief": {
+        "goal": "Originalgetreues 2.5D/isometrisches Architektur-Asset für Blueprint FM",
+        "reference_scope": "Foto ist eine visuelle Referenz, kein Nachweis aller Gebäudeseiten",
+        "requirements": [
+          "Gebäudeform, Fassadenmaterial, Dachform und Proportionen aus verifizierten Referenzen ableiten",
+          "Keine erfundenen Originaldetails oder generischen Glasfassaden als gesicherte Architektur ausgeben",
+          "Transparenter Hintergrund, konsistente Kamera und Maßstab für Spielszene",
+          "OSM-Grundriss und Ausrichtung erst beim späteren Szenen-Mapping verbindlich abgleichen",
+          "Quellen-/Lizenzhinweise dokumentieren; vor Veröffentlichung Rechte und nötige Attribution prüfen",
+          "Tag/Nacht-Varianten optional erst nach Freigabe des Grundassets"
+        ],
+        "missing_evidence": [
+          "Geprüfte Mehrseitenansichten und Dachansicht",
+          "Geprüfte Gebäudehöhe, Orientierung und Maße",
+          "Geprüfter Szenen-Grundriss/Asset-Anker"
+        ],
+        "approval_gates": [
+          "asset_rendered",
+          "architecture_reviewed",
+          "geometry_aligned",
+          "admin_approved"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# Examples only — review actual RMD paths before committing
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.sql
+*.sql.gz
+*.dump
+*.log
+*.zip
+*.bak
+config.local.php
+config.inc.php
+**/secrets/
+**/backups/
+**/logs/
+**/cache/
+**/sessions/
+**/uploads/
+/vendor/
+/node_modules/
+**/vendor/
+**/node_modules/
+.DS_Store

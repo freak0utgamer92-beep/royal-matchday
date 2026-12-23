@@ -1,0 +1,250 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("freeclubs_title") }}
+{% endblock %}
+
+{% block page_content %}
+<style>
+.freeclubs20{--fc-blue:#0b4dd8;--fc-blue2:#123b91;--fc-panel:rgba(4,19,38,.86);--fc-panel2:rgba(8,33,68,.92);--fc-line:rgba(77,145,255,.28);--fc-gold:#ffd84d;--fc-green:#55e071;--fc-orange:#ffb13b;color:#f4f8ff}
+.freeclubs20 *{box-sizing:border-box}
+.fc20-hero{padding:18px 18px 14px;border:1px solid var(--fc-line);border-radius:10px;background:linear-gradient(135deg,rgba(10,45,91,.96),rgba(3,14,30,.92));box-shadow:0 14px 40px rgba(0,0,0,.22);margin-bottom:16px}
+.fc20-kicker{font-size:12px;color:#79aaff;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.fc20-title{font-size:30px;line-height:1.15;margin:0 0 7px;font-weight:900;color:#fff;text-transform:uppercase}
+.fc20-sub{max-width:900px;color:#c8d3e4;margin:0;line-height:1.5}
+.fc20-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 18px}
+.fc20-tab{display:inline-flex;align-items:center;gap:8px;padding:11px 17px;border-radius:6px;border:1px solid var(--fc-line);background:linear-gradient(180deg,rgba(12,42,82,.95),rgba(4,18,36,.95));color:#fff;text-decoration:none;font-weight:800}
+.fc20-tab.active,.fc20-tab:hover{background:linear-gradient(180deg,#194fd0,#0d348a);color:#fff;text-decoration:none;border-color:#3d78ff}
+.fc20-topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--fc-line);border-radius:8px;overflow:hidden;background:rgba(7,27,54,.75)}
+.fc20-topstats>div{padding:18px 24px;text-align:center;border-right:1px solid var(--fc-line)}
+.fc20-topstats>div:last-child{border-right:0}.fc20-num{font-size:23px;font-weight:900}.fc20-green{color:var(--fc-green)}.fc20-orange{color:var(--fc-orange)}
+.fc20-league-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.fc20-country-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.fc20-league-card,.fc20-country-card,.fc20-club-card,.fc20-info{border:1px solid var(--fc-line);border-radius:8px;background:linear-gradient(145deg,rgba(7,34,70,.95),rgba(3,15,32,.92));box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.fc20-league-card,.fc20-country-card{padding:16px;min-height:178px;display:flex;flex-direction:column}
+.fc20-league-head{display:flex;gap:13px;align-items:center;margin-bottom:14px}.fc20-league-logo{width:58px;height:58px;object-fit:contain;border-radius:8px;background:rgba(255,255,255,.04);padding:5px}.fc20-league-name{font-size:20px;font-weight:900;color:#fff;margin:0}.fc20-country{color:#d4deec;font-weight:700}
+.fc20-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:auto 0 12px}.fc20-count{text-align:center;color:#b9c7dc}.fc20-count strong{display:block;font-size:22px;color:#fff;line-height:1}.fc20-count.direct strong{color:var(--fc-green)}.fc20-count.apply strong{color:var(--fc-orange)}
+.fc20-open{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-radius:6px;background:linear-gradient(180deg,rgba(21,72,151,.7),rgba(10,40,86,.75));color:#fff;text-decoration:none;font-weight:800}.fc20-open:hover{color:#fff;text-decoration:none;background:#164fc7}
+.fc20-detail-head{display:grid;grid-template-columns:1fr 470px;gap:20px;align-items:center;margin-bottom:18px}
+.fc20-filter{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}.fc20-filter a,.fc20-search{padding:12px 15px;border:1px solid var(--fc-line);border-radius:6px;background:rgba(6,25,51,.88);color:#fff;text-decoration:none;font-weight:800}.fc20-filter a.active{background:linear-gradient(180deg,#194fd0,#0d348a)}
+.fc20-search{margin-left:auto;min-width:260px;font-weight:500;color:#9eb0c8}
+.fc20-club-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.fc20-club-card{padding:16px;position:relative;min-height:284px;border-color:rgba(70,140,255,.34)}
+.fc20-club-card.is-direct{border-color:rgba(85,224,113,.58)}.fc20-club-card.is-application{border-color:rgba(255,177,59,.62)}.fc20-club-card.is-locked{opacity:.72}
+.fc20-fav{position:absolute;right:14px;top:13px;color:var(--fc-gold);font-size:18px}
+.fc20-club-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}.fc20-club-logo{width:66px;height:66px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,.05);padding:5px}.fc20-club-name{font-size:18px;font-weight:900;color:#fff;margin:0 20px 2px 0}.fc20-stadium{color:#c2cce0;font-size:13px}
+.fc20-club-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:12px 0;color:#c7d2e4}.fc20-club-facts b{display:block;color:#fff}.fc20-stars{color:var(--fc-gold);letter-spacing:1px;white-space:nowrap}
+.fc20-status{font-size:12px;text-transform:uppercase;font-weight:900;margin:12px 0 8px}.fc20-status.direct{color:var(--fc-green)}.fc20-status.application{color:var(--fc-orange)}.fc20-deadline{display:block;color:#ffd99b;text-transform:none;font-weight:700;margin-top:3px}
+.fc20-btn{width:100%;display:block;text-align:center;border-radius:6px;padding:10px 12px;text-decoration:none;font-weight:900;border:1px solid currentColor;background:rgba(0,0,0,.12)}
+.fc20-btn.green{color:var(--fc-green)}.fc20-btn.orange{color:var(--fc-orange)}.fc20-btn.gray{color:#aebbd0}.fc20-btn:hover{text-decoration:none;color:#fff;background:rgba(255,255,255,.08)}
+.fc20-apply-form{margin-top:10px;padding:10px;border:1px solid rgba(255,177,59,.24);border-radius:6px;background:rgba(0,0,0,.18)}
+.fc20-apply-form textarea,.fc20-apply-form select{width:100%;background:#07172c;color:#fff;border:1px solid var(--fc-line);border-radius:5px;margin-bottom:8px}
+.fc20-info{padding:14px 16px;margin-top:16px;color:#9fc2ff}.fc20-info strong{color:#dbe9ff}
+.fc20-apps{margin-top:18px}.fc20-app-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);color:#d7e2f4}
+@media(max-width:1450px){.fc20-league-grid,.fc20-club-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fc20-country-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:980px){.fc20-detail-head{grid-template-columns:1fr}.fc20-league-grid,.fc20-club-grid,.fc20-country-grid{grid-template-columns:1fr}.fc20-topstats{grid-template-columns:1fr}.fc20-topstats>div{border-right:0;border-bottom:1px solid var(--fc-line)}}
+</style>
+
+<div class="freeclubs20">
+{% if (countrycards is defined and countrycards|length > 0) or (nationalteams is defined and nationalteams|length > 0) %}
+	{% if selectedFederation is defined and selectedFederation|length > 0 %}
+		<div class="fc20-hero">
+			<div class="fc20-kicker">International</div>
+			<h1 class="fc20-title">{{ i18n.getMessage("freeclubs_international_title") }} – {{ selectedFederation }}</h1>
+			<p class="fc20-sub">Der Admin legt pro Nationalmannschaft fest, ob sie direkt übernommen wird oder eine Bewerbung benötigt.</p>
+		</div>
+		<p><a class="fc20-tab" href="{{ env.getInternalUrl("freeclubs") }}">← {{ i18n.getMessage("freeclubs_back") }}</a></p>
+		<div class="fc20-club-grid">
+		{% for t in selectedFederationTeams %}
+			{% set ntMode = t.availability_mode|default('application') %}
+			<div class="fc20-club-card is-{{ ntMode }}">
+				<h3 class="fc20-club-name"><a href="{{ env.getInternalUrl("team", "id=" ~ t.team_id ) }}">{{ t.team_name }}</a></h3>
+				<p class="fc20-stadium">{{ t.country_code|default('') }} · {{ t.continental_name|default('') }}</p>
+				{% if ntMode == 'application' %}
+					<div class="fc20-status application">Bewerbung erforderlich <span class="fc20-deadline">Frist: {{ t.application_deadline_label }}</span></div>
+					{% if t.pending_by_user %}
+						<span class="fc20-btn gray">Bewerbung liegt vor</span>
+					{% else %}
+						<details><summary class="fc20-btn orange">Als Nationaltrainer bewerben</summary>
+							<form class="fc20-apply-form" method="post" action="{{ env.getInternalActionUrl('apply-team','teamId=' ~ t.team_id) }}">
+								<label>Warum möchtest du diese Nationalmannschaft übernehmen?</label>
+								<textarea name="motivation" rows="5" required="required" minlength="20"></textarea>
+								<label>Wie aktiv wirst du sein?</label>
+								<select name="activity"><option value="taeglich">Täglich</option><option value="mehrmals_pro_woche">Mehrmals pro Woche</option><option value="wochenende">Vor allem am Wochenende</option></select>
+								<button class="fc20-btn orange" type="submit">Bewerbung absenden</button>
+							</form>
+						</details>
+					{% endif %}
+				{% elseif ntMode == 'locked' %}
+					<div class="fc20-status">Gesperrt</div><span class="fc20-btn gray">Derzeit nicht verfügbar</span>
+				{% elseif env.getConfig("assign_team_automatically") %}
+					<div class="fc20-status direct">Direkt übernehmbar</div>
+					<a href="{{ env.getInternalActionUrl("choose-nationalteam", "teamId=" ~ t.team_id) }}" class="fc20-btn green">Nationalmannschaft übernehmen</a>
+				{% endif %}
+			</div>
+		{% endfor %}
+		</div>
+	{% elseif selectedCountry is not defined or selectedCountry|length < 1 %}
+		<div class="fc20-hero">
+			<div class="fc20-kicker">Vereinsübernahme 2.0</div>
+			<h1 class="fc20-title">Ligen mit freien Vereinen</h1>
+			<p class="fc20-sub">Hier findest du alle Ligen mit freien Vereinen. Kleine und mittlere Vereine können direkt übernommen werden, größere oder geschützte Vereine laufen über eine Bewerbung.</p>
+		</div>
+
+		<div class="fc20-tabs">
+			<a class="fc20-tab active" href="{{ env.getInternalUrl("freeclubs") }}">🌍 Alle Länder</a>
+			{% for c in countrycards|slice(0, 5) %}
+				{% set countryLabel = i18n.hasMessage("option_" ~ c.country_code) ? i18n.getMessage("option_" ~ c.country_code) : c.country_code %}
+				<a class="fc20-tab" href="{{ env.getInternalUrl("freeclubs", "country=" ~ c.country_code) }}">{{ countryLabel }}</a>
+			{% endfor %}
+		</div>
+
+		<div class="fc20-league-grid">
+		{% for c in countrycards %}
+			{% set countryLabel = i18n.hasMessage("option_" ~ c.country_code) ? i18n.getMessage("option_" ~ c.country_code) : c.country_code %}
+			{% for l in c.leagues %}
+				<div class="fc20-league-card">
+					<div class="fc20-league-head">
+						{% if l.league_logo|default('')|length > 0 %}
+							<img class="fc20-league-logo" src="{{ env.getConfig("context_root") }}/uploads/league/{{ l.league_logo }}" alt="" />
+						{% else %}
+							<div class="fc20-league-logo" style="display:flex;align-items:center;justify-content:center;font-size:26px;">⚽</div>
+						{% endif %}
+						<div>
+							<h3 class="fc20-league-name">{{ l.league_name }}</h3>
+							<div class="fc20-country">{{ countryLabel }}</div>
+						</div>
+					</div>
+					<div class="fc20-counts">
+						<div class="fc20-count"><strong>{{ l.free_count }}</strong>Freie<br>Vereine</div>
+						<div class="fc20-count direct"><strong>{{ l.direct_count }}</strong>Direkt<br>verfügbar</div>
+						<div class="fc20-count apply"><strong>{{ l.application_count }}</strong>Nur per<br>Bewerbung</div>
+					</div>
+					<a class="fc20-open" href="{{ env.getInternalUrl("freeclubs", "country=" ~ c.country_code ~ "&league=" ~ l.league_id) }}">Liga ansehen <span>›</span></a>
+				</div>
+			{% endfor %}
+		{% endfor %}
+		</div>
+
+		{% if federationCards is defined and federationCards|length > 0 %}
+			<h2 style="margin:24px 0 12px;color:#fff;">Verbände &amp; Nationalmannschaften</h2>
+			<div class="fc20-league-grid">
+			{% for federation in federationCards %}
+				<div class="fc20-league-card">
+					<div class="fc20-league-head"><div class="fc20-league-logo" style="display:flex;align-items:center;justify-content:center;font-size:28px;">🏛</div><div><h3 class="fc20-league-name">{{ federation.name }}</h3><div class="fc20-country">{{ federation.code }}</div></div></div>
+					<div class="fc20-counts"><div class="fc20-count"><strong>{{ federation.free_count }}</strong>Freie<br>Teams</div><div class="fc20-count direct"><strong>{{ federation.direct_count }}</strong>Direkt<br>verfügbar</div><div class="fc20-count apply"><strong>{{ federation.application_count }}</strong>Nur per<br>Bewerbung</div></div>
+					<a class="fc20-open" href="{{ env.getInternalUrl('freeclubs','federation=' ~ federation.code) }}">Nationalteams ansehen <span>›</span></a>
+				</div>
+			{% endfor %}
+			</div>
+		{% endif %}
+	{% else %}
+		{% set selectedCountryLabel = i18n.hasMessage("option_" ~ selectedCountry) ? i18n.getMessage("option_" ~ selectedCountry) : selectedCountry %}
+		{% set currentLeague = detailLeagues|length > 0 ? detailLeagues[0] : null %}
+		<div class="fc20-detail-head">
+			<div class="fc20-hero" style="margin-bottom:0;">
+				<div class="fc20-kicker"><a href="{{ env.getInternalUrl("freeclubs") }}">Startseite</a> › Freie Vereine › {{ selectedCountryLabel }}</div>
+				<h1 class="fc20-title">{{ selectedCountryLabel }}{% if currentLeague %} – {{ currentLeague.league_name }}{% endif %}</h1>
+				<p class="fc20-sub">Je nach Verein ist eine direkte Übernahme möglich oder eine Bewerbung beim Admin erforderlich.</p>
+			</div>
+			{% if currentLeague %}
+			<div class="fc20-topstats">
+				<div><div class="fc20-num">{{ currentLeague.free_count }}</div><div>Freie Vereine</div></div>
+				<div><div class="fc20-num fc20-green">{{ currentLeague.direct_count }}</div><div>Direkt übernehmbar</div></div>
+				<div><div class="fc20-num fc20-orange">{{ currentLeague.application_count }}</div><div>Bewerbung erforderlich</div></div>
+			</div>
+			{% endif %}
+		</div>
+
+		<div class="fc20-filter">
+			<a class="active" href="#all">Alle Vereine</a>
+			<a href="#direct">🟢 Direkt übernehmbar</a>
+			<a href="#application">🟠 Bewerbung erforderlich</a>
+			<span class="fc20-search">Verein suchen… 🔎</span>
+			<a href="{{ env.getInternalUrl("freeclubs") }}">← Zur Übersicht</a>
+		</div>
+
+		{% for league in detailLeagues %}
+			<div class="fc20-club-grid">
+			{% for club in league.clubs %}
+				{% set mode = club.availability_mode|default('direct') %}
+				<div class="fc20-club-card is-{{ mode }}" data-mode="{{ mode }}">
+					<div class="fc20-fav" title="{{ club.club_class_reason|default('')|e('html_attr') }}">{% for i in 1..club.attractiveness %}★{% endfor %}</div>
+					<div class="fc20-club-head">
+						{% if club.team_picture|default('')|length %}
+							<img class="fc20-club-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ club.team_picture }}" alt="{{ club.team_name }}" />
+						{% else %}
+							<div class="fc20-club-logo" style="display:flex;align-items:center;justify-content:center;font-size:26px;">⚽</div>
+						{% endif %}
+						<div>
+							<h3 class="fc20-club-name"><a href="{{ env.getInternalUrl("team", "id=" ~ club.team_id ) }}">{{ club.team_name }}</a></h3>
+							<div class="fc20-stadium">{{ club.league_name }} · {{ club.stadium_capacity|number_format(0, ',', '.') }} Plätze</div>
+						</div>
+					</div>
+					<div class="fc20-club-facts">
+						<div>Marktwert <b>{{ format_market_value(club.squad_marketvalue, env.getConfig("game_currency", "€")) }}</b></div>
+						<div>Kaderwert <b>{{ club.club_value|number_format(0, ',', '.') }} {{ env.getConfig("game_currency", "€") }}</b></div>
+						<div>Fans <b>{{ club.fans_estimated|number_format(0, ',', '.') }}</b></div>
+						<div>Ø Alter <b>{{ club.squad_avg_age|default(0) }}</b></div>
+						<div>Ø Stärke <b>{{ club.team_strength|default(0)|strength }}</b></div>
+						<div>Vereinsklasse <b class="fc20-stars" title="{{ club.club_class_reason|default('')|e('html_attr') }}">{% for i in 1..club.attractiveness %}★{% endfor %}</b><small>{{ club.club_class_score|default(0) }}/100</small></div>
+					</div>
+					{% if mode == 'application' %}
+						<div class="fc20-status application">Bewerbung erforderlich <span class="fc20-deadline">Frist: {{ club.application_deadline_label }}</span></div>
+						{% if club.pending_by_user %}
+							<span class="fc20-btn gray">Bewerbung liegt vor</span>
+						{% else %}
+							<details>
+								<summary class="fc20-btn orange">Bewerbung senden</summary>
+								<form class="fc20-apply-form" method="post" action="{{ env.getInternalActionUrl("apply-team", "teamId=" ~ club.team_id) }}">
+									<label>Warum möchtest du diesen Verein übernehmen?</label>
+									<textarea name="motivation" rows="5" required="required" minlength="20"></textarea>
+									<label>Wie aktiv wirst du sein?</label>
+									<select name="activity">
+										<option value="taeglich">Täglich</option>
+										<option value="mehrmals_pro_woche">Mehrmals pro Woche</option>
+										<option value="wochenende">Vor allem am Wochenende</option>
+									</select>
+									<button class="fc20-btn orange" type="submit">Bewerbung absenden</button>
+								</form>
+							</details>
+						{% endif %}
+					{% elseif mode == 'locked' %}
+						<div class="fc20-status">Gesperrt</div>
+						<span class="fc20-btn gray">Derzeit nicht verfügbar</span>
+					{% else %}
+						<div class="fc20-status direct">Direkt übernehmbar</div>
+						{% if env.getConfig("assign_team_automatically") %}
+							{% if canChooseFirstTeam|default(false) %}
+								<a href="{{ env.getInternalActionUrl("choose-team", "teamId=" ~ club.team_id) }}" class="fc20-btn green">Verein übernehmen</a>
+							{% elseif canChooseAdditionalTeam|default(false) %}
+								<a href="{{ env.getInternalActionUrl("choose-additional-team", "teamId=" ~ club.team_id) }}" class="fc20-btn green">Weiteren Verein übernehmen</a>
+							{% else %}
+								<span class="fc20-btn gray">Maximale Vereinsanzahl erreicht</span>
+							{% endif %}
+						{% endif %}
+					{% endif %}
+				</div>
+			{% endfor %}
+			</div>
+		{% endfor %}
+
+		<div class="fc20-info"><strong>Hinweis:</strong> Vereine mit höherem Marktwert oder aus geschützten Ligen benötigen eine Bewerbung. Deine Bewerbung wird vom Admin geprüft.</div>
+	{% endif %}
+
+	{% if myApplications is defined and myApplications|length > 0 %}
+		<div class="fc20-info fc20-apps">
+			<strong>Meine Bewerbungen</strong>
+			{% for app in myApplications %}
+				<div class="fc20-app-row">
+					<span>{{ app.club_name }} · {{ app.league_name|default('') }}</span>
+					<span>{{ app.status }} · {{ app.created_at|date(env.getConfig("date_format")) }}</span>
+				</div>
+			{% endfor %}
+		</div>
+	{% endif %}
+{% else %}
+	<p>{{ i18n.getMessage("freeclubs_no_free_clubs_available") }}</p>
+{% endif %}
+</div>
+{% endblock %}

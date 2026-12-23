@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.1.0">
+
+	<dependencies>
+		<dependency module="leagues" version="1.0.0" />
+		<dependency module="season" version="1.0.0" />
+	</dependencies>
+
+	<admin>
+		<adminpage id="intcomp_generator" permissionrole="r_spiele" navcategory="season" filename="intcomp-generator" />
+		<adminpage id="intcomp_tv_rights" permissionrole="r_admin" navcategory="season" filename="intcomp-tv-rights" />
+		<adminpage id="international-qualification-overview" permissionrole="r_spiele" navcategory="season" filename="international-qualification-overview" />
+		<adminpage id="international-competition-settings" permissionrole="r_spiele" navcategory="season" filename="international-competition-settings" />
+		<adminpage id="intcomp_newsmagazine_admin" permissionrole="r_admin" navcategory="website" filename="international-newsmagazine-admin" />
+	</admin>
+
+	<settings>
+		<setting id="intcomp_enabled" category="game" type="boolean" default="1" />
+		<setting id="intcomp_start_season_seq" category="game" type="number" default="2" />
+		<setting id="intcomp_league_count" category="game" type="number" default="12" />
+		<setting id="intcomp_cl_name" category="game" type="text" default="Champions League" />
+		<setting id="intcomp_el_name" category="game" type="text" default="Europa League" />
+		<setting id="intcomp_ecl_name" category="game" type="text" default="Conference League" />
+		<setting id="intcomp_supercup_name" category="game" type="text" default="Super Cup" />
+		<setting id="intcomp_cl_logo_path" category="game" type="text" default="" />
+		<setting id="intcomp_el_logo_path" category="game" type="text" default="" />
+		<setting id="intcomp_ecl_logo_path" category="game" type="text" default="" />
+		<setting id="intcomp_supercup_logo_path" category="game" type="text" default="" />
+		<setting id="intcomp_supercup_host_federation_code" category="game" type="text" default="UEFA" />
+		<setting id="intcomp_league_phase_matchdays" category="game" type="number" default="8" />
+		<setting id="intcomp_ko_two_legs" category="game" type="boolean" default="1" />
+		<setting id="intcomp_avoid_same_league" category="game" type="boolean" default="1" />
+		<setting id="intcomp_cl_pool_income" category="game" type="number" default="500000000" />
+		<setting id="intcomp_el_pool_income" category="game" type="number" default="200000000" />
+		<setting id="intcomp_fifa_global_income" category="game" type="number" default="1000000000" />
+		<setting id="intcomp_uefa_to_fifa_percent" category="game" type="number" default="7" />
+		<setting id="intcomp_cl_award_r16" category="game" type="number" default="5000000" />
+		<setting id="intcomp_cl_award_semi" category="game" type="number" default="15000000" />
+		<setting id="intcomp_cl_award_final" category="game" type="number" default="60000000" />
+		<setting id="intcomp_el_award_r16" category="game" type="number" default="1500000" />
+		<setting id="intcomp_el_award_semi" category="game" type="number" default="5750000" />
+		<setting id="intcomp_el_award_final" category="game" type="number" default="40000000" />
+		<setting id="intcomp_ecl_pool_income" category="game" type="number" default="120000000" />
+		<setting id="intcomp_ecl_award_r16" category="game" type="number" default="1000000" />
+		<setting id="intcomp_ecl_award_semi" category="game" type="number" default="3500000" />
+		<setting id="intcomp_ecl_award_final" category="game" type="number" default="22000000" />
+		<setting id="intcomp_news_feed_limit" category="game" type="number" default="12" />
+		<setting id="intcomp_news_goalfestival_threshold" category="game" type="number" default="6" />
+		<setting id="intcomp_news_upset_strength_gap" category="game" type="number" default="8" />
+		<setting id="intcomp_news_drama_level_pct" category="game" type="number" default="100" />
+	</settings>
+
+	<pages>
+		<page
+			id="international-competition"
+			template="international-competition"
+			model="ChampionsLeagueModel"
+			navitem="true"
+			navweight="3.02"
+			parentItem="leagues"
+			role="user,guest" />
+		<page
+			id="champions-league"
+			template="international-competition"
+			model="ChampionsLeagueModel"
+			navitem="true"
+			navweight="3.11"
+			parentItem="international-competition"
+			role="user,guest" />
+		<page
+			id="europa-league"
+			template="international-competition"
+			model="EuropaLeagueModel"
+			navitem="true"
+			navweight="3.12"
+			parentItem="international-competition"
+			role="user,guest" />
+		<page
+			id="super-cup"
+			template="super-cup"
+			model="SuperCupModel"
+			navitem="true"
+			navweight="3.13"
+			parentItem="international-competition"
+			role="user,guest" />
+		<page
+			id="conference-league"
+			template="international-competition"
+			model="ConferenceLeagueModel"
+			navitem="true"
+			navweight="3.14"
+			parentItem="international-competition"
+			role="user,guest" />
+	</pages>
+
+</module>

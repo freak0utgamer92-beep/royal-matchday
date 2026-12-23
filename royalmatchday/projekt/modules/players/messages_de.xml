@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="player_navlabel">Spielerprofil</message>
+    <message id="player_profile_watch_button">Spieler beobachten</message>
+    
+    <message id="no_players_found">Keine Spieler gefunden.</message>
+    
+    <message id="playertable_head_position_abbr">Pos</message>
+    <message id="playertable_head_position">Position</message>
+    <message id="playertable_head_name">Name</message>
+    <message id="playertable_head_strength_abbr">Stä</message>
+    <message id="playertable_head_strength">Stärke</message>
+    <message id="playertable_head_strength_technic_abbr">Tec</message>
+    <message id="playertable_head_strength_technic">Technik</message>
+    <message id="playertable_head_strength_freshness_abbr">Fri</message>
+    <message id="playertable_head_strength_freshness">Frische</message>
+    <message id="playertable_head_strength_stamina_abbr">Kon</message>
+    <message id="playertable_head_strength_stamina">Kondition</message>
+    <message id="playertable_head_strength_satisfaction_abbr">Zuf</message>
+    <message id="playertable_head_strength_satisfaction">Zufriedenheit</message>
+    <message id="player_confidence_label">Selbstvertrauen</message>
+    <message id="player_confidence_effect_decay_hint">läuft langsam aus</message>
+    <message id="player_confidence_effect_games_hint">Spiele</message>
+    <message id="player_confidence_effect_cup_title">Pokalsieg</message>
+    <message id="player_confidence_effect_cup_final_loss">Finalniederlage</message>
+    <message id="player_confidence_effect_contract_up">Vertrag (mehr Gehalt)</message>
+    <message id="player_confidence_effect_contract_down">Vertrag (weniger Gehalt)</message>
+    <message id="player_confidence_effect_team_of_day">Elf des Spieltags</message>
+    <message id="player_confidence_effect_league_champion">Ligameister</message>
+    <message id="player_confidence_effect_promotion">Aufstieg</message>
+    <message id="player_confidence_effect_relegation">Abstieg</message>
+    <message id="player_confidence_effect_transfer_up">Wechsel (stärkerer Kader)</message>
+    <message id="player_confidence_effect_transfer_down">Wechsel (schwächerer Kader)</message>
+    <message id="player_confidence_effect_training_unit_tactics">Mannschaftstraining: Taktikschwerpunkt</message>
+    <message id="player_confidence_effect_training_unit_regeneration">Mannschaftstraining: Regeneration</message>
+    <message id="player_confidence_effect_training_unit_standards">Mannschaftstraining: Standards</message>
+    <message id="player_confidence_effect_training_unit_match_prep">Mannschaftstraining: Spieltags-Vorbereitung</message>
+    <message id="playertable_head_age">Alter</message>
+    <message id="playertable_head_blocked">Ausfall</message>
+    <message id="playertable_head_matches_abbr">Saisons</message>
+    
+    <message id="player_details_tab_general">Profil</message>
+    <message id="player_details_tab_statistic">Statistik</message>
+    <message id="player_details_tab_history">Historie</message>
+    <message id="player_details_tab_transferhistory">Transferhistorie</message>
+    <message id="player_details_tab_injuryhistory">Verletzungshistorie</message>
+    <message id="player_details_tab_awards">Auszeichnungen</message>
+    <message id="player_details_transferhistory_freeform_caption">Spielerakte (Freitext)</message>
+    
+    <message id="player_details_playstyles">Spielerstile</message>
+    
+    <message id="player_details_unit_matches">Spiele</message>
+    <message id="player_details_unit_seasons">Saisons</message>
+
+    <message id="player_details_strength_title">Spielstärke</message>
+    <message id="player_details_attributes_title">Positionsattribute</message>
+    <message id="player_details_attributes_heading">Attribute</message>
+    
+    <message id="player_details_statistic_season">Diese Saison</message>
+    <message id="player_details_statistic_total">Gesamt</message>
+    
+    <message id="player_details_statistic_goals">Tore</message>
+    <message id="player_details_statistic_assists">Vorlagen</message>
+    <message id="player_details_statistic_matches">Spiele</message>
+    <message id="player_details_statistic_yellow">Gelbe Karten</message>
+    <message id="player_details_statistic_yellow_red">G.-R. Karten</message>
+    <message id="player_details_statistic_red">Rote Karten</message>
+    <message id="player_details_statistic_assists">Torvorlagen</message>
+    <message id="player_details_statistic_shoots">Torversuche</message>
+    <message id="player_details_statistic_grade">Durchschnittsnote</message>
+    <message id="player_details_statistic_passquota">Passquote</message>
+    
+    <message id="player_details_statistic_opendetails">Weitere Statistiken anzeigen</message>
+    <message id="player_details_statistic_detailstitle">Spielerstatistiken</message>
+    <message id="player_details_statistic_nomatchesplayed">Der Spieler hat noch keine Spiele bestritten.</message>
+    
+    <message id="player_profile_stats_season_heading">Saisonstatistik (aktuelle Saison)</message>
+    <message id="player_profile_stats_career_heading">Karrierestatistik</message>
+    <message id="player_profile_stats_totals_row">Gesamt</message>
+    <message id="player_profile_stats_col_competition">Wettbewerb</message>
+    <message id="player_profile_stats_col_sub_in">Einwechslungen</message>
+    <message id="player_profile_stats_col_sub_out">Auswechslungen</message>
+    <message id="player_profile_stats_col_minutes">Gespielte Minuten</message>
+    <message id="player_profile_stats_col_clean_sheets">Zu-Null-Spiele</message>
+    <message id="player_profile_stats_col_goals_against">Gegentore</message>
+    <message id="player_profile_stats_col_elf">Elf des Tages</message>
+    <message id="player_profile_stats_col_motm">Spieler des Spiels</message>
+    
+    <message id="player_details_grades_title">Note in den letzten Spielen</message>
+    <message id="player_details_nogradesavailable">Es sind noch keine Noten für diesen Spieler vorhanden.</message>
+    <message id="player_details_grade_last_match">Note im letzten Spiel</message>
+    <message id="player_details_grade_average">Durchschnittsnote</message>
+    <message id="player_details_marktwert_section_title">Marktwertverlauf</message>
+    <message id="player_details_marktwert_lowest_label">Niedrigster Marktwert</message>
+    <message id="player_details_marktwert_highest_label">Höchster Marktwert</message>
+    <message id="player_details_marktwert_context_season_matchday">in Saison %d an Spieltag %d</message>
+    <message id="player_details_marktwert_context_season_unknown_matchday">in Saison %d (Spieltag unbekannt)</message>
+    <message id="player_details_marktwert_context_season_only">in Saison %d</message>
+    <message id="player_details_marktwert_chart_yaxis_hint">Skala in Mio. € (Achse bis 250)</message>
+    <message id="player_details_marktwert_chart_unavailable">Diagramm konnte nicht erstellt werden. Nach einem Update: Datei PlayerMarketValueHistoryService.class.php und Vorlage player-details.twig prüfen sowie den PHP-OPcache leeren.</message>
+    <message id="player_details_marktwert_season_tick">Saison %d</message>
+    <message id="player_details_nohistoryavailable">Keine Historie vorhanden.</message>
+
+    <message id="veteran_tier_legend">Legende</message>
+    <message id="veteran_tier_star">Star</message>
+    <message id="veteran_tier_talent">Talent</message>
+    <message id="veteran_tier_established">Etabliert</message>
+    <message id="veteran_tier_unknown">Karriere-Reputation</message>
+    <message id="veteran_mentor_title">Mannschafts-Mentor</message>
+    <message id="veteran_mentor_help">Erfahrene Spieler (30+) stärken Training und Nachwuchs im jeweiligen Kader (Profi/Reserve getrennt).</message>
+    <message id="veteran_mentor_current">Aktueller Mentor</message>
+    <message id="veteran_mentor_none">Kein Mentor</message>
+    <message id="veteran_mentor_save">Mentor speichern</message>
+    <message id="veteran_mentor_success_assigned">Mannschafts-Mentor wurde gesetzt.</message>
+    <message id="veteran_mentor_success_cleared">Mannschafts-Mentor wurde entfernt.</message>
+    <message id="veteran_mentor_err_disabled">Das Mentor-System ist deaktiviert.</message>
+    <message id="veteran_mentor_err_team">Ungültiger Kader für den Mentor.</message>
+    <message id="veteran_mentor_err_not_in_squad">Der Spieler gehört nicht zu diesem Kader.</message>
+    <message id="veteran_mentor_err_too_young">Der Spieler ist für die Mentor-Rolle zu jung.</message>
+    <message id="veteran_mentor_err_low_value">Der Mentor-Wert des Spielers ist zu niedrig.</message>
+    <message id="veteran_fx_title">Veteran-Effekte</message>
+    <message id="veteran_fx_training_total">Training gesamt</message>
+    <message id="veteran_fx_days_left">noch %d T.</message>
+    <message id="veteran_squad_label_pro">Profi</message>
+    <message id="veteran_squad_label_reserve">Reserve</message>
+    <message id="veteran_filter_all">Alle Rufe</message>
+    <message id="veteran_effect_euphoria_training">Euphorie (Training)</message>
+    <message id="veteran_effect_euphoria_join">Euphorie (Neuverpflichtung)</message>
+    <message id="veteran_effect_mentor_training">Mentor (Training)</message>
+    <message id="veteran_effect_mentor_squad">Mannschafts-Mentor</message>
+    <message id="veteran_effect_disillusion_training">Enttäuschung (Training)</message>
+    <message id="veteran_effect_euphoria_morale">Euphorie (Match-Moral)</message>
+    <message id="veteran_effect_euphoria_attendance">Euphorie (Ticket-Nachfrage)</message>
+    <message id="veteran_effect_disillusion_morale">Enttäuschung (Match-Moral)</message>
+    <message id="veteran_effect_disillusion_attendance">Enttäuschung (Ticket-Nachfrage)</message>
+    <message id="veteran_effect_unknown">Team-Effekt</message>
+    <message id="player_details_tab_reputation">Karriere &amp; Ruf</message>
+    <message id="player_reputation_tab_title">Karriere-Reputation</message>
+    <message id="player_reputation_career_score">Karriere-Reputation</message>
+    <message id="player_reputation_mentor_value">Mentor-Wert</message>
+    <message id="player_reputation_fan_pull">Fan-Pull</message>
+    <message id="player_reputation_media_pull">Medien-Pull</message>
+    <message id="player_reputation_leadership">Führungsqualität</message>
+    <message id="player_reputation_tm_clubs">Vereine (TM)</message>
+    <message id="player_reputation_tm_caps">Länderspiele (TM)</message>
+    <message id="player_reputation_tm_mv">Karriere-Marktwert (TM)</message>
+    <message id="player_reputation_tm_synced">TM-Sync</message>
+    <message id="player_reputation_source">Quelle</message>
+    <message id="veteran_fx_morale_total">Match-Moral gesamt</message>
+    <message id="veteran_fx_attendance_total">Ticket-Nachfrage gesamt</message>
+    <message id="dressing_room_title">Kabinen-Stimmung</message>
+    <message id="dressing_room_intro">Erfahrung, Mentor und aktuelle Stimmung im Kader (Profi/Reserve getrennt).</message>
+    <message id="dressing_room_label_low">Angespannt</message>
+    <message id="dressing_room_label_mid">Ausgeglichen</message>
+    <message id="dressing_room_label_high">Erfahrung trägt</message>
+    <message id="dressing_room_training_effect">Training</message>
+    <message id="dressing_room_morale_effect">Match-Moral</message>
+    <message id="dressing_room_factor_mentor">Mannschafts-Mentor</message>
+    <message id="dressing_room_factor_veterans">Stars in Top-18</message>
+    <message id="dressing_room_factor_youth">Jugend im Kader</message>
+    <message id="dressing_room_factor_disillusion">Enttäuschung</message>
+    <message id="dressing_room_factor_morale_fx">Aktuelle Moral-Effekte</message>
+    <message id="team_hierarchy_alert_dressing_room_title">Kabinen-Stimmung schwach</message>
+    <message id="team_hierarchy_alert_dressing_room_body">Nach einem Star-Abgang oder ohne Mentor wirkt der Kader instabil. Training und Moral leiden leicht.</message>
+    
+    <message id="player_details_avaiable_on_transfermarket">Der Spieler steht derzeit zum Verkauf auf dem Transfermarkt.</message>
+    <message id="player_details_unsellable">Der Manager des Vereins hat den Spieler als unverkäuflich markiert.</message>
+    <message id="transfer_advanced_active_clauses">Aktive Klauseln</message>
+    
+    <message id="player_mainposition_T">TO</message>
+    <message id="player_mainposition_LV">LV</message>
+    <message id="player_mainposition_RV">RV</message>
+    <message id="player_mainposition_IV">IV</message>
+    <message id="player_mainposition_LM">LM</message>
+    <message id="player_mainposition_RM">RM</message>
+    <message id="player_mainposition_ZM">ZM</message>
+    <message id="player_mainposition_LS">LA</message>
+    <message id="player_mainposition_MS">MS</message>
+    <message id="player_mainposition_RS">RA</message>
+    <message id="player_mainposition_OM">OM</message>
+    <message id="player_mainposition_DM">DM</message>
+    
+    <message id="player_button_to_pitch">Aufstellen</message>
+    <message id="player_button_to_bench">Bank</message>
+    <message id="player_button_remove_from_pitch">Entfernen</message>
+    
+    <message id="topstrikers_navlabel">Torjägerliste</message>
+    <message id="topstrikers_title">Top Torschützen</message>
+    
+    <message id="topscorers_navlabel">Top-Scorer</message>
+    <message id="topscorers_head_score">Score</message>
+    
+    <message id="player_potential_trend_strong_up">klar steigend 🔼</message>
+    <message id="player_potential_trend_soft_up">leicht steigend ⬆️</message>
+    <message id="player_potential_trend_stable">stabil ➖</message>
+    <message id="player_potential_trend_soft_down">leicht fallend ⬇️</message>
+    <message id="player_potential_trend_strong_down">kritisch fallend 🔻</message>
+    <message id="player_potential_trend_rising">leicht steigend ⬆️</message>
+    <message id="player_potential_trend_falling">leicht fallend ⬇️</message>
+    <message id="player_potential_trait_label_late_bloomer">Typ: Spätentwickler</message>
+    <message id="player_potential_trait_label_wunderkind">Typ: Wunderkind</message>
+    <message id="player_potential_trait_label_trainingsfaul">Typ: Trainingsfaul</message>
+    <message id="player_profile_form_rating_label">Form</message>
+    <message id="player_profile_talent_factor_label">Talent-Faktor</message>
+    <message id="player_profile_development_rate_label">Entwicklungsrate</message>
+</messages>

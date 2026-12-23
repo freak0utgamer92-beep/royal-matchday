@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+	<message id="community-chat-admin_navlabel">Community Chat 2.0</message>
+	<message id="home-shoutbox-reports_navlabel">Home shoutbox — reports</message>
+</messages>
+

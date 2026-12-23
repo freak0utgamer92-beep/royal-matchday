@@ -1,0 +1,302 @@
+{% extends "base.twig" %}
+{% import _self as ui %}
+
+{% macro number(value, decimals=0) %}{{ value|default(0)|number_format(decimals, ',', '.') }}{% endmacro %}
+{% macro euro(value, decimals=0) %}{{ _self.number(value,decimals) }} €{% endmacro %}
+{% macro kpi(title, value, hint, icon, state='') %}
+<div class="fmshop-kpi"><i class="fmshop-icon {{ icon }}" aria-hidden="true"></i><div><span>{{ title }}</span><strong class="{{ state }}">{{ value }}</strong><small>{{ hint }}</small></div></div>
+{% endmacro %}
+{% macro action(action, tab, token) %}
+<input type="hidden" name="page" value="fanshop"><input type="hidden" name="tab" value="{{ tab }}"><input type="hidden" name="action" value="{{ action }}">
+<input type="hidden" name="merchandising_token" value="{{ token }}">
+{% endmacro %}
+{% macro mediaUrl(root, club, product, revision) %}{{ root }}/fanshop-media.php?club={{ club }}&amp;product={{ product }}&amp;v={{ revision }}{% endmacro %}
+{% macro mediaForm(tab, token, product, revision, label) %}
+<form method="post" enctype="multipart/form-data" class="fmshop-media-form">
+{{ _self.action('save-fanshop-media',tab,token) }}
+<input type="hidden" name="product_id" value="{{ product }}">
+<label>{{ label }}<input type="file" name="shop_image" accept="image/jpeg,image/png,image/webp" required></label>
+<small>JPG, PNG oder WebP · max. 2 MB</small>
+<button class="fmshop-button" type="submit" name="image_operation" value="save">{{ revision ? 'Bild ersetzen' : 'Bild speichern' }}</button>
+{% if revision %}<button class="fmshop-button" type="submit" formnovalidate name="image_operation" value="remove">Standardbild verwenden</button>{% endif %}
+</form>
+{% endmacro %}
+{% macro visual(p, team, root, club) %}
+<div class="fmshop-product-image">
+{% if p.custom_image %}
+<img src="{{ _self.mediaUrl(root,club,p.id,p.custom_image) }}" alt="" loading="lazy">
+{% elseif p.image %}
+{% if p.image starts with 'uploads/' or p.image starts with 'img/' %}
+<img src="{{ root }}/{{ p.image }}" alt="" loading="lazy">
+{% else %}<img src="{{ root }}/uploads/fanshop_product/{{ p.image|url_encode }}" alt="" loading="lazy">{% endif %}
+{% else %}
+<div class="fmshop-product-art" style="--product-x:{{ p.visual[0] }}%;--product-y:{{ p.visual[1] }}%"></div>
+{% if team.team_picture %}<img class="fmshop-product-crest" src="{{ root }}/uploads/club/{{ team.team_picture|url_encode }}" alt="" loading="lazy">{% endif %}
+{% endif %}
+</div>
+{% endmacro %}
+{% macro chart(rows) %}
+{% if rows %}
+{% set top = 1 %}{% for item in rows %}{% set top = max(top,item.revenue) %}{% endfor %}
+<div class="fmshop-chart">{% for item in rows %}<div><strong>{{ _self.euro(item.revenue) }}</strong><span class="fmshop-bar" style="--bar:{{ (item.revenue / top * 100)|round }}%"></span><span>{{ item.label|default(item.name) }}</span></div>{% endfor %}</div>
+{% else %}<p class="fmshop-empty">Für diese Auswahl liegen noch keine erfassten Verkäufe vor.</p>{% endif %}
+{% endmacro %}
+
+{% block page_title %}Fanshop &amp; Merchandising{% endblock %}
+{% block default_page_heading %}{% endblock %}
+{% block browser_title %}Fanshop &amp; Merchandising · {{ env.getConfig('projectname') }}{% endblock %}
+{% block page_head_assets %}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/fanshop.css?v=22"><link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/club-management.css?v=1">{% endblock %}
+{% block page_content %}
+{% set root = env.getConfig('context_root') %}
+<div class="fmshop"{% if shop_ready %} data-shop-primary="{{ shop_theme.primary_rgb }}" data-shop-secondary="{{ shop_theme.secondary_rgb }}" data-shop-product-sheet="{{ root }}/img/fanshop/produktvorlagen.png"{% if shop_team.team_picture %} data-shop-crest="{{ root }}/uploads/club/{{ shop_team.team_picture|url_encode }}"{% endif %}{% endif %}>
+{% if not shop_ready %}
+<section class="fmshop-card"><h1>Fanshop &amp; Merchandising</h1><p>Der Fanshop ist derzeit nicht verfügbar.</p></section>
+{% else %}
+{% set totals = shop_metrics.totals %}
+<header class="fmshop-hero">
+<div class="fmshop-head">
+<img class="fmshop-banner-image" src="{% if shop_header_image %}{{ ui.mediaUrl(root,shop_club_id,0,shop_header_image) }}{% elseif shop_stadium_image %}{{ root }}/{{ shop_stadium_image }}{% else %}{{ root }}/img/stadium-bg.webp{% endif %}" data-fallback="{{ root }}/img/stadium-bg.webp" alt="" fetchpriority="high"><div class="fmshop-title"><i class="fmshop-icon fa-shop" aria-hidden="true"></i><div><h1>Fanshop &amp; Merchandising</h1><p>{{ shop_team.team_name }} · Fanartikel, Kollektionen und Spielervermarktung</p></div></div>
+<div class="fmshop-season">
+{% if shop_team.team_picture %}<img src="{{ root }}/uploads/club/{{ shop_team.team_picture|url_encode }}" alt="">{% endif %}
+<div>{% if shop_seasons %}
+<form method="get"><input type="hidden" name="page" value="fanshop"><input type="hidden" name="tab" value="{{ shop_tab }}"><label class="fmshop-season-picker"><span class="fmshop-sr">Saison</span><select name="season">{% for season in shop_seasons %}<option value="{{ season.id }}"{% if shop_season == season.id %} selected{% endif %}>{{ season.name }}</option>{% endfor %}</select></label><button type="submit" class="fmshop-button">Anzeigen</button></form>
+{% else %}<span>{{ shop_season_label }}</span>{% endif %}
+<small>{{ shop_stage.label }} · Stufe {{ shop_stage.level }}</small></div></div></div>
+<div class="fmshop-kpis">
+{{ ui.kpi('Umsatz / Saison',ui.euro(totals.revenue),'Erfasste Verkäufe','fa-money') }}
+{{ ui.kpi('Ergebnis / Saison',ui.euro(shop_operating),'Nach Wareneinsatz und erfassten Betriebskosten','fa-trophy',shop_operating<0?'fmshop-negative':(shop_operating>0?'fmshop-positive':'')) }}
+{{ ui.kpi('Verkaufte Artikel',ui.number(totals.quantity),'Ausgewählte Saison','fa-box') }}
+{{ ui.kpi('Lagerbestand',ui.number(shop_metrics.stock.quantity) ~ ' / ' ~ ui.number(shop_stage.capacity),ui.number(shop_stage.free) ~ ' Plätze frei inkl. Reservierungen','fa-warehouse') }}
+{{ ui.kpi('Fanshop-Attraktivität',shop_attractiveness ~ ' / 100','Vereinsumfeld und Shopstufe','fa-users') }}
+{{ ui.kpi('Aktuelle Nachfrage',shop_demand ~ ' %','Normale Nachfrage = 100 %','fa-chart') }}
+</div></header>
+<nav class="fmshop-nav" aria-label="Fanshop">
+{% for key, label in shop_tabs %}<a href="{{ env.getInternalUrl('fanshop','tab=' ~ key ~ '&season=' ~ shop_season) }}"{% if key == shop_tab %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+{% if shop_tab == 'overview' %}
+<div class="fmshop-overview">
+<section class="fmshop-card"><h2>Unsere Bestseller</h2><div class="fmshop-bestsellers">
+{% for row in shop_metrics.products|slice(0,3) %}
+{% set p=shop_product_map[row.id]|default(null) %}
+<article>{% if p %}{{ ui.visual(p,shop_team,root,shop_club_id) }}{% endif %}<h3>{{ row.name }}</h3><small>{{ ui.number(row.quantity) }} Verkäufe</small><strong class="fmshop-positive">{{ ui.euro(row.revenue) }}</strong></article>
+{% else %}<p class="fmshop-empty">Bestseller erscheinen nach den ersten erfassten Verkäufen.</p>{% endfor %}</div></section>
+<section class="fmshop-card"><h2>Aktuelle Nachfrage</h2>
+<div class="fmshop-gauge" style="--demand:{{ min(100,shop_demand/1.55)|round }}%"><strong>{{ shop_demand }} %</strong></div>
+<dl class="fmshop-facts">{% for label, points in shop_factors %}<div><dt>{{ label }}</dt><dd class="{{ points > 0 ? 'fmshop-positive' : (points < 0 ? 'fmshop-negative' : '') }}">{{ points>0?'+':'' }}{{ ui.number(points,1) }} %</dd></div>{% endfor %}</dl></section>
+<section class="fmshop-card"><h2>Letztes Heimspiel</h2>
+{% if shop_last_match %}{% set m=shop_last_match %}<p class="fmshop-muted">{{ m.pokalname|default('Liga · ' ~ m.spieltag ~ '. Spieltag') }}</p>
+<div class="fmshop-score">{% if shop_team.team_picture %}<img src="{{ root }}/uploads/club/{{ shop_team.team_picture|url_encode }}" alt="{{ shop_team.team_name }}">{% endif %}<strong>{{ m.home_tore }} : {{ m.gast_tore }}</strong>{% if m.crest %}<img src="{{ root }}/uploads/club/{{ m.crest|url_encode }}" alt="{{ m.opponent }}">{% else %}<span>{{ m.opponent }}</span>{% endif %}</div>
+<p>{{ ui.number(m.zuschauer) }} Zuschauer</p><dl class="fmshop-facts"><div><dt>Verkäufe</dt><dd>{{ ui.number(m.units) }}</dd></div><div><dt>Umsatz</dt><dd>{{ ui.euro(m.revenue) }}</dd></div><div><dt>Deckungsbeitrag</dt><dd>{{ ui.euro(m.revenue-m.cost) }}</dd></div><div><dt>Top-Produkt</dt><dd>{{ m.top|default('–') }}</dd></div></dl>
+{% else %}<p class="fmshop-empty">Für diese Saison ist noch kein Heimspiel erfasst.</p>{% endif %}</section>
+</div>
+<div class="fmshop-bottom">
+<section class="fmshop-card"><h2>Umsatzentwicklung</h2>{{ ui.chart(shop_metrics.months|slice(-6)) }}</section>
+<section class="fmshop-card"><h2>Fanshop-Manager</h2>
+{% if shop_manager.manager %}<strong>{{ shop_manager.manager.name }}</strong><dl class="fmshop-facts"><div><dt>Vertrieb</dt><dd>+{{ ui.number(shop_manager.revenue_bonus,1) }} %</dd></div><div><dt>Produktionskosten</dt><dd>−{{ ui.number(shop_manager.cost_reduction,1) }} %</dd></div><div><dt>Nachproduktion</dt><dd>{{ shop_policy.modes.restock == 'auto' ? 'Automatisch' : 'Mit Entscheidung des Managers' }}</dd></div></dl>
+{% else %}<p class="fmshop-muted">Stelle unbesetzt.</p>{% endif %}
+<a class="fmshop-button" href="{{ env.getInternalUrl('fanshop','tab=settings') }}">Aufgaben &amp; Verantwortung</a></section>
+<section class="fmshop-card"><h2>Fanshop-Ausbau</h2><img class="fmshop-campus" src="{{ root }}/img/campus-center/fanshop.webp" alt=""><strong>{{ shop_stage.label }} · Stufe {{ shop_stage.level }} / 20</strong><progress value="{{ shop_stage.level }}" max="20" aria-label="Ausbaustufe"></progress><p>Lagerbonus {{ shop_stage.bonus }} %</p><a class="fmshop-button" href="{{ env.getInternalUrl('stadiumenvironment') }}">Vereinsgelände öffnen</a></section>
+<section class="fmshop-card"><h2>Handlungsbedarf</h2><ul class="fmshop-links">
+{% set low=0 %}{% for p in shop_products %}{% if p.available and p.stock<5 %}{% set low=low+1 %}{% endif %}{% endfor %}
+<li><a href="{{ env.getInternalUrl('fanshop','tab=production') }}">{{ low }} Artikel mit geringem Bestand ›</a></li>
+<li><a href="{{ env.getInternalUrl('fanshop','tab=production') }}">{{ shop_queue|length }} laufende Produktionsaufträge ›</a></li>
+<li><a href="{{ env.getInternalUrl('fanshop','tab=collections') }}">Kollektionen und Ereignisse prüfen ›</a></li>
+</ul></section></div>
+
+{% elseif shop_tab == 'production' %}
+{% if shop_proposals %}<section class="fmshop-card club-management"><h2>Produktionsvorschläge</h2>
+{% include 'blocks/club-shop-approvals.twig' with {proposals:shop_proposals,token:shop_token,returnPage:'fanshop'} only %}</section>{% endif %}
+<div class="fmshop-split">
+<section class="fmshop-card"><h2>Neuen Produktionsauftrag planen</h2>
+{% if shop_outfitter %}<p>{{ shop_outfitter.name }} · {{ shop_outfitter.discount_pct }} % Produktionsrabatt für Trikots · {{ shop_outfitter.sales_pct }} % Beteiligung am Trikotumsatz</p>{% endif %}
+<p>{{ ui.number(shop_stage.free) }} freie Lagereinheiten einschließlich bereits reservierter Kapazität.</p>
+{% if shop_stage.free>0 %}
+<form method="post" class="fmshop-production" data-speed="{{ shop_speed }}">
+{{ ui.action('fanshop-order-production','production',shop_token) }}
+<label>Produkt<select name="product_id" required>{% for p in shop_products %}{% if p.can_produce and (not p.is_player_product or shop_players) %}
+<option value="{{ p.id }}" data-unit="{{ p.unit_cost }}" data-price="{{ p.price }}" data-stock="{{ p.stock }}" data-hours="{{ p.production_hours }}" data-forecast="{{ p.forecast }}" data-personalized="{{ p.is_player_product ? 1 : 0 }}">{{ p.name }}{% if p.edition_remaining is not null %} · noch {{ ui.number(p.edition_remaining) }} produzierbar{% endif %}</option>{% endif %}{% endfor %}</select></label>
+{% if shop_extensions and shop_players %}
+<label data-personalized-player>Spieler für personalisierte Artikel<select name="player_id"><option value="">Auswählen</option>
+{% for player in shop_players %}<option value="{{ player.id }}">{{ player.name }}</option>{% endfor %}</select></label>
+{% endif %}
+<label>Produktionsmenge<input type="number" name="quantity" min="1" max="{{ shop_stage.free }}" value="{{ min(100,shop_stage.free) }}" required></label>
+<dl class="fmshop-facts"><div><dt>Lagerbestand</dt><dd data-preview="stock">–</dd></div><div><dt>Nachfrageindikator</dt><dd data-preview="forecast">–</dd></div>
+<div><dt>Produktionsdauer</dt><dd data-preview="hours">–</dd></div><div><dt>Herstellungskosten je Stück</dt><dd data-preview="unit">–</dd></div>
+<div><dt>Gesamte Produktionskosten</dt><dd data-preview="cost">–</dd></div><div><dt>Maximaler Verkaufserlös</dt><dd data-preview="revenue">–</dd></div>
+<div><dt>Deckungsbeitrag bei vollständigem Verkauf</dt><dd data-preview="profit">–</dd></div></dl>
+<p class="fmshop-muted" data-advice></p><button class="fmshop-button fmshop-primary" type="submit">Produktion beauftragen</button></form>
+{% else %}<p class="fmshop-empty">Lager und reservierte Produktionsmenge belegen die Kapazität.</p>{% endif %}
+</section>
+<section class="fmshop-card"><h2>Produktionswarteschlange</h2><ul class="fmshop-links">
+{% set now = shop_now %}{% for job in shop_queue %}<li><strong>{{ job.name }}</strong><span>{{ ui.number(job.quantity) }} Stück · {{ ui.euro(job.cost_total) }}</span>
+<progress max="100" value="{{ max(0,min(100,((now-job.created_at)/max(1,job.completes_at-job.created_at)*100)|round)) }}" aria-label="Produktionsfortschritt"></progress>
+<small>Fertig am {{ job.completes_at|date('d.m.Y H:i') }}</small>
+{% if shop_extensions %}{% set reservation = shop_preorders[job.id]|default(null) %}
+{% if reservation %}
+<small>Vorbestellungen · {{ ui.number(reservation.quantity) }} Stück zu {{ ui.euro(reservation.price) }} · {{ ui.euro(reservation.quantity*reservation.price) }} bei Auslieferung</small>
+{% elseif job.completes_at > now %}
+<form method="post">{{ ui.action('manage-club-shop-sales','production',shop_token) }}
+<input type="hidden" name="operation" value="preorder"><input type="hidden" name="production_id" value="{{ job.id }}">
+<button type="submit" class="fmshop-button">Vorbestellungen öffnen</button></form>
+{% endif %}{% endif %}</li>
+{% else %}<li>Keine laufenden Produktionsaufträge.</li>{% endfor %}</ul></section></div>
+
+{% elseif shop_tab == 'distribution' %}
+<div class="fmshop-split">
+<section class="fmshop-card"><h2>Vertriebskanäle</h2><dl class="fmshop-facts">
+{% for id,label in shop_channels %}
+{% set revenue = 0 %}{% set quantity = 0 %}
+{% for row in shop_metrics.channels %}{% if row.channel == id %}{% set revenue = row.revenue %}{% set quantity = row.quantity %}{% endif %}{% endfor %}
+<div><dt>{{ label }}</dt><dd>{{ ui.euro(revenue) }} · {{ ui.number(quantity) }} Stück</dd></div>
+{% endfor %}</dl></section>
+<section class="fmshop-card"><h2>Internationaler Fanshop</h2>
+<p>{{ shop_international.active ? 'In Betrieb' : 'Pausiert oder noch nicht eingerichtet' }}</p>
+<p>Ab Fanshop-Stufe {{ shop_international_level }} · {{ ui.euro(shop_international_setup) }} Einrichtung · {{ ui.euro(shop_international_season) }} pro Saison</p>
+<p>Die Nachfrage hängt unter anderem von der internationalen Reichweite der Fanbasis ab.</p>
+{% if shop_international.active or shop_shop_level >= shop_international_level %}
+<form method="post">{{ ui.action('manage-club-shop-sales','distribution',shop_token) }}
+<input type="hidden" name="operation" value="{{ shop_international.active ? 'pause' : 'open' }}">
+<button type="submit" class="fmshop-button">{{ shop_international.active ? 'Vertrieb pausieren' : 'Internationalen Vertrieb aktivieren' }}</button></form>
+{% endif %}
+</section></div>
+{% elseif shop_tab == 'products' %}
+<section class="fmshop-card"><div class="fmshop-top"><h2>Sortiment</h2><div class="fmshop-actions"><button type="button" class="fmshop-button" data-shop-layout="cards" aria-pressed="true">Kacheln</button><button type="button" class="fmshop-button" data-shop-layout="table" aria-pressed="false">Tabelle</button></div></div>
+<div class="fmshop-product-cards" data-shop-view="cards">
+{% for p in shop_products %}<article>{{ ui.visual(p,shop_team,root,shop_club_id) }}<h3>{{ p.name }}</h3><p class="fmshop-muted">{{ p.category_name }} · Stufe {{ p.unlock_fanshop_level|default(1) }}</p>
+<strong class="fmshop-product-price">{{ ui.euro(p.price,2) }}</strong>
+{% if p.edition_remaining is not null %}<p class="fmshop-muted">Limitierte Auflage · {{ p.edition_remaining ? ui.number(p.edition_remaining) ~ ' Stück noch produzierbar' : 'Auflage ausgeschöpft' }}</p>
+{% elseif p.available and not p.can_produce %}<p class="fmshop-muted">Restbestand einer vergangenen Sonderedition</p>{% endif %}
+<dl class="fmshop-facts"><div><dt>Lager</dt><dd>{{ ui.number(p.stock) }}</dd></div><div><dt>Herstellung</dt><dd>{{ ui.euro(p.unit_cost,2) }}</dd></div><div><dt>Beliebtheit</dt><dd>{{ p.popularity }} %</dd></div></dl>
+<progress value="{{ p.popularity }}" max="100" aria-label="Produktbeliebtheit"></progress>
+{% if p.available %}
+<details><summary>Preis und Abverkauf</summary>
+<form method="post" class="fmshop-price-preview" data-reference="{{ p.ref }}" data-cost="{{ p.unit_cost }}" data-demand="{{ p.forecast }}" data-stock="{{ p.stock }}">
+{{ ui.action('save-fanshop-prices','products',shop_token) }}<label>Verkaufspreis (€)<input type="number" name="price[{{ p.id }}]" min="{{ p.min_price|round(0,'ceil') }}" max="{{ p.max_price|round(0,'floor') }}" value="{{ p.price }}" required></label>
+<p class="fmshop-muted" data-price-preview aria-live="polite"></p><button class="fmshop-button" type="submit">Preis speichern</button></form>
+{% if p.listed is defined %}<form method="post">{{ ui.action('save-fanshop-prices','products',shop_token) }}<input type="hidden" name="product_id" value="{{ p.id }}">
+<button class="fmshop-button" type="submit" name="listed" value="{{ p.listed ? 0 : 1 }}">{{ p.listed ? 'Verkauf pausieren' : 'Verkauf aufnehmen' }}</button></form>{% endif %}
+{% if p.stock>0 %}<form method="post">{{ ui.action('save-fanshop-prices','products',shop_token) }}<input type="hidden" name="product_id" value="{{ p.id }}">
+{% if p.prior_quantity %}
+{% set oldPrice = max(1,(p.ref*(1-p.prior_discount/100))|round) %}
+<p>{{ ui.number(p.prior_quantity) }} Trikots aus Vorsaisons · {{ ui.euro(oldPrice,2) }} je Stück</p>
+<p>Möglicher Umsatz bei vollständigem Abverkauf {{ ui.euro(oldPrice*p.prior_quantity) }}</p>
+<label>Rabatt für alte Auflage (%)<input type="number" name="discount" min="0" max="80" value="{{ p.prior_discount }}" required></label>
+{% else %}
+<label>Produktbezogener Rabatt (%)<input type="number" name="discount" min="5" max="35" value="20" required></label>
+{% endif %}
+<button class="fmshop-button" type="submit">Abverkaufspreis setzen</button></form>{% endif %}</details>
+{% else %}<p class="fmshop-muted">Freischaltung ab Gebäudestufe {{ p.unlock_fanshop_level|default(1) }}</p>{% endif %}
+{% if shop_media_ready %}<details><summary>Produktbild ändern</summary>{{ ui.mediaForm('products',shop_token,p.id,p.custom_image,'Bild für ' ~ p.name) }}</details>{% endif %}</article>{% endfor %}
+</div>
+<div class="fmshop-table-wrap" data-shop-view="table" hidden><form method="post">{{ ui.action('save-fanshop-prices','products',shop_token) }}
+<table><thead><tr><th>Produkt</th><th>Stufe</th><th>Bestand</th><th>Preis (€)</th><th>Beliebtheit</th></tr></thead><tbody>
+{% for p in shop_products %}<tr><th scope="row">{{ p.name }}</th><td>{{ p.unlock_fanshop_level|default(1) }}</td><td>{{ ui.number(p.stock) }}</td><td>{% if p.available %}<input type="number" aria-label="Preis {{ p.name }}" name="price[{{ p.id }}]" min="{{ p.min_price|round(0,'ceil') }}" max="{{ p.max_price|round(0,'floor') }}" value="{{ p.price }}">{% else %}{{ ui.euro(p.price,2) }}{% endif %}</td><td>{{ p.popularity }} %</td></tr>{% endfor %}</tbody></table>
+<button class="fmshop-button fmshop-primary" type="submit">Preise speichern</button></form></div>
+</section>
+
+{% elseif shop_tab == 'collections' %}
+{% for kind,label in {'collection':'Reguläre Kollektionen','edition':'Sondereditionen'} %}
+<section class="fmshop-card"><h2>{{ label }}</h2><div class="fmshop-campaigns">
+{% for c in shop_campaigns[kind] %}<article><h3>{{ c.name }}</h3><p class="fmshop-muted">Stufe {{ c.unlock_fanshop_level }}{% if c.duration_days %} · {{ c.duration_days }} Tage{% endif %}</p><strong>{{ ui.euro(c.quote) }}</strong>
+{% if c.sales_bonus_percent|default(c.demand_bonus_percent|default(0))>0 %}<p class="fmshop-positive">+{{ ui.number(c.sales_bonus_percent|default(c.demand_bonus_percent),0) }} % Nachfrage für betroffene Produkte</p>{% endif %}
+{% if c.available %}
+<form method="post">{{ ui.action(kind=='collection'?'fanshop-renew-collection':'fanshop-create-special-edition','collections',shop_token) }}
+<input type="hidden" name="template_id" value="{{ c.id }}">
+{% if c.popularity_reset %}<label>Produktgruppe<select name="category_id" required>{% for id,name in shop_categories %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></label>{% endif %}
+<button class="fmshop-button fmshop-primary" type="submit">Aktivieren</button></form>
+{% elseif c.used %}<small>Für dieses Ereignis bereits aktiviert</small>
+{% elseif c.cost==0 %}<small>Standardangebot</small>
+{% elseif shop_stage.level<c.unlock_fanshop_level %}<small>Weitere Ausbaustufe erforderlich</small>
+{% else %}<small>{{ kind=='edition'?'Kein passendes Vereinsereignis':'Saison erforderlich' }}</small>{% endif %}
+</article>{% endfor %}</div></section>{% endfor %}
+
+{% elseif shop_tab == 'players' %}
+{% if shop_player_stock %}<section class="fmshop-card"><h2>Personalisierte Artikel im Lager</h2><dl class="fmshop-facts">
+{% for lot in shop_player_stock %}<div><dt>{{ lot.product_name }} · {{ lot.player_name }}</dt><dd>{{ ui.number(lot.quantity) }} Stück</dd></div>{% endfor %}
+</dl></section>{% endif %}
+<section class="fmshop-card"><h2>Spielervermarktung</h2><p class="fmshop-muted">Die Fanpopularität berücksichtigt Erfahrung, dokumentierte Einsätze und Leistungen, Vereinszugehörigkeit und aktuelle Form. Trikotverkäufe beziehen sich auf die ausgewählte Saison.</p>
+<ul class="fmshop-players">{% for p in shop_players %}<li>
+{% if p.picture %}<img src="{{ root }}/uploads/player/{{ p.picture|url_encode }}" alt="" loading="lazy">{% endif %}
+<div><strong>{{ p.name }}</strong><small>{{ ui.number(shop_metrics.players[p.id]|default(0)) }} verkaufte Spielertrikots</small><progress max="100" value="{{ p.popularity }}" aria-label="Fanpopularität"></progress>
+<details><summary>Wie setzt sich der Wert zusammen?</summary><dl class="fmshop-facts">
+{% for name, points in p.popularity_factors %}<div><dt>{{ name }}</dt><dd>+{{ points }}</dd></div>{% endfor %}
+</dl></details></div>
+<strong>{{ p.popularity }} / 100</strong>
+{% if p.id in shop_available_players %}<form method="post">{{ ui.action('fanshop-present-player','players',shop_token) }}<input type="hidden" name="player_id" value="{{ p.id }}"><button type="submit" class="fmshop-button">Für {{ ui.euro(shop_presentation.quote) }} präsentieren</button></form>{% endif %}
+</li>{% else %}<li>Im Profikader sind keine Spieler verfügbar.</li>{% endfor %}</ul></section>
+
+{% elseif shop_tab in ['statistics','history'] %}
+{% if shop_tab=='statistics' %}
+<section class="fmshop-card"><h2>Verkaufsstatistik</h2><form class="fmshop-filters" method="get">
+<input type="hidden" name="page" value="fanshop"><input type="hidden" name="tab" value="statistics"><input type="hidden" name="season" value="{{ shop_season }}">
+{% for key,label in {'category':'Produktgruppe','product':'Produkt','player':'Spieler','channel':'Vertriebskanal'} %}
+<label>{{ label }}<select name="{{ key }}"><option value="">Alle</option>
+{% if key=='category' or key=='channel' %}
+{% for id,name in (key=='category'?shop_categories:shop_channels) %}<option value="{{ id }}"{% if shop_filters[key]==id %} selected{% endif %}>{{ name }}</option>{% endfor %}
+{% else %}
+{% for item in (key=='product'?shop_products:shop_players) %}<option value="{{ item.id }}"{% if shop_filters[key]==item.id %} selected{% endif %}>{{ item.name }}</option>{% endfor %}{% endif %}
+</select></label>{% endfor %}<button type="submit" class="fmshop-button">Filtern</button></form>
+<div class="fmshop-metrics">{{ ui.kpi('Umsatz',ui.euro(shop_stats.totals.revenue),'Ausgewählte Verkäufe','fa-money') }}
+{{ ui.kpi('Wareneinsatz',ui.euro(shop_stats.totals.cost,2),'Kosten der verkauften Artikel','fa-box') }}
+{{ ui.kpi('Deckungsbeitrag',ui.euro(shop_stats.totals.revenue-shop_stats.totals.cost,2),'Ausgewählte Verkäufe','fa-chart') }}</div></section>
+<div class="fmshop-split"><section class="fmshop-card"><h2>Umsatz je Monat</h2>{{ ui.chart(shop_stats.months|slice(-12)) }}</section>
+<section class="fmshop-card"><h2>Vertriebskanäle</h2><dl class="fmshop-facts">{% for row in shop_stats.channels %}<div><dt>{{ shop_channels[row.channel] }} · {{ ui.number(row.quantity) }} Stück</dt><dd>{{ ui.euro(row.revenue) }}</dd></div>{% else %}<div><dt>Noch keine Verkäufe</dt><dd>–</dd></div>{% endfor %}</dl>
+<h2>Produktergebnisse</h2><dl class="fmshop-facts">{% for row in shop_stats.products %}<div><dt>{{ row.name }} · {{ ui.number(row.quantity) }} Stück</dt><dd>{{ ui.euro(row.revenue-row.cost,2) }}</dd></div>{% endfor %}</dl></section></div>
+{% else %}
+<section class="fmshop-card"><h2>Hall of Fame</h2><div class="fmshop-metrics">
+{{ ui.kpi('Meistverkauftes Produkt',shop_records.product.name|default('–'),ui.number(shop_records.product.quantity|default(0)) ~ ' Artikel','fa-box') }}
+{{ ui.kpi('Meistverkaufte Spielertrikots',shop_records.player.name|default('–'),ui.number(shop_records.player.quantity|default(0)) ~ ' Trikots','fa-users') }}
+{{ ui.kpi('Umsatzstärkste Saison',shop_records.season.name|default('–'),ui.euro(shop_records.season.revenue|default(0)),'fa-trophy') }}
+</div></section>
+<section class="fmshop-card"><h2>Saisonchronik</h2><p class="fmshop-muted">Die Chronik basiert auf den ab Einführung des Verkaufsjournals erfassten Einzelverkäufen.</p>{{ ui.chart(shop_metrics.seasons|slice(0,8)|reverse) }}
+<div class="fmshop-table-wrap"><table><thead><tr><th>Saison</th><th>Umsatz</th><th>Deckungsbeitrag</th><th>Stück</th></tr></thead><tbody>
+{% for row in shop_metrics.seasons %}<tr><th scope="row">{{ row.name }}</th><td>{{ ui.euro(row.revenue) }}</td><td>{{ ui.euro(row.revenue-row.cost,2) }}</td><td>{{ ui.number(row.quantity) }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+<section class="fmshop-card"><h2>Abrechnung der ausgewählten Saison</h2><dl class="fmshop-facts">
+<div><dt>Verkaufsumsatz</dt><dd>{{ ui.euro(totals.revenue) }}</dd></div>
+<div><dt>Wareneinsatz</dt><dd>{{ ui.euro(totals.cost,2) }}</dd></div>
+<div><dt>Deckungsbeitrag</dt><dd>{{ ui.euro(shop_contribution,2) }}</dd></div>
+<div><dt>Kampagnenausgaben</dt><dd>{{ ui.euro(shop_metrics.cash.marketing) }}</dd></div>
+<div><dt>Vertriebs- und Versandkosten</dt><dd>{{ ui.euro(shop_metrics.cash.logistics) }}</dd></div>
+<div><dt>Bereits verbuchtes Fanshop-Managergehalt</dt><dd>{{ ui.euro(shop_metrics.cash.staff) }}</dd></div>
+<div><dt>Ergebnis nach Kampagnen, Vertrieb und Gehalt</dt><dd>{{ ui.euro(shop_operating,2) }}</dd></div>
+<div><dt>Zahlungsüberschuss nach Fanshop-Ausgaben</dt><dd>{{ ui.euro(shop_cash_profit) }}</dd></div>
+<div><dt>Aktueller Lagerwert</dt><dd>{{ ui.euro(shop_metrics.stock.value,2) }}</dd></div>
+</dl><a class="fmshop-button" href="{{ env.getInternalUrl('finances') }}">Zur Finanzzentrale →</a></section>
+
+{% elseif shop_tab == 'settings' %}
+{% if shop_media_ready %}<section class="fmshop-card"><h2>Titelbild</h2>
+<p class="fmshop-muted">Das Bild erscheint oben im Fanshop deines Vereins. Für den Ausschnitt eignet sich ein breites Querformat.</p>
+{{ ui.mediaForm('settings',shop_token,0,shop_header_image,'Eigenes Titelbild') }}
+</section>{% endif %}
+<section class="fmshop-card"><h2>Aufgaben &amp; Verantwortung</h2>
+{% if shop_manager.manager %}
+<p>Zuständig ist {{ shop_manager.manager.name }}.</p>
+<details><summary>Mitarbeiterattribute</summary><dl class="fmshop-facts">{% for name,value in shop_ratings %}<div><dt>{{ name }}</dt><dd>{{ value }} / 100</dd></div>{% endfor %}</dl></details>
+<form method="post">{{ ui.action('save-fanshop-automation','settings',shop_token) }}
+<div class="fmshop-settings">
+{% for key,label in shop_tasks %}<label>{{ label }}<select name="modes[{{ key }}]">
+{% for mode,name in {'self':'Selbst','review':'Mit Freigabe','auto':'Automatisch'} %}{% if mode!='auto' or key in ['restock','prices','collections','editions','presentations'] %}
+<option value="{{ mode }}"{% if shop_policy.modes[key]==mode %} selected{% endif %}>{{ name }}</option>{% endif %}{% endfor %}
+</select></label>{% endfor %}</div>
+<div class="fmshop-settings">
+{% if shop_approval_limits %}
+<label>Maximalbetrag je delegiertem Produktionsauftrag (€)<input type="number" name="order_limit" min="0" max="100000000" value="{{ shop_approval_limits.order_limit }}"></label>
+<label>Maximale Lagerauslastung (%)<input type="number" name="utilization" min="10" max="100" value="{{ shop_approval_limits.utilization }}"></label>
+<label>Mindestmarge Produktion (%)<input type="number" name="margin" min="0" max="90" value="{{ shop_approval_limits.margin }}"></label>
+{% endif %}
+<label>Saisonlimit für automatische Fanshop-Ausgaben (€)<input type="number" name="season_budget" min="0" max="100000000" value="{{ shop_policy.budget }}"></label>
+<label>Zielbestand (% der Lagerkapazität)<input type="number" name="target_stock_percent" min="10" max="100" value="{{ shop_manager.settings.target_stock_percent }}" required></label>
+<label>Kollektion prüfen unter (% Beliebtheit)<input type="number" name="collection_auto_threshold" min="30" max="95" value="{{ shop_manager.settings.collection_auto_threshold }}" required></label>
+<label>Preisstrategie<select name="price_strategy">{% for key,label in {'conservative':'Sicher','normal':'Ausgewogen','aggressive':'Wachstum'} %}<option value="{{ key }}"{% if shop_manager.settings.price_strategy==key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+</div><input type="hidden" name="special_editions_mode" value="suggest">
+<button class="fmshop-button fmshop-primary" type="submit">Verantwortung speichern</button></form>
+{% else %}<p class="fmshop-muted">Automatische Preissteuerung und Nachproduktion benötigen einen aktiven Fanshop-Manager.</p>{% endif %}
+<a class="fmshop-button" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=tasks') }}">Zur Mitarbeiterzentrale</a>
+</section>
+{% endif %}
+{% endif %}
+</div>
+<script src="{{ env.getConfig('context_root') }}/js/fanshop.js?v=20261127" defer></script>
+{% endblock %}
+

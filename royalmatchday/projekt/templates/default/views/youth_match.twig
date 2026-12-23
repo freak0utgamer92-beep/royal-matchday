@@ -1,0 +1,259 @@
+{% extends "base.twig" %}
+
+{% import "macros/profileelements.twig" as profile %}
+{% import "macros/messagebox.twig" as msgbox %}
+{% import "macros/match_timeline.twig" as mctimeline %}
+
+{% set mc_page = mc_page|default('youth-match') %}
+{% set mc_player_page = mc_player_page|default('youthplayer') %}
+{% set mc_player_uploads = mc_player_uploads|default('youthplayer') %}
+{% set mc_all_matches_page = mc_all_matches_page|default('youth-matches') %}
+{% set mc_league_table_page = mc_league_table_page|default('youth-league-table') %}
+{% set mc_players_block = mc_players_block|default('youth-match-result-players') %}
+{% set mc_stats_block = mc_stats_block|default('youth-match-statistics') %}
+{% set mc_formation_page = mc_formation_page|default('youth-formation') %}
+{% set mc_formation_query = mc_formation_query|default('matchid') %}
+
+{% block page_title %}
+{{ match.match_home_name }} - {{ match.match_guest_name }}
+{% endblock %}
+
+{% block page_content %}
+{% if matchday %}{% include "blocks/match_preview.twig" %}{% else %}
+
+{% if match.youth_league_name is defined and match.youth_league_name|length %}
+	{% set matchtype = i18n.getMessage("entity_youthmatch") ~ ", " ~ match.youth_league_name %}
+	{% if match.match_matchday|default(0) > 0 %}
+		{% set matchtype = matchtype ~ ", " ~ i18n.getMessage("match_details_matchday", match.match_matchday) %}
+	{% endif %}
+{% else %}
+	{% set matchtype = i18n.getMessage("entity_youthmatch") %}
+{% endif %}
+
+{% if match.administrative_result|default('') %}
+    <h2>{{ match.match_home_name }} {{ match.match_goals_home }}:{{ match.match_goals_guest }} {{ match.match_guest_name }}</h2>
+    {{ msgbox.box("", match.administrative_result, "info") }}
+{% elseif match.match_simulated == 0 and match.match_minutes < 1 %}
+	<hr/>
+	{{ profile.infofield(i18n.getMessage("entity_youthmatch_matchdate"), env.getFormattedDatetime(match.matchdate|default(0))) }}
+	{{ msgbox.box("", i18n.getMessage("match_details_notyetsimulated"), "info") }}
+{% else %}
+
+	{% set homeCol = match.match_home_color_primary|default("#0e4aa8") %}
+	{% set guestCol = match.match_guest_color_primary|default("#1c6bd6") %}
+	{% set homeCol2 = match.match_home_color_secondary|default("#0e4aa8") %}
+	{% set guestCol2 = match.match_guest_color_secondary|default("#1c6bd6") %}
+
+<link rel="stylesheet" href="{{ env.getConfig("context_root") }}/css/match-center.css?v=20260811sprint1" />
+<script defer src="{{ env.getConfig("context_root") }}/js/match-center.js?v=20260811sprint1"></script>
+<div class="mc-page" style="--ws-home1: {{ homeCol }}; --ws-guest1: {{ guestCol }};">
+	{% set minutes = match.match_minutes|default(0) %}
+	{% if match.match_simulated %}
+		{% set timeDisplay = (minutes > 0 ? ("%02d"|format(minutes) ~ ":00") : "90:00") %}
+	{% else %}
+		{% set timeDisplay = ("%02d"|format(minutes) ~ ":00") %}
+	{% endif %}
+
+	{% set audienceLabel = "" %}
+	{% set aud = match.match_audience|default(0) %}
+	{% set audienceLabel = aud|number_format(0, ',', ' ') %}
+	{% if match.match_soldout %}
+		{% set audienceLabel = audienceLabel ~ " (" ~ i18n.getMessage("entity_match_soldout") ~ ")" %}
+	{% endif %}
+
+	<div class="mc-hero">
+	<div class="ws-scoreboard" data-matchid="{{ match.match_id }}"
+		style="--ws-home1: {{ homeCol }}; --ws-home2: {{ homeCol2 }}; --ws-guest1: {{ guestCol }}; --ws-guest2: {{ guestCol2 }};">
+		<style>
+		.ws-scoreboard__teams--absolute .ws-scoreboard__goals--home{ right: calc(50% + 2px) !important; }
+		.ws-scoreboard__teams--absolute .ws-scoreboard__goals--guest{ left: calc(50% + 14px) !important; }
+		@media (max-width: 767px){
+			.ws-scoreboard__teams--absolute .ws-scoreboard__goals--home{ right: calc(50% + 2px) !important; }
+			.ws-scoreboard__teams--absolute .ws-scoreboard__goals--guest{ left: calc(50% + 16px) !important; }
+		}
+		</style>
+		<div class="ws-scoreboard__top">
+			<div class="ws-scoreboard__competition">
+				{% if competitionLogo is defined and competitionLogo %}
+					<img class="ws-scoreboard__competitionLogo" src="{{ competitionLogo }}" alt="{{ matchtype }}" />
+				{% else %}
+					<div class="ws-scoreboard__competitionFallback">{{ matchtype }}</div>
+				{% endif %}
+			</div>
+
+			<div class="ws-scoreboard__center">
+				<div class="ws-scoreboard__teams ws-scoreboard__teams--absolute">
+					<div class="ws-scoreboard__team ws-scoreboard__team--home">
+						{% if match.match_home_picture|default('')|length %}
+							<img class="ws-scoreboard__teamLogo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.match_home_picture }}" alt="{{ match.match_home_name }}" />
+						{% endif %}
+					</div>
+
+					<div class="ws-scoreboard__scoreCenter">
+						<div class="ws-scoreboard__scoreLine">
+							<span class="ws-scoreboard__goals ws-scoreboard__goals--home">{{ match.match_goals_home }}</span>
+							<span class="ws-scoreboard__sep" aria-hidden="true">:</span>
+							<span class="ws-scoreboard__goals ws-scoreboard__goals--guest">{{ match.match_goals_guest }}</span>
+						</div>
+						<div class="ws-scoreboard__time">{{ timeDisplay }}</div>
+					</div>
+
+					<div class="ws-scoreboard__team ws-scoreboard__team--guest">
+						{% if match.match_guest_picture|default('')|length %}
+							<img class="ws-scoreboard__teamLogo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ match.match_guest_picture }}" alt="{{ match.match_guest_name }}" />
+						{% endif %}
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="ws-scoreboard__bottom">
+			<div class="ws-scoreboard__stadium">
+				<div class="ws-scoreboard__stadiumIcon" aria-hidden="true"></div>
+				<div class="ws-scoreboard__stadiumName">{{ match.match_stadium_name|default("") }}</div>
+			</div>
+			<div class="ws-scoreboard__audience">
+				{% if audienceLabel|length %}{{ audienceLabel }} {{ i18n.getMessage("match_details_audience") }}{% endif %}
+			</div>
+		</div>
+	</div>
+
+	{% set qs = mc_quick_stats|default({}) %}
+	{% if minutes > 0 %}
+	<div class="mc-quickstats">
+		<div class="mc-quickstat">
+			<span class="mc-quickstat__label">{{ i18n.getMessage("match_center_stat_possession") }}</span>
+			<span class="mc-quickstat__value">{{ qs.possession_home|default(50) }}% : {{ qs.possession_guest|default(50) }}%</span>
+		</div>
+		<div class="mc-quickstat">
+			<span class="mc-quickstat__label">{{ i18n.getMessage("match_center_stat_shots") }}</span>
+			<span class="mc-quickstat__value">{{ qs.shots_home|default(0) }} : {{ qs.shots_guest|default(0) }}</span>
+		</div>
+		<div class="mc-quickstat">
+			<span class="mc-quickstat__label">{{ i18n.getMessage("match_center_stat_chances") }}</span>
+			<span class="mc-quickstat__value">{{ qs.chances_home|default(0) }} : {{ qs.chances_guest|default(0) }}</span>
+		</div>
+		{% if qs.xg_home|default('')|length or qs.xg_guest|default('')|length %}
+		<div class="mc-quickstat">
+			<span class="mc-quickstat__label">xG</span>
+			<span class="mc-quickstat__value">{{ qs.xg_home|default('–') }} : {{ qs.xg_guest|default('–') }}</span>
+		</div>
+		{% endif %}
+		<div class="mc-quickstat">
+			<span class="mc-quickstat__label">{{ i18n.getMessage("match_center_stat_cards") }}</span>
+			<span class="mc-quickstat__value">{{ qs.cards_home|default(0) }} : {{ qs.cards_guest|default(0) }}</span>
+		</div>
+		<div class="mc-quickstat">
+			<span class="mc-quickstat__label">{{ i18n.getMessage("match_center_stat_corners") }}</span>
+			<span class="mc-quickstat__value">{{ qs.corners_home|default(0) }} : {{ qs.corners_guest|default(0) }}</span>
+		</div>
+	</div>
+	{% if mc_momentum|default([])|length > 0 %}
+	<div class="mc-momentum">
+		<div class="mc-momentum__label">{{ i18n.getMessage("match_center_momentum") }}</div>
+		<div class="mc-momentum__bar">
+			{% for seg in mc_momentum %}
+			{% set h = seg.home_pct|default(50) %}
+			{% set g = seg.guest_pct|default(50) %}
+			<div class="mc-momentum__seg" title="{{ h }}% / {{ g }}%">
+				<span class="mc-momentum__seg--home" style="height: {{ (h * 0.28 + 4)|round }}px;"></span>
+				<span class="mc-momentum__seg--guest" style="height: {{ (g * 0.28 + 4)|round }}px;"></span>
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+	{% endif %}
+	{% endif %}
+	</div>
+
+	<div style="margin-top: 10px">
+	{% if match.match_home_noformation and not match.match_simulated %}
+	{{ msgbox.box("", i18n.getMessage("match_details_noformation", match.match_home_name), "warning") }}
+	{% endif %}
+	{% if match.match_guest_noformation and not match.match_simulated %}
+	{{ msgbox.box("", i18n.getMessage("match_details_noformation", match.match_guest_name), "warning") }}
+	{% endif %}
+	</div>
+
+	<p style="margin-top: 10px">
+	{% if not match.match_simulated %}
+		<a id="matchReportRefresh" class="btn ajaxLink mc-refresh-hidden" data-ajaxtarget="pagecontent"
+			data-ajaxquerystr="page=youth-match&amp;id={{ match.match_id }}"
+			data-ajaxdisabledcache="1"
+			data-blockseconds="20"
+			href="#refresh"><i class="icon-refresh"></i> {{ i18n.getMessage("button_refresh") }} <span class="timerCount"></span></a>
+		{% if allowTacticChanges is defined and allowTacticChanges %}
+			<a class="btn" href="{{ env.getInternalUrl(mc_formation_page, mc_formation_query ~ "=" ~ match.match_id) }}"><i class="icon-edit"></i> {{ i18n.getMessage("match_details_button_changes") }}</a>
+		{% endif %}
+	{% endif %}
+	</p>
+
+	{% set defaultTab = env.getRequestParameter('tab')|default('') %}
+	{% if defaultTab not in ['overview', 'live', 'players', 'statistic'] %}
+		{% set defaultTab = 'overview' %}
+	{% endif %}
+	<ul class="nav nav-tabs mc-tabs" id="reportTab">
+	  <li{% if defaultTab == 'overview' %} class="active"{% endif %}><a href="#overview" data-toggle="tab">{{ i18n.getMessage("match_details_overview_title") }}</a></li>
+	  <li{% if defaultTab == 'live' %} class="active"{% endif %}><a href="#live" data-toggle="tab">{% if match.match_simulated %}{{ i18n.getMessage("match_center_tab_report") }}{% else %}{{ i18n.getMessage("match_center_tab_live") }}{% endif %}</a></li>
+	  <li{% if defaultTab == 'players' %} class="active"{% endif %}><a href="#players" data-toggle="tab">{{ i18n.getMessage("match_center_tab_lineups") }}</a></li>
+	  <li{% if defaultTab == 'statistic' %} class="active"{% endif %}><a href="#statistic" data-toggle="tab">{{ i18n.getMessage("match_details_statistic_title") }}</a></li>
+	</ul>
+
+	<div class="tab-content">
+	  <div class="tab-pane{% if defaultTab == 'overview' %} active{% endif %}" id="overview">
+		{% include "blocks/match_overview.twig" %}
+	  </div>
+	  <div class="tab-pane{% if defaultTab == 'live' %} active{% endif %}" id="live">
+		{% if minutes > 0 %}
+		<div class="mc-toolbar">
+			<div class="mc-filters">
+				<button type="button" class="mc-filter is-active" data-filter="all">{{ i18n.getMessage("match_center_filter_all") }}</button>
+				<button type="button" class="mc-filter" data-filter="goal">{{ i18n.getMessage("match_center_filter_goals") }}</button>
+				<button type="button" class="mc-filter" data-filter="card">{{ i18n.getMessage("match_center_filter_cards") }}</button>
+				<button type="button" class="mc-filter" data-filter="sub">{{ i18n.getMessage("match_center_filter_subs") }}</button>
+				<button type="button" class="mc-filter" data-filter="injury">{{ i18n.getMessage("match_center_filter_medical") }}</button>
+				<button type="button" class="mc-filter" data-filter="chance">{{ i18n.getMessage("match_center_filter_chances") }}</button>
+				<button type="button" class="mc-filter" data-filter="offside">{{ i18n.getMessage("match_center_filter_offside") }}</button>
+				<button type="button" class="mc-filter" data-filter="phase">{{ i18n.getMessage("match_center_filter_phases") }}</button>
+				<button type="button" class="mc-filter" data-filter="glt">{{ i18n.getMessage("match_center_filter_goal_line") }}</button>
+				<button type="button" class="mc-filter" data-filter="var">VAR</button>
+			</div>
+		</div>
+		{% endif %}
+
+		<div class="mc-live-layout">
+			<div class="mc-live-main">
+				<div id="reportarea">
+				{% if match.match_deprecated_report|default('')|length > 0 %}
+					{{ match.match_deprecated_report|raw|nl2br }}
+				{% elseif match.match_minutes > 0 %}
+					<div class="mc-timeline" id="mcTimeline">
+						{{ mctimeline.timeline_events(mc_timeline_messages|default(reportmessages), match, i18n, env, mc_player_page, mc_player_uploads) }}
+					</div>
+					<p class="mc-filter-empty is-hidden" id="mcFilterEmpty">Für diesen Filter gibt es keine Ereignisse.</p>
+				{% else %}
+					<p class="muted">{{ i18n.getMessage("match_details_notyetsimulated") }}</p>
+				{% endif %}
+				</div>
+			</div>
+			<aside class="mc-live-side">
+				{% include "blocks/match_center_sidebar.twig" %}
+			</aside>
+		</div>
+	  </div>
+	  <div class="tab-pane{% if defaultTab == 'players' %} active{% endif %}" id="players">
+		<span id="players-list">{{ viewHandler.renderBlock(mc_players_block)|raw }}</span>
+	  </div>
+	  <div class="tab-pane{% if defaultTab == 'statistic' %} active{% endif %}" id="statistic">
+		{% if match.match_deprecated_report|default('')|length > 0 %}
+			<p>{{ i18n.getMessage("match_details_nostatistics_available") }}</p>
+		{% else %}
+			<span id="matchstatistic">{{ viewHandler.renderBlock(mc_stats_block)|raw }}</span>
+		{% endif %}
+	  </div>
+	</div>
+</div>
+
+{% endif %}
+{% endif %}
+{% endblock %}

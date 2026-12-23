@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+
+	<message id="entity_player_auction">Player auction</message>
+	<message id="entity_player_auction_id">ID</message>
+	<message id="entity_player_auction_player_id">Player</message>
+	<message id="entity_player_auction_picture">Auction image (optional, overrides player image)</message>
+	<message id="entity_player_auction_auction_type">Auction type</message>
+	<message id="entity_player_auction_is_highlight">Highlight auction</message>
+	<message id="entity_player_auction_show_in_studio">Present in auction studio</message>
+	<message id="entity_player_auction_hold_hours">Hold time in hours</message>
+	<message id="entity_player_auction_reveal_nation_hours">Undercover: reveal nationality at hours remaining</message>
+	<message id="entity_player_auction_reveal_club_hours">Undercover: reveal club at hours remaining</message>
+	<message id="entity_player_auction_reveal_strength_hours">Undercover: reveal strength at hours remaining</message>
+	<message id="entity_player_auction_reveal_player_hours">Undercover: reveal player at hours remaining</message>
+	<message id="option_standard">Standard auction</message>
+	<message id="option_deadline">Deadline auction</message>
+	<message id="option_hold24">Hold bid for 24h</message>
+	<message id="option_undercover">Undercover auction</message>
+	<message id="entity_player_auction_status">Status</message>
+	<message id="entity_player_auction_start_ts">Start (time)</message>
+	<message id="entity_player_auction_end_ts">End (time)</message>
+	<message id="entity_player_auction_min_bid">Minimum bid step (0 = default 100,000)</message>
+	<message id="entity_player_auction_max_bid">Maximum bid step (0 = default 500,000)</message>
+	<message id="entity_player_auction_contract_matches">Contract: seasons</message>
+	<message id="entity_player_auction_contract_salary">Contract: salary</message>
+	<message id="entity_player_auction_contract_goalbonus">Contract: goal bonus</message>
+	<message id="entity_player_auction_contract_appearance_bonus">Contract: appearance bonus</message>
+	<message id="entity_player_auction_contract_assist_bonus">Contract: assist bonus</message>
+	<message id="entity_player_auction_contract_title_bonus">Contract: title bonus</message>
+	<message id="entity_player_auction_contract_clean_sheet_bonus">Contract: clean sheet bonus</message>
+	<message id="entity_player_auction_contract_release_clause">Contract: release clause</message>
+	<message id="entity_player_auction_admin_note">Admin note</message>
+	<message id="entity_player_auction_winner_amount">Winning amount</message>
+	<message id="entity_player_auction_template">Auction templates</message>
+	<message id="entity_player_auction_template_id">ID</message>
+	<message id="entity_player_auction_template_name">Template name</message>
+	<message id="entity_player_auction_template_auction_type">Auction type</message>
+	<message id="entity_player_auction_template_duration_hours">Duration in hours</message>
+	<message id="entity_player_auction_template_min_bid">Minimum bid step</message>
+	<message id="entity_player_auction_template_max_bid">Maximum bid step</message>
+	<message id="entity_player_auction_template_hold_hours">Hold time in hours</message>
+	<message id="entity_player_auction_template_reveal_nation_hours">Reveal nationality at hours remaining</message>
+	<message id="entity_player_auction_template_reveal_club_hours">Reveal club at hours remaining</message>
+	<message id="entity_player_auction_template_reveal_strength_hours">Reveal strength at hours remaining</message>
+	<message id="entity_player_auction_template_reveal_player_hours">Reveal player at hours remaining</message>
+	<message id="entity_player_auction_template_is_highlight">Use as highlight</message>
+	<message id="entity_player_auction_template_show_in_studio">Show in studio</message>
+	<message id="entity_player_auction_template_active">Active</message>
+
+	<message id="entity_player_auction_bid">Auction bid</message>
+	<message id="entity_player_auction_bid_id">ID</message>
+	<message id="entity_player_auction_bid_auction_id">Auction</message>
+	<message id="entity_player_auction_bid_team_id">Club</message>
+	<message id="entity_player_auction_bid_user_id">User</message>
+	<message id="entity_player_auction_bid_amount">Amount</message>
+	<message id="entity_player_auction_bid_created_ts">Time</message>
+
+</messages>

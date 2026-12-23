@@ -1,0 +1,110 @@
+{% macro number(value, decimals = 0) %}{% if value is not null %}{{ value|number_format(decimals, ',', '.') }}{% else %}—{% endif %}{% endmacro %}
+{% macro money(value) %}{% if value is not null %}{{ _self.number(value) }} {{ env.getConfig('game_currency')|default('€') }}{% else %}—{% endif %}{% endmacro %}
+{% macro fact(label, value) %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endmacro %}
+{% macro logo(path, name, root, class = '') %}
+    {% if path %}<img class="rcc-logo {{ class }}" src="{{ root }}/{{ path }}" alt="" decoding="async">
+    {% else %}<span class="rcc-logo rcc-initial {{ class }}" aria-hidden="true">{{ name|slice(0, 2)|upper }}</span>{% endif %}
+{% endmacro %}
+{% macro availability(status, withLabel = false) %}
+    {% set state = {'Einsatzbereit':['fit','✓'],'Angeschlagen':['knock','!'],'Verletzt':['unavailable','+'],'Gesperrt':['unavailable','×']}[status] %}
+    <span class="rcc-availability" title="{{ status }}"><span aria-hidden="true" class="rcc-status-dot rcc-status-dot--{{ state[0] }}">{{ state[1] }}</span><span class="{{ withLabel ? '' : 'rcc-sr' }}">{{ status }}</span></span>
+{% endmacro %}
+{% macro duration(seconds) %}
+    {% if seconds is null %}—{% else %}
+        {% set days = (seconds / 86400)|round(0,'floor') %}
+        {% set years = (days / 365)|round(0,'floor') %}
+        {% set months = ((days % 365) / 30)|round(0,'floor') %}
+        {% if years %}{{ years }} {{ years == 1 ? 'Jahr' : 'Jahre' }}{% endif %}
+        {% if months %}{{ years ? ', ' : '' }}{{ months }} {{ months == 1 ? 'Monat' : 'Monate' }}{% endif %}
+        {% if not years and not months %}{{ days ? days ~ (days == 1 ? ' Tag' : ' Tage') : '< 1 Tag' }}{% endif %}
+    {% endif %}
+{% endmacro %}
+{% macro managerTrophies(trophies, base, root, labeled = true) %}
+    <span class="rcc-manager-trophies">{% if labeled %}<strong>Titel {{ trophies|length }}</strong>{% elseif not trophies %}—{% else %}{{ trophies|length }}{% endif %}
+    {% for t in trophies %}<a href="{{ base }}&amp;clubtab=museum&amp;category=trophy&amp;exhibit={{ t.id }}#museum-detail" title="{{ t.title }}" aria-label="{{ t.title }}">
+        {% if t.asset_path %}<img src="{{ root }}/{{ t.asset_path }}" alt="" width="24" height="24" loading="lazy">{% else %}<i class="fa fa-trophy" aria-hidden="true"></i>{% endif %}
+    </a>{% endfor %}</span>
+{% endmacro %}
+{% macro label(text, path, root) %}
+    <span class="rcc-visual-label">{% if path %}<img src="{{ root }}/{{ path }}" width="22" height="16" alt="">{% endif %}{{ text }}</span>
+{% endmacro %}
+{% macro historyImage(item, club, root) %}
+    <div class="rcc-history-media rcc-history-media--{{ item.visual_kind|default('crest') }}">
+        {% if item.visual %}<img src="{{ root }}/{{ item.visual }}" alt="" loading="lazy" decoding="async">
+        {% else %}{{ _self.logo(club.logo, club.name, root) }}{% endif %}
+        {% if item.companion %}<img class="rcc-history-companion" src="{{ root }}/{{ item.companion }}" alt="" loading="lazy" decoding="async">{% endif %}
+    </div>
+{% endmacro %}
+{% macro match(match, label, root) %}
+    <section class="rcc-card rcc-match">
+        <h3>{{ label }}</h3>
+        {% if match %}
+            <div class="rcc-match-body">
+                {% if match.date %}<time>{{ match.date|date('d.m.Y · H:i') }}</time>{% endif %}
+                <small>{{ _self.label(match.competition,match.competition_logo,root) }}{% if match.round %} · {{ match.round }}{% endif %}</small>
+                <div class="rcc-pair">
+                    <div>{{ _self.logo(match.home_logo, match.home, root) }}<strong>{{ match.home }}</strong></div>
+                    <span class="rcc-result rcc-result--{{ match.result|default('none') }}">{{ match.result ? match.home_goals ~ ' : ' ~ match.away_goals : '– : –' }}</span>
+                    <div>{{ _self.logo(match.away_logo, match.away, root) }}<strong>{{ match.away }}</strong></div>
+                </div>
+                <a class="rcc-button rcc-button--primary" href="{{ env.getInternalUrl(match.route, 'id=' ~ match.id) }}">{{ match.finished ? 'Spielbericht' : 'Spielvorschau' }} →</a>
+            </div>
+        {% else %}<p class="rcc-empty">Für diesen Bereich liegt noch kein Spiel vor.</p>{% endif %}
+    </section>
+{% endmacro %}
+{% macro form(fixtures) %}
+    <div class="rcc-formline">{% for m in fixtures|reverse %}{% if m.result %}
+        <a class="rcc-result rcc-result--{{ m.result }}" href="{{ env.getInternalUrl(m.route, 'id=' ~ m.id) }}" title="{{ m.home }} – {{ m.away }} {{ m.home_goals }} : {{ m.away_goals }}">{{ m.result }}</a>
+    {% endif %}{% else %}<span>Keine Ergebnisse</span>{% endfor %}</div>
+{% endmacro %}
+{% macro pagination(base, tab, filters, more, page) %}
+    {% set suffix = '' %}
+    {% for key, value in filters %}{% if key in ['q','category','season','competition','venue','squad','range'] and value %}
+        {% set suffix = suffix ~ '&' ~ key ~ '=' ~ (value|url_encode) %}
+    {% endif %}{% endfor %}
+    {% if more or page > 1 %}
+        <nav class="rcc-pagination" aria-label="Seitennavigation">
+            {% if page > 1 %}<a class="rcc-button" href="{{ base }}&amp;clubtab={{ tab }}{{ suffix }}&amp;p={{ page - 1 }}">‹ Zurück</a>{% endif %}
+            <span>Seite {{ page }}</span>
+            {% if more %}<a class="rcc-button" href="{{ base }}&amp;clubtab={{ tab }}{{ suffix }}&amp;p={{ page + 1 }}">Weiter ›</a>{% endif %}
+        </nav>
+    {% endif %}
+{% endmacro %}
+{% macro filterStart(root, id, tab) %}
+    <form class="rcc-filters" action="{{ root }}/" method="get">
+        <input type="hidden" name="page" value="team">
+        <input type="hidden" name="id" value="{{ id }}">
+        <input type="hidden" name="clubtab" value="{{ tab }}">
+{% endmacro %}
+{% macro history(items, root, club) %}
+    <ol class="rcc-timeline">
+    {% for item in items %}
+        <li><time>{{ item.event_date ? item.event_date|date('d.m.Y') : '—' }}</time>{{ _self.historyImage(item, club, root) }}<div>
+            <strong>{{ item.title }}</strong>{% if item.description %}<p>{{ item.description }}</p>{% endif %}
+            {% if item.match_id %}<a href="{{ env.getInternalUrl('match', 'id=' ~ item.match_id) }}">Spielbericht →</a>{% endif %}
+        </div></li>
+    {% else %}<li class="rcc-empty">Es sind noch keine Ereignisse erfasst.</li>{% endfor %}
+    </ol>
+{% endmacro %}
+{% macro snapshots(items) %}
+    {% if items %}<div class="rcc-table-wrap"><table class="rcc-table">
+        <thead><tr><th scope="col">Saison</th><th scope="col">Kader</th><th scope="col">Stand</th><th scope="col">Spieler</th><th scope="col">Ø Alter</th><th scope="col">Ø Stärke</th><th scope="col">Kaderwert</th></tr></thead>
+        <tbody>
+        {% set phases = {'start':'Saisonbeginn','winter':'Winterpause','final':'Saisonende'} %}
+        {% set scopes = {'pro':'Profis','youth':'Jugend','reserve':'Reserve'} %}
+        {% for snap in items %}<tr><th scope="row">{{ snap.season }}</th><td>{{ scopes[snap.scope] }}</td><td><time title="{{ snap.recorded_at|date('d.m.Y H:i') }}">{{ phases[snap.phase] }}</time></td><td>{{ snap.players }}</td><td>{{ _self.number(snap.avg_age, 1) }}</td><td>{{ _self.number(snap.avg_strength, 1) }}</td><td>{{ _self.money(snap.market_value) }}</td></tr>{% endfor %}
+        </tbody>
+    </table></div>{% else %}<p class="rcc-empty">Es liegen noch keine historischen Kaderstände vor.</p>{% endif %}
+{% endmacro %}
+{% macro titles(titles, root) %}
+    {% set labels = {'league':'Meisterschaften','pokal':'Nationale Pokale','cl':'Champions League','el':'Europa League','sc':'Supercups'} %}
+    <ul class="rcc-title-list">
+        {% for key, label in labels %}
+            {% set count = titles.summary[key]|default(0) %}
+            {% if count %}
+                <li>{% if titles.summary_icons[key]|default('') %}<img alt="" src="{{ titles.summary_icons[key] }}">{% endif %}<span>{{ label }}</span><strong>{{ count }}×</strong></li>
+            {% endif %}
+        {% endfor %}
+    </ul>
+    {% if titles.summary|reduce((carry, n) => carry + n, 0) == 0 %}<p class="rcc-empty">Es sind noch keine Titel erfasst.</p>{% endif %}
+{% endmacro %}

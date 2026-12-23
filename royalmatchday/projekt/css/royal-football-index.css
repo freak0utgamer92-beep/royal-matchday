@@ -1,0 +1,15 @@
+.rfi-index {font-family:RfiInter,system-ui,sans-serif;--fw-ink:#1c2b45;--fw-red:#c8102e;--fw-ice:#eaf3fc}
+.rfi-index .rfi-index-hero {background:linear-gradient(100deg,#0b1730 10%,#172b4dee 63%,#172b4d80),url('../img/stadium-bg.webp') center 43%/cover}
+.rfi-index-brand {display:flex;align-items:center;gap:18px}
+.rfi-index-brand>strong {font-size:clamp(23px,3vw,44px);line-height:1;letter-spacing:-.08em;color:#fff;border:2px solid #fff9;border-bottom:5px solid #5ea8ff;border-radius:10px;padding:8px 12px}
+.rfi-index .fw-hero h1 {font-size:clamp(24px,3.8vw,48px)}
+.rfi-index .fw-hero p {text-transform:none;letter-spacing:0;font-weight:600;margin:7px 0 0}
+.rfi-index .fw-panel>h3 {color:#0b1730;background:#f3f7fc;border-bottom:1px solid var(--fw-line)}
+.rfi-index-dashboard {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rfi-index-dashboard .fw-panel {margin:0}
+.rfi-index .fw-panel {background:white;border-radius:12px}
+.rfi-index .fw-heading a {font-weight:750}
+.rfi-index table td:last-child {font-variant-numeric:tabular-nums}
+.rfi-index-filters label {min-width:0}
+@media(max-width:900px){.rfi-index-dashboard{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:550px){.rfi-index-brand{gap:9px}.rfi-index-brand>strong{padding:7px}}

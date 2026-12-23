@@ -1,0 +1,7 @@
+/* Gemeinsame FTG-Korrekturen fuer Profilaktionen und Kadernummern. */
+.pp2-page .pp2-actions .pp2-btn{background:linear-gradient(180deg,#356bc2,#1d4380)!important;border:1px solid #4c7dc8!important;color:#fff!important;box-shadow:0 4px 12px rgba(15,48,94,.35)!important}
+.pp2-page .pp2-actions .pp2-btn:hover{background:linear-gradient(180deg,#427bd4,#245091)!important;border-color:#6b98dd!important;color:#fff!important}
+.pp2-page .pp2-actions .pp2-btn--secondary{background:linear-gradient(180deg,#244f9f,#17355f)!important;border-color:#416eab!important;color:#fff!important}
+.pp2-page .pp-card__head,.pp2-page .panel-heading{background:linear-gradient(90deg,#244f9f,#17355e)!important;border-color:#355b8d!important;color:#fff!important}
+.pp2-page .pp-card,.pp2-page .panel{border-color:#203a58!important}
+.sn-player-row.is-selected{background:linear-gradient(90deg,rgba(52,105,184,.24),rgba(8,23,41,.38));box-shadow:inset 3px 0 #d8a73b}

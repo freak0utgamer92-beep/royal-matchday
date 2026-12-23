@@ -1,0 +1,23 @@
+{% import 'views/royal-media-card.twig' as cards %}
+<div class="mc-feed">
+{% for item in media_stream %}
+ {% set d=item.data %}
+ {% if item.kind=='article' %}
+  {{ cards.card(d, env, d.category == 'transfer' ? 'transfer' : 'inline') }}
+ {% elseif item.kind in ['club_article','league_article'] %}
+  {{ cards.local(d, env, item.kind == 'club_article' ? 'club' : 'league') }}
+ {% else %}
+  <article class="mc-user-post {{ item.kind=='club_post' or d.feed_category=='club_news' ? 'mc-club-article' : '' }}"><div class="mc-user-head">{% if d.logo_url %}<img src="{{ d.logo_url }}">{% else %}<i>{{ d.initials }}</i>{% endif %}<div><b>{% if d.author_type == 'club' and d.verein_id > 0 %}<a href="{{ env.getInternalUrl('media-center','section=social&club_id=' ~ d.verein_id) }}">{{ d.verein_name }}</a>{% elseif d.author_type == 'journalist' and d.media_journalist_id %}<a href="{{ env.getInternalUrl('media-center','section=journalists&journalist=' ~ d.media_journalist_id) }}">{{ d.verein_name }}</a>{% else %}{{ d.verein_name }}{% endif %}</b><span>@{{ d.handle }} · {{ d.time_rel }}</span></div><em>{% if item.kind=='club_post' or d.feed_category=='club_news' %}VEREINSNEWS{% elseif d.author_type=='journalist' %}REPORTER{% elseif d.author_type=='federation' %}VERBAND{% endif %}</em></div>{% set post=d %}{% include 'views/royal-media-post-facts.twig' %}<p>{{ d.text|e|nl2br }}</p>{% if d.link_url %}<a class="rm-linked-article" href="{{ d.link_url }}">{% if d.linked_article_cover %}<img src="{{ d.linked_article_cover }}" alt="" loading="lazy">{% endif %}<strong>{{ d.link_label|default('Link öffnen') }}</strong></a>{% endif %}{% if d.media_newsroom_id %}<p><a href="{{ env.getInternalUrl('media-center','section=newsrooms&newsroom=' ~ d.media_newsroom_id) }}">{{ d.media_newsroom_name }}</a></p>{% endif %}<footer>{% if d.id > 0 %}<a href="{{ env.getInternalUrl('social-feed','post=' ~ d.id) }}">💬 {{ d.comment_count }} Kommentare</a>{% endif %}{% if sf_user_id and d.id > 0 %}<form method="post" action="{{ env.getInternalActionUrl('social-feed-like-toggle','post_id=' ~ d.id,'media-center') }}"><input type="hidden" name="page" value="media-center"><input type="hidden" name="action" value="social-feed-like-toggle"><input type="hidden" name="post_id" value="{{ d.id }}"><input type="hidden" name="return_page" value="media-center"><button type="submit" aria-label="Gefällt mir" aria-pressed="{{ d.liked_by_me ? 'true' : 'false' }}">❤ {{ d.like_count }}</button></form>{% else %}<span>❤ {{ d.like_count }}</span>{% endif %}
+  {% if sf_bookmarks_available|default(false) and d.id > 0 %}
+    {% set saved = d.id in sf_saved_ids %}
+    <form method="post" action="{{ env.getInternalActionUrl('royal-media-bookmark','','media-center') }}">
+      <input type="hidden" name="page" value="media-center"><input type="hidden" name="action" value="royal-media-bookmark"><input type="hidden" name="post_id" value="{{ d.id }}">
+      <input type="hidden" name="bookmark_token" value="{{ sf_bookmark_token }}"><input type="hidden" name="saved" value="{{ saved ? '0' : '1' }}">
+      <input type="hidden" name="tab" value="{{ sf_tab_saved ? 'saved' : (sf_tab_following ? 'following' : '') }}">
+      {% if sf_club_filter_id %}<input type="hidden" name="club_id" value="{{ sf_club_filter_id }}">{% endif %}
+      <button type="submit" aria-pressed="{{ saved ? 'true' : 'false' }}">{{ saved ? 'Gespeichert' : 'Merken' }}</button>
+    </form>
+  {% endif %}{% if d.id > 0 %}<a href="{{ env.getInternalUrl('social-feed','post=' ~ d.id) }}">Beitragslink</a>{% endif %}</footer></article>
+ {% endif %}
+{% else %}<div class="mc-empty"><h2><i class="icon-file-alt" aria-hidden="true"></i> {{ sf_tab_saved|default(false) ? 'Deine Merkliste ist leer' : 'Noch keine Beiträge vorhanden' }}</h2></div>{% endfor %}
+</div>

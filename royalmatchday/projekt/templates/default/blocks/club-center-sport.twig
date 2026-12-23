@@ -1,0 +1,80 @@
+{% import 'blocks/club-center-elements.twig' as ui %}
+<header class="rcc-heading"><h2>{{ c.title }}</h2></header>
+{{ ui.filterStart(root, club.id, c.tab) }}
+    <label>Saison <select name="season"><option value="">Alle Saisons</option>
+        {% set seen = [] %}{% for o in c.matches.options %}{% if o.season and o.season not in seen %}
+            <option value="{{ o.season }}" {{ c.filters.season == o.season ? 'selected' : '' }}>{{ o.season_name|default('Saison ' ~ o.season) }}</option>
+            {% set seen = seen|merge([o.season]) %}
+        {% endif %}{% endfor %}
+    </select></label>
+    <label>Mannschaft <select name="squad">{% for squad in c.squads %}<option value="{{ squad }}" {{ squad == c.filters.squad ? 'selected' : '' }}>{{ {'pro':'Profis','reserve':'Reserve','youth':'Jugend'}[squad] }}</option>{% endfor %}</select></label>
+    <label>Wettbewerb <select name="competition"><option value="">Alle Wettbewerbe</option>
+        {% set seen = [] %}{% for o in c.matches.options %}{% if o.competition and o.competition not in seen %}
+            <option {{ c.filters.competition == o.competition ? 'selected' : '' }}>{{ o.competition }}</option>{% set seen = seen|merge([o.competition]) %}
+        {% endif %}{% endfor %}
+    </select></label>
+    <label>Spielort <select name="venue"><option value="">Alle Spiele</option>
+            <option value="home" {{ c.filters.venue == 'home' ? 'selected' : '' }}>Heim</option><option value="away" {{ c.filters.venue == 'away' ? 'selected' : '' }}>Auswärts</option>
+        </select></label>
+    <button class="rcc-button rcc-button--primary" type="submit">Anwenden</button><a class="rcc-button" href="{{ base }}&amp;clubtab={{ c.tab }}">Zurücksetzen</a>
+</form>
+{% if c.tab == 'statistic' %}
+    {% set s = c.statistics %}
+    {% set n = s.total.played %}
+    {% set rate = n ? (100 * s.total.wins / n)|round : 0 %}
+    {% if n %}
+    <div class="rcc-grid rcc-grid--4">
+        {% for label, totals in {'Saisonübersicht':s.total,'Heim':s.sides.home,'Auswärts':s.sides.away} %}
+            <section class="rcc-card"><h3>{{ label }}</h3><div class="rcc-pad"><dl class="rcc-facts">
+                {{ ui.fact('Spiele', totals.played) }}
+                {{ ui.fact('Siege', totals.wins) }}
+                {{ ui.fact('Unentschieden', totals.draws) }}
+                {{ ui.fact('Niederlagen', totals.losses) }}
+                {{ ui.fact('Tore', totals.goals ~ ' : ' ~ totals.against) }}
+                {{ ui.fact('Zu null', totals.clean) }}
+                {{ ui.fact('Ligapunkte', totals.points) }}
+            </dl></div></section>
+        {% endfor %}
+        <section class="rcc-card"><h3>Leistungswerte</h3><div class="rcc-pad">
+            <div class="rcc-ring" style="--rcc-rate:{{ rate }}%"><div><strong>{{ rate }} %</strong><small>Siegquote</small></div></div>
+            <div class="rcc-formline">{% for result in s.form %}<span class="rcc-result rcc-result--{{ result }}">{{ result }}</span>{% endfor %}</div>
+            <dl class="rcc-facts">{{ ui.fact('Ø Tore', ui.number(s.total.goals / n, 1)) }}{{ ui.fact('Ø Gegentore', ui.number(s.total.against / n, 1)) }}</dl>
+        </div></section>
+    </div>
+    <div class="rcc-grid rcc-grid--2">
+        <section class="rcc-card"><h3>Spielerstatistik</h3>
+            {% if s.players %}<div class="rcc-table-wrap"><table class="rcc-table"><thead><tr><th scope="col">Spieler</th><th scope="col">Sp.</th><th scope="col">Min.</th><th scope="col">Tore</th><th scope="col">Vorlagen</th><th scope="col">Scorer</th><th scope="col">Ø Note</th><th scope="col">TW zu null</th></tr></thead><tbody>
+                {% for p in s.players %}<tr><th scope="row"><a href="{{ env.getInternalUrl(c.filters.squad == 'youth' ? 'youthplayer' : 'player','id=' ~ p.id) }}">{{ p.name|default('Spieler') }}</a></th><td>{{ p.appearances }}</td><td>{{ ui.number(p.minutes) }}</td><td>{{ p.goals|default('—') }}</td><td>{{ p.assists|default('—') }}</td><td>{{ p.goals|default(0) + p.assists|default(0) }}</td><td>{{ ui.number(p.grade,1) }}</td><td>{{ p.keeper_clean ?: '—' }}</td></tr>{% endfor %}
+            </tbody></table></div>{% else %}<p class="rcc-empty">Es liegen keine Spielerdaten für diese Auswahl vor.</p>{% endif %}
+        </section>
+        <section class="rcc-card"><h3>Teamstatistik</h3><div class="rcc-pad"><dl class="rcc-facts">
+            {% set passes = s.metrics.passed|default(0) + s.metrics.missed|default(0) %}
+            {{ ui.fact('Ø Punkte je Ligaspiel', s.points ? ui.number(s.total.points / (s.points|length), 1) : '—') }}
+            {{ ui.fact('Fouls', ui.number(s.metrics.fouls|default(null))) }}
+            {{ ui.fact('Schüsse', ui.number(s.metrics.shots|default(null))) }}
+            {{ ui.fact('Passquote', passes ? ui.number(100 * s.metrics.passed / passes, 1) ~ ' %' : '—') }}
+            {{ ui.fact('Gelbe Karten', ui.number(s.metrics.yellow|default(null))) }}
+            {{ ui.fact('Rote Karten', ui.number(s.metrics.red|default(null))) }}
+        </dl></div>
+        {% if s.points and c.filters.season %}<h3>Ligapunkte im Saisonverlauf</h3><div class="rcc-trend" role="list" aria-label="Ligapunkte pro Spiel"><div class="rcc-bars">{% for points in s.points %}<span role="listitem" aria-label="Spiel {{ loop.index }}, {{ points }} Punkte" title="Spiel {{ loop.index }} · {{ points }} Punkte" style="--rcc-bar:{{ points ? (points * 100 / max(s.points))|round : 0 }}%"></span>{% endfor %}</div><small>{{ s.points|first }} Pkt. <span>{{ s.points|last }} Pkt.</span></small></div>{% endif %}
+        </section>
+    </div>
+    {% else %}<p class="rcc-empty">Es sind keine abgeschlossenen Spiele für diese Auswahl erfasst.</p>{% endif %}
+{% else %}
+    <section class="rcc-card"><h3>{{ c.title }}</h3>
+    {% if c.matches.items %}<div class="rcc-table-wrap"><table class="rcc-table rcc-fixtures">
+        <thead><tr><th scope="col">Datum</th><th scope="col">Wettbewerb</th><th scope="col">Spielpaarung</th><th scope="col">{{ c.tab == 'results' ? 'Ergebnis' : 'Status' }}</th><th scope="col"><span class="rcc-sr">Spiel öffnen</span></th></tr></thead>
+        <tbody>{% for m in c.matches.items %}
+            <tr><td><time>{{ m.date ? m.date|date('d.m.Y · H:i') : 'Termin offen' }}</time></td><td>{% if m.competition_logo %}<img class="rcc-logo" src="{{ root }}/{{ m.competition_logo }}" alt=""> {% endif %}{{ m.competition }}{% if m.round %}<small>{{ m.round }}</small>{% endif %}</td>
+                <td><div class="rcc-fixture-pair">
+                    <span class="rcc-person">{{ ui.logo(m.home_logo,m.home,root) }}{{ m.home }}</span><span aria-hidden="true">–</span>
+                    <span class="rcc-person">{{ ui.logo(m.away_logo,m.away,root) }}{{ m.away }}</span>
+                </div></td>
+                <td>{% if m.result %}<span class="rcc-result rcc-result--{{ m.result }}">{{ m.home_goals }} : {{ m.away_goals }}</span>
+                    {% else %}{{ m.minutes > 0 ? 'Läuft' : (m.date ? 'Geplant' : 'Offen') }}{% endif %}</td>
+                <td><a href="{{ env.getInternalUrl(m.route, 'id=' ~ m.id) }}" class="rcc-button">{{ m.finished ? 'Bericht' : 'Vorschau' }}</a></td></tr>
+        {% endfor %}</tbody>
+    </table></div>{% else %}<p class="rcc-empty">Für diese Auswahl sind keine Spiele erfasst.</p>{% endif %}
+    </section>
+    {{ ui.pagination(base, c.tab, c.filters, c.matches.more, c.matches.page) }}
+{% endif %}

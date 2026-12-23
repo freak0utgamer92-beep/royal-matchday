@@ -1,0 +1,272 @@
+{% extends "base.twig" %}
+{% import _self as ui %}
+{% macro euro(amount) %}{{ amount|default(0)|number_format(0, ',', '.') }} €{% endmacro %}
+{% macro money(label, value) %}<div><span>{{ label }}</span><strong>{{ _self.euro(value) }}</strong></div>{% endmacro %}
+{% macro brand(item, root) %}
+{% if item.picture %}<img class="sp2-logo" src="{{ root }}/uploads/sponsor/{{ item.picture|url_encode }}" alt="" loading="lazy">{% endif %}<span>{{ item.name }}</span>
+{% endmacro %}
+{% macro action(env, tab, action, key, id, label, primary, token) %}
+<form method="post" action="{{ env.getInternalUrl('sponsor', 'tab=' ~ tab) }}">
+<input type="hidden" name="page" value="sponsor"><input type="hidden" name="action" value="{{ action }}">
+<input type="hidden" name="{{ key }}" value="{{ id }}"><input type="hidden" name="sponsor_token" value="{{ token }}">
+<button class="sp2-button{% if primary %} sp2-primary{% endif %}" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}
+{% macro ratings(attributes) %}
+{% for name, value in attributes %}<div class="sp2-rating"><div><span>{{ name }}</span><strong>{{ value }} / 100</strong></div><progress max="100" value="{{ value }}" aria-label="{{ name }}"></progress></div>{% endfor %}
+{% endmacro %}
+{% macro chart(income) %}
+{% if income %}
+{% set high = 1 %}{% for item in income %}{% if item.total > high %}{% set high = item.total %}{% endif %}{% endfor %}
+<div class="sp2-chart">{% for item in income|slice(0, 5)|reverse %}
+<div><strong>{{ _self.euro(item.total) }}</strong><span class="sp2-bar" style="--bar:{{ (item.total / high * 100)|round }}%"></span><span>{{ item.label }}</span></div>
+{% endfor %}</div>
+{% else %}<p class="sp2-muted">Für diesen Verein liegen noch keine Sponsoringbuchungen vor.</p>{% endif %}
+{% endmacro %}
+
+{% block page_title %}Sponsoringzentrale{% endblock %}
+{% block page_content %}
+{% set root = env.getConfig('context_root') %}
+{% set s = sponsorSummary %}
+{% set stadium = sponsorStadium %}
+{% set tabs = {'overview':'Übersicht','offers':'Angebote','active':'Aktive Verträge','negotiations':'Verhandlungen','analysis':'Analyse','history':'Historie'} %}
+<link rel="stylesheet" href="{{ root }}/css/sponsor-center.css?v=4">
+<div class="sp2">
+<header class="sp2-hero" style="--hero:url('{{ root }}/img/stadium-bg.webp')">
+<div class="sp2-heading">
+<div class="sp2-title"><span class="sp2-emblem" aria-hidden="true"><i class="sp2-icon sp2-icon-handshake"></i></span><div><h1>Sponsoringzentrale</h1><p>{{ sponsorTeam.team_name }} · Partner, Verträge und Vermarktung</p></div></div>
+<div class="sp2-season">{% if sponsorTeam.team_picture %}<img src="{{ root }}/uploads/club/{{ sponsorTeam.team_picture|url_encode }}" alt="">{% endif %}<span>{{ sponsorSeason.name|default('Keine Spielweltsaison') }}</span></div>
+</div>
+<div class="sp2-kpis">
+<a href="{{ env.getInternalUrl('sponsor','tab=active') }}"><i class="sp2-icon sp2-icon-bank" aria-hidden="true"></i><div><span>Garantierte Einnahmen</span><strong>{{ ui.euro(s.guaranteed) }}</strong><small>Pro Saison</small></div></a>
+<a href="{{ env.getInternalUrl('sponsor','tab=analysis') }}"><i class="sp2-icon sp2-icon-trophy" aria-hidden="true"></i><div><span>Mögliche Erfolgsboni</span><strong>{{ ui.euro(s.possible_bonuses) }}</strong><small>Saisonpotenzial</small></div></a>
+<a href="{{ env.getInternalUrl('sponsor','tab=active') }}"><i class="sp2-icon sp2-icon-users" aria-hidden="true"></i><div><span>Aktive Partnerschaften</span><strong>{{ s.active_count }} / {{ s.capacity }}</strong><small>{{ max(0,s.capacity-s.active_count) }} freie Plätze</small></div></a>
+<a href="{{ env.getInternalUrl('sponsor','tab=analysis') }}"><i class="sp2-icon sp2-icon-star" aria-hidden="true"></i><div><span>Sponsoring-Attraktivität</span><strong>{{ s.attractiveness }} / 100</strong><small>Einflussfaktoren ansehen</small></div></a>
+<a class="sp2-stadium-link"{% if sponsorActiveTab == 'stadium' %} aria-current="page"{% endif %} href="{{ env.getInternalUrl('sponsor','tab=stadium') }}"><i class="sp2-icon sp2-icon-building" aria-hidden="true"></i><div><span>Stadionvermarktung</span><strong>{% if stadium %}{{ ui.euro(stadium.annual) }}{% else %}Übersicht öffnen{% endif %}</strong><small>Namensrechte · Bandenwerbung</small></div></a>
+</div>
+</header>
+<nav aria-label="Sponsoringzentrale" class="sp2-nav">{% for tab, label in tabs %}<a href="{{ env.getInternalUrl('sponsor','tab=' ~ tab) }}"{% if sponsorActiveTab == tab %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+
+{% if sponsorSelectedProfile %}
+{% set p = sponsorSelectedProfile %}
+<section class="sp2-card sp2-company" id="sponsor-company">
+<div class="sp2-card-top"><h2>{{ ui.brand(p, root) }}</h2><a class="sp2-button" href="{{ env.getInternalUrl('sponsor','tab=' ~ sponsorActiveTab ~ (sponsorFilter ? '&category=' ~ sponsorFilter : '')) }}">Profil schließen</a></div>
+<p class="sp2-muted">{{ p.country|default('Land nicht hinterlegt') }} · {{ p.industry|default('Branche nicht hinterlegt') }}{% if p.geography %} · {{ p.geography }}{% endif %}</p>
+{{ ui.ratings(p.attributes) }}
+<dl class="sp2-facts"><div><dt>Bevorzugte Partnerschaft</dt><dd>{{ slotTypeLabels[p.category]|default(p.category) }}</dd></div><div><dt>Mindestattraktivität</dt><dd>{{ p.min_score }} / 100</dd></div><div><dt>Exklusivität</dt><dd>{{ {'none':'Keine','category':'Innerhalb der Kategorie','industry':'Branchenweit'}[p.exclusivity]|default('Keine') }}</dd></div></dl>
+</section>
+{% endif %}
+
+{% if sponsorActiveTab == 'overview' %}
+<div class="sp2-overview">
+<section class="sp2-card">
+<h2>Unsere Sponsorenpyramide</h2><p class="sp2-muted">Vereinspartnerschaften nach Kategorie</p>
+<div class="sp2-pyramid">
+{% for slot in sponsorPortfolio %}{% if slot.last_slot > 0 %}
+<div class="sp2-tier sp2-tier-{{ slot.type }}">
+<h3>{{ slot.label }}{% if slot.total > 1 %} · {{ slot.used }}/{{ slot.total }}{% endif %}</h3>
+<div class="sp2-slots">
+{% for index in 1..slot.last_slot %}
+{% set contract = null %}{% for c in slot.contracts %}{% if c.slot_index == index %}{% set contract = c %}{% endif %}{% endfor %}
+{% if contract %}<a href="{{ env.getInternalUrl('sponsor','tab=overview&company=' ~ contract.sponsor_id) }}#sponsor-company" class="sp2-slot">{{ ui.brand(contract, root) }}<span class="sp2-dot{% if contract.remaining_seasons <= 1 and not contract.pending %} sp2-dot-ending{% endif %}" aria-label="{{ contract.remaining_seasons <= 1 and not contract.pending ? 'Läuft aus' : 'Aktiv' }}"></span></a>
+{% elseif index <= slot.total %}<a href="{{ env.getInternalUrl('sponsor','tab=offers&category=' ~ slot.type) }}" class="sp2-slot sp2-slot-free" aria-label="Freier Platz · {{ slot.label }} · {{ index }}">+</a>{% endif %}
+{% endfor %}
+</div>
+</div>
+{% endif %}{% endfor %}
+</div>
+<p class="sp2-legend"><span><b class="sp2-dot"></b> Aktiv</span><span><b class="sp2-dot sp2-dot-ending"></b> Läuft aus</span><span>+ Freier Platz</span></p>
+</section>
+<div class="sp2-stack">
+<section class="sp2-card"><h2>Partnerschaftsstatus</h2>
+<dl class="sp2-facts">
+<div><dt>Zufriedenheit (Ø)</dt><dd>{{ s.active_count ? s.satisfaction ~ ' %' : '–' }}</dd></div>
+<div><dt>Auslaufende Verträge</dt><dd>{{ expiringSponsorContracts|length }}</dd></div>
+<div><dt>Laufende Verhandlungen</dt><dd>{{ s.negotiation_count }}</dd></div>
+<div><dt>Vertragsrisiko</dt><dd>{{ s.active_count ? s.risk_label : '–' }}</dd></div>
+</dl></section>
+<section class="sp2-card"><h2>Sponsoring-Einnahmen</h2><p class="sp2-muted">Gebuchte Vereinseinnahmen je Saison</p>{{ ui.chart(sponsorIncome) }}</section>
+</div>
+<div class="sp2-stack">
+<section class="sp2-card"><h2>Stadionvermarktung</h2>
+{% if stadium %}
+<img class="sp2-stadium-photo" src="{{ root }}{{ stadium.picture ? '/uploads/stadium/' ~ stadium.picture|url_encode : '/img/stadium-bg.webp' }}" alt="">
+<h3>{{ stadium.name }}</h3><strong class="sp2-total">{{ ui.euro(stadium.annual) }} / Saison</strong>
+<dl class="sp2-facts"><div><dt>Namensrechte</dt><dd>{{ ui.euro(stadium.annual_naming) }}</dd></div><div><dt>Bandenwerbung</dt><dd>{{ ui.euro(stadium.annual_ads) }}</dd></div><div><dt>Belegte Werbeflächen</dt><dd>{{ stadium.ads|length }} / {{ stadium.slots }}</dd></div></dl>
+{% else %}<p class="sp2-muted">Für diesen Verein ist kein Stadion hinterlegt.</p>{% endif %}
+<a class="sp2-button sp2-wide" href="{{ env.getInternalUrl('sponsor','tab=stadium') }}">Zur Stadionvermarktung →</a></section>
+<section class="sp2-card"><h2>Aktueller Handlungsbedarf</h2><ul class="sp2-links">
+<li><a href="{{ env.getInternalUrl('sponsor','tab=active') }}">{{ expiringSponsorContracts|length }} auslaufende Verträge <span>›</span></a></li>
+<li><a href="{{ env.getInternalUrl('sponsor','tab=negotiations') }}">{{ s.negotiation_count }} laufende Verhandlungen <span>›</span></a></li>
+<li><a href="{{ env.getInternalUrl('sponsor','tab=offers') }}">{{ sponsorOffers|length }} verfügbare Angebote <span>›</span></a></li>
+</ul></section>
+</div></div>
+{% elseif sponsorActiveTab == 'offers' %}
+<section class="sp2-card"><h2>Verfügbare Angebote</h2>
+{% if sponsorPreseason %}<p class="sp2-muted">Saisonvorbereitung · Der Sponsorenmarkt ist geöffnet.</p>{% endif %}
+<nav class="sp2-filters" aria-label="Angebote nach Kategorie"><a class="sp2-button" href="{{ env.getInternalUrl('sponsor','tab=offers') }}"{% if not sponsorFilter %} aria-current="page"{% endif %}>Alle</a>{% for key, label in slotTypeLabels %}<a class="sp2-button" href="{{ env.getInternalUrl('sponsor','tab=offers&category=' ~ key) }}"{% if sponsorFilter == key %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+{% set shown = 0 %}<div class="sp2-card-grid">
+{% for o in sponsorOffers %}{% if not sponsorFilter or o.slot_type == sponsorFilter %}
+{% set shown = shown + 1 %}
+<article id="sponsor-offer-{{ o.id }}" class="sp2-panel"><div class="sp2-card-top"><h3>{{ ui.brand(o, root) }}</h3><span class="{{ o.risk_score >= 70 ? 'sp2-negative' : (o.risk_score < 40 ? 'sp2-positive' : '') }}">Risiko {{ o.risk_label|lower }}</span></div>
+<p class="sp2-muted">{{ o.slot_label }} · {{ o.profile.label }} · Noch {{ o.expires_in_days }} Tage</p>
+<div class="sp2-metrics">{{ ui.money('Garantiert / Saison', o.guaranteed_amount) }}{{ ui.money('Mögliche Boni / Saison', o.maximum_amount-o.guaranteed_amount) }}</div>
+<dl class="sp2-facts"><div><dt>Laufzeit</dt><dd>{{ o.offered_seasons }} {{ o.offered_seasons == 1 ? 'Saison' : 'Saisons' }}</dd></div><div><dt>Garantiertes Vertragsvolumen</dt><dd>{{ ui.euro(o.guaranteed_amount * o.offered_seasons) }}</dd></div></dl>
+<details><summary>Vertragsdetails</summary><dl class="sp2-facts">
+<div><dt>Exklusivität</dt><dd>{{ {'none':'Keine','category':'Innerhalb der Kategorie','industry':'Branchenweit'}[o.exclusivity]|default('Keine') }}</dd></div>
+{% if o.restricted_offers %}<div><dt>Danach eingeschränkte Angebote</dt><dd>{{ o.restricted_offers|join(', ') }}</dd></div>{% endif %}
+<div><dt>Realistische Saisoneinnahmen</dt><dd>{{ ui.euro(o.realistic_amount) }}</dd></div>
+{% if c.relationship %}
+<div><dt>Saisons mit gebuchter Grundzahlung</dt><dd>{{ c.relationship.seasons }}</dd></div>
+<div><dt>Partnerbindung</dt><dd>{{ c.relationship.loyalty }} %</dd></div>
+<div><dt>Verlängerungsbereitschaft</dt><dd>{{ c.relationship.renewal }} %</dd></div>
+{% endif %}
+{% if c.outfitterTerms %}
+<div><dt>Produktionsrabatt für Trikots</dt><dd>{{ c.outfitterTerms.discount_pct }} %</dd></div>
+<div><dt>Beteiligung am Trikotumsatz</dt><dd>{{ c.outfitterTerms.sales_pct }} %</dd></div>
+<div><dt>Marketingzuschuss</dt><dd>{{ ui.euro(c.outfitterTerms.marketing_grant) }} ab {{ c.outfitterTerms.min_units|number_format(0,',','.') }} ausgelieferten Trikots je Saison</dd></div>
+{% if c.outfitterTerms.exclusive_edition %}<div><dt>Exklusive Sonderedition</dt><dd>Ausrüstertrikot</dd></div>{% endif %}
+{% endif %}
+{% if c.leagueTerms %}
+<div><dt>Grundbetrag in einer höheren Liga</dt><dd>+{{ c.leagueTerms.promotion_pct }} %</dd></div>
+<div><dt>Grundbetrag in einer niedrigeren Liga</dt><dd>−{{ c.leagueTerms.relegation_pct }} %</dd></div>
+{% endif %}
+<div><dt>Platzierungsziel</dt><dd>Top {{ o.target_placement }}</dd></div>
+{% if o.b_sieg %}<div><dt>Siegprämie</dt><dd>{{ ui.euro(o.b_sieg) }}</dd></div>{% endif %}
+{% if o.bonus_top5 %}<div><dt>Prämie für Platzierungsziel</dt><dd>{{ ui.euro(o.bonus_top5) }}</dd></div>{% endif %}
+{% if o.bonus_international %}<div><dt>Internationale Prämie</dt><dd>{{ ui.euro(o.bonus_international) }}</dd></div>{% endif %}
+{% if o.bonus_cup %}<div><dt>Pokalprämie</dt><dd>{{ ui.euro(o.bonus_cup) }}</dd></div>{% endif %}
+</dl></details>
+<div class="sp2-actions">
+<a class="sp2-button" href="{{ env.getInternalUrl('sponsor','tab=offers&company=' ~ o.sponsor_id ~ (sponsorFilter ? '&category=' ~ sponsorFilter : '')) }}#sponsor-company">Unternehmensprofil</a>
+{% if o.conflicts %}<p class="sp2-negative">Konflikt mit laufenden Partnerschaften: {{ o.conflicts|join(', ') }}</p>
+{{ ui.action(env,'offers','decline-sponsor-offer','offer_id',o.id,'Ablehnen',false,sponsorToken) }}
+{% elseif o.status == 'open' %}
+{{ ui.action(env,'negotiations','start-sponsor-negotiation','offer_id',o.id,'Verhandeln',true,sponsorToken) }}
+{{ ui.action(env,'active','choose-sponsor','offer_id',o.id,'Annehmen',false,sponsorToken) }}
+{{ ui.action(env,'offers','decline-sponsor-offer','offer_id',o.id,'Ablehnen',false,sponsorToken) }}
+{% else %}<a class="sp2-button sp2-primary" href="{{ env.getInternalUrl('sponsor','tab=negotiations') }}">Zur Verhandlung</a>{% endif %}
+</div></article>
+{% endif %}{% endfor %}</div>
+{% if not shown %}<p class="sp2-empty">{% if not sponsorSeason %}Für neue Angebote wird eine Spielweltsaison benötigt.{% elseif not canChooseSponsors %}Der Markt öffnet vor dem ersten Ligaspiel oder nach Erreichen der Spieltagsvorgaben.{% elseif not hasOpenSponsorSlots %}Alle Sponsorplätze sind belegt.{% else %}Für diese Auswahl liegen derzeit keine Angebote vor.{% endif %}</p>{% endif %}
+</section>
+{% elseif sponsorActiveTab == 'active' %}
+<section class="sp2-card"><h2>Aktive Verträge</h2><div class="sp2-card-grid">
+{% for c in sponsorContracts %}
+<article class="sp2-panel"><div class="sp2-card-top"><h3>{{ ui.brand(c, root) }}</h3><strong class="{{ c.satisfaction >= 75 ? 'sp2-positive' : (c.satisfaction < 55 ? 'sp2-negative' : '') }}">{{ c.satisfaction }} %</strong></div>
+<p class="sp2-muted">{{ c.slot_label }} · Seit {{ c.start_season_label }} · {{ c.remaining_seasons }} verbleibend</p>
+<div class="sp2-metrics">{{ ui.money('Garantiert / Saison',c.base_amount) }}{{ ui.money('Mögliche Boni / Saison',c.bonus_potential) }}</div>
+<details><summary>Zufriedenheit und Vertragsbedingungen</summary><progress max="100" value="{{ c.satisfaction }}" aria-label="Sponsorenzufriedenheit"></progress><dl class="sp2-facts">
+{% for name, points in c.factors %}<div><dt>{{ name }}</dt><dd class="{{ points > 0 ? 'sp2-positive' : (points < 0 ? 'sp2-negative' : '') }}">{{ points > 0 ? '+' : '' }}{{ points }}</dd></div>{% endfor %}
+{% if c.relationship %}
+<div><dt>Saisons mit gebuchter Grundzahlung</dt><dd>{{ c.relationship.seasons }}</dd></div>
+<div><dt>Partnerbindung</dt><dd>{{ c.relationship.loyalty }} %</dd></div>
+<div><dt>Verlängerungsbereitschaft</dt><dd>{{ c.relationship.renewal }} %</dd></div>
+{% endif %}
+{% if c.outfitterTerms %}
+<div><dt>Produktionsrabatt für Trikots</dt><dd>{{ c.outfitterTerms.discount_pct }} %</dd></div>
+<div><dt>Beteiligung am Trikotumsatz</dt><dd>{{ c.outfitterTerms.sales_pct }} %</dd></div>
+<div><dt>Marketingzuschuss</dt><dd>{{ ui.euro(c.outfitterTerms.marketing_grant) }} ab {{ c.outfitterTerms.min_units|number_format(0,',','.') }} ausgelieferten Trikots je Saison</dd></div>
+{% if c.outfitterTerms.exclusive_edition %}<div><dt>Exklusive Sonderedition</dt><dd>Ausrüstertrikot</dd></div>{% endif %}
+{% endif %}
+{% if c.leagueTerms %}
+<div><dt>Grundbetrag in einer höheren Liga</dt><dd>+{{ c.leagueTerms.promotion_pct }} %</dd></div>
+<div><dt>Grundbetrag in einer niedrigeren Liga</dt><dd>−{{ c.leagueTerms.relegation_pct }} %</dd></div>
+{% endif %}
+<div><dt>Platzierungsziel</dt><dd>Top {{ c.target_placement }}</dd></div>
+<div><dt>Gebuchte Prämien seit Vertragsbeginn</dt><dd>{{ ui.euro(c.earned_bonus) }}</dd></div>
+<div><dt>Vertragsstrafe bei Kündigung</dt><dd>{{ ui.euro(c.cancel_penalty) }}</dd></div>
+</dl></details>
+<div class="sp2-actions">
+<a class="sp2-button" href="{{ env.getInternalUrl('sponsor','tab=active&company=' ~ c.sponsor_id) }}#sponsor-company">Unternehmensprofil</a>
+{% if c.pending %}<span class="sp2-positive">Verlängerung für die Folgesaison vereinbart</span>
+{% else %}
+{% if c.remaining_seasons <= 1 %}{{ ui.action(env,'negotiations','extend-sponsor-contract','contract_id',c.id,'Verlängerung verhandeln',true,sponsorToken) }}{% endif %}
+<details class="sp2-cancel"><summary>Vertrag kündigen</summary><p>Vertragsstrafe {{ ui.euro(c.cancel_penalty) }}</p>{{ ui.action(env,'active','cancel-sponsor-contract','contract_id',c.id,'Kündigung bestätigen',true,sponsorToken) }}</details>
+{% endif %}
+</div></article>
+{% else %}<p class="sp2-empty">Der Verein hat noch keine laufenden Partnerschaften.</p>{% endfor %}
+</div></section>
+{% elseif sponsorActiveTab == 'negotiations' %}
+{% set n = selectedSponsorNegotiation %}
+<div class="sp2-split">
+<section class="sp2-card"><h2>Laufende Verhandlungen</h2><ul class="sp2-links">
+{% for item in sponsorNegotiations %}<li><a href="{{ env.getInternalUrl('sponsor','tab=negotiations&negotiation_id=' ~ item.id) }}"{% if n.id == item.id %} aria-current="page"{% endif %}>{{ item.name }} <span>{{ item.round_no }}/{{ item.max_rounds }}</span></a></li>{% else %}<li>Es laufen keine Verhandlungen.</li>{% endfor %}</ul>
+<a class="sp2-button" href="{{ env.getInternalUrl('sponsor','tab=offers') }}">Angebote ansehen</a></section>
+{% if n %}
+<section class="sp2-card">
+<h2>Verhandlung mit {{ n.name }}</h2><p class="sp2-muted">{{ n.slot_label }} · {{ n.kind == 'renewal' ? 'Verlängerung' : 'Neue Partnerschaft' }} · Bis {{ n.expires_at|date('d.m.Y') }}</p>
+<div class="sp2-metrics">{{ ui.money('Grundbetrag / Saison',n.base_amount) }}{{ ui.money('Garantiertes Vertragsvolumen',n.base_amount * n.contract_seasons) }}</div>
+<dl class="sp2-facts"><div><dt>Laufzeit</dt><dd>{{ n.contract_seasons }} {{ n.contract_seasons == 1 ? 'Saison' : 'Saisons' }}</dd></div><div><dt>Einschätzung der bisherigen Forderung</dt><dd>{{ n.chance_text }} · {{ n.chance_score }} %</dd></div><div><dt>Reaktion</dt><dd>{{ n.reaction_text }}</dd></div></dl>
+<progress max="100" value="{{ n.chance_score }}" aria-label="Einschätzung der bisherigen Forderung"></progress>
+{% if sponsorNegotiationRounds %}<details><summary>Verhandlungsverlauf</summary><dl class="sp2-facts">
+{% for round in sponsorNegotiationRounds %}<div><dt>Runde {{ round.round_no }} · Forderung {{ ui.euro(round.manager_base_amount) }}</dt><dd>Gegenangebot {{ ui.euro(round.sponsor_base_amount) }} / Saison</dd></div>{% endfor %}
+</dl></details>{% endif %}
+{% if n.status != 'final' %}
+<form method="post" action="{{ env.getInternalUrl('sponsor','tab=negotiations&negotiation_id=' ~ n.id) }}" class="sp2-counter">
+<input type="hidden" name="page" value="sponsor"><input type="hidden" name="action" value="submit-sponsor-counter-offer"><input type="hidden" name="negotiation_id" value="{{ n.id }}"><input type="hidden" name="sponsor_token" value="{{ sponsorToken }}">
+<h3>Gegenangebot</h3>
+{% for field, label in {'base':'Grundbetrag / Saison','win':'Siegprämie','table':'Platzierungsprämie','intl':'Internationale Prämie','cup':'Pokalprämie'} %}
+{% set amount = {'base':n.base_amount,'win':n.b_sieg,'table':n.bonus_top5,'intl':n.bonus_international,'cup':n.bonus_cup}[field] %}
+{% if amount > 0 %}
+<label for="sp2-{{ field }}">{{ label }}<output for="sp2-{{ field }}">{{ ui.euro(amount) }}</output></label>
+<input id="sp2-{{ field }}" name="n_{{ field }}" type="range" min="-20" max="20" value="0" data-amount="{{ amount }}">
+{% endif %}
+{% endfor %}
+<label for="sp2-duration">Laufzeit (Saisons)</label><input id="sp2-duration" type="number" name="n_seasons" min="{{ n.min_contract_seasons }}" max="{{ n.max_contract_seasons }}" value="{{ n.contract_seasons }}" required>
+<p class="sp2-muted">Die Beträge beziehen sich auf das aktuelle Angebot. Die Reaktion ergibt sich aus der nächsten Verhandlungsrunde.</p>
+<button class="sp2-button" type="submit">Gegenangebot senden</button>
+</form>
+{% else %}<p>Das letzte Gegenangebot des Sponsors liegt vor.</p>{% endif %}
+<div class="sp2-actions">{{ ui.action(env,'active','accept-sponsor-negotiation','negotiation_id',n.id,'Vertrag annehmen',true,sponsorToken) }}{{ ui.action(env,'negotiations','cancel-sponsor-negotiation','negotiation_id',n.id,'Verhandlung beenden',false,sponsorToken) }}</div>
+</section>
+{% endif %}</div>
+{% elseif sponsorActiveTab == 'analysis' %}
+<div class="sp2-split">
+<section class="sp2-card"><h2>Sponsoring-Attraktivität</h2><div class="sp2-score" style="--score:{{ s.attractiveness }}%"><strong>{{ s.attractiveness }}<small> / 100</small></strong></div>
+{% for label, factor in sponsorAttractivenessFactors %}<div class="sp2-rating"><div><span>{{ label }}</span><strong>{{ factor[0] }} / {{ factor[1] }}</strong></div><progress value="{{ factor[0] }}" max="{{ factor[1] }}" aria-label="{{ label }}"></progress></div>{% endfor %}
+</section>
+<div class="sp2-stack">
+<section class="sp2-card"><h2>Einnahmen und Prognose</h2>
+<dl class="sp2-facts"><div><dt>Garantiert in den laufenden Verträgen</dt><dd>{{ ui.euro(s.guaranteed) }}</dd></div><div><dt>Mögliche Erfolgsboni</dt><dd>{{ ui.euro(s.possible_bonuses) }}</dd></div><div><dt>Für die aktuelle Saison gebucht</dt><dd>{{ ui.euro(sponsorBooked) }}</dd></div></dl>
+{{ ui.chart(sponsorIncome) }}
+</section>
+<section class="sp2-card"><h2>Vereinsgelände und Mitarbeiterstab</h2><p class="sp2-muted">Das Sponsoringzentrum, Medienflächen und weitere Einrichtungen wirken über den gemeinsamen Infrastrukturwert auf die Attraktivität.</p>
+<div class="sp2-actions"><a class="sp2-button" href="{{ env.getInternalUrl('stadiumenvironment') }}">Vereinsgelände</a><a class="sp2-button" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=tasks') }}">Aufgaben &amp; Verantwortung</a><a class="sp2-button" href="{{ env.getInternalUrl('finances') }}">Finanzzentrale</a></div></section>
+</div></div>
+{% elseif sponsorActiveTab == 'history' %}
+<div class="sp2-split">
+<section class="sp2-card"><h2>Historische Vereinspartnerschaften</h2>
+<div class="sp2-metrics">{{ ui.money('Gebuchte Einnahmen insgesamt', sponsorHistorySummary.total_income) }}<div><span>Längster vereinbarter Vertrag</span><strong>{{ sponsorHistorySummary.longest.duration|default(0) }} Saison(s)</strong></div></div>
+<ul class="sp2-links">
+{% for c in sponsorContractHistory %}<li><a href="{{ env.getInternalUrl('sponsor','tab=history&company=' ~ c.sponsor_id) }}#sponsor-company"><span><b>{{ c.name }}</b><small>{{ c.slot_label }} · {{ c.start_season_label }} · {{ c.status_label }}</small></span><strong>{{ ui.euro(c.total_income) }}</strong></a></li>{% else %}<li>Es liegen noch keine Verträge vor.</li>{% endfor %}
+</ul></section>
+<section class="sp2-card"><h2>Einnahmen nach Saison</h2>{{ ui.chart(sponsorIncome) }}
+<dl class="sp2-facts">{% for item in sponsorIncome %}<div><dt>{{ item.label }}</dt><dd>{{ ui.euro(item.total) }}</dd></div>{% endfor %}</dl>
+{% if sponsorStadiumHistory %}<h3>Abgeschlossene Stadionpartnerschaften</h3>
+<dl class="sp2-facts">{% for item in sponsorStadiumHistory %}<div><dt>{{ item.sponsor_name|default('Stadionpartner') }} · {{ item.ended_at|date('d.m.Y') }}</dt><dd>{{ ui.euro(item.contract_total) }}</dd></div>{% endfor %}</dl>{% endif %}</section>
+</div>
+{% elseif sponsorActiveTab == 'stadium' %}
+<div class="sp2-split">
+<section class="sp2-card"><h2>Stadionvermarktung</h2>
+{% if stadium %}
+<img class="sp2-stadium-photo" src="{{ root }}{{ stadium.picture ? '/uploads/stadium/' ~ stadium.picture|url_encode : '/img/stadium-bg.webp' }}" alt="">
+<h3>{{ stadium.name }}</h3>
+<div class="sp2-metrics">{{ ui.money('Namensrechte / Saison',stadium.annual_naming) }}{{ ui.money('Bandenwerbung / Saison',stadium.annual_ads) }}</div>
+<dl class="sp2-facts"><div><dt>Namensrechtspartner</dt><dd>{{ stadium.naming.sponsor_name|default('Frei') }}</dd></div><div><dt>Belegte Werbeflächen</dt><dd>{{ stadium.ads|length }} / {{ stadium.slots }}</dd></div></dl>
+{% else %}<p class="sp2-muted">Für diesen Verein ist kein Stadion hinterlegt.</p>{% endif %}
+<a class="sp2-button sp2-primary" href="{{ env.getInternalUrl('stadium','stadium_tab=sponsoring') }}">Stadionrechte und Angebote verwalten →</a></section>
+{% if stadium and stadium.slots %}
+<section class="sp2-card"><h2>Werbeflächen im Stadion</h2><div class="sp2-ad-map">
+{% set band = (stadium.slots / 2)|round(0,'ceil') %}
+{% for i in 1..stadium.slots %}
+{% if i == band + 1 %}<div class="sp2-pitch" aria-hidden="true"><span></span></div>{% endif %}
+<div class="sp2-ad-slot{{ stadium.ads[i] is defined ? ' sp2-occupied' : '' }}"><small>Fläche {{ i }}</small><strong>{{ stadium.ads[i]|default('Frei') }}</strong></div>
+{% if stadium.slots == 1 %}<div class="sp2-pitch" aria-hidden="true"><span></span></div>{% endif %}
+{% endfor %}</div></section>
+{% endif %}</div>
+{% endif %}
+</div>
+<script src="{{ root }}/js/sponsor-center.js?v=3" defer></script>
+{% endblock %}
+

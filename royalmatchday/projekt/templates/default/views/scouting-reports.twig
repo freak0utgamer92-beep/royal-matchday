@@ -1,0 +1,201 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("scouting-reports_title") }}
+{% endblock %}
+
+{% block page_content %}
+<div class="scouting-page scouting-reports-page">
+	<div class="scouting-titlebar scouting-titlebar--reports">
+		<div>
+			<h2>Scoutberichte</h2>
+			<span>Detaillierte Berichte deiner Scouts über gescoutete Spieler.</span>
+		</div>
+	</div>
+
+	{% include "views/scouting-navigation.twig" %}
+
+	<section class="scout-kpis">
+		{% for kpi in scouting_kpis %}
+		<article class="scout-kpi scout-kpi--{{ kpi.tone }}">
+			<span class="scout-kpi-icon"><i class="{{ kpi.icon }}"></i></span>
+			<div>
+				<span class="scout-kpi-label">{{ kpi.label }}</span>
+				<strong>{{ kpi.value }}</strong>
+				<small>{{ kpi.hint }}</small>
+			</div>
+		</article>
+		{% endfor %}
+	</section>
+
+	<nav class="scout-report-status-tabs">
+		<a class="{{ not scouting_archive_view ? 'active' : '' }}" href="{{ env.getInternalUrl("scouting-reports") }}">Aktive Berichte ({{ scouting_report_count }})</a>
+		<a href="{{ env.getInternalUrl("scouting-reports") }}">Neu ({{ scouting_new_report_count }})</a>
+		<a href="{{ env.getInternalUrl("scouting-reports") }}">In Beobachtung ({{ scouting_watch_report_count }})</a>
+		<a href="{{ env.getInternalUrl("scouting-reports") }}">Abgeschlossen</a>
+		<a class="{{ scouting_archive_view ? 'active' : '' }}" href="{{ env.getInternalUrl("scouting-reports", "view=archive") }}">Archiv</a>
+	</nav>
+
+	<section class="scout-report-filterbar">
+		<label>Status
+			<select><option>Alle</option><option>Neu</option><option>In Beobachtung</option><option>Abgeschlossen</option></select>
+		</label>
+		<label>Position
+			<select><option>Alle</option><option>Torwart</option><option>Abwehr</option><option>Mittelfeld</option><option>Sturm</option></select>
+		</label>
+		<label>Alter
+			<select><option>Alle</option><option>U21</option><option>U23</option><option>24+</option></select>
+		</label>
+		<label>Potential
+			<select><option>Alle</option><option>Sehr hoch</option><option>Hoch</option><option>Solide</option></select>
+		</label>
+		<label>Scout
+			<select><option>Alle</option></select>
+		</label>
+		<div class="scout-report-sort">
+			<span>Sortierung</span>
+			<select><option>Neueste zuerst</option><option>Potential</option><option>Empfehlung</option></select>
+			<button type="button" aria-label="Filter"><i class="icon-filter"></i></button>
+		</div>
+	</section>
+
+	{% if scouting_reports|length < 1 %}
+	<div class="scout-empty-state">
+		<h3>{{ scouting_archive_view ? 'Das Berichtsarchiv ist leer' : 'Noch keine Scoutberichte vorhanden' }}</h3>
+		<p>{{ scouting_archive_view ? 'Archivierte Berichte erscheinen hier und können jederzeit wiederhergestellt werden.' : 'Starte einen Suchauftrag. Sobald deine Scouts passende Spieler finden, erscheinen sie hier als Scoutberichte.' }}</p>
+		<a class="btn btn-primary" href="{{ env.getInternalUrl("scouting-search-orders") }}">Suchauftrag erstellen</a>
+	</div>
+	{% else %}
+	<div class="scout-report-workspace">
+		<main class="scout-report-table-card">
+			<div class="scout-report-table-head">
+				<span>Spieler</span>
+				<span>Position</span>
+				<span>Alter</span>
+				<span>Verein</span>
+				<span>Bericht</span>
+				<span>Potential</span>
+				<span>Note</span>
+			</div>
+			{% for report in scouting_reports %}
+				{% set reportUrl = env.getInternalUrl("scouting-reports", "report=" ~ report.report_key) %}
+			<a class="scout-report-row{% if scouting_selected_report.report_key == report.report_key %} active{% endif %}" href="{{ reportUrl }}">
+				<span class="scout-report-player-cell">
+					<span class="scout-report-mini-avatar">
+						{% if report.picture|default('')|length > 0 %}
+						<img src="{{ env.getConfig("context_root") }}/uploads/player/{{ report.picture|e }}" alt="" />
+						{% elseif report.image_url|default('')|length > 0 %}
+						<img src="{{ report.image_url|e }}" alt="" />
+						{% else %}
+						<b>{{ report.initials }}</b>
+						{% endif %}
+					</span>
+					<span><strong>{{ report.player_name }}</strong><small>{{ report.league }}</small></span>
+				</span>
+				<span>{{ report.position }}</span>
+				<span>{{ report.age }}</span>
+				<span><strong>{{ report.club }}</strong><small>{{ report.source }}</small></span>
+				<span class="scout-report-progress-cell"><strong>{{ report.status }}</strong><small>{{ report.scout }} · {{ report.date }} · {{ report.scouting_progress }}%</small><i style="width: {{ report.scouting_progress }}%;"></i></span>
+				<span class="scout-report-stars">
+					{% for star in 1..5 %}<b class="{{ star <= report.potential_stars ? 'on' : '' }}">★</b>{% endfor %}
+					<small>{{ report.potential_display }}</small>
+				</span>
+				<span class="scout-report-grade scout-report-grade--{{ report.recommendation_tone }}">{{ report.grade }}</span>
+			</a>
+			{% endfor %}
+			<footer class="scout-report-table-foot">
+				<span>Zeige 1 bis {{ scouting_reports|length }} von {{ scouting_reports|length }} Berichten</span>
+				<div class="scout-pagination"><button type="button" disabled><i class="icon-chevron-left"></i></button><button type="button" class="active">1</button><button type="button" disabled><i class="icon-chevron-right"></i></button></div>
+			</footer>
+		</main>
+
+		<aside class="scout-report-details-card">
+			{% set report = scouting_selected_report %}
+			<header>
+				<span>Spielerdetails</span>
+				<b>{{ report.status }}</b>
+			</header>
+			<div class="scout-report-detail-hero">
+				<span class="scout-report-detail-avatar">
+					{% if report.picture|default('')|length > 0 %}
+					<img src="{{ env.getConfig("context_root") }}/uploads/player/{{ report.picture|e }}" alt="" />
+					{% elseif report.image_url|default('')|length > 0 %}
+					<img src="{{ report.image_url|e }}" alt="" />
+					{% else %}
+					<b>{{ report.initials }}</b>
+					{% endif %}
+				</span>
+				<div>
+					<h3>{{ report.player_name }}</h3>
+					<p>{{ report.position }} | {{ report.age }} Jahre</p>
+					<strong>{{ report.club }}</strong>
+					<span>{{ report.league }}</span>
+				</div>
+				<span class="scout-report-grade-stack"><small>Note</small><strong class="scout-report-grade scout-report-grade--{{ report.recommendation_tone }}" title="Scout-Note {{ report.grade }}">{{ report.grade }}</strong></span>
+			</div>
+
+			<div class="scout-report-detail-grid">
+				<section class="scout-report-detail-box scout-report-summary-box">
+					<h4>Zusammenfassung</h4>
+					<p>{{ report.summary_body }}</p>
+					<div class="scout-report-recommendation scout-report-recommendation--{{ report.recommendation_tone }}">
+						<span>Empfehlung</span>
+						<strong>{{ report.recommendation }}</strong>
+					</div>
+				</section>
+				<section class="scout-report-detail-box scout-report-score-box">
+					<h4>Gesamtbewertung</h4>
+					<strong>{{ report.potential_display }}</strong>
+					<span>{{ report.recommendation_short }}</span>
+					<dl>
+						<div><dt>Aktuelle Stärke</dt><dd>{{ report.strength_display }}</dd></div>
+						<div><dt>Potential</dt><dd>{{ report.potential_display }}</dd></div>
+					</dl>
+				</section>
+				<section class="scout-report-detail-box">
+					<h4>Stärken</h4>
+					{% for strength in report.strengths %}<p class="scout-report-plus">{{ strength }}</p>{% endfor %}
+				</section>
+				<section class="scout-report-detail-box">
+					<h4>Schwächen</h4>
+					{% for weakness in report.weaknesses %}<p class="scout-report-minus">{{ weakness }}</p>{% endfor %}
+				</section>
+				<section class="scout-report-detail-box">
+					<h4>Vergleich</h4>
+					<p>Geeignet für Liga: {{ report.goals_rank }}</p>
+					<p>Informationsstand: {{ report.knowledge_label }}</p>
+				</section>
+				<section class="scout-report-detail-box">
+					<h4>Spielerinfo</h4>
+					<dl>
+						<div><dt>Marktwert</dt><dd>{{ report.market_value_display }}</dd></div>
+						<div><dt>Vertrag</dt><dd>{{ report.contract }}</dd></div>
+						<div><dt>Form</dt><dd>{{ report.form }}</dd></div>
+					</dl>
+				</section>
+				<section class="scout-report-detail-box">
+					<h4>Scoutbericht</h4>
+					<dl>
+						<div><dt>Scout</dt><dd>{{ report.scout }}</dd></div>
+						<div><dt>Region</dt><dd>{{ report.scout_region }}</dd></div>
+						<div><dt>Datum</dt><dd>{{ report.date }}</dd></div>
+						<div><dt>Sicherheit</dt><dd>{{ report.confidence }}%</dd></div>
+					</dl>
+					<div class="scout-progress"><span style="width: {{ report.confidence }}%;"></span></div>
+				</section>
+			</div>
+			<footer>
+				{% if report.player_page == 'player' %}
+				<a class="btn btn-success" href="{{ env.getInternalActionUrl("add-scouting-watchlist", "id=" ~ report.id, "scouting-reports") }}"><i class="icon-eye-open"></i> Auf Beobachtungsliste</a>
+				<a class="btn btn-primary" href="{{ env.getInternalUrl("player", "id=" ~ report.id) }}">Spielerdatenblatt</a>
+				{% else %}
+				<a class="btn btn-success" href="{{ env.getInternalUrl("scouting-pool") }}"><i class="icon-list"></i> Im Pool öffnen</a>
+				<a class="btn btn-primary" href="{{ env.getInternalUrl("scouting-pool") }}">Zum Scoutingpool</a>
+				{% endif %}
+				<a class="btn scout-danger-btn" href="{{ env.getInternalActionUrl("archive-scouting-report", "id=" ~ report.id ~ "&source=" ~ report.source_kind ~ (scouting_archive_view ? "&restore=1" : ""), "scouting-reports") }}">{{ scouting_archive_view ? 'Bericht wiederherstellen' : 'Bericht archivieren' }}</a>
+			</footer>
+		</aside>
+	</div>
+	{% endif %}
+</div>
+{% endblock %}

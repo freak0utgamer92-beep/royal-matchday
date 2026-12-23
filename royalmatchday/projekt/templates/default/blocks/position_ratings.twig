@@ -1,0 +1,10 @@
+{% if player.position_ratings %}
+<section class="pf-card">
+<header><h2>Grundstärke nach Position</h2></header>
+<table class="table table-condensed">
+<thead><tr><th scope="col">Position</th><th scope="col">Grundstärke</th></tr></thead>
+<tbody>{% for position, value in player.position_ratings %}<tr><th scope="row">{{ position }}</th><td>{{ value|strength }}</td></tr>{% endfor %}</tbody>
+</table>
+<p>Die Werte gelten vor den Einflüssen aus Frische, Kondition, Form und Taktik.</p>
+</section>
+{% endif %}

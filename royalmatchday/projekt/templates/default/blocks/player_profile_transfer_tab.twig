@@ -1,0 +1,183 @@
+{% set th = transferHistoryProfile|default({}) %}
+{% set sum = th.summary|default({}) %}
+{% set timeline = th.timeline|default([]) %}
+{% set path = th.career_path|default([]) %}
+{% set _ctxRoot = env.getConfig("context_root") %}
+
+<div class="pp-transfer-tab">
+	{% if th.has_items|default(false) %}
+	<div class="pp-transfer-summary">
+		<div class="pp-card pp-transfer-summary-card">
+			<div class="pp-card__body">
+				<span class="pp-transfer-summary-card__n">{{ sum.total_fees_label|default('—') }}</span>
+				<span class="pp-transfer-summary-card__l">Gesamtablösesumme</span>
+			</div>
+		</div>
+		<div class="pp-card pp-transfer-summary-card">
+			<div class="pp-card__body">
+				<span class="pp-transfer-summary-card__n">{{ sum.transfer_count|default(0) }}</span>
+				<span class="pp-transfer-summary-card__l">Transfers</span>
+			</div>
+		</div>
+		<div class="pp-card pp-transfer-summary-card">
+			<div class="pp-card__body">
+				<span class="pp-transfer-summary-card__n">{{ sum.loan_count|default(0) }}</span>
+				<span class="pp-transfer-summary-card__l">Leihen</span>
+			</div>
+		</div>
+		<div class="pp-card pp-transfer-summary-card">
+			<div class="pp-card__body">
+				<span class="pp-transfer-summary-card__n">{{ sum.highest_fee_label|default('—') }}</span>
+				<span class="pp-transfer-summary-card__l">Höchste Ablöse</span>
+				{% if sum.highest_transfer_label|default('')|length > 0 %}
+				<span class="pp-transfer-summary-card__sub">{{ sum.highest_transfer_label|e }}</span>
+				{% endif %}
+			</div>
+		</div>
+		{% if sum.clubs_count|default(0) > 0 %}
+		<div class="pp-card pp-transfer-summary-card pp-transfer-summary-card--meta">
+			<div class="pp-card__body">
+				<span class="pp-transfer-summary-card__n">{{ sum.clubs_count|default(0) }}</span>
+				<span class="pp-transfer-summary-card__l">Vereine</span>
+			</div>
+		</div>
+		{% endif %}
+		{% if sum.countries_count|default(0) > 0 %}
+		<div class="pp-card pp-transfer-summary-card pp-transfer-summary-card--meta">
+			<div class="pp-card__body">
+				<span class="pp-transfer-summary-card__n">{{ sum.countries_count|default(0) }}</span>
+				<span class="pp-transfer-summary-card__l">Länder</span>
+				{% if sum.countries|default([])|length > 0 %}
+				<span class="pp-transfer-summary-card__flags">
+					{% for land in sum.countries %}
+						{% set flagFile = land|replace({' ':'','ä':'a','ö':'o','ü':'u','Ä':'A','Ö':'O','Ü':'U','ß':'ss'}) %}
+						{% set flagImg = skin.getImage("flags/players/" ~ flagFile ~ ".png") %}
+						{% if flagImg %}<img src="{{ flagImg }}" alt="{{ land|e }}" title="{{ land|e }}" class="pp-transfer-flag" />{% endif %}
+					{% endfor %}
+				</span>
+				{% endif %}
+			</div>
+		</div>
+		{% endif %}
+	</div>
+
+	{% if path|length > 0 %}
+	<div class="pp-card pp-transfer-path">
+		<div class="pp-card__head"><h3 class="pp-card__title">Karrierepfad</h3></div>
+		<div class="pp-card__body pp-transfer-path__body">
+			<div class="pp-transfer-path__track">
+				{% for node in path %}
+					{% if not loop.first %}<span class="pp-transfer-path__arrow" aria-hidden="true">→</span>{% endif %}
+					<div class="pp-transfer-path__node{% if node.is_current|default(false) %} is-current{% endif %}{% if node.is_loan|default(false) %} is-loan{% endif %}">
+						{% if node.logo|default('')|length > 0 %}
+							<img src="{{ _ctxRoot }}/uploads/club/{{ node.logo|e('html_attr') }}" alt="" class="pp-transfer-path__logo" />
+						{% else %}
+							<span class="pp-transfer-path__logo pp-transfer-path__logo--empty"></span>
+						{% endif %}
+						<span class="pp-transfer-path__name">{% if node.team_id|default(0) > 0 %}<a href="{{ env.getInternalUrl('team', 'id=' ~ node.team_id) }}">{{ node.name|e }}</a>{% else %}{{ node.name|e }}{% endif %}</span>
+						<span class="pp-transfer-path__years">{{ node.label|e }}{% if node.is_loan|default(false) %} <em class="pp-transfer-path__loan-tag">Leihe</em>{% endif %}</span>
+					</div>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+	{% endif %}
+
+	<div class="pp-card pp-transfer-timeline-wrap">
+		<div class="pp-card__head"><h3 class="pp-card__title">Transfer- &amp; Leihverlauf</h3></div>
+		<div class="pp-card__body pp-transfer-timeline">
+			{% for ev in timeline %}
+			<article class="pp-transfer-event {{ ev.accent_class|default('') }}{% if ev.is_record|default(false) %} is-record{% endif %}">
+				<div class="pp-transfer-event__rail">
+					<span class="pp-transfer-event__dot"></span>
+				</div>
+				<div class="pp-transfer-event__card">
+					<div class="pp-transfer-event__left">
+						<div class="pp-transfer-event__date">{{ ev.date_label|e }}</div>
+						{% if ev.season_label|default('')|length > 0 %}
+						<div class="pp-transfer-event__season">{{ ev.season_label|e }}</div>
+						{% endif %}
+						<span class="pp-transfer-event__badge pp-transfer-event__badge--{{ ev.type|default('transfer') }}">{{ ev.type_label|e }}</span>
+					</div>
+					<div class="pp-transfer-event__flow">
+						<div class="pp-transfer-event__club">
+							{% if ev.from_id|default(0) > 0 %}
+							<a href="{{ env.getInternalUrl('team', 'id=' ~ ev.from_id) }}" class="pp-transfer-event__club-link">
+								{% if ev.from_logo|default('')|length > 0 %}
+								<img src="{{ _ctxRoot }}/uploads/club/{{ ev.from_logo|e('html_attr') }}" alt="" class="pp-transfer-event__logo" />
+								{% endif %}
+								<span class="pp-transfer-event__club-name">{{ ev.from_name|e }}</span>
+							</a>
+							{% if ev.from_league|default('')|length > 0 or ev.from_country|default('')|length > 0 %}
+							<span class="pp-transfer-event__club-meta">{{ ev.from_league|default('')|e }}{% if ev.from_country|default('')|length > 0 %}{% if ev.from_league|default('')|length > 0 %} · {% endif %}{{ ev.from_country|e }}{% endif %}</span>
+							{% endif %}
+							{% else %}
+							<span class="pp-transfer-event__club-name">—</span>
+							{% endif %}
+						</div>
+						<div class="pp-transfer-event__arrow" aria-hidden="true">
+							<span class="pp-transfer-event__arrow-icon">⇒</span>
+						</div>
+						<div class="pp-transfer-event__club">
+							{% if ev.to_id|default(0) > 0 %}
+							<a href="{{ env.getInternalUrl('team', 'id=' ~ ev.to_id) }}" class="pp-transfer-event__club-link">
+								{% if ev.to_logo|default('')|length > 0 %}
+								<img src="{{ _ctxRoot }}/uploads/club/{{ ev.to_logo|e('html_attr') }}" alt="" class="pp-transfer-event__logo" />
+								{% endif %}
+								<span class="pp-transfer-event__club-name">{{ ev.to_name|e }}</span>
+							</a>
+							{% if ev.to_league|default('')|length > 0 or ev.to_country|default('')|length > 0 %}
+							<span class="pp-transfer-event__club-meta">{{ ev.to_league|default('')|e }}{% if ev.to_country|default('')|length > 0 %}{% if ev.to_league|default('')|length > 0 %} · {% endif %}{{ ev.to_country|e }}{% endif %}</span>
+							{% endif %}
+							{% else %}
+							<span class="pp-transfer-event__club-name">—</span>
+							{% endif %}
+						</div>
+					</div>
+					<div class="pp-transfer-event__facts">
+						<div class="pp-transfer-event__fact">
+							<span class="pp-transfer-event__fact-l">Ablöse</span>
+							<span class="pp-transfer-event__fact-v">{{ ev.fee_label|e }}</span>
+						</div>
+						<div class="pp-transfer-event__fact">
+							<span class="pp-transfer-event__fact-l">Art</span>
+							<span class="pp-transfer-event__fact-v">{{ ev.type_label|e }}</span>
+						</div>
+						<div class="pp-transfer-event__fact">
+							<span class="pp-transfer-event__fact-l">Vertrag</span>
+							<span class="pp-transfer-event__fact-v">{{ ev.contract_label|default('—')|e }}</span>
+						</div>
+						<div class="pp-transfer-event__fact">
+							<span class="pp-transfer-event__fact-l">Marktwert</span>
+							<span class="pp-transfer-event__fact-v">{{ ev.market_value_label|default('—')|e }}</span>
+						</div>
+						{% if ev.is_record|default(false) %}
+						<span class="pp-transfer-event__record-badge">Rekordtransfer</span>
+						{% endif %}
+						{% if ev.meta_html|default('')|length > 0 %}
+						<div class="pp-transfer-event__meta">{{ ev.meta_html|raw }}</div>
+						{% endif %}
+					</div>
+				</div>
+			</article>
+			{% endfor %}
+		</div>
+	</div>
+
+	{% else %}
+	<div class="pp-card">
+		<div class="pp-card__body">
+			<p class="pp-stats-empty">{{ i18n.getMessage("transfers_no_transfers") }}</p>
+		</div>
+	</div>
+	{% endif %}
+
+	{% if player.player_history|default('')|length > 0 %}
+	<div class="pp-card pp-transfer-notes">
+		<div class="pp-card__head"><h3 class="pp-card__title">{{ i18n.getMessage("player_details_transferhistory_freeform_caption") }}</h3></div>
+		<div class="pp-card__body">
+			<p class="pp-transfer-notes__text">{{ player.player_history|nl2br }}</p>
+		</div>
+	</div>
+	{% endif %}
+</div>

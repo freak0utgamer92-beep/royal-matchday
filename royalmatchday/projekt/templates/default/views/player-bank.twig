@@ -1,0 +1,39 @@
+{% extends "base.twig" %}
+{% block page_title %}Transferbank{% endblock %}
+{% block page_columns %}
+<div class="pb-page">
+ <div class="pb-head"><div><span class="pb-kicker">TRANSFERS · LIQUIDITÄTSHILFE</span><h1><i class="icon-building"></i> Transferbank</h1><p>Verkaufe einen Spieler sofort an das System. Du erhältst einen altersabhängigen Teil seines aktuellen Marktwerts; der Spieler wird anschließend vertragslos.</p></div><div class="pb-max"><small>MAXIMALE AUSZAHLUNG</small><strong>50 %</strong><span>des aktuellen Marktwerts</span></div></div>
+ {% if not bank_schema_ready %}<div class="alert alert-error"><strong>Migration erforderlich:</strong> Bitte zuerst die Migration „Transferbank installieren“ im AdminCenter ausführen.</div>{% endif %}
+ {% if bank_operation.attempted %}<div class="alert {% if bank_operation.success %}alert-success{% else %}alert-error{% endif %}"><strong>{% if bank_operation.success %}Bankverkauf abgeschlossen:{% else %}Bankverkauf fehlgeschlagen:{% endif %}</strong> {{ bank_operation.message }}</div>{% endif %}
+ <div class="pb-grid"><main>
+  <section class="pb-panel"><header><div><h2>Spieler an die Bank verkaufen</h2><p>Profis, Reserve und Jugend sind getrennt aufgeführt. <small>Backend {{ bank_backend_version|default('alt') }}</small></p></div></header>
+   <nav class="pb-squad-tabs" aria-label="Kaderbereich">
+    <button type="button" class="active" data-pb-squad="professionals">Profis <b>{{ bank_player_groups.professionals|length }}</b></button>
+    <button type="button" data-pb-squad="reserve">Reserve <b>{{ bank_player_groups.reserve|length }}</b></button>
+    <button type="button" data-pb-squad="youth">Jugend <b>{{ bank_player_groups.youth|length }}</b></button>
+   </nav>
+   {% for squadKey, squadPlayers in bank_player_groups %}<div class="pb-player-list pb-squad-pane{% if squadKey == 'professionals' %} active{% endif %}" data-pb-pane="{{ squadKey }}">
+   {% for player in squadPlayers %}<article class="pb-player{% if not player.eligible %} is-blocked{% endif %}">
+    <div class="pb-player-main"><span class="pb-pos">{{ player.position_main|default(player.position) }}</span><span class="pb-photo">{% if player.picture|default('')|length %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ player.picture|e('html_attr') }}" alt="">{% else %}{{ player.name|slice(0,1)|upper }}{% endif %}</span><div><b>{{ player.name }}</b><small>{{ player.squad_name }} · {{ player.age }} Jahre · Stärke {{ player.strength|strength }}</small><small class="pb-np">NP: {% set np = [] %}{% if player.position_second|default('')|length and player.position_second != player.position_main %}{% set np=np|merge([player.position_second]) %}{% endif %}{% if player.position_third|default('')|length and player.position_third != player.position_main and player.position_third not in np %}{% set np=np|merge([player.position_third]) %}{% endif %}{{ np|length ? np|join(' / ') : '–' }}</small></div></div>
+    <div><small>Marktwert</small><b>{{ player.marketvalue|number_format(0,',','.') }} €</b></div>
+    <div class="pb-payout"><small>Auszahlung ({{ player.rate_percent|number_format(player.rate_percent % 1 ? 1 : 0,',','.') }} %)</small><b>{{ player.payout|number_format(0,',','.') }} €</b></div>
+    {% if player.eligible %}<button type="button" class="btn btn-success" data-toggle="modal" data-target="#bankSale{{ player.id }}"><i class="icon-building"></i> Verkaufen</button>{% else %}<span class="pb-blocked">{{ player.blocked_reason }}</span>{% endif %}
+   </article>
+   {% if player.eligible %}<div id="bankSale{{ player.id }}" class="modal hide fade pb-modal" tabindex="-1" role="dialog"><div class="modal-header"><button type="button" class="close" data-dismiss="modal">×</button><h3>Spieler an die Bank verkaufen?</h3></div><div class="modal-body"><h3>{{ player.name }}</h3><p>{{ player.age }} Jahre · {{ player.position_main|default(player.position) }} · Stärke {{ player.strength|strength }}</p><dl><dt>Aktueller Marktwert</dt><dd>{{ player.marketvalue|number_format(0,',','.') }} €</dd><dt>Bankauszahlung</dt><dd class="pb-green">{{ player.payout|number_format(0,',','.') }} €</dd></dl><div class="alert alert-warning"><strong>Endgültige Entscheidung:</strong> Der Spieler verlässt den Verein sofort, wird vertragslos und kann von anderen Vereinen verpflichtet werden. Dein Verein ist {{ bank_rebuy_days }} Tage für eine Rückverpflichtung gesperrt.</div></div><div class="modal-footer"><button type="button" class="btn" data-dismiss="modal">Abbrechen</button><form method="post" action="{{ env.getInternalActionUrl('sell-player-to-bank', '', 'player-bank') }}" style="display:inline"><input type="hidden" name="id" value="{{ player.id }}"><input type="hidden" name="bank_csrf_token" value="{{ bank_csrf_token|e('html_attr') }}"><button type="submit" class="btn btn-success">Für {{ player.payout|number_format(0,',','.') }} € verkaufen</button></form></div></div>{% endif %}
+   {% else %}<div class="pb-empty">{% if squadKey == 'youth' %}Jugendspieler besitzen noch keinen regulären Profivertrag. Nach der Übernahme in den Profi- oder Reservekader erscheinen sie im passenden Bereich.{% else %}In diesem Kaderbereich ist aktuell kein Spieler vorhanden.{% endif %}</div>{% endfor %}
+   </div>{% endfor %}
+  </section>
+  <section class="pb-panel"><header><h2>Meine Bankverkäufe</h2></header><div class="pb-history"><div class="pb-history-row head"><span>Datum</span><span>Spieler</span><span>Alter / Position</span><span>Marktwert</span><span>Auszahlung</span></div>{% for sale in bank_history %}<div class="pb-history-row"><span>{{ env.getFormattedDatetime(sale.sold_at) }}</span><b>{{ sale.player_name }}</b><span>{{ sale.player_age }} · {{ sale.player_position }}</span><span>{{ sale.market_value|number_format(0,',','.') }} €</span><b class="pb-green">{{ sale.payout_amount|number_format(0,',','.') }} €</b></div>{% else %}<div class="pb-empty">Noch keine Bankverkäufe vorhanden.</div>{% endfor %}</div></section>
+ </main><aside>
+  <section class="pb-panel pb-info"><h2>So funktioniert die Bank</h2><ol><li><b>1</b><span>Wähle einen verfügbaren Spieler aus deinem Profi- oder Reservekader.</span></li><li><b>2</b><span>Die Auszahlung wird sofort im Vereinskonto verbucht.</span></li><li><b>3</b><span>Der Spieler wird vertragslos und im Scoutingpool sichtbar.</span></li><li><b>4</b><span>Menschen und KI-Vereine können ihm einen Vertrag anbieten.</span></li></ol></section>
+  <section class="pb-panel"><h2>Auszahlung nach Alter</h2><div class="pb-rates">{% for row in [{a:'17–21',r:'50 %'},{a:'22–24',r:'45 %'},{a:'25–27',r:'40 %'},{a:'28–29',r:'35 %'},{a:'30',r:'30 %'},{a:'31',r:'27,5 %'},{a:'32',r:'25 %'},{a:'33',r:'22,5 %'},{a:'34',r:'20 %'},{a:'35+',r:'15 %'}] %}<p><span>{{ row.a }}</span><b>{{ row.r }}</b></p>{% endfor %}</div></section>
+  <section class="pb-panel pb-warning"><h2><i class="icon-warning-sign"></i> Wichtige Hinweise</h2><ul><li>Bankverkäufe sind endgültig.</li><li>Transferliste, laufende Angebote und Gebote sperren den Verkauf.</li><li>Die Auszahlung basiert ausschließlich auf dem aktuellen Marktwert.</li><li>Rückkaufsperre: {{ bank_rebuy_days }} Tage.</li></ul></section>
+ </aside></div>
+</div>
+<script>
+(function(){
+ var tabs=document.querySelectorAll('.pb-squad-tabs [data-pb-squad]'),panes=document.querySelectorAll('.pb-squad-pane');
+ for(var i=0;i<tabs.length;i++)tabs[i].onclick=function(){var key=this.getAttribute('data-pb-squad');for(var j=0;j<tabs.length;j++)tabs[j].classList.remove('active');for(var k=0;k<panes.length;k++)panes[k].classList.toggle('active',panes[k].getAttribute('data-pb-pane')===key);this.classList.add('active');};
+})();
+</script>
+{% endblock %}

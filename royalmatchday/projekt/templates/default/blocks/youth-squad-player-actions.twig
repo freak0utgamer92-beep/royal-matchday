@@ -1,0 +1,30 @@
+<div class="msq-actions">
+	<div class="btn-group">
+		<a class="btn btn-mini dropdown-toggle" data-toggle="dropdown" href="#">{{ i18n.getMessage("myteam_action_button") }} <span class="caret"></span></a>
+		<ul class="dropdown-menu dropdown-menu-right msq-actions-menu">
+			<li><a href="{{ env.getInternalUrl("youthplayer", "id=" ~ player.id) }}"><i class="icon-user"></i> {{ i18n.getMessage("youthteam_action_profile") }}</a></li>
+			<li class="divider"></li>
+			{% set proMoveTs = player.professional_to_youth_ts|default(0) %}
+			{% if player.age >= env.getConfig("youth_min_age_professional", 0) %}
+				{% if proMoveTs > 0 and env.getNowAsTimestamp() < (proMoveTs + 7 * 24 * 3600) %}
+					<li><span class="muted"><i class="icon-briefcase"></i> {{ i18n.getMessage("youthteam_action_make_professional_locked", env.getFormattedDate(proMoveTs + 7 * 24 * 3600)) }}</span></li>
+					<li class="divider"></li>
+				{% else %}
+					<li><a href="{{ env.getInternalUrl("youthplayer-makeprofessional", "id=" ~ player.id) }}"><i class="icon-briefcase"></i> {% if has_reserve|default(false) %}Zu Profis oder Reserve hochziehen{% else %}{{ i18n.getMessage("youthteam_action_make_professional") }}{% endif %}</a></li>
+					<li class="divider"></li>
+				{% endif %}
+			{% endif %}
+			{% set playerOnMarket = (player.transfer_fee|default(0) > 0) or (player.loan_market_enabled|default('0') == '1') %}
+			{% if not playerOnMarket %}
+				<li><a href="{{ env.getInternalUrl("youthplayer-sell", "id=" ~ player.id) }}"><i class="icon-share"></i> {{ i18n.getMessage("youthteam_action_sell") }}</a></li>
+				<li><a href="{{ env.getInternalUrl("youthplayer-sell", "id=" ~ player.id ~ "&mode=loan") }}"><i class="icon-share-alt"></i> {{ i18n.getMessage("youthteam_action_lend") }}</a></li>
+				{% for opt in player.position_adjust_options|default([]) %}
+					<li><a href="{{ env.getInternalActionUrl("adjust-youth-player-position", "id=" ~ player.id ~ "&dir=" ~ opt.dir ~ "&return=youth-team") }}"><i class="icon-exchange"></i> {{ i18n.getMessage(opt.message_id) }}</a></li>
+				{% endfor %}
+			{% else %}
+				<li><a href="{{ env.getInternalActionUrl("remove-youthplayer-from-market", "id=" ~ player.id) }}"><i class="icon-eye-close"></i> {{ i18n.getMessage("youthteam_action_removefrommarket_short") }}</a></li>
+			{% endif %}
+			<li><a href="{{ env.getInternalUrl("youthplayer-fire", "id=" ~ player.id) }}"><i class="icon-remove-circle"></i> {{ i18n.getMessage("youthteam_action_fire") }}</a></li>
+		</ul>
+	</div>
+</div>

@@ -1,0 +1,289 @@
+<style>
+.ln-home-wrap { background: rgba(18, 7, 7, 0.62); border: 1px solid rgba(255, 170, 90, 0.22); padding: 16px 12px; margin-bottom: 20px; border-radius: 4px; }
+.ln-home-wrap .ln-col { background: rgba(20, 8, 8, 0.78); border: 1px solid rgba(255, 170, 90, 0.20); border-radius: 3px; overflow: hidden; }
+.ln-home-wrap .ln-col-h { background: #7a0f0f; color: #fff; text-align: center; font-weight: 600; padding: 5px 6px; margin: 0; font-size: 12px; line-height: 1.2; letter-spacing: .02em; }
+.ln-home-wrap .ln-col-body { padding: 0; max-height: 520px; overflow-y: auto; }
+.ln-home-wrap .ln-item { display: flex; gap: 8px; align-items: flex-start; width: 100%; padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.ln-home-wrap .ln-item:last-child { border-bottom: none; }
+.ln-home-wrap .ln-badge { flex: 0 0 48px; }
+.ln-home-wrap .ln-text { flex: 1 1 auto; min-width: 0; }
+.ln-home-wrap .ln-badge span { display: block; width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 4px; background: #7a0f0f; color: #d4af37; font-weight: 700; font-size: 11px; }
+.ln-home-wrap .ln-meta { font-size: 11px; color: #c9b49f; margin-bottom: 4px; }
+.ln-home-wrap .ln-meta .ln-gold { color: #7a0f0f; }
+.ln-home-wrap .ln-title a {
+	color: #f2dfcc;
+	font-weight: 700;
+	font-size: 13px;
+	line-height: 1.25;
+	display: block;
+	white-space: normal;
+	word-wrap: break-word;
+	word-break: break-word;
+	overflow-wrap: anywhere;
+}
+.ln-home-wrap .ln-title a:hover { color: #7a0f0f; text-decoration: none; }
+.ln-home-wrap .ln-placeholder { padding: 20px 12px; text-align: center; color: #c9b49f; font-style: italic; min-height: 120px; }
+.ln-home-wrap .sf-home-item { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.ln-home-wrap .sf-home-item:last-child { border-bottom: none; }
+.ln-home-wrap .sf-home-hd { display: table; width: 100%; }
+.ln-home-wrap .sf-home-ava { display: table-cell; width: 40px; vertical-align: top; }
+.ln-home-wrap .sf-home-ava img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.ln-home-wrap .sf-home-ava span { display: block; width: 36px; height: 36px; line-height: 36px; text-align: center; border-radius: 50%; background: #7a0f0f; color: #d4af37; font-weight: 700; font-size: 10px; }
+.ln-home-wrap .sf-home-meta { display: table-cell; vertical-align: top; font-size: 12px; }
+.ln-home-wrap .sf-home-club { font-weight: 700; color: #7a0f0f; }
+.ln-home-wrap .sf-home-handle { color: #c9b49f; font-weight: 400; }
+.ln-home-wrap .sf-home-time { color: #c9b49f; font-size: 11px; }
+.ln-home-wrap .sf-home-text { margin-top: 6px; margin-left: 40px; font-size: 13px; line-height: 1.45; color: #ead8c3; white-space: pre-wrap; word-break: break-word; }
+.ln-home-wrap .sf-home-text a.sf-home-teaser { display: block; color: #f2dfcc; font-weight: 400; text-decoration: none; cursor: pointer; }
+.ln-home-wrap .sf-home-text a.sf-home-teaser:hover { color: #7a0f0f; }
+.ln-home-wrap .sf-home-foot { margin: 8px 0 0 40px; font-size: 12px; color: #c9b49f; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ln-home-wrap .sf-home-foot form { display: inline; margin: 0; }
+.ln-home-wrap .sf-home-like { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; color: #3b0606; }
+.ln-home-wrap .sf-home-like button { background: none; border: none; padding: 0; cursor: pointer; font-size: 15px; line-height: 1; color: #7a0f0f; }
+.ln-home-wrap .sf-home-like.is-on button { color: #b71c1c; }
+.ln-home-wrap .sf-home-more { text-align: center; padding: 10px; border-top: 1px solid rgba(255,255,255,.08); background: rgba(20, 8, 8, 0.78); }
+.ln-home-wrap .sf-home-more a { font-weight: 700; color: #7a0f0f; }
+.ln-home-wrap .row-fluid > .span4:first-child .ln-col-body,
+.ln-home-wrap .row-fluid > .span4:last-child .ln-col-body { max-height: none; overflow-y: visible; }
+.ln-home-wrap .cn-h-item { display: table; width: 100%; padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.ln-home-wrap .cn-h-item:last-child { border-bottom: none; }
+.ln-home-wrap .cn-h-badge { display: table-cell; vertical-align: middle; width: 48px; }
+.ln-home-wrap .cn-h-badge img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 1px solid #eee; }
+.ln-home-wrap .cn-h-text { display: table-cell; vertical-align: middle; padding-right: 4px; }
+.ln-home-wrap .cn-h-meta { font-size: 11px; color: #c9b49f; margin-bottom: 4px; }
+.ln-home-wrap .cn-h-title { font-weight: 700; font-size: 13px; line-height: 1.25; overflow: visible; max-height: none; word-wrap: break-word; }
+.ln-home-wrap .cn-h-title a { color: #f2dfcc; white-space: normal; }
+.ln-home-wrap .cn-h-title a:hover { color: #7a0f0f; text-decoration: none; }
+.ln-home-wrap .cn-h-ico { margin-left: 6px; color: #222; text-decoration: none; font-size: 13px; }
+.home-today-strip { margin: 0 0 14px; padding: 10px; border: 1px solid rgba(255, 170, 90, .22); background: rgba(18,7,7,.62); border-radius: 4px; }
+.home-today-strip .today-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.home-today-strip .today-col { flex: 1 1 30%; min-width: 240px; background: rgba(20,8,8,.78); border: 1px solid rgba(255,170,90,.2); border-radius: 3px; }
+.home-today-strip .today-col-h { margin: 0; padding: 6px 8px; background: #7a0f0f; color: #fff; font-size: 12px; font-weight: 700; }
+.home-today-strip .today-col-h--row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.home-today-strip .today-col-h__title { flex: 1 1 auto; min-width: 0; margin: 0; line-height: 1.25; }
+.home-today-strip .today-col-h__all {
+	flex: 0 0 auto;
+	font-size: 11px;
+	font-weight: 700;
+	color: #ffe8c8 !important;
+	text-decoration: none !important;
+	border-bottom: 1px dotted rgba(255, 220, 170, 0.65);
+	white-space: nowrap;
+	padding: 1px 0;
+}
+.home-today-strip .today-col-h__all:hover {
+	color: #ffffff !important;
+	border-bottom-color: rgba(255, 255, 255, 0.85);
+}
+.home-today-strip .today-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-top: 1px solid rgba(255,255,255,.07); }
+.home-today-strip .today-row:first-child { border-top: 0; }
+.home-today-strip .today-logo-left { width: 24px; height: 24px; object-fit: contain; }
+.home-today-strip .today-logo-left--spacer { display: inline-block; width: 24px; height: 24px; vertical-align: middle; flex-shrink: 0; }
+.home-today-strip .today-time { width: 44px; text-align: center; font-weight: 700; font-size: 12px; color: #f2dfcc; }
+.home-today-strip .today-time a { color: #f2dfcc; text-decoration: none; border-bottom: 1px dotted rgba(255,190,120,.45); }
+.home-today-strip .today-teams { display: flex; align-items: center; gap: 4px; }
+.home-today-strip .today-team-logo {
+	width: 22px;
+	height: 22px;
+	object-fit: contain;
+	vertical-align: middle;
+	filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.92)) drop-shadow(0 0 0.5px rgba(0, 0, 0, 0.65));
+}
+.home-today-strip .today-team-logo--missing {
+	display: inline-block;
+	width: 22px;
+	height: 22px;
+	vertical-align: middle;
+	visibility: hidden;
+	pointer-events: none;
+}
+.home-today-strip .today-vs { color: #c9b49f; font-weight: 700; }
+.home-today-strip .today-squad-tier {
+	display: block;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: #d4af37;
+	margin: 0 0 4px;
+	line-height: 1.2;
+}
+.home-today-strip .today-teams-block { flex: 1 1 auto; min-width: 0; }
+.home-today-strip .today-empty { padding: 8px; color: #c9b49f; font-size: 12px; font-style: italic; }
+</style>
+<div class="ln-home-wrap">
+	{% if todayMatchGroups is defined and todayMatchGroups|length > 0 %}
+	<div class="home-today-strip">
+		<div class="today-grid">
+			{% for g in todayMatchGroups %}
+			<div class="today-col">
+				<div class="today-col-h today-col-h--row">
+					<span class="today-col-h__title">{{ i18n.getMessage(g.title_key) }}</span>
+					{% if g.view_all_type is defined and g.view_all_type|length > 0 %}
+					<a class="today-col-h__all" href="{{ env.getInternalUrl('today-matches', 'type=' ~ g.view_all_type|e('url')) }}">{{ i18n.getMessage('today_matches_link_all_' ~ g.view_all_type) }}</a>
+					{% endif %}
+				</div>
+				{% if g.matches|length > 0 %}
+					{% for m in g.matches %}
+					<div class="today-row">
+						<div>
+							{% if g.title_key == 'home_today_matches_friendly' %}
+								<span class="today-logo-left today-logo-left--spacer" aria-hidden="true"></span>
+							{% elseif m.competition_logo|default('')|length > 0 %}
+								{% if m.competition_logo_type|default('') == 'cup' %}
+									<img class="today-logo-left" src="{{ env.getConfig("context_root") }}/uploads/cup/{{ m.competition_logo }}" alt="" />
+								{% else %}
+									<img class="today-logo-left" src="{{ env.getConfig("context_root") }}/uploads/league/{{ m.competition_logo }}" alt="" />
+								{% endif %}
+							{% else %}
+								<span class="today-logo-left today-logo-left--spacer" aria-hidden="true"></span>
+							{% endif %}
+						</div>
+						{% if m.is_youth|default(false) %}
+							{% set todayMatchUrl = env.getInternalUrl("youth-match", "id=" ~ m.match_id) %}
+						{% else %}
+							{% set todayMatchUrl = env.getInternalUrl("match", "id=" ~ m.match_id) %}
+						{% endif %}
+						<div class="today-time"><a href="{{ todayMatchUrl }}">{{ m.time_label }}</a></div>
+						<div class="today-teams-block">
+							{% if m.squad_tier_key|default('')|length > 0 %}
+							<span class="today-squad-tier">{{ i18n.getMessage(m.squad_tier_key) }}</span>
+							{% endif %}
+							<div class="today-teams">
+							{% if m.home_picture|length > 0 %}
+								<img class="today-team-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ m.home_picture }}" alt="{{ m.home_name|e }}" />
+							{% else %}
+								<span class="today-team-logo today-team-logo--missing" aria-hidden="true"></span>
+							{% endif %}
+							<span class="today-vs">:</span>
+							{% if m.guest_picture|length > 0 %}
+								<img class="today-team-logo" src="{{ env.getConfig("context_root") }}/uploads/club/{{ m.guest_picture }}" alt="{{ m.guest_name|e }}" />
+							{% else %}
+								<span class="today-team-logo today-team-logo--missing" aria-hidden="true"></span>
+							{% endif %}
+							</div>
+						</div>
+					</div>
+					{% endfor %}
+				{% else %}
+					<div class="today-empty">{{ i18n.getMessage("home_today_matches_none") }}</div>
+				{% endif %}
+			</div>
+			{% endfor %}
+		</div>
+	</div>
+	{% endif %}
+	<div class="row-fluid">
+		<div class="span4">
+			<div class="ln-col">
+				<h3 class="ln-col-h">{{ i18n.getMessage("league_news_home_liga_title") }}</h3>
+				<div class="ln-col-body">
+					{% if leagueNewsHomeItems is defined and leagueNewsHomeItems|length > 0 %}
+						{% for item in leagueNewsHomeItems %}
+						<div class="ln-item">
+							<div class="ln-badge"><span>{{ item.league_badge|e }}</span></div>
+							<div class="ln-text">
+								<div class="ln-meta">{{ item.meta_date|e }} &nbsp;|&nbsp; {{ item.meta_time|e }} {{ i18n.getMessage("league_news_home_time_suffix") }}</div>
+								<div class="ln-title"><a href="{{ env.getInternalUrl("league-news-details", "id=" ~ item.id) }}">{{ item.title|e }}</a></div>
+							</div>
+						</div>
+						{% endfor %}
+					{% else %}
+						<p class="ln-placeholder">{{ i18n.getMessage("league_news_list_empty") }}</p>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="span4">
+			<div class="ln-col">
+				<div class="ln-col-h">{{ i18n.getMessage("league_news_home_social_title") }}</div>
+				<div class="ln-col-body">
+					{% if socialHomePosts is defined and socialHomePosts|length > 0 %}
+						{% for sp in socialHomePosts %}
+						<div class="sf-home-item">
+							<div class="sf-home-hd">
+								<div class="sf-home-ava">
+									{% if sp.logo_url|length > 0 %}
+										<img src="{{ sp.logo_url|e }}" alt="" />
+									{% else %}
+										<span>{{ sp.initials|e }}</span>
+									{% endif %}
+								</div>
+								<div class="sf-home-meta">
+									<span class="sf-home-club">{{ sp.verein_name|e }}</span>
+									<span class="sf-home-handle"> @{{ sp.handle|e }}</span>
+									<div class="sf-home-time">· {{ sp.time_rel|e }}</div>
+								</div>
+							</div>
+							<div class="sf-home-text"><a class="sf-home-teaser" href="{{ env.getInternalUrl("social-feed", "post=" ~ sp.id) }}">{{ sp.text|e|nl2br }}</a></div>
+							{% if sp.link_url|length > 0 %}
+							<div style="margin:6px 0 0 40px;font-size:12px;line-height:1.3;"><a href="{{ sp.link_url|e('html_attr') }}" style="color:#7a0f0f;font-weight:600;text-decoration:underline;">{% if sp.link_label|length > 0 %}{{ sp.link_label|e }}{% else %}{{ i18n.getMessage("social_feed_press_link_default") }}{% endif %}</a></div>
+							{% endif %}
+							<div class="sf-home-foot">
+								{% if socialHomeUserId is defined and socialHomeUserId > 0 %}
+								<form method="post" action="{{ env.getInternalActionUrl("social-feed-like-toggle", "post_id=" ~ sp.id ~ "&return_page=home", "home") }}">
+									<input type="hidden" name="page" value="home" />
+									<input type="hidden" name="action" value="social-feed-like-toggle" />
+									<input type="hidden" name="post_id" value="{{ sp.id|e }}" />
+									<input type="hidden" name="return_page" value="home" />
+									<span class="sf-home-like{% if sp.liked_by_me %} is-on{% endif %}">
+										<button type="submit" title="Like" aria-label="Like">❤</button>
+										<span>{{ sp.like_count }}</span>
+									</span>
+								</form>
+								{% else %}
+								<span class="sf-home-like">❤ {{ sp.like_count }}</span>
+								{% endif %}
+								<span>💬 {{ sp.comment_count }}</span>
+							</div>
+						</div>
+						{% endfor %}
+						<div class="sf-home-more">
+							<a href="{{ env.getInternalUrl("social-feed") }}">{{ i18n.getMessage("social_feed_home_more") }}</a>
+						</div>
+					{% else %}
+						<p class="ln-placeholder" style="min-height:80px;">{{ i18n.getMessage("social_feed_empty") }}</p>
+						<div class="sf-home-more">
+							<a href="{{ env.getInternalUrl("social-feed") }}">{{ i18n.getMessage("social_feed_home_more") }}</a>
+						</div>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+		<div class="span4">
+			<div class="ln-col">
+				<div class="ln-col-h">{{ i18n.getMessage("club_news_home_title") }}</div>
+				<div class="ln-col-body">
+					{% if clubNewsHomeItems is defined and clubNewsHomeItems|length > 0 %}
+						{% for cn in clubNewsHomeItems %}
+						<div class="cn-h-item">
+							<div class="cn-h-badge">
+								{% if cn.logo_url|length > 0 %}
+									<img src="{{ cn.logo_url|e }}" alt="" />
+								{% else %}
+									<span style="display:block;width:40px;height:40px;line-height:40px;text-align:center;border-radius:50%;background:#7a0f0f;color:#d4af37;font-weight:700;font-size:10px;">{{ (cn.verein_name|default("")|slice(0,2))|upper|e }}</span>
+								{% endif %}
+							</div>
+							<div class="cn-h-text">
+								<div class="cn-h-meta">
+									{{ cn.meta_date|e }} | {{ cn.meta_time|e }}{% if i18n.getMessage("club_news_time_suffix")|length > 0 %} {{ i18n.getMessage("club_news_time_suffix") }}{% endif %}
+									<a class="cn-h-ico" href="{{ env.getInternalUrl("club-news-details", "id=" ~ cn.id) }}">💬</a>
+								</div>
+								<div class="cn-h-title"><a href="{{ env.getInternalUrl("club-news-details", "id=" ~ cn.id) }}">{{ cn.title|e }}</a></div>
+							</div>
+						</div>
+						{% endfor %}
+					{% else %}
+						<p class="ln-placeholder" style="min-height:100px;">{{ i18n.getMessage("club_news_home_empty") }}</p>
+					{% endif %}
+				</div>
+			</div>
+		</div>
+	</div>
+</div>

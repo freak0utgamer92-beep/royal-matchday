@@ -1,0 +1,8 @@
+{% if show %}
+<div class="fmtv-round-card">
+<div><strong>Auslosung · {{ show.round_name }}</strong><br>
+{{ show.scheduled_at|date('d.m.Y · H:i') }} Uhr · {{ show.expected|number_format(0,',','.') }} Begegnungen
+{% if show.participant_count|default(0) %} · {{ show.participant_count|number_format(0,',','.') }} Teilnehmer · {{ max(1,show.pot_count) }} Lostöpfe{% endif %}</div>
+<a href="{{ env.getInternalUrl('home','fmtv=' ~ show.id) }}" data-fmtv-show="{{ show.id }}">{{ show.status=='finished' ? 'Auslosung im Re-Live' : 'Auslosung auf fmTV ansehen' }}</a>
+</div>
+{% endif %}

@@ -1,0 +1,524 @@
+{% extends "base.twig" %}
+
+{% import "macros/messagebox.twig" as messagebox %}
+
+{% block page_title %}
+	{{ staffCenter is defined ? 'Mitarbeiterzentrale' : i18n.getMessage("mitarbeiter_title") }}
+{% endblock %}
+
+{% block page_head_assets %}
+	{% if staffCenter is defined %}
+	<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/staff-center.css?v=20261126-2" />
+	<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/club-management.css?v=20261127" />
+	<script defer src="{{ env.getConfig('context_root') }}/js/staff-center.js?v=20261126-2"></script>
+	{% else %}
+	<link href="{{ env.getConfig('context_root') }}/css/staff-market-v2.css?v=20260831" rel="stylesheet" />
+	<link href="{{ env.getConfig('context_root') }}/css/staff-roster-v2.css?v=20260918-fire" rel="stylesheet" />
+	<link href="{{ env.getConfig('context_root') }}/css/board-etage.css?v=20260902e" rel="stylesheet" />
+	<script defer src="{{ env.getConfig('context_root') }}/js/staff-market-v2.js?v=20260831"></script>
+	<script defer src="{{ env.getConfig('context_root') }}/js/staff-roster-v2.js?rmd=3&v=20260918-fire"></script>
+	{% endif %}
+{% endblock %}
+
+{% block page_content %}
+{% if staffCenter is defined %}
+	{% include 'blocks/staff-center.twig' with {'s': staffCenter} %}
+{% else %}
+	<style>
+		.staff-cards {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+			gap: 10px;
+		}
+		.staff-card {
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+			background: linear-gradient(145deg, rgba(5, 27, 53, 0.94), rgba(4, 18, 37, 0.94));
+			border: 1px solid rgba(225, 177, 55, 0.28);
+			padding: 14px;
+			border-radius: 7px;
+		}
+		.staff-card-title {
+			font-weight: 700;
+			font-size: 15px;
+			margin-bottom: 6px;
+		}
+		.staff-card-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 6px 12px;
+		}
+		.staff-card-item {
+			font-size: 12px;
+			line-height: 1.35;
+		}
+		.staff-card-item strong {
+			display: inline-block;
+			min-width: 120px;
+		}
+		.staff-card-actions {
+			margin-top: 8px;
+		}
+		.staff-card-item {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			gap: 10px;
+		}
+		.staff-card-item strong {
+			flex: 0 0 42%;
+			min-width: 110px;
+			white-space: nowrap;
+		}
+		.staff-card-effects {
+			margin-top: 12px;
+			padding: 8px 10px;
+			background: rgba(25, 66, 108, 0.28);
+			border: 1px solid rgba(225, 177, 55, 0.2);
+			border-radius: 4px;
+		}
+		.staff-effect-list {
+			margin: 0;
+			padding-left: 18px;
+		}
+		.staff-effect-list li {
+			font-size: 12px;
+			line-height: 1.4;
+			margin-bottom: 3px;
+		}
+		.staff-category-title {
+			margin: 14px 0 8px 0;
+			padding: 6px 8px;
+			color: #edc44f;
+			background: rgba(13, 48, 84, 0.82);
+			border: 1px solid rgba(225, 177, 55, 0.28);
+			border-radius: 4px;
+			font-size: 14px;
+			font-weight: 700;
+		}
+		.staff-profile-badge {
+			display: inline-block;
+			margin: 0 6px 8px 0;
+			padding: 3px 8px;
+			color: #f4d66d;
+			background: rgba(225, 177, 55, 0.1);
+			border: 1px solid rgba(225, 177, 55, 0.3);
+			border-radius: 12px;
+			font-size: 11px;
+		}
+		.board-summary,
+		.board-objectives {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+			gap: 12px;
+			margin: 14px 0;
+		}
+		.board-panel {
+			padding: 15px;
+			background: linear-gradient(145deg, rgba(5, 27, 53, 0.96), rgba(4, 18, 37, 0.96));
+			border: 1px solid rgba(225, 177, 55, 0.28);
+			border-radius: 7px;
+		}
+		.board-panel h4 {
+			margin: 0 0 10px;
+			color: #edc44f;
+		}
+		.board-value {
+			margin: 4px 0;
+			font-size: 24px;
+			font-weight: 700;
+		}
+		.board-objective {
+			border-left: 4px solid #4b76a5;
+		}
+		.board-objective.is-ok { border-left-color: #4ebd75; }
+		.board-objective.is-warning { border-left-color: #e4b63d; }
+		.board-objective.is-danger { border-left-color: #d65b55; }
+		.board-meta {
+			display: flex;
+			justify-content: space-between;
+			gap: 12px;
+			margin: 5px 0;
+		}
+		.board-explanation {
+			margin: 10px 0 0;
+			color: #aebed1;
+			font-size: 12px;
+			line-height: 1.45;
+		}
+		.board-streak {
+			margin: 8px 0;
+		}
+		.board-streak-bar {
+			height: 7px;
+			overflow: hidden;
+			background: rgba(255,255,255,.09);
+			border-radius: 7px;
+		}
+		.board-streak-bar span {
+			display: block;
+			height: 100%;
+			background: linear-gradient(90deg, #e4b63d, #d65b55);
+		}
+		@media (max-width: 720px) {
+			.staff-card-grid {
+				grid-template-columns: 1fr;
+			}
+			.staff-card-item strong {
+				min-width: 100px;
+			}
+		}
+	</style>
+	{% set positionLabelsFallback = {
+		'co_trainer': 'Co-Trainer',
+		'goalkeeper_trainer': 'Torwarttrainer',
+		'tactical_analyst': 'Taktikanalyst',
+		'fitness_trainer': 'Fitnesstrainer',
+		'reserve_trainer': 'Reservetrainer',
+		'youth_trainer': 'Jugendtrainer',
+		'team_doctor': 'Mannschaftsarzt',
+		'physiotherapist': 'Physiotherapeut',
+		'scout': 'Scout',
+		'player_analyst': 'Spieleranalyst',
+		'performance_analyst': 'Leistungsanalyst',
+		'translator': 'Dolmetscher',
+		'youth_director': 'Jugendabteilungsleiter',
+		'fan_officer': 'Fanbeauftragter',
+		'stadium_announcer': 'Stadionsprecher',
+		'fanshop_manager': 'Fanshop-Manager'
+	} %}
+	{% set openMarket = openMarketTab|default(false) %}
+	<ul class="nav nav-tabs" id="staffTab">
+	  <li class="{% if not openMarket %}active{% endif %}"><a href="#menustab" data-toggle="tab">{{ i18n.getMessage("mitarbeiter_tab_menustab") }}</a></li>
+	  <li class="{% if openMarket %}active{% endif %}"><a href="#market" data-toggle="tab">{{ i18n.getMessage("mitarbeiter_tab_market") }}</a></li>
+	  <li><a href="#board" data-toggle="tab">Vorstand</a></li>
+	</ul>
+
+	<div class="tab-content">
+		{% if loadError is defined and loadError %}
+			{{ messagebox.box(loadErrorType ~ (loadErrorFile ? ' (' ~ loadErrorFile ~ ':' ~ loadErrorLine ~ ')' : ''), loadError, "error") }}
+		{% endif %}
+	  <div class="tab-pane {% if not openMarket %}active{% endif %}" id="menustab">
+	  	{% include "views/staff-roster-v2.twig" %}
+	  	{% if false %}
+	  	{% if activeStaff is defined %}
+	  		{% if hasAnyActive is defined and hasAnyActive == false %}
+	  			<p><small>{{ i18n.getMessage("mitarbeiter_tab_nostaff") }}</small></p>
+	  		{% endif %}
+
+			{% for catKey in staffCategoryOrder|default([]) %}
+				{% set catItems = activeStaffByCategory[catKey]|default([]) %}
+				{% if catItems|length > 0 %}
+					<div class="staff-category-title">{{ staffCategoryLabels[catKey]|default(catKey) }}</div>
+					<div class="staff-cards">
+						{% for staff in catItems %}
+							{% set position = staff.position %}
+							{% set _posMsgKey = 'mitarbeiter_position_' ~ position %}
+							{% set posLabel = i18n.hasMessage(_posMsgKey) ? i18n.getMessage(_posMsgKey) : positionLabels[position]|default(positionLabelsFallback[position]|default(position)) %}
+							<div class="staff-card">
+								<div>
+									<span class="staff-profile-badge">Qualität: {{ staff.qualityLabel|default(staff.strength) }}</span>
+									<span class="staff-profile-badge">{{ staff.specializationLabel|default(posLabel) }}</span>
+								</div>
+								<div class="staff-card-grid">
+									<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_name") }}:</strong> {{ staff.name }}</div>
+									<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_position") }}:</strong> {{ posLabel }}</div>
+									<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_strength") }}:</strong> {{ staff.strength }}</div>
+									{% if position == 'fanshop_manager' %}
+										<div class="staff-card-item"><strong>Organisation:</strong> {{ staff.organization|default(50) }}</div>
+										<div class="staff-card-item"><strong>Marketing:</strong> {{ staff.marketing|default(50) }}</div>
+										<div class="staff-card-item"><strong>Verkauf:</strong> {{ staff.sales|default(50) }}</div>
+										<div class="staff-card-item"><strong>Trendgespür:</strong> {{ staff.trend|default(50) }}</div>
+										<div class="staff-card-item"><strong>Effizienz:</strong> {{ staff.efficiency|default(50) }}</div>
+									{% else %}
+										<div class="staff-card-item"><strong>Taktik:</strong> {{ staff.tactics|default(50) }}</div>
+										<div class="staff-card-item"><strong>Erfahrung:</strong> {{ staff.experience|default(50) }}</div>
+									{% endif %}
+									<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_nationality") }}:</strong> {{ staff.nationality }}</div>
+									<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_salary_season") }}:</strong> {{ staff.salary_season|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</div>
+									<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_contract_remaining") }}:</strong> {{ staff.contract_seasons_remaining }}</div>
+								</div>
+								{% if staff.effects is defined and staff.effects|length > 0 %}
+									<div class="staff-card-effects">
+										<strong>Wirkung:</strong>
+										<ul class="staff-effect-list">
+											{% for effect in staff.effects %}
+												<li>{{ effect }}</li>
+											{% endfor %}
+										</ul>
+									</div>
+								{% endif %}
+								<div class="staff-card-actions">
+									<a href="#dismiss{{ position }}Modal" role="button" data-toggle="modal" class="btn btn-mini btn-danger">
+										{{ i18n.getMessage("mitarbeiter_fire") }}
+									</a>
+								</div>
+							</div>
+
+							<div id="dismiss{{ position }}Modal" class="modal hide fade" tabindex="-1" role="dialog" aria-hidden="true">
+								<div class="modal-header">
+									<button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+									<h3 id="dismiss{{ position }}ModalLabel">{{ staff.positionLabel|default(position) }} - {{ i18n.getMessage("mitarbeiter_fire") }}</h3>
+								</div>
+								<div class="modal-body">
+									{% if staff.contract_seasons_remaining > 0 %}
+										<p>{{ i18n.getMessage("mitarbeiter_fire_modal_penalty_intro") }}</p>
+										<p><strong>{{ staff.dismiss_compensation|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</strong></p>
+									{% else %}
+										<p>{{ i18n.getMessage("mitarbeiter_fire_modal_no_penalty") }}</p>
+									{% endif %}
+									<p><small>{{ i18n.getMessage("mitarbeiter_fire_modal_cooldown_hint") }}</small></p>
+									<p><small>{{ i18n.getMessage("mitarbeiter_fire_modal_once_per_season_hint") }}</small></p>
+									{% if staff.dismissal_used_this_season %}
+										<p><small class="text-warning"><strong>{{ i18n.getMessage("mitarbeiter_fire_modal_already_used") }}</strong></small></p>
+									{% endif %}
+								</div>
+								<div class="modal-footer">
+									{% if staff.dismissal_used_this_season %}
+										<a href="#" class="btn btn-primary disabled" aria-disabled="true">
+											{{ i18n.getMessage("mitarbeiter_fire_modal_confirm_disabled") }}
+										</a>
+									{% else %}
+										<form method="post" action="{{ env.getInternalActionUrl('fire-staff', '', 'mitarbeiter') }}" style="display:inline;margin:0"><input type="hidden" name="position" value="{{ position|e('html_attr') }}"><input type="hidden" name="confirm" value="1"><button type="submit" class="btn btn-primary">{{ i18n.getMessage("mitarbeiter_fire_modal_confirm") }}</button></form>
+									{% endif %}
+									<a href="#" class="btn" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage("button_cancel") }}</a>
+								</div>
+							</div>
+						{% endfor %}
+					</div>
+				{% endif %}
+			{% endfor %}
+		{% endif %}
+		{% endif %}
+
+	  </div>
+
+	  <div class="tab-pane {% if openMarket %}active{% endif %}" id="market">
+	  	{% include "views/staff-market-v2.twig" %}
+	  	{% if false %}
+	  	<div class="alert alert-info">Das angezeigte Gehalt gilt pro Saison und wird im saisonalen Gehaltslauf belastet. Bei der Verpflichtung fällt keine zusätzliche Sofortgebühr an.</div>
+	  	{% if hireCooldownActive is defined and hireCooldownActive %}
+	  		{{ messagebox.box(i18n.getMessage("mitarbeiter_info_hire_cooldown", hireCooldownRemainingHours), "", "warning") }}
+	  	{% endif %}
+
+	  	<form class="form-inline" method="get" action="{{ env.getInternalUrl("mitarbeiter") }}#market" style="margin: 8px 0 10px 0;">
+	  		<input type="hidden" name="page" value="mitarbeiter" />
+	  		<input type="hidden" name="market_tab" value="1" />
+	  		<label style="margin-right: 6px;">{{ i18n.getMessage("mitarbeiter_position") }}</label>
+	  		<select name="market_position" style="margin-right: 12px;">
+	  			<option value="">{{ i18n.getMessage("button_all")|default('-') }}</option>
+	  			{% if positions is defined %}
+	  				{% for posKey, _ in positions %}
+	  					{% set _mk = 'mitarbeiter_position_' ~ posKey %}
+	  					<option value="{{ posKey }}" {% if marketFilterPosition|default('') == posKey %}selected="selected"{% endif %}>
+	  						{% if i18n.hasMessage(_mk) %}{{ i18n.getMessage(_mk) }}{% else %}{{ positionLabels[posKey]|default(positionLabelsFallback[posKey]|default(posKey)) }}{% endif %}
+	  					</option>
+	  				{% endfor %}
+	  			{% endif %}
+	  		</select>
+
+	  		<label style="margin-right: 6px;">{{ i18n.getMessage("mitarbeiter_nationality") }}</label>
+	  		<select name="market_nationality" style="margin-right: 12px;">
+	  			<option value="">{{ i18n.getMessage("button_all")|default('-') }}</option>
+	  			{% if marketNationalities is defined %}
+	  				{% for nat in marketNationalities %}
+	  					<option value="{{ nat }}" {% if marketFilterNationality|default('') == nat %}selected="selected"{% endif %}>{{ nat }}</option>
+	  				{% endfor %}
+	  			{% endif %}
+	  		</select>
+
+	  		<button type="submit" class="btn btn-small">{{ i18n.getMessage("button_filter")|default("Filter") }}</button>
+	  		<a class="btn btn-small" href="{{ env.getInternalUrl("mitarbeiter") }}#market" style="margin-left: 6px;">{{ i18n.getMessage("button_reset")|default("Reset") }}</a>
+	  	</form>
+
+	  	{% if marketStaff is defined and marketStaff|length > 0 %}
+	  		{% for catKey in staffCategoryOrder|default([]) %}
+	  			{% set catMarketItems = marketStaffByCategory[catKey]|default([]) %}
+	  			{% if catMarketItems|length > 0 %}
+	  				<div class="staff-category-title">{{ staffCategoryLabels[catKey]|default(catKey) }}</div>
+	  				<div class="staff-cards">
+	  					{% for staff in catMarketItems %}
+	  						{% set marketPosKey = 'mitarbeiter_position_' ~ staff.position %}
+	  						{% set marketPositionLabel = i18n.hasMessage(marketPosKey) ? i18n.getMessage(marketPosKey) : positionLabels[staff.position]|default(positionLabelsFallback[staff.position]|default(staff.position)) %}
+	  						<div class="staff-card">
+	  							<div>
+	  								<span class="staff-profile-badge">Qualität: {{ staff.qualityLabel|default(staff.strength) }}</span>
+	  								<span class="staff-profile-badge">{{ staff.specializationLabel|default(marketPositionLabel) }}</span>
+	  							</div>
+	  							<div class="staff-card-grid">
+	  								<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_name") }}:</strong> {{ staff.name }}</div>
+	  								<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_position") }}:</strong> {{ marketPositionLabel }}</div>
+	  								<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_strength") }}:</strong> {{ staff.strength }}</div>
+	  								{% if staff.position == 'fanshop_manager' %}
+		  								<div class="staff-card-item"><strong>Organisation:</strong> {{ staff.organization|default(50) }}</div>
+		  								<div class="staff-card-item"><strong>Marketing:</strong> {{ staff.marketing|default(50) }}</div>
+		  								<div class="staff-card-item"><strong>Verkauf:</strong> {{ staff.sales|default(50) }}</div>
+		  								<div class="staff-card-item"><strong>Trendgespür:</strong> {{ staff.trend|default(50) }}</div>
+		  								<div class="staff-card-item"><strong>Effizienz:</strong> {{ staff.efficiency|default(50) }}</div>
+	  								{% else %}
+		  								<div class="staff-card-item"><strong>Taktik:</strong> {{ staff.tactics|default(50) }}</div>
+		  								<div class="staff-card-item"><strong>Erfahrung:</strong> {{ staff.experience|default(50) }}</div>
+	  								{% endif %}
+	  								<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_nationality") }}:</strong> {{ staff.nationality }}</div>
+	  								<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_salary_season") }}:</strong> {{ staff.salary_season|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</div>
+	  								<div class="staff-card-item"><strong>{{ i18n.getMessage("mitarbeiter_contract_remaining") }}:</strong> {{ staff.contract_seasons_remaining }}</div>
+	  							</div>
+	  							{% if staff.effects is defined and staff.effects|length > 0 %}
+	  								<div class="staff-card-effects">
+	  									<strong>Wirkung:</strong>
+	  									<ul class="staff-effect-list">
+	  										{% for effect in staff.effects %}
+	  											<li>{{ effect }}</li>
+	  										{% endfor %}
+	  									</ul>
+	  								</div>
+	  							{% endif %}
+	  							<div class="staff-card-actions">
+	  								{% if staff.hireBlocked|default(false) %}
+	  									<span class="muted">{{ i18n.hasMessage("mitarbeiter_market_not_hireable") ? i18n.getMessage("mitarbeiter_market_not_hireable") : "Nicht verpflichtbar" }}</span>
+	  									{% if staff.hireBlockedReason|default('')|length > 0 %}
+	  										<br><small class="muted">{{ staff.hireBlockedReason }}</small>
+	  									{% endif %}
+	  								{% else %}
+	  									<a href="{{ env.getInternalActionUrl("hire-staff", "id=" ~ staff.id) }}" class="btn btn-mini btn-success">{{ i18n.getMessage("mitarbeiter_hire") }}</a>
+	  								{% endif %}
+	  							</div>
+	  						</div>
+	  					{% endfor %}
+	  				</div>
+	  			{% endif %}
+	  		{% endfor %}
+	  	{% else %}
+	  		{{ messagebox.box(i18n.getMessage("mitarbeiter_market_empty"), "", "info") }}
+	  	{% endif %}
+	  	{% endif %}
+	  </div>
+
+	  <div class="tab-pane board-etage" id="board">
+	  	{% if boardDashboard is defined and boardDashboard.available|default(false) %}
+	  		{% if not boardDashboard.enabled|default(false) %}
+	  			{{ messagebox.box("Das Vorstandssystem ist im Admin-Panel deaktiviert. Die Vereinsziele werden angezeigt, lösen aber keine Warnung oder Entlassung aus.", "", "info") }}
+	  	{% endif %}
+
+		<section class="board-etage__hero">
+				{% if boardDashboard.stadiumPicture|default("") %}
+					<div class="board-etage__center-background" style="background-image: linear-gradient(180deg, rgba(4, 9, 14, .30), rgba(4, 9, 14, .72)), url('{{ env.getConfig('context_root') }}/uploads/stadium/{{ boardDashboard.stadiumPicture|e('html_attr') }}');"></div>
+				{% else %}
+					<div class="board-etage__center-background"></div>
+				{% endif %}
+				{% if boardDashboard.clubPicture|default("") %}<img class="board-etage__background-crest" src="{{ env.getConfig('context_root') }}/uploads/club/{{ boardDashboard.clubPicture }}" alt="" />{% endif %}
+				<div class="board-etage__trophies board-etage__trophies--left" aria-label="Gewonnene nationale Titel">
+					{% for trophy in boardDashboard.trophies.left|default([]) %}
+						<article class="board-trophy board-trophy--{{ trophy.key|default('title') }}{% if not trophy.won|default(false) %} is-empty{% endif %}" title="{{ trophy.label }}{% if trophy.won|default(false) %} · {{ trophy.count }}x{% endif %}">
+							{% if trophy.won|default(false) %}
+								<img src="{{ trophy.asset }}" alt="{{ trophy.label }}" />
+							{% endif %}
+							</article>
+					{% endfor %}
+				</div>
+				<div class="board-etage__trophies board-etage__trophies--right" aria-label="Gewonnene internationale Titel">
+					{% for trophy in boardDashboard.trophies.right|default([]) %}
+						<article class="board-trophy board-trophy--{{ trophy.key|default('title') }}{% if not trophy.won|default(false) %} is-empty{% endif %}" title="{{ trophy.label }}{% if trophy.won|default(false) %} · {{ trophy.count }}x{% endif %}">
+							{% if trophy.won|default(false) %}
+								<img src="{{ trophy.asset }}" alt="{{ trophy.label }}" />
+							{% endif %}
+							</article>
+					{% endfor %}
+				</div>
+				<div class="board-etage__hero-head">
+					<div>
+						<span class="board-etage__kicker">VORSTANDSETAGE</span>
+					</div>
+	  				<div class="board-etage__date"><strong>{{ boardDashboard.evaluationDateLabel }}</strong><span>{{ boardDashboard.seasonLabel }}</span></div>
+	  			</div>
+	  			<div class="board-etage__hero-body">
+	  				<div class="board-etage__people">
+	  					{% for voice in boardDashboard.voices|default([]) %}
+	  						<article class="board-person board-tone--{{ voice.tone|lower|replace({' ': '-'}) }}">
+	  							<div class="board-person__avatar">
+	  								{% if voice.portrait|default("") %}<img src="{{ env.getConfig('context_root') }}/img/assets/board/portraits/{{ voice.portrait }}" alt="{{ voice.name }}" />{% else %}<span>{{ voice.initials }}</span>{% endif %}
+	  							</div>
+	  							<strong>{{ voice.name }}</strong>
+	  							<small>{{ voice.role|upper }}</small>
+	  						</article>
+	  					{% endfor %}
+	  				</div>
+	  				<aside class="board-etage__mood board-tone--{{ boardDashboard.mood.tone|default('info') }}">
+	  					<div class="board-etage__mood-icon">{{ boardDashboard.mood.icon|default('•') }}</div>
+	  					<span class="board-etage__label">STIMMUNG IM VORSTAND</span>
+	  					<strong>{{ boardDashboard.mood.label|default('System deaktiviert') }}</strong>
+	  					<div class="board-etage__trust"><span>Vorstandsvertrauen</span><b>{{ boardDashboard.displayTrust is null ? 'Nicht bewertet' : boardDashboard.displayTrust ~ ' %' }}</b></div>
+	  					{% if boardDashboard.displayTrust is not null %}<div class="board-etage__meter"><span style="width: {{ boardDashboard.displayTrust }}%;"></span></div>{% endif %}
+	  					<p>“{{ boardDashboard.headline|default('Der Vorstand beobachtet die Entwicklung deines Vereins.') }}”</p>
+	  				</aside>
+	  			</div>
+	  		</section>
+
+	  		<div class="board-etage__grid board-etage__grid--top">
+	  			<section class="board-etage__panel board-topics">
+	  				<h3>Was beschäftigt den Vorstand?</h3>
+	  				<div class="board-topic-grid">
+	  					{% for topic in boardDashboard.topics|default([]) %}
+	  						<article class="board-topic board-tone--{{ topic.tone|default('info') }}">
+	  							<div class="board-topic__head"><span>{{ topic.icon }}</span><strong>{{ topic.label }}</strong></div>
+	  							<b>{{ topic.value }}</b><small>{{ topic.detail }}</small><em>{{ topic.statusLabel }}</em>
+	  						</article>
+	  					{% endfor %}
+	  				</div>
+	  			</section>
+	  			<section class="board-etage__panel board-voices">
+	  				<h3>Stimmen aus dem Vorstand</h3>
+	  				{% for voice in boardDashboard.voices|default([]) %}
+	  					<article class="board-voice board-tone--{{ voice.tone|lower|replace({' ': '-'}) }}">
+	  						<div class="board-voice__avatar">{{ voice.initials }}</div>
+	  						<div><strong>{{ voice.name }}</strong><small>{{ voice.role|upper }}</small><p>“{{ voice.quote }}”</p><em>{{ voice.tone }}</em></div>
+	  					</article>
+	  				{% endfor %}
+	  			</section>
+	  		</div>
+
+	  		<section class="board-etage__panel board-goals">
+	  			<h3>Vorstandsziele &amp; Managerbewertung</h3>
+	  			<div class="board-goal-grid">
+	  				{% for objective in boardDashboard.objectives|default([]) %}
+	  					<article class="board-goal board-goal--{{ objective.status|default('info') }}">
+	  						<div class="board-goal__head"><strong>{{ objective.label }}</strong><em>{% if objective.status|default('info') == 'danger' %}Besorgt{% elseif objective.status|default('info') == 'warning' %}Beobachten{% elseif objective.status|default('info') == 'info' %}Berücksichtigt{% else %}Über Erwartung{% endif %}</em></div>
+	  						<div class="board-goal__facts"><span><small>Aktuell</small><b>{{ objective.current }}</b></span><span><small>Erwartung</small><b>{{ objective.target }}</b></span></div>
+	  						<p>{{ objective.explanation }}</p>
+	  					</article>
+	  				{% endfor %}
+	  			</div>
+	  		</section>
+
+	  		<div class="board-etage__grid board-etage__grid--bottom">
+	  			<section class="board-etage__panel board-meeting">
+	  				<h3>Letzte Vorstandssitzung <time>{{ boardDashboard.meeting.dateLabel }}</time></h3>
+	  				<span class="board-etage__subhead">BESPROCHENE THEMEN</span>
+	  				<ul>
+	  					{% for item in boardDashboard.meeting.items|default([]) %}<li class="board-tone--{{ item.tone }}"><span>{{ item.tone == 'danger' ? '!' : (item.tone == 'warning' ? '!' : '✓') }}</span>{{ item.text }}</li>{% endfor %}
+	  				</ul>
+	  				<span class="board-etage__subhead">FAZIT</span><p>{{ boardDashboard.meeting.conclusion }}</p>
+	  			</section>
+	  			<section class="board-etage__panel board-risk">
+	  				<h3>Risiko &amp; Geduld</h3>
+	  				<div class="board-risk__status board-tone--{{ boardDashboard.riskActive ? 'warning' : 'positive' }}"><strong>{{ boardDashboard.riskLabel }}</strong><span>{% if boardDashboard.riskActive %}Weitere negative Ergebnisse erhöhen den Druck.{% else %}Der Vorstand sieht derzeit keinen Anlass für eine Krisensitzung.{% endif %}</span></div>
+	  				<div class="board-risk__rows">
+	  					{% for streak in boardDashboard.streaks|default([]) %}<div><span>{{ streak.label }}</span><b>{{ streak.value }} / {{ streak.limit }}</b><i><em style="width: {{ streak.limit > 0 ? ((streak.value * 100 / streak.limit) > 100 ? 100 : (streak.value * 100 / streak.limit)) : 0 }}%;"></em></i></div>{% endfor %}
+	  				</div>
+	  				<div class="board-patience"><span>Geduld des Vorstands</span><strong>{{ boardDashboard.patienceLabel|default('Normal') }}</strong></div>
+	  			</section>
+	  			<section class="board-etage__panel board-chronicle">
+	  				<h3>Vorstands-Chronik</h3>
+	  				{% for entry in boardDashboard.chronicle|default([]) %}<div class="board-chronicle__item board-tone--{{ entry.tone|default('info') }}"><time>{{ entry.date }}</time><span>{{ entry.text }}</span><b>{{ entry.tone == 'danger' ? '!' : '●' }}</b></div>{% endfor %}
+	  			</section>
+	  		</div>
+	  	{% elseif boardDashboard.error|default("") %}
+	  		{{ messagebox.box("Die Vorstandsdaten konnten nicht geladen werden.", boardDashboard.error, "error") }}
+	  	{% else %}
+	  		{{ messagebox.box("Für diesen Verein stehen keine Vorstandsdaten zur Verfügung.", "", "info") }}
+	  	{% endif %}
+	  </div>
+	</div>
+{% endif %}
+{% endblock %}

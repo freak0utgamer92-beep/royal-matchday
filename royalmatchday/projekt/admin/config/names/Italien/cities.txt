@@ -1,0 +1,46 @@
+Rom
+Mailand
+Neapel
+Turin
+Palermo
+Genua
+Bologna
+Florenz
+Bari
+Catania
+Verona
+Venedig
+Messina
+Padua
+Triest
+Brescia
+Parma
+Prato
+Modena
+Perugia
+Ravenna
+Livorno
+Rimini
+Cagliari
+Salerno
+Monza
+Bergamo
+Pescara
+Vicenza
+Placenza
+Andria
+Udine
+Arezzo
+Cesena
+Pesaro
+Lecce
+Pisa
+Crotone
+Marano di Napoli
+Tivoli
+Civitavecchia
+Pordenone
+Cava de' Tirreni
+Acireale
+Mazara del Vallo
+

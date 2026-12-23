@@ -1,0 +1,273 @@
+{% macro timeline_events(messages, match, i18n, env, mc_player_page, mc_player_uploads, motm, stadium) %}
+{% set mc_player_page = mc_player_page|default('player') %}
+{% set mc_player_uploads = mc_player_uploads|default('player') %}
+{% set previousMinute = 999 %}
+{% set halftimeShown = false %}
+{% set extHeaderShown = false %}
+{% set penaltyHeaderShown = false %}
+{% set previousWasShootout = false %}
+{% set recordedKickoff = false %}
+{% set recordedHalftime = false %}
+{% set recordedFinish = false %}
+{% for entry in messages %}
+  {% if entry.mc_stadium_boundary|default('') == 'full_time' %}{% set recordedFinish = true %}{% endif %}
+  {% if entry.mc_event_type|default('') == 'match_boundary' and entry.mc_event_subtype|default('') == 'kickoff' %}{% set recordedKickoff = true %}{% endif %}
+  {% if entry.mc_event_type|default('') == 'match_boundary' and entry.mc_event_subtype|default('') == 'half_time' or entry.mc_stadium_boundary|default('') == 'half_time' %}{% set recordedHalftime = true %}{% endif %}
+{% endfor %}
+{% set regularBoundary = match.match_regular_time_end_minute|default(match.regular_time_end_minute|default(90)) %}
+{% set extraBoundary = match.match_extra_time_end_minute|default(match.extra_time_end_minute|default(120)) %}
+{% set firstHalfAdded = match.match_first_half_stoppage_minutes|default(match.first_half_stoppage_minutes|default(0)) %}
+{% set firstHalfEnd = 45 + firstHalfAdded %}
+{% set regularBaseEnd = 90 + firstHalfAdded %}
+{% set secondHalfAdded = regularBoundary > regularBaseEnd ? regularBoundary - regularBaseEnd : 0 %}
+{% set extraFirstAdded = match.match_extra_first_half_stoppage_minutes|default(match.extra_first_half_stoppage_minutes|default(0)) %}
+{% set hg = match.match_goals_home|default(0) %}
+{% set gg = match.match_goals_guest|default(0) %}
+{% set phg = match.match_penalty_goals_home|default(match.match_home_penalty_goals|default(match.home_penalty_goals|default(0))) %}
+{% set pgg = match.match_penalty_goals_guest|default(match.match_guest_penalty_goals|default(match.guest_penalty_goals|default(match.gast_penalty_goals|default(0)))) %}
+{% set finalPhg = phg %}
+{% set finalPgg = pgg %}
+{% set hg90 = match.match_goals_after_90_home|default(match.match_home_goals_after_90|default(match.home_goals_after_90|default(hg))) %}
+{% set gg90 = match.match_goals_after_90_guest|default(match.match_guest_goals_after_90|default(match.gast_goals_after_90|default(gg))) %}
+{% set hg120 = match.match_goals_after_120_home|default(match.match_home_goals_after_120|default(match.home_goals_after_120|default(hg))) %}
+{% set gg120 = match.match_goals_after_120_guest|default(match.match_guest_goals_after_120|default(match.gast_goals_after_120|default(gg))) %}
+{% set decisionType = match.match_decision_type|default(match.decision_type|default('')) %}
+{% set hasShootoutDecision = decisionType == 'penalties' %}
+{% set hasExtraDecision = decisionType == 'extra_time' or hasShootoutDecision or (not match.match_simulated and match.match_type == 'cup' and match.match_minutes > regularBoundary) %}
+{% set showExtraHeader = hasExtraDecision %}
+
+{% if match.match_simulated and stadium|default(false) and not recordedFinish %}
+<div class="mc-tl-item se-finish-fallback" data-kind="system" data-is-highlight="1" data-minute="{{ match.match_minutes|default(0) }}" data-live-system="completed">
+	<span class="mc-tl-minute">{{ match.match_minute_label|default(match.match_minutes|default(0))|e }}'</span>
+	<span class="mc-tl-icon"><i class="icon-flag" aria-hidden="true"></i></span>
+	<div class="mc-tl-card"><strong>Abpfiff!</strong><div>Endstand {{ hg }}:{{ gg }}{% if hasShootoutDecision %} · n. E. {{ finalPhg }}:{{ finalPgg }}{% endif %}</div></div>
+</div>
+{% elseif match.match_simulated and not stadium|default(false) %}
+<div class="mc-tl-item" data-kind="system" data-filter-kind="system" data-chapter="1" data-live-system="completed">
+	<div class="mc-chapter">{{ i18n.getMessage("match_details_match_completed") }}</div>
+</div>
+{% endif %}
+{% set showMotm = match.match_simulated and motm|default({}) and motm.player_id|default(0) > 0 %}
+{% if showMotm %}
+<div class="mc-tl-item mc-tl-item--motm" data-kind="system" data-filter-kind="system" data-chapter="1" data-live-system="motm">
+	<div class="mc-tl-motm">
+		{% if motm.picture|default('')|length %}
+			<img class="mc-tl-motm__photo" style="width:48px;height:56px;object-fit:cover;object-position:top center;border-radius:6px;flex-shrink:0;" src="{{ env.getConfig("context_root") }}/uploads/{{ mc_player_uploads }}/{{ motm.picture|e('html_attr') }}" alt="" />
+		{% endif %}
+		<div class="mc-tl-motm__body">
+			<span>{{ i18n.getMessage("player_profile_stats_col_motm") }} ★</span>
+			<a href="{{ env.getInternalUrl(mc_player_page, "id=" ~ motm.player_id) }}">{{ motm.name|e }}</a>
+			{% if motm.reason|default('')|length %}
+				<small style="display:block;color:rgba(255,255,255,0.92);">{{ motm.reason|e }}</small>
+			{% elseif motm.goals|default(0) > 0 or motm.assists|default(0) > 0 or motm.saves|default(0) > 0 %}
+				<small style="display:block;color:rgba(255,255,255,0.92);">{% if motm.goals|default(0) > 0 %}{{ motm.goals }} {{ motm.goals == 1 ? 'Tor' : 'Tore' }}{% endif %}{% if motm.goals|default(0) > 0 and motm.assists|default(0) > 0 %} · {% endif %}{% if motm.assists|default(0) > 0 %}{{ motm.assists }} {{ motm.assists == 1 ? 'Vorlage' : 'Vorlagen' }}{% endif %}{% if (motm.goals|default(0) > 0 or motm.assists|default(0) > 0) and motm.saves|default(0) > 0 %} · {% endif %}{% if motm.saves|default(0) > 0 %}{{ motm.saves }} Paraden{% endif %}</small>
+			{% else %}
+				<small style="display:block;color:rgba(255,255,255,0.92);">Überzeugte über die gesamte Spielzeit mit starker Präsenz</small>
+			{% endif %}
+		</div>
+		{% if motm.grade_label|default('')|length %}
+			<div class="mc-tl-motm__grade"><span>{{ i18n.getMessage("match_details_players_grade") }}</span><strong>{{ motm.grade_label|e }}</strong></div>
+		{% endif %}
+	</div>
+</div>
+{% endif %}
+
+{% for reportmessage in messages %}
+	{% set kind = reportmessage.mc_kind|default('default') %}
+	{% set isShootout = kind == 'shootout' or reportmessage.ticker_is_shootout_type|default(false) %}
+	{% if previousWasShootout and not isShootout and not penaltyHeaderShown %}
+	<div class="mc-tl-item" data-kind="system" data-filter-kind="system" data-chapter="1" data-live-system="shootout-summary">
+		<div class="mc-chapter">{{ i18n.getMessage("match_details_report_penaltyshooting")|format(finalPhg ~ ':' ~ finalPgg) }}</div>
+	</div>
+	{% set penaltyHeaderShown = true %}
+	{% endif %}
+	{% if showExtraHeader and not extHeaderShown and previousMinute != 999 and previousMinute > regularBoundary and reportmessage.minute <= regularBoundary %}
+	<div class="mc-tl-item" data-kind="system" data-filter-kind="system" data-chapter="1" data-live-system="extra-time">
+		<div class="mc-chapter">{{ i18n.getMessage("match_details_report_extension")|format(hg90 ~ ':' ~ gg90) }}</div>
+	</div>
+	{% set extHeaderShown = true %}
+	{% endif %}
+	{% if not recordedHalftime and not halftimeShown and previousMinute != 999 and previousMinute > firstHalfEnd and reportmessage.minute <= firstHalfEnd %}
+	<div class="mc-tl-item" data-kind="system" data-filter-kind="system" data-chapter="1" data-live-system="halftime">
+		<div class="mc-chapter">{{ i18n.getMessage("match_details_report_halftime")|format(hg ~ ':' ~ gg) }}</div>
+	</div>
+	{% set halftimeShown = true %}
+	{% endif %}
+
+	{% set side = reportmessage.active_home ? 'home' : 'guest' %}
+	{% set reportId = reportmessage.report_id|default(loop.index) %}
+	{% set eventId = reportmessage.mc_event_id|default(0) %}
+	{% if eventId < 1 %}{% set eventId = reportId %}{% endif %}
+	{% set minuteLabel = reportmessage.minute %}
+	{% set matchPeriod = 'second' %}
+	{% if reportmessage.minute <= 45 %}
+		{% set matchPeriod = 'first' %}
+	{% elseif reportmessage.minute <= firstHalfEnd %}
+		{% set matchPeriod = 'first_added' %}
+		{% set minuteLabel = '45+' ~ (reportmessage.minute - 45) %}
+	{% elseif reportmessage.minute <= regularBaseEnd %}
+		{% set matchPeriod = 'second' %}
+		{% set minuteLabel = reportmessage.minute - firstHalfAdded %}
+	{% elseif reportmessage.minute <= regularBoundary %}
+		{% set matchPeriod = 'second_added' %}
+		{% set minuteLabel = '90+' ~ (reportmessage.minute - regularBaseEnd) %}
+	{% else %}
+		{% set extraElapsed = reportmessage.minute - regularBoundary %}
+		{% if extraElapsed <= 15 %}
+			{% set matchPeriod = 'extra_first' %}
+			{% set minuteLabel = 90 + extraElapsed %}
+		{% elseif extraElapsed <= 15 + extraFirstAdded %}
+			{% set matchPeriod = 'extra_first_added' %}
+			{% set minuteLabel = '105+' ~ (extraElapsed - 15) %}
+		{% elseif extraElapsed <= 30 + extraFirstAdded %}
+			{% set matchPeriod = 'extra_second' %}
+			{% set minuteLabel = 105 + extraElapsed - 15 - extraFirstAdded %}
+		{% else %}
+			{% set matchPeriod = 'extra_second_added' %}
+			{% set minuteLabel = '120+' ~ (extraElapsed - 30 - extraFirstAdded) %}
+		{% endif %}
+	{% endif %}
+	{% if reportmessage.mc_clock.label|default('')|length %}
+		{% set minuteLabel = reportmessage.mc_clock.label %}
+		{% set matchPeriod = reportmessage.mc_clock.period %}
+	{% endif %}
+	{% if isShootout %}{% set minuteLabel = 'Elfmeterschießen' %}{% set matchPeriod = 'shootout' %}{% endif %}
+	{% set teamLogo = side == 'home' ? match.match_home_logo|default(match.match_home_picture|default('')) : match.match_guest_logo|default(match.match_guest_picture|default('')) %}
+	{% if reportmessage.mc_team_logo|default('')|length > 0 %}{% set teamLogo = reportmessage.mc_team_logo %}{% endif %}
+	{% set neutralEvent = reportmessage.mc_neutral_event|default(false) %}
+	{% if neutralEvent %}{% set teamLogo = '' %}{% endif %}
+	{% set presentation = reportmessage.mc_presentation|default({}) %}
+	{% set stadiumEvent = presentation.level|default('normal') == 'special' %}
+	<div class="mc-tl-item mc-tl-item--{{ kind }} mc-tl-item--{{ presentation.level|default('normal') }}"
+		data-kind="{{ kind }}"
+		data-presentation="{{ presentation.level|default('normal') }}"
+		data-commentary-contract="blueprint-master-20261017"
+		data-special-event="{{ presentation.event|default('') }}"
+		data-event-label="{{ presentation.label|default('')|e('html_attr') }}"
+		data-event-decision="{{ presentation.decision|default('')|e('html_attr') }}"
+		data-event-stage="{{ presentation.stage|default('') }}"
+		data-is-highlight="{{ (stadium|default(false) ? (reportmessage.mc_stadium_highlight|default(false) or reportmessage.mc_stadium_boundary|default('') in ['half_time','full_time']) : presentation.highlight|default(false)) ? '1' : '0' }}"
+		data-team-id="{{ reportmessage.mc_team_id|default(0) }}"
+		data-player-id="{{ reportmessage.mc_player_id|default(0) }}"
+		data-player-picture="{% if reportmessage.mc_player_picture|default('')|length %}{{ (env.getConfig('context_root') ~ '/uploads/player/' ~ reportmessage.mc_player_picture)|e('html_attr') }}{% endif %}"
+		data-text-id="{{ reportmessage.message_id|default(0) }}"
+		data-filter-kind="{{ kind }}"
+		data-report-id="{{ reportId }}"
+		data-minute="{{ reportmessage.minute|default(0) }}"
+		data-minute-label="{{ minuteLabel|e('html_attr') }}"
+		data-match-period="{{ matchPeriod }}"
+		{% if stadium|default(false) %}data-se-boundary="{{ reportmessage.mc_stadium_boundary|default('')|e('html_attr') }}" data-se-card="{{ reportmessage.mc_card_variant|default('')|e('html_attr') }}"{% endif %}
+		data-action="{{ reportmessage.type|default('')|e('html_attr') }}"
+		data-label="{{ reportmessage.mc_event_label|default('')|e('html_attr') }}"
+		data-team="{% if not neutralEvent %}{{ reportmessage.mc_team_name|default('')|e('html_attr') }}{% endif %}"
+		data-side="{{ side }}"
+		data-neutral-event="{{ neutralEvent ? '1' : '0' }}"
+		data-team-logo="{% if teamLogo|length > 0 %}{{ (env.getConfig("context_root") ~ '/uploads/club/' ~ teamLogo)|e('html_attr') }}{% endif %}"
+		data-player="{{ reportmessage.mc_player|default('')|e('html_attr') }}"
+		data-score="{{ reportmessage.mc_score|default(reportmessage.goals|default(''))|e('html_attr') }}"
+		data-assist="{{ reportmessage.ticker_assist_name|default('')|e('html_attr') }}"
+		data-sub-in="{{ reportmessage.mc_sub_in|default('')|e('html_attr') }}"
+		data-sub-out="{{ reportmessage.mc_sub_out|default('')|e('html_attr') }}"
+		data-formations="{% if reportmessage.type|default('') == 'Formation_Geaendert' %}{{ (reportmessage.playerNames|default('')|replace({';':' → '}))|e('html_attr') }}{% endif %}"
+		data-added-minutes="{% if reportmessage.type|default('') starts with 'Nachspielzeit_' %}{{ reportmessage.playerNames|default('')|split(';')|first|e('html_attr') }}{% endif %}"
+		data-summary="{{ reportmessage.mc_stadium_text|default(reportmessage.message|default('')|striptags)|e('html_attr') }}"
+		data-is-var="{{ presentation.is_var|default(reportmessage.mc_is_var|default(false)) ? '1' : '0' }}"
+		data-is-glt="{{ presentation.is_goal_line|default(reportmessage.mc_is_glt|default(false)) ? '1' : '0' }}"
+		data-is-goal="{{ presentation.is_goal|default(reportmessage.mc_is_goal|default(false)) ? '1' : '0' }}"
+		data-event-id="{{ eventId }}"
+		data-attack-id="{{ reportmessage.mc_attack_id|default(0) }}"
+		data-scene-id="{{ reportmessage.mc_scene_id|default(0) }}"
+		data-importance="{{ reportmessage.mc_importance|default(0) }}"
+		id="evt-{{ eventId }}">
+		<div class="mc-tl-minute">{{ minuteLabel }}{% if not isShootout %}'{% endif %}</div>
+		<div class="mc-tl-icon">
+			{% if stadium|default(false) and reportmessage.mc_card_variant|default('') %}
+				<span class="se-event-card" aria-hidden="true"></span>
+			{% elseif stadium|default(false) and kind == 'sub' %}
+				<span class="se-sub-icon" aria-hidden="true"><b>↪</b><b>↩</b></span>
+			{% elseif stadium|default(false) and reportmessage.mc_stadium_boundary|default('') %}
+				<i class="{{ reportmessage.mc_stadium_boundary == 'full_time' ? 'icon-flag' : 'icon-time' }}" aria-hidden="true"></i>
+			{% elseif stadium|default(false) and reportmessage.mc_is_goal|default(false) %}
+				<span class="se-goal-icon" aria-hidden="true"><i class="icon-futbol"></i></span>
+			{% elseif stadium|default(false) and 'chance' in reportmessage.mc_stadium_categories|default('') %}
+				<i class="icon-screenshot" aria-hidden="true"></i>
+			{% elseif reportmessage.ticker_icon_url|default('')|length > 0 %}
+				<img src="{{ reportmessage.ticker_icon_url|e('html_attr') }}" alt="" />
+			{% elseif reportmessage.mc_event_icon|default('')|length > 0 %}
+				<span class="mc-tl-icon__fallback">{{ reportmessage.mc_event_icon }}</span>
+			{% elseif reportmessage.ticker_icon|default('')|length > 0 %}
+				<i class="{{ reportmessage.ticker_icon }}"></i>
+			{% endif %}
+		</div>
+		<div class="mc-tl-card mc-tl-card--{{ side }} mc-tl-card--{{ kind }}">
+			{% if stadium|default(false) %}
+				{% if reportmessage.mc_stadium_title|default('') %}
+					<div class="mc-tl-head mc-tl-head--compact">
+						<strong class="mc-tl-event-label">{{ reportmessage.mc_stadium_title|e }}</strong>
+						{% if reportmessage.mc_is_goal|default(false) and reportmessage.mc_score|default('') %}<b class="mc-tl-score">{{ reportmessage.mc_score|e }}</b>{% endif %}
+						{% if presentation.decision|default('') %}<small class="se-event-decision">{{ presentation.decision|e }}</small>{% endif %}
+					</div>
+				{% endif %}
+				{% if reportmessage.mc_is_goal|default(false) and reportmessage.mc_player|default('') %}
+					<div class="mc-tl-goal-meta" style="margin:2px 0 6px;font-size:13px;opacity:0.9;"><strong>Torschütze:</strong> {{ reportmessage.mc_player|e }}{% if reportmessage.ticker_assist_name|default('') %} · <strong>Vorlage:</strong> {{ reportmessage.ticker_assist_name|e }}{% endif %}</div>
+				{% endif %}
+				{% if kind == 'sub' %}
+					<div class="mc-tl-sub">
+						{% if reportmessage.mc_sub_in|default('') %}<span class="mc-tl-sub-in"><b aria-label="Einwechslung">↪</b> {{ reportmessage.mc_sub_in|e }}</span>{% endif %}
+						{% if reportmessage.mc_sub_out|default('') %}<span class="mc-tl-sub-out"><b aria-label="Auswechslung">↩</b> {{ reportmessage.mc_sub_out|e }}</span>{% endif %}
+					</div>
+				{% endif %}
+				{% if reportmessage.mc_stadium_text|default('') %}<div class="mc-tl-msg">{{ reportmessage.mc_stadium_text|nl2br }}</div>{% endif %}
+				{% if reportmessage.mc_stadium_boundary|default('') == 'full_time' and showMotm %}
+					<div class="mc-tl-motm-summary" style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(0,0,0,0.08);font-size:13px;"><strong>Spieler des Spiels:</strong> {{ motm.name|e }}{% if motm.grade_label|default('') %} (Note {{ motm.grade_label|e }}){% endif %}{% if motm.reason|default('') %} – {{ motm.reason|e }}{% endif %}</div>
+				{% endif %}
+			{% else %}
+			{% if stadiumEvent %}
+			<div class="mc-tl-head mc-tl-head--compact">
+				<strong class="mc-tl-event-label">{{ presentation.label|default('')|e }}{% if presentation.decision|default('')|length %} · {{ presentation.decision|e }}{% endif %}</strong>
+				{% if presentation.is_goal|default(false) %}<b class="mc-tl-score">{{ reportmessage.mc_score|default(reportmessage.goals|default(''))|e }}</b>{% endif %}
+			</div>
+			{% endif %}
+			{% if stadiumEvent and not reportmessage.message|default('')|length and reportmessage.mc_player|default('')|length %}
+				<div class="mc-tl-identity">{{ reportmessage.mc_player|e }}{% if reportmessage.mc_team_name|default('')|length %} · {{ reportmessage.mc_team_name|e }}{% endif %}</div>
+			{% endif %}
+			{% if kind == 'sub' %}
+				<div class="mc-tl-sub"><strong>{{ reportmessage.mc_team_name|default('')|e }} · Wechsel</strong>
+					{% if reportmessage.mc_sub_out|default('')|length %}<span class="mc-tl-sub-out">↓ {{ reportmessage.mc_sub_out|e }}</span>{% endif %}
+					{% if reportmessage.mc_sub_in|default('')|length %}<span class="mc-tl-sub-in">↑ {{ reportmessage.mc_sub_in|e }}</span>{% endif %}
+				</div>
+			{% endif %}
+				{% if reportmessage.mc_system_label|default('')|length %}<strong class="mc-tl-system-label">{{ reportmessage.mc_system_label|e }}</strong>{% endif %}
+				{% if reportmessage.message|default('')|length %}<div class="mc-tl-msg{% if presentation.is_goal|default(false) %} mc-tl-msg--goal{% endif %}">{{ reportmessage.message|raw }}</div>{% endif %}
+				{% if stadiumEvent and presentation.is_goal|default(false) and reportmessage.ticker_assist_name|default('')|length > 0 %}
+					<div class="mc-tl-assist">{{ i18n.getMessage("match_details_overview_assist") }}: {{ reportmessage.ticker_assist_name|e }}</div>
+				{% endif %}
+			{% endif %}
+		</div>
+		{% if stadium|default(false) and reportmessage.mc_is_goal|default(false) and reportmessage.mc_player_picture|default('') %}
+			<img class="se-event-portrait" style="width:56px;height:64px;object-fit:cover;object-position:top center;border-radius:8px;flex-shrink:0;" src="{{ env.getConfig('context_root') }}/uploads/player/{{ reportmessage.mc_player_picture|url_encode }}" alt="" loading="lazy" />
+		{% endif %}
+	</div>
+	{% if kind == 'goal' %}
+		{% if reportmessage.active_home %}
+			{% set hg = hg - 1 %}
+		{% else %}
+			{% set gg = gg - 1 %}
+		{% endif %}
+	{% endif %}
+	{% set previousMinute = reportmessage.minute %}
+	{% set previousWasShootout = isShootout %}
+{% endfor %}
+{% if match.match_started|default(false) and not recordedKickoff %}
+<div class="mc-tl-item mc-tl-item--system" data-kind="system" data-filter-kind="system" data-live-system="kickoff" data-minute="0" data-minute-label="0">
+	<div class="mc-tl-minute">0'</div><div class="mc-tl-icon">⚽</div><div class="mc-chapter">ANPFIFF</div>
+</div>
+{% endif %}
+{% if false and showMotm and stadium|default(false) %}
+<div class="mc-tl-item se-motm" data-kind="system">
+	{% if motm.picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ motm.picture|url_encode }}" alt="" />{% endif %}
+	<span>{{ i18n.getMessage('player_profile_stats_col_motm')|e }} <a href="{{ env.getInternalUrl('player', 'id=' ~ motm.player_id) }}">{{ motm.name|e }}</a></span>
+	{% if motm.grade_label|default('') %}<b>{{ motm.grade_label|e }}</b>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}

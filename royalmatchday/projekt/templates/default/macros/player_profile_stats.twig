@@ -1,0 +1,7 @@
+{% macro comp_logo_img(r, uploadsLeagueBase, contextRoot) %}
+	{% set _folder = r.comp_logo_folder|default('league') %}
+	{% set _file = r.comp_logo_file|default(r.league_logo|default('')) %}
+	{% if _file|length > 0 %}
+		<img src="{{ contextRoot }}/uploads/{{ _folder }}/{{ _file|e('html_attr') }}" alt="" class="pp-stats-comp__logo" />
+	{% endif %}
+{% endmacro %}

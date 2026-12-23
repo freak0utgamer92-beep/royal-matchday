@@ -1,0 +1,116 @@
+{# Europe outline map (simplified) with clickable country shapes.
+   This is intentionally lightweight (not full geo accuracy), but visually reads like a country map.
+   expects: env, i18n, countries #}
+{% set available = countries|default([]) %}
+{% set pts = countryPoints|default({}) %}
+{% set pinCoords = {
+	'Island':[300,95],
+	'Irland':[335,210],
+	'Schottland':[358,185],
+	'England':[368,220],
+	'Wales':[354,234],
+	'Portugal':[333,352],
+	'Spanien':[370,366],
+	'Frankreich':[418,303],
+	'Belgien':[432,266],
+	'Niederlande':[445,250],
+	'Deutschland':[487,278],
+	'Italien':[520,350],
+	'Daenemark':[474,233],
+	'Norwegen':[470,180],
+	'Schweden':[498,192],
+	'Finnland':[530,185],
+	'Polen':[533,266],
+	'Tschechien':[504,295],
+	'Slowakei':[525,304],
+	'Oesterreich':[500,316],
+	'Schweiz':[472,321],
+	'Ungarn':[539,322],
+	'Rumaenien':[570,333],
+	'Bulgarien':[579,354],
+	'Griechenland':[563,385],
+	'Tuerkei':[618,371],
+	'Ukraine':[585,286],
+	'Russland':[658,255],
+	'Weissrussland':[562,250],
+	'Litauen':[534,235],
+	'Lettland':[535,221],
+	'Estland':[534,207],
+	'Kroatien':[518,338],
+	'Serbien':[545,346],
+	'Bosnien':[507,347],
+	'Slowenien':[497,335],
+	'Albanien':[551,367],
+	'Nordmazedonien':[558,362],
+	'Montenegro':[533,360]
+} %}
+{% macro country_label(i18n, key) %}
+	{% if i18n.hasMessage("option_" ~ key) %}{{ i18n.getMessage("option_" ~ key) }}{% else %}{{ key }}{% endif %}
+{% endmacro %}
+{% import _self as m %}
+
+<svg class="scoutmap-svg scoutmap-eu" viewBox="0 0 980 520" role="img" aria-label="Europa Karte (Scouting)" xmlns="http://www.w3.org/2000/svg">
+	<rect x="0" y="0" width="980" height="520" rx="18" fill="#080808"/>
+	<image
+		href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Blank_map_of_Europe_%28with_disputed_regions%29.svg/1280px-Blank_map_of_Europe_%28with_disputed_regions%29.svg.png"
+		x="48" y="12" width="890" height="496" preserveAspectRatio="xMidYMid meet" />
+
+	{#
+		Pins are generated for ALL available UEFA countries from countryPoints.
+		The points in YouthPlayersDataService are in a lightweight "Europe range" (rough).
+		We normalize them into the rendered map image box so placement matches the background.
+	#}
+	{# Background image box #}
+	{% set imgX = 48 %}
+	{% set imgY = 12 %}
+	{% set imgW = 890 %}
+	{% set imgH = 496 %}
+	{# Europe area INSIDE the background image (calibrated to avoid scattered pins). #}
+	{% set mapX = imgX + 175 %}
+	{% set mapY = imgY + 55 %}
+	{% set mapW = 545 %}
+	{% set mapH = 360 %}
+	{# these bounds cover current UEFA points in YouthPlayersDataService #}
+	{% set minX = 38.0 %}
+	{% set maxX = 67.0 %}
+	{% set minY = 11.0 %}
+	{% set maxY = 36.0 %}
+
+	{% for country in available %}
+		{% if pinCoords[country] is defined or pts[country] is defined %}
+			{% if pinCoords[country] is defined %}
+				{% set x = pinCoords[country][0] %}
+				{% set y = pinCoords[country][1] %}
+			{% else %}
+				{% set px = pts[country][0] %}
+				{% set py = pts[country][1] %}
+				{% set nx = (px - minX) / (maxX - minX) %}
+				{% set ny = (py - minY) / (maxY - minY) %}
+				{% set x = mapX + (nx * mapW) %}
+				{% set y = mapY + (ny * mapH) %}
+			{% endif %}
+			{% set flag = skin.getImage("flags/players/" ~ country ~ ".png") %}
+			{% if flag %}
+			<a xlink:href="{{ env.getInternalActionUrl('scout-youthplayer', 'scoutid=' ~ env.getRequestParameter('scoutid') ~ '&country=' ~ country ~ '&duration=' ~ scoutDuration) }}"
+				   class="scoutmap-pinlink" aria-label="{{ m.country_label(i18n, country) }}">
+					<g class="scoutmap-pin" transform="translate({{ x }}, {{ y }})">
+						<title>{{ m.country_label(i18n, country) }}</title>
+						<circle class="scoutmap-pin-ring" cx="0" cy="0" r="13"/>
+						<circle class="scoutmap-pin-core" cx="0" cy="0" r="11"/>
+						<clipPath id="clip_{{ country|replace({' ': '_'}) }}">
+							<circle cx="0" cy="0" r="9"/>
+						</clipPath>
+						<image href="{{ flag }}" x="-9" y="-9" width="18" height="18"
+							   clip-path="url(#clip_{{ country|replace({' ': '_'}) }})" />
+					</g>
+				</a>
+			{% endif %}
+		{% endif %}
+	{% endfor %}
+
+	{# Labels (minimal, like example) #}
+	<g class="scoutmap-text">
+		<text x="24" y="42" class="scoutmap-sub">Klicke ein Land, um dort zu scouten.</text>
+	</g>
+</svg>
+

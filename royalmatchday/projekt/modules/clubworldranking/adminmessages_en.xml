@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+	<message id="club_world_ranking_admin_navlabel">World ranking (maintenance)</message>
+	<message id="club_world_ranking_admin_intro">Statistics update automatically after each counted match. You can rebuild all rankings from every already calculated match if needed (e.g. after rule changes or imports).</message>
+	<message id="club_world_ranking_admin_rebuild">Rebuild from all calculated matches</message>
+	<message id="club_world_ranking_admin_done">Rebuild completed.</message>
+</messages>

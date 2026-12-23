@@ -1,0 +1,258 @@
+{% extends "base.twig" %}
+{% import _self as ui %}
+{% block page_title %}Vereinsbeziehungen & Fankultur{% endblock %}
+{% block page_head_assets %}{{ parent() }}<link rel="stylesheet" href="{{ env.getConfig('context_root') }}/css/club-culture.css?v=3">{% endblock %}
+
+{% macro crest(src, name) %}
+    {% if src %}<img class="cc-crest" src="{{ src }}" alt="" loading="lazy">{% else %}<span class="cc-crest cc-initials" aria-hidden="true">{{ name|slice(0,2)|upper }}</span>{% endif %}
+{% endmacro %}
+{% macro meter(label,value,scheme) %}
+    <div class="cc-meter cc-meter-{{ scheme }}"><div><span>{{ label }}</span><strong>{{ value }} / 100</strong></div><progress value="{{ value }}" max="100" aria-label="{{ label }}">{{ value }} %</progress></div>
+{% endmacro %}
+{% macro nothing(text) %}<p class="cc-empty">{{ text }}</p>{% endmacro %}
+{% macro post(env,token,action,tab) %}
+    <input type="hidden" name="page" value="club-relations"><input type="hidden" name="action" value="{{ action }}">
+    <input type="hidden" name="tab" value="{{ tab }}"><input type="hidden" name="culture_token" value="{{ token }}">
+{% endmacro %}
+{% macro rows(items,env,tab) %}
+    {% import _self as ui %}
+    {% for item in items %}
+        <a class="cc-row" href="{{ env.getInternalUrl('club-relations','tab=' ~ tab ~ '&relation=' ~ item.id) }}">
+            {{ ui.crest(item.crest,item.other_club_name) }}
+            <div><strong>{{ item.title|default(item.other_club_name) }}</strong><small>{{ item.origin|default(item.kind) }}</small></div>
+            {{ ui.meter(tab == 'derbies' ? 'Intensität' : 'Beziehungsstärke',item.strength,tab == 'derbies'?'red':'green') }}
+            <i class="icon-angle-right" aria-hidden="true"></i>
+        </a>
+    {% else %}{{ ui.nothing(tab == 'derbies' ? 'Für deinen Verein sind noch keine Rivalitäten erfasst.' : 'Dein Verein hat derzeit keine aktive Partnerschaft.') }}{% endfor %}
+{% endmacro %}
+{% macro history(items) %}
+    <ol class="cc-timeline">
+    {% for item in items %}
+        <li><i class="icon-{{ item.kind == 'fanclub' ? 'group' : item.kind == 'rivalry' ? 'trophy' : 'link' }}" aria-hidden="true"></i><span>{{ item.summary }}</span><time>{{ item.event_at|date('d.m.Y') }}</time></li>
+    {% else %}<li class="cc-empty">Es sind noch keine Entwicklungen erfasst.</li>{% endfor %}
+    </ol>
+{% endmacro %}
+{% macro trend(items,title,maximum) %}
+    <section class="cc-trend"><h3>{{ title }}</h3>
+    {% if items|length > 1 %}
+        <div class="cc-chart" aria-label="{{ title }}">
+            {% for item in items %}<div class="cc-chart-column"><strong>{{ item.value_after|number_format(0,',','.') }}</strong><div class="cc-chart-track"><span style="height:{{ 100 * item.value_after / maximum }}%"></span></div><small>{{ item.event_at|date('d.m.') }}</small></div>{% endfor %}
+        </div>
+    {% else %}<p class="cc-empty">Für einen Verlauf fehlen weitere gespeicherte Messpunkte.</p>{% endif %}
+    </section>
+{% endmacro %}
+{% macro distribution(countries,total) %}
+    <div class="cc-distribution">
+    {% for name,n in countries %}<div><span>{{ name }}</span><strong>{{ n|number_format(0,',','.') }}</strong><progress value="{{ n }}" max="{{ max(1,total) }}" aria-label="{{ name }}"></progress></div>
+    {% else %}<p class="cc-empty">Für deinen Verein sind noch keine Fanclub-Regionen erfasst.</p>{% endfor %}
+    </div>
+{% endmacro %}
+
+{% block page_columns %}
+<main class="cc-shell" id="contentArea">
+{% if not culture %}
+    <h1>Vereinsbeziehungen &amp; Fankultur</h1><p>{{ migrationRequired|default(false) ? 'Die Datenbankmigration für Fankultur muss angewendet werden.' : i18n.getMessage("clubrelations_no_team") }}</p>
+{% else %}
+{% set tab = activeTab %}
+{% set team = culture.team %}
+{% set m = culture.metrics %}
+{% set selected = culture.selected %}
+{% set root = env.getConfig('context_root') %}
+{% set tabs = {'overview':['home','Übersicht'],'partners':['link','Partnervereine'],'relationships':['sitemap','Vereinsbeziehungen'],'derbies':['trophy','Rivalitäten & Derbys'],'fanclubs':['group','Fanclubs'],'requests':['inbox','Anfragen'],'history':['time','Historie']} %}
+<header class="cc-hero">
+    <img class="cc-hero-image" src="{{ team.image }}" alt="">
+    <div class="cc-hero-title">{{ ui.crest(team.crest,team.name) }}<div><h1>Vereinsbeziehungen &amp; Fankultur</h1><p>{{ team.name }}{% if team.season %} · Saison {{ team.season }}{% endif %}</p></div></div>
+</header>
+<nav class="cc-tabs" aria-label="Vereinsbeziehungen und Fankultur">
+    {% for key,entry in tabs %}<a href="{{ env.getInternalUrl('club-relations','tab=' ~ key) }}"{% if tab==key %} aria-current="page"{% endif %}>
+        <i class="icon-{{ entry[0] }}" aria-hidden="true"></i>{{ entry[1] }}{% if key=='requests' and overview.incoming %}<span class="cc-badge">{{ overview.incoming|length }}</span>{% endif %}
+    </a>{% endfor %}
+</nav>
+{{ viewHandler.renderBlock("messagesblock")|raw }}
+{% if not culture.ready %}<p class="cc-notice">Für automatische Entwicklung und Anerkennung wird die Datenbankmigration für Fankultur benötigt.</p>{% endif %}
+{% if tab in ['overview','fanclubs'] and not selected %}
+    <section class="cc-kpis" aria-label="Kennzahlen">
+    {% set kpis = tab=='overview' ? [[m.partners,'Partnervereine','link','partners'],[m.derbies,'Rivalitäten','trophy','derbies'],[m.fans,'Fanclubs','group','fanclubs'],[m.members,'Fanclub-Mitglieder','heart','fanclubs'],[m.mood,'Fanzufriedenheit','bar-chart','fanclubs','%'],[m.countries,'Länder mit Fanclubs','globe','fanclubs']] : [[m.fans,'Fanclubs','group','fanclubs'],[m.members,'Mitglieder','heart','fanclubs'],[m.loyalty,'Loyalität','star','fanclubs','%']] %}
+    {% for k in kpis %}<a href="{{ env.getInternalUrl('club-relations','tab=' ~ k[3]) }}"><i class="icon-{{ k[2] }}" aria-hidden="true"></i><span><strong>{{ k[0] is not null ? k[0]|number_format(0,',','.') : '–' }}{% if k[0] is not null and k[4] is defined %} {{ k[4] }}{% endif %}</strong>{{ k[1] }}</span></a>{% endfor %}
+    </section>
+{% endif %}
+
+{% if tab=='overview' %}
+<div class="cc-overview">
+    <section class="cc-panel cc-feature">
+        <header><h2><i class="icon-trophy" aria-hidden="true"></i>Nächstes Rivalitätsduell</h2></header>
+        {% set d = culture.next %}
+        {% if d %}<img class="cc-feature-img" src="{{ d.next.image }}" alt="">{% endif %}
+        <div class="cc-body">
+        {% if d %}
+            <div class="cc-versus">{{ ui.crest(team.crest,team.name) }}<b>VS</b>{{ ui.crest(d.crest,d.other_club_name) }}</div>
+            <h3>{{ team.name }} – {{ d.other_club_name }}</h3>
+            <p>{{ d.next.pokalname|default(d.next.league) }}{% if d.next.pokalrunde %} · {{ d.next.pokalrunde }}{% elseif d.next.spieltag %} · {{ d.next.spieltag }}. Spieltag{% endif %}</p>
+            <p>{{ d.next.datum|date('d.m.Y · H:i') }} Uhr{% if d.next.stadium %} · {{ d.next.stadium }}{% endif %}</p>
+            {{ ui.meter('Rivalitätsintensität',d.strength,'red') }}
+            <a class="cc-link" href="{{ env.getInternalUrl('club-relations','tab=derbies&relation=' ~ d.id) }}">Rivalitätsprofil öffnen →</a>
+        {% else %}{{ ui.nothing('Es ist kein Rivalitätsduell angesetzt.') }}<a class="cc-link" href="{{ env.getInternalUrl('club-relations','tab=derbies') }}">Rivalitäten ansehen →</a>{% endif %}
+        </div>
+    </section>
+    <section class="cc-panel"><header><h2><i class="icon-link" aria-hidden="true"></i>Aktive Partnervereine</h2><a href="{{ env.getInternalUrl('club-relations','tab=partners') }}">Alle anzeigen →</a></header>
+        <div class="cc-body">{{ ui.rows(culture.partners|slice(0,4),env,'partners') }}{% if not culture.partners %}<a class="cc-link" href="{{ env.getInternalUrl('club-relations','tab=partners') }}#cc-proposal">Partnerschaft vorschlagen →</a>{% endif %}</div>
+    </section>
+    <section class="cc-panel"><header><h2><i class="icon-bullhorn" aria-hidden="true"></i>Aktuelle Entwicklungen</h2><a href="{{ env.getInternalUrl('club-relations','tab=history') }}">Historie →</a></header>
+        <div class="cc-body">{{ ui.history(culture.history) }}</div>
+    </section>
+    <section class="cc-panel cc-fan-feature"><header><h2><i class="icon-group" aria-hidden="true"></i>Unsere Fanclubs</h2><a href="{{ env.getInternalUrl('club-relations','tab=fanclubs') }}">Alle anzeigen →</a></header>
+        <div class="cc-fan-identity">{{ ui.crest(team.crest,team.name) }}<strong>{{ team.name }}</strong></div>
+        <div class="cc-statline"><div><strong>{{ m.fans|number_format(0,',','.') }}</strong><span>Fanclubs</span></div><div><strong>{{ m.members|number_format(0,',','.') }}</strong><span>Mitglieder</span></div><div><strong>{{ m.loyalty is not null ? m.loyalty ~ ' %' : '–' }}</strong><span>Loyalität</span></div></div>
+    </section>
+    <section class="cc-panel"><header><h2><i class="icon-globe" aria-hidden="true"></i>Fanclub-Verteilung weltweit</h2></header><div class="cc-body">{{ ui.distribution(culture.countries|slice(0,6,true),m.members) }}</div></section>
+    <section class="cc-panel"><header><h2><i class="icon-trophy" aria-hidden="true"></i>Derbys &amp; Rivalitäten</h2><a href="{{ env.getInternalUrl('club-relations','tab=derbies') }}">Alle anzeigen →</a></header><div class="cc-body">{{ ui.rows(culture.derbies|slice(0,4),env,'derbies') }}</div></section>
+</div>
+{% elseif tab in ['partners','derbies'] %}
+    {% set isDerby = tab=='derbies' %}
+    {% if selected %}
+    <section class="cc-panel cc-profile"><header><h2>{{ isDerby ? selected.title : selected.kind }}</h2><a href="{{ env.getInternalUrl('club-relations','tab=' ~ tab) }}">Zur Liste →</a></header>
+        {% if isDerby %}<img class="cc-profile-img" src="{{ selected.next ? selected.next.image : team.image }}" alt="">{% endif %}
+        <div class="cc-body">
+            <div class="cc-versus"><div>{{ ui.crest(team.crest,team.name) }}<strong>{{ team.name }}</strong></div><i class="icon-{{ isDerby ? 'trophy' : 'link' }}" aria-hidden="true"></i><div>{{ ui.crest(selected.crest,selected.other_club_name) }}<strong>{{ selected.other_club_name }}</strong></div></div>
+            <p>{{ isDerby ? selected.origin : selected.level }}</p>{{ ui.meter(isDerby ? 'Rivalitätsintensität' : 'Beziehungsstärke',selected.strength,isDerby?'red':'green') }}
+            {% if isDerby %}
+                <h3>Bilanz in Royal Matchday</h3><div class="cc-statline"><div><strong>{{ selected.h2h_wins }}</strong><span>Siege {{ team.name }}</span></div><div><strong>{{ selected.h2h_draws }}</strong><span>Unentschieden</span></div><div><strong>{{ selected.h2h_losses }}</strong><span>Siege {{ selected.other_club_name }}</span></div></div>
+                {% if selected.next %}<a class="cc-link" href="{{ env.getInternalUrl('match','id=' ~ selected.next.id) }}">Nächstes Duell am {{ selected.next.datum|date('d.m.Y · H:i') }} →</a>{% endif %}
+                {% if selected.record %}<p><a class="cc-link" href="{{ env.getInternalUrl('match','id=' ~ selected.record.id) }}">Höchster Sieg · {{ selected.record.home_verein==club_id ? selected.record.home_tore ~ ' : ' ~ selected.record.gast_tore : selected.record.gast_tore ~ ' : ' ~ selected.record.home_tore }} →</a></p>{% endif %}
+                <div class="cc-fixtures">{% for fixture in selected.fixtures %}<a href="{{ env.getInternalUrl('match','id=' ~ fixture.id) }}"><time>{{ fixture.datum|date('d.m.Y') }}</time><strong>{{ fixture.home_verein == club_id ? fixture.home_tore ~ ' : ' ~ fixture.gast_tore : fixture.gast_tore ~ ' : ' ~ fixture.home_tore }}</strong><span>{{ fixture.spieltyp }}</span></a>{% else %}{{ ui.nothing('In der Spielwelt wurde noch keine Begegnung abgeschlossen.') }}{% endfor %}</div>
+            {% else %}
+                <div class="cc-statline"><div><strong>{{ selected.accepted_ts ? selected.accepted_ts|date('d.m.Y') : selected.partnership_since_season|default('–') }}</strong><span>Partner seit</span></div><div><strong>{{ selected.loans_count }}</strong><span>Erfasste Leihen</span></div><div><strong>{{ selected.friendlies_count }}</strong><span>Erfasste Testspiele</span></div></div>
+                <div class="cc-actions"><a href="{{ env.getInternalUrl('team','id=' ~ selected.other_club_id) }}">Partnerverein öffnen →</a><a href="{{ env.getInternalUrl('friendly-matches') }}">Testspiel vereinbaren →</a><a href="{{ env.getInternalUrl('transfermarket') }}">Transfermarkt öffnen →</a></div>
+            {% endif %}
+            {{ ui.trend(culture.trend,isDerby?'Entwicklung der Rivalität':'Beziehungsentwicklung',100) }}
+            {{ ui.history(culture.history) }}
+            {% if selected.status=='accepted' and (not isDerby or selected.rivalry_origin|default('agreed')=='agreed') %}
+            <form method="post" class="cc-actions">{{ ui.post(env,culture.token,'club-relation-dissolve',tab) }}<input type="hidden" name="relation_id" value="{{ selected.id }}"><button type="submit" class="cc-button cc-secondary">Auflösung anfragen</button></form>
+            {% endif %}
+        </div>
+    </section>
+    {% else %}
+    <div class="cc-split">
+        <section class="cc-panel"><header><h2>{{ isDerby ? 'Rivalitäten & Derbys' : 'Aktive Partnerschaften' }}</h2></header><div class="cc-body">{{ ui.rows(isDerby ? culture.derbies : culture.partners,env,tab) }}</div></section>
+        <section class="cc-panel" id="cc-proposal"><header><h2>{{ isDerby ? 'Rivalität vorschlagen' : 'Kooperation vorschlagen' }}</h2></header><div class="cc-body">
+            <form method="get" class="cc-form">
+                <input type="hidden" name="page" value="club-relations"><input type="hidden" name="tab" value="{{ tab }}">
+                <label>Vereinsname<input type="search" name="cr_club" value="{{ clubSearch }}" maxlength="80"></label>
+                <label>Land<select name="cr_country"><option value="">Alle Länder</option>{% for country in suggestionCountries %}<option value="{{ country }}"{% if selectedCountry==country %} selected{% endif %}>{{ country }}</option>{% endfor %}</select></label>
+                <label>Liga<select name="cr_league"><option value="">Alle Ligen</option>{% for league in suggestionLeagues %}<option value="{{ league.league_id }}"{% if selectedLeagueId==league.league_id %} selected{% endif %}>{{ league.league_name }}{% if league.country_name %} · {{ league.country_name }}{% endif %}</option>{% endfor %}</select></label>
+                <button class="cc-button cc-secondary" type="submit">Vereine filtern</button>
+                {% if selectedCountry or selectedLeagueId or clubSearch %}<a href="{{ env.getInternalUrl('club-relations','tab=' ~ tab) }}">Zurücksetzen</a>{% endif %}
+            </form>
+            {% if suggestions %}<form method="post" class="cc-form cc-request-form">
+                {{ ui.post(env,culture.token,'club-relation-propose',tab) }}<input type="hidden" name="relation_type" value="{{ isDerby ? 'derby':'partner' }}">
+                <label>Verein<select name="target_club_id" required>{% for candidate in suggestions %}<option value="{{ candidate.team_id }}">{{ candidate.team_name }}{% if candidate.league_name %} · {{ candidate.league_name }}{% endif %}</option>{% endfor %}</select></label>
+                {% if not isDerby %}<label>Kooperationsform<select name="cooperation_kind">{% for code,label in culture.cooperation %}<option value="{{ code }}">{{ label }}</option>{% endfor %}</select></label>{% endif %}
+                <button class="cc-button" type="submit">Anfrage senden</button>
+            </form>{% elseif unavailableClubs %}{{ ui.nothing('Für eine Anfrage müssen beide Vereine von unterschiedlichen menschlichen Managern betreut werden.') }}
+            {% else %}{{ ui.nothing('Für diese Filter wurden keine Vereine gefunden.') }}{% endif %}
+            {% if unavailableClubs %}
+                <details class="cc-club-directory"{% if not suggestions %} open{% endif %}><summary>Vereine ohne Anfragemöglichkeit</summary>
+                    <ul>{% for candidate in unavailableClubs %}
+                        <li><a href="{{ env.getInternalUrl('team','id=' ~ candidate.team_id) }}">{{ candidate.team_name }}</a>
+                            <small>{{ candidate.league_name }} · {{ candidate.has_manager ? 'Gleicher Manager' : 'Ohne Manager' }}</small></li>
+                    {% endfor %}</ul>
+                    {% if suggestions|length + unavailableClubs|length >= 250 %}<p>Bis zu 250 Vereine werden angezeigt. Grenze die Auswahl über Vereinsname, Land oder Liga ein.</p>{% endif %}
+                </details>
+            {% endif %}
+        </div></section>
+    </div>
+    {% endif %}
+{% elseif tab=='relationships' %}
+<section class="cc-panel"><header><h2>Vereinsbeziehungen</h2></header><div class="cc-body cc-relations">
+    {% for row in culture.relations %}
+        <article><a href="{{ env.getInternalUrl('team','id=' ~ row.other_club_id) }}">{{ ui.crest(row.other_club_logo ? root ~ '/uploads/club/' ~ row.other_club_logo|url_encode : '',row.other_club_name) }}<strong>{{ row.other_club_name }}</strong></a>
+        <dl><div><dt>Vereinsbeziehung</dt><dd>{{ row.club_score|default(0) }}</dd></div><div><dt>Rivalitätsintensität</dt><dd>{{ row.rivalry|default(0) }} / 100</dd></div><div><dt>Fanbeziehung</dt><dd>{{ row.fan_score|default(0) }}</dd></div></dl></article>
+    {% else %}{{ ui.nothing('Vereinsbeziehungen werden nach dokumentierten Begegnungen und Kooperationen sichtbar.') }}{% endfor %}
+</div></section>
+{% elseif tab=='fanclubs' %}
+    {% if selected %}
+    <section class="cc-panel cc-profile"><header><h2>{{ selected.name }}</h2><a href="{{ env.getInternalUrl('club-relations','tab=fanclubs') }}">Alle Fanclubs →</a></header>
+        <div class="cc-fan-identity">
+            {{ ui.crest(selected.crest|default(team.crest),selected.name) }}<strong>{{ team.name }}</strong>
+            {% if culture.ready and selected.status!='dissolved' %}
+                <details class="cc-fan-logo">
+                    <summary>{{ selected.logo ? 'Fanclublogo bearbeiten' : 'Fanclublogo hochladen' }}</summary>
+                    <form method="post" enctype="multipart/form-data" class="cc-form">
+                        {{ ui.post(env,culture.token,'manage-fanclub-logo',tab) }}
+                        <input type="hidden" name="fanclub_id" value="{{ selected.id }}">
+                        <label>Logo-Datei<input type="file" name="fanclub_logo" accept="image/png,image/jpeg,image/webp" required aria-describedby="cc-logo-formats"></label>
+                        <button class="cc-button" type="submit" name="logo_operation" value="upload">Logo speichern</button>
+                    </form>
+                    <small id="cc-logo-formats">PNG, JPG oder WebP · höchstens 1 MB und 2.048 × 2.048 Pixel</small>
+                    {% if selected.logo %}
+                        <form method="post" class="cc-actions">
+                            {{ ui.post(env,culture.token,'manage-fanclub-logo',tab) }}
+                            <input type="hidden" name="fanclub_id" value="{{ selected.id }}">
+                            <button class="cc-button cc-secondary" type="submit" name="logo_operation" value="remove">Logo entfernen</button>
+                        </form>
+                    {% endif %}
+                </details>
+            {% endif %}
+        </div>
+        <div class="cc-body"><p>{{ selected.location }} · {{ selected.kind }} · {{ selected.focus }}{% if selected.created_ts %} · Gegründet am {{ selected.created_ts|date('d.m.Y') }}{% endif %}</p>
+            <p><span class="cc-tag">{{ culture.states[selected.status] }}</span> <span class="cc-tag">{{ selected.recognized_at ? 'Offiziell anerkannt' : 'Inoffiziell' }}</span>{% if selected.origin=='generated' %} <span class="cc-tag">In der Spielwelt gegründet</span>{% endif %}</p>
+            {% if selected.description %}<p>{{ selected.description }}</p>{% endif %}
+            <div class="cc-statline"><div><strong>{{ selected.members_count|number_format(0,',','.') }}</strong><span>Mitglieder</span></div><div><strong>{{ selected.loyalty }} %</strong><span>Loyalität</span></div><div><strong>{{ selected.mood }} %</strong><span>Fanstimmung</span></div><div><strong>{{ selected.influence }} %</strong><span>Einfluss</span></div></div>
+            {% set peak = max(1,selected.members_count) %}{% for point in culture.trend %}{% set peak=max(peak,point.value_after) %}{% endfor %}
+            {{ ui.trend(culture.trend,'Mitgliederentwicklung',peak) }}
+            <div class="cc-actions">
+                {% if culture.ready and not selected.recognized_at and selected.status in ['active','established'] and selected.members_count>=12 and selected.loyalty>=55 %}
+                    <form method="post">{{ ui.post(env,culture.token,'recognize-fanclub',tab) }}<input type="hidden" name="fanclub_id" value="{{ selected.id }}"><button class="cc-button" type="submit">Fanclub anerkennen</button></form>
+                {% endif %}
+                {% if selected.status!='dissolved' %}<a href="{{ env.getInternalUrl('fan-ecosystem','tab=actions&fanclub=' ~ selected.id) }}">Fanaktionen planen →</a><a href="{{ env.getInternalUrl('fanshop') }}">Fanshop öffnen →</a><a href="{{ env.getInternalUrl('mitarbeiter','staff_tab=tasks') }}">Fanbetreuung delegieren →</a>{% endif %}
+            </div>
+            <h3>Fanclubhistorie</h3>{{ ui.history(culture.history) }}
+        </div>
+    </section>
+    {% else %}
+    <div class="cc-split cc-fan-split">
+        <section class="cc-panel"><header><h2>Unsere Fanclubs</h2></header><div class="cc-body">
+            <form method="get" class="cc-form">
+                <input type="hidden" name="page" value="club-relations"><input type="hidden" name="tab" value="fanclubs">
+                <label>Suche<input name="fan_search" type="search" value="{{ culture.filters.search }}" maxlength="80"></label>
+                <label>Land<select name="country"><option value="">Alle Länder</option>{% for country,n in culture.countries %}<option{% if country==culture.filters.country %} selected{% endif %}>{{ country }}</option>{% endfor %}</select></label>
+                <label>Status<select name="status"><option value="">Alle Status</option>{% for code,label in culture.states %}<option value="{{ code }}"{% if code==culture.filters.status %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+                <button class="cc-button cc-secondary" type="submit">Filtern</button>
+            </form>
+            {% for fan in culture.fans %}<a class="cc-row cc-fan-row" href="{{ env.getInternalUrl('club-relations','tab=fanclubs&fanclub=' ~ fan.id) }}">{{ ui.crest(fan.crest|default(team.crest),fan.name) }}<span><strong>{{ fan.name }}</strong><small>{{ fan.location }} · {{ culture.states[fan.status] }}{% if fan.origin=='generated' %} · Spielwelt{% endif %}</small></span><strong>{{ fan.members_count|number_format(0,',','.') }} Mitglieder</strong><i class="icon-angle-right" aria-hidden="true"></i></a>
+            {% else %}{{ ui.nothing('Keine Fanclubs für diese Auswahl. Fanclubs entstehen mit der Entwicklung deiner Fanbasis.') }}{% endfor %}
+        </div></section>
+        <section class="cc-panel"><header><h2>Mitglieder nach Land</h2></header><div class="cc-body">{{ ui.distribution(culture.countries,m.members) }}</div></section>
+    </div>
+    {% endif %}
+{% elseif tab=='requests' %}
+<div class="cc-split">
+    {% for heading,rows in {'Eingehende Anfragen':overview.incoming,'Ausgehende Anfragen':overview.outgoing} %}
+    <section class="cc-panel"><header><h2>{{ heading }}</h2></header><div class="cc-body">
+        {% for row in rows %}
+            <article class="cc-request"><strong>{{ row.other_club_name }}</strong><p>{{ row.request_kind=='dissolve' ? 'Auflösung' : row.relation_type=='derby' ? 'Rivalität' : culture.cooperation[row.cooperation_kind|default('sport')] }} · {{ row.updated_ts|date('d.m.Y') }}</p>
+            {% if heading=='Eingehende Anfragen' %}<form method="post" class="cc-actions">
+                {{ ui.post(env,culture.token,'club-relation-respond',tab) }}
+                <input type="hidden" name="relation_id" value="{{ row.id }}"><input type="hidden" name="request_kind" value="{{ row.request_kind }}">
+                <button class="cc-button" type="submit" name="decision" value="accept">Annehmen</button><button class="cc-button cc-secondary" type="submit" name="decision" value="reject">Ablehnen</button>
+            </form>{% endif %}</article>
+        {% else %}{{ ui.nothing('Keine offenen Anfragen.') }}{% endfor %}
+    </div></section>
+    {% endfor %}
+</div>
+{% elseif tab=='history' %}
+<section class="cc-panel"><header><h2>Vereinschronik</h2></header><div class="cc-body">
+    <nav class="cc-actions" aria-label="Chronik filtern">
+    {% for key,label in {'':'Alle','partner':'Partnerschaften','rivalry':'Rivalitäten','fanclub':'Fanclubs'} %}
+        <a class="cc-button cc-secondary" href="{{ env.getInternalUrl('club-relations','tab=history&category=' ~ key) }}"{% if culture.historyKind==key %} aria-current="true"{% endif %}>{{ label }}</a>
+    {% endfor %}
+    </nav>
+    {{ ui.history(culture.history) }}
+    {% if not culture.historyKind and overview.history %}
+        <details class="cc-legacy"><summary>Frühere Einträge</summary>{% for event in overview.history %}<p>{{ event.title|default(event.label) }}{% if event.ts %} · {{ event.ts|date('d.m.Y') }}{% endif %}</p>{% endfor %}</details>
+    {% endif %}
+</div></section>
+{% endif %}
+{% endif %}
+</main>
+{% endblock %}

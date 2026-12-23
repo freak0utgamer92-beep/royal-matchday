@@ -1,0 +1,52 @@
+{% import 'blocks/club-center-elements.twig' as ui %}
+{% set c = club_center %}
+{% set club = c.club %}
+{% set root = env.getConfig('context_root') %}
+{% set base = env.getInternalUrl('team', 'id=' ~ club.id) %}
+<link rel="stylesheet" href="{{ root }}/css/club-center.css?v=3">
+<section class="rcc" data-club-center data-tab="{{ c.tab }}">
+    <header class="rcc-hero" style="--rcc-hero:url('{{ root }}/{{ club.hero }}')">
+        <div class="rcc-identity">
+            {{ ui.logo(club.logo, club.name, root, 'rcc-crest') }}
+            <div>
+                <h1>{{ club.name }}</h1>
+                <p class="rcc-club-meta">{% if club.league %}{{ ui.label(club.league, club.league_logo, root) }}{% endif %}{% if club.country %}{{ ui.label(club.country, club.country_flag, root) }}{% endif %}</p>
+            </div>
+        </div>
+        <dl class="rcc-mast">
+            {{ ui.fact('Ø Alter', ui.number(club.totals.age, 1)) }}
+            {{ ui.fact('Kaderwert', ui.money(club.totals.value)) }}
+            {{ ui.fact('Ø Stärke', ui.number(club.totals.strength, 1)) }}
+            {% if club.fans.fans_total is defined %}{{ ui.fact('Fans', ui.number(club.fans.fans_total)) }}{% endif %}
+        </dl>
+    </header>
+    <div class="rcc-surface">
+        <nav class="rcc-nav" aria-label="Vereinsbereiche">
+            {% for key, item in c.tabs %}
+                {% set first = item[1]|keys|first %}
+                <a class="{{ c.group == key ? 'is-active' : '' }}" href="{{ base }}&amp;clubtab={{ first }}"{{ c.tab == first ? ' aria-current=page' : '' }}><i class="fa fa-{{ ['home','users','calendar','shield','building','trophy','newspaper-o'][loop.index0] }}" aria-hidden="true"></i> {{ item[0] }}</a>
+            {% endfor %}
+            {% if env.user.id %}<a href="{{ env.getInternalUrl('royal-football-database','section=clubs&club=' ~ club.id) }}">Chronik im RFD</a>{% endif %}
+        </nav>
+        {% set subtabs = c.tabs[c.group][1] %}
+        {% if subtabs|length > 1 %}
+            <nav class="rcc-subnav" aria-label="{{ c.tabs[c.group][0] }}">
+                {% for key, label in subtabs %}
+                    <a href="{{ base }}&amp;clubtab={{ key }}" {% if c.tab == key %}aria-current="page"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </nav>
+        {% endif %}
+        <section class="rcc-body" id="{{ c.tab }}">
+            {% if c.tab == 'general' %}
+                {% include 'blocks/club-center-dashboard.twig' %}
+            {% elseif c.group == 'squads' %}
+                {% include 'blocks/club-center-squad.twig' %}
+            {% elseif c.group == 'sport' %}
+                {% include 'blocks/club-center-sport.twig' %}
+            {% else %}
+                {% include 'blocks/club-center-areas.twig' %}
+            {% endif %}
+        </section>
+    </div>
+</section>
+<script src="{{ root }}/js/club-center.js?v=2" defer></script>

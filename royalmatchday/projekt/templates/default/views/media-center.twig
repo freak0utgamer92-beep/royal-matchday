@@ -1,0 +1,38 @@
+{% extends "layoutwithoutsidebar.twig" %}
+{% block page_container_class %}{{ " rmd-media-container" }}{% endblock %}
+{% block page_head_assets %}<link href="{{ env.getConfig('context_root') }}/css/media-center.css?v=11" rel="stylesheet"><link href="{{ env.getConfig('context_root') }}/css/royal-media.css?v=5" rel="stylesheet"><script src="{{ env.getConfig('context_root') }}/js/royal-media.js?v=2" defer></script>{% endblock %}
+{% block page_title %}{% if media_article %}{{ media_article.title }} · {% endif %}Royal Media{% endblock %}
+{% block page_content %}
+{% set ctx=env.getConfig('context_root') %}
+<div class="royal-media">
+{% include 'views/royal-media-header.twig' %}
+{% include 'views/royal-media-preferences.twig' %}
+{% if media_article and media_article.article_type != 'interview' %}
+  {% include 'views/royal-media-detail.twig' %}
+{% elseif media_directory %}
+  {% include 'views/royal-media-directory.twig' %}
+{% elseif media_section in ['overview','articles','top','history','clubnews','leaguenews','transfer-center','rumors','transfers','ticker','magazine','analyses','columns','reports','social','background'] and not media_article and not media_newsroom and not media_journalist %}
+  {% include 'views/royal-media-portal.twig' %}
+{% else %}
+<div class="mc{% if media_section=='interviews' and media_interview_mode=='create' %} mc-interview-create{% elseif media_section=='interviews' and media_interview_mode=='review' %} mc-interview-review{% elseif media_article and media_article.article_type=='interview' %} mc-interview-public{% endif %}">
+ <main class="mc-main">
+ {% if media_article %}
+  {% include 'views/media-center-detail.twig' %}
+ {% elseif media_newsroom %}
+  <header class="mc-profile-head"><i style="background:{{ media_newsroom.color }}">{{ media_newsroom.short_code }}</i><div><small>REDAKTION</small><h1>{{ media_newsroom.name }}</h1><p>{{ media_newsroom.description }}</p></div><strong>{% for s in 1..5 %}{{ s <= (media_newsroom.credibility/20)|round ? '★' : '☆' }}{% endfor %}</strong></header><div class="mc-profile-stats"><div><b>{{ media_newsroom.founded_year }}</b><span>Gegründet</span></div><div><b>{{ media_newsroom.subscribers|number_format(0,',','.') }}</b><span>Abonnenten</span></div><div><b>{{ media_newsroom.specialization }}</b><span>Spezialisierung</span></div><div><b>{{ media_newsroom.credibility }} %</b><span>Glaubwürdigkeit</span></div></div><h2 class="mc-section-title">JOURNALISTEN</h2><div class="mc-people">{% for j in media_journalists %}<a href="{{ env.getInternalUrl('media-center','section=journalists&journalist=' ~ j.id) }}"><span class="mc-avatar">{{ j.name|slice(0,1) }}</span><h3>{{ j.name }}</h3><p>{{ j.specialization }}</p><b>{% for s in 1..5 %}{{ s <= (j.credibility/20)|round ? '★' : '☆' }}{% endfor %}</b></a>{% endfor %}</div><h2 class="mc-section-title">LETZTE ARTIKEL</h2>{% include 'views/media-center-article-list.twig' %}
+ {% elseif media_journalist %}
+  <header class="mc-profile-head"><span class="mc-avatar large">{{ media_journalist.name|slice(0,1) }}</span><div><small>JOURNALIST</small><h1>{{ media_journalist.name }}</h1><p>{{ media_journalist.newsroom_name }} · {{ media_journalist.specialization }}</p></div><strong>{% for s in 1..5 %}{{ s <= (media_journalist.credibility/20)|round ? '★' : '☆' }}{% endfor %}</strong></header><div class="mc-profile-stats"><div><b>{{ media_journalist.experience }}/100</b><span>Erfahrung</span></div><div><b>{{ media_journalist.credibility }}/100</b><span>Glaubwürdigkeit</span></div><div><b>{{ media_journalist.articles_total }}</b><span>Artikel</span></div><div><b>{{ media_journalist.writing_style }}</b><span>Schreibstil</span></div></div><h2 class="mc-section-title">VERÖFFENTLICHUNGEN</h2>{% include 'views/media-center-article-list.twig' %}
+ {% elseif media_section=='newsrooms' %}<header class="mc-heading"><div><h1>REDAKTIONEN</h1><p>Die Medienhäuser der Fußballwelt – mit eigener Glaubwürdigkeit und eigenem Stil.</p></div></header><div class="mc-newsrooms">{% for n in media_newsrooms %}<a href="{{ env.getInternalUrl('media-center','section=newsrooms&newsroom=' ~ n.id) }}"><i style="background:{{ n.color }}">{{ n.short_code }}</i><div><h2>{{ n.name }}</h2><b>{% for s in 1..5 %}{{ s <= (n.credibility/20)|round ? '★' : '☆' }}{% endfor %}</b><p>{{ n.description }}</p><span>{{ n.specialization }} · {{ n.journalist_count }} Journalisten · {{ n.article_count }} Artikel</span></div></a>{% endfor %}</div>
+ {% elseif media_section=='journalists' %}<header class="mc-heading"><div><h1>JOURNALISTEN</h1><p>Wiederkehrende Stimmen mit Erfahrung, Spezialgebiet und Erfolgsquote.</p></div></header><div class="mc-people">{% for j in media_journalists %}<a href="{{ env.getInternalUrl('media-center','section=journalists&journalist=' ~ j.id) }}"><span class="mc-avatar">{{ j.name|slice(0,1) }}</span><h3>{{ j.name }}</h3><p>{{ j.newsroom_name }}<br>{{ j.specialization }}</p><b>{% for s in 1..5 %}{{ s <= (j.credibility/20)|round ? '★' : '☆' }}{% endfor %}</b><small>{{ j.articles_total }} Artikel</small></a>{% endfor %}</div>
+ {% elseif media_section=='statistics' %}<header class="mc-heading"><div><h1>MEDIEN-STATISTIKEN</h1><p>Glaubwürdigkeit, Reichweite und Veröffentlichungen im Vergleich.</p></div></header><table class="mc-table"><thead><tr><th>Redaktion</th><th>Glaubwürdigkeit</th><th>Bekanntheit</th><th>Abonnenten</th><th>Artikel</th></tr></thead><tbody>{% for n in media_newsrooms %}<tr><td><i style="background:{{ n.color }}">{{ n.short_code }}</i> {{ n.name }}</td><td>{{ n.credibility }} %</td><td>{{ n.awareness }} %</td><td>{{ n.subscribers|number_format(0,',','.') }}</td><td>{{ n.article_count }}</td></tr>{% endfor %}</tbody></table>
+ {% elseif media_section=='interviews' %}{% include 'views/media-center-interviews.twig' %}
+  {% else %}<header class="mc-heading"><div><h1>{% if media_section=='rumors' %}TRANSFERGERÜCHTE{% elseif media_section=='transfers' %}BESTÄTIGTE TRANSFERS{% elseif media_section=='analyses' %}ANALYSEN{% elseif media_section=='columns' %}KOLUMNEN{% else %}NEWS{% endif %}</h1><p>{% if media_section=='rumors' %}Was passieren könnte: plausible Kaderideen, Quellenstatus und Einschätzung der Redaktion.{% elseif media_section=='transfers' %}Was tatsächlich passiert ist: ausschließlich offiziell verbuchte Wechsel und ihre Kaderauswirkungen.{% elseif media_section=='analyses' %}Warum Entwicklungen entstehen: datenbasierte Form-, Kader- und Spielanalysen.{% elseif media_section=='columns' %}Wie Entwicklungen zu bewerten sind: Meinungsstücke mit These, Belegen und Gegenargument.{% else %}Berichte, Hintergründe und fortlaufende Geschichten aus der Spielwelt.{% endif %}</p></div></header>{% include 'views/media-center-article-list.twig' %}{% endif %}
+ </main>
+
+ {% if media_section == 'interviews' and media_interview_mode == 'create' %}
+  <aside class="mc-right">{% include 'views/media-center-interview-create-sidebar.twig' %}</aside>
+ {% endif %}
+</div>
+{% endif %}
+</div>
+{% endblock %}

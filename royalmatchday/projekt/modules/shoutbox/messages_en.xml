@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+    <message id="shoutbox_title">Shout Box</message>
+    <message id="shoutbox_messageinput_placeholder">Your message...</message>
+    <message id="shoutbox_button_go">Go</message>
+    
+    <message id="shoutbox_hiddensubmit_note">You need to be signed in and at a match report in order to send messages.</message>
+    <message id="home_shoutbox_title">Community Shoutbox</message>
+    <message id="home_shoutbox_tab_chat">Chat</message>
+    <message id="home_shoutbox_tab_friendly">Friendly Match</message>
+    <message id="home_shoutbox_tab_transfer">Transfers</message>
+    <message id="home_shoutbox_empty">No messages in this channel yet.</message>
+    <message id="home_shoutbox_messageinput_placeholder">Write a message...</message>
+    <message id="home_shoutbox_send">Send</message>
+    <message id="home_shoutbox_login_required">Please sign in to post.</message>
+    <message id="home_shoutbox_validation_short">Message is too short.</message>
+    <message id="home_shoutbox_validation_long">Message is too long (max 220 characters).</message>
+    <message id="home_shoutbox_flood_limit">Please wait a moment before posting again.</message>
+    <message id="home_shoutbox_delete">Delete</message>
+    <message id="home_shoutbox_delete_denied">You can only delete your own messages.</message>
+    <message id="home_shoutbox_report">Report</message>
+    <message id="home_shoutbox_admin_only">Admin only.</message>
+    <message id="home_shoutbox_muted_until">You are muted until %s.</message>
+    <message id="home_shoutbox_validation_nolinks">Links are not allowed in the shoutbox.</message>
+    <message id="home_shoutbox_clubs_online">%d clubs online</message>
+    <message id="home_shoutbox_clubs_online_one">1 club online</message>
+    <message id="home_shoutbox_clubs_online_none">No clubs online</message>
+    <message id="home_shoutbox_clubs_online_title">Online now</message>
+    <message id="home_shoutbox_clubs_online_empty">No managers with a club are online right now.</message>
+    <message id="home_shoutbox_clubs_online_manager">Manager</message>
+    <message id="home_shoutbox_clubs_online_club">Club</message>
+    <message id="home_shoutbox_clubs_online_all">View all</message>
+</messages>

@@ -1,0 +1,41 @@
+            <header class="award-portal-hero"><p>RMD League Awards</p><h1>Abstimmungszentrale</h1><p>Offene Wahlen, gespeicherte Stimmzettel und veröffentlichte Ergebnisse</p></header>
+            <dl class="award-portal-metrics award-portal-panel">
+                <div><dt>Offene Abstimmungen</dt><dd>{{ voteDesk.open }}</dd></div>
+                <div><dt>Meine abgegebenen Stimmen</dt><dd>{{ voteDesk.saved }}</dd></div>
+                <div><dt>Für mich noch offen</dt><dd>{{ voteDesk.pending }}</dd></div>
+                {% if voteDesk.deadline %}<div><dt>Nächstes Abstimmungsende</dt><dd>{{ voteDesk.deadline|date('d.m. H:i') }}</dd></div>{% endif %}
+            </dl>
+            <nav class="award-portal-subnav" aria-label="Abstimmungsstatus">
+                {% for key,label in {active:'Offen',mine:'Meine Abstimmungen',upcoming:'Kommend',winners:'Abgeschlossen'} %}
+                    <a href="{{ env.getInternalUrl('awards-center','section=voting&tab=' ~ key ~ voteDesk.query ~ previewQuery) }}"{% if voteDesk.tab == key %} aria-current="page"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </nav>
+            <form method="get" action="{{ assets }}/" class="award-portal-panel award-portal-filters" data-vote-filters>
+                <input type="hidden" name="page" value="awards-center"><input type="hidden" name="section" value="voting"><input type="hidden" name="tab" value="{{ voteDesk.tab }}">
+                {% if previewQuery %}<input type="hidden" name="award_preview" value="1">{% endif %}
+                {% for field,label in {season_id:'Saison',country:'Land',league_id:'Liga',category:'Auszeichnung'} %}
+                    <label>{{ label }}<select name="{{ field }}"><option value="">Alle</option>
+                        {% for value,option in voteDesk.filters[field].options %}<option value="{{ value }}"{% if voteDesk.filters[field].value == value %} selected{% endif %}>{{ option }}</option>{% endfor %}
+                    </select></label>
+                {% endfor %}
+                {% if not award_guest %}<label><input type="checkbox" name="relevant" value="1"{% if voteDesk.relevant %} checked{% endif %}> Nur meine Wahlen</label>{% endif %}
+                <button class="award-portal-button" type="submit">Filtern</button>
+            </form>
+            <section class="award-portal-panel">
+                <h2>{{ {active:'Offene Abstimmungen',mine:'Meine Abstimmungen',upcoming:'Kommende Abstimmungen',winners:'Abgeschlossene Abstimmungen'}[voteDesk.tab] }}</h2>
+                {% if voteDesk.tab == 'mine' and award_guest %}<p>Melde dich an, um deine Abstimmungen zu sehen.</p>{% endif %}
+                <div class="award-portal-grid">{% for vote in voteDesk.rows %}
+                    <article class="award-history-card award-vote-card">
+                        {% if vote.trophy|default('') %}<img class="award-history-trophy" src="{{ assets }}/{{ vote.trophy }}" alt="" loading="lazy">{% endif %}
+                        <div>
+                            <h3>{{ vote.title }}</h3>
+                            <p>{{ vote.scope_label }}{% if vote.season %} · {{ vote.season }}{% endif %}</p>
+                            <p>{% if vote.nominee_count is not null %}{{ vote.nominee_count }} Nominierte · {% endif %}{{ vote.tab == 'upcoming' ? 'Beginn ' ~ vote.starts_at|date('d.m. H:i') : 'Ende ' ~ vote.ends_at|date('d.m. H:i') }}</p>
+                            {% if vote.saved %}<span class="award-vote-confirmed">✓ Stimmzettel gespeichert</span>
+                            {% elseif vote.eligible and vote.tab == 'active' %}<span class="award-vote-open">Deine Stimme ist offen</span>
+                            {% elseif vote.tab == 'winners' and not vote.public_result %}<span>Enthüllung ausstehend</span>{% endif %}
+                            <p><a class="award-action{{ vote.eligible and vote.tab == 'active' and not vote.saved ? ' is-primary' : '' }}" href="{{ env.getInternalUrl('awards-center','id=' ~ vote.id ~ previewQuery) }}">{{ vote.tab == 'winners' and vote.public_result ? 'Ergebnis öffnen' : (vote.eligible and vote.tab == 'active' and not vote.saved ? 'Jetzt abstimmen' : 'Abstimmung öffnen') }} →</a></p>
+                        </div>
+                    </article>
+                {% else %}<p>Für diese Auswahl gibt es keine Abstimmungen.</p>{% endfor %}</div>
+            </section>

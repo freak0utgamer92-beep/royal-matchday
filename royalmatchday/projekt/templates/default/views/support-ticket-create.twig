@@ -1,0 +1,66 @@
+{% extends "views/help-center-shell.twig" %}
+{% set hc_active = 'create' %}
+{% block hc_subtitle %}Support, Fragen und Anliegen rund um Royal Matchday{% endblock %}
+{% block hc_body %}
+ {% set selectedArea = st_origin.area|default(st_default_area) %}
+ {% include 'blocks/help-center-incidents.twig' %}
+ <div class="hc-detail-grid">
+  <section class="hc-card"><h2><i class="icon-edit" aria-hidden="true"></i> Neue Anfrage erstellen</h2>
+   <form class="hc-body hc-form" method="post" enctype="multipart/form-data" action="{{ env.getInternalActionUrl('support-ticket-create','','support-ticket-create') }}">
+    <input type="hidden" name="help_csrf" value="{{ hc_csrf }}"><input type="hidden" name="help_form" value="{{ hc_form }}"><input type="hidden" name="category" value="{{ st_default_category }}"><input type="hidden" name="priority" value="normal">
+    <div class="hc-pair">
+     <label>Bereich<select name="support_area" id="hc-area" required><option value="">Bereich auswählen</option>{% for key,area in st_support_areas %}<option value="{{ key }}" {{ selectedArea == key ? 'selected' : '' }}>{{ area.label }}</option>{% endfor %}</select></label>
+     <label>Auswirkung<select name="urgency">{% for key,label in st_impact %}<option value="{{ key }}" {{ key == 'normal' ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>
+    </div>
+    <label id="hc-subcategory-field"{% if not selectedArea %} hidden{% endif %}>Unterkategorie
+     <select name="support_subcategory" id="hc-subcategory"{% if not selectedArea %} disabled{% endif %}>
+      <option value="">Unterkategorie auswählen (optional)</option>
+      {% for name in st_support_areas[selectedArea].subcategories|default([]) %}<option>{{ name }}</option>{% endfor %}
+     </select>
+    </label>
+    {% for key,area in st_support_areas %}
+     <template id="hc-subcategories-{{ key }}">{% for name in area.subcategories %}<option>{{ name }}</option>{% endfor %}</template>
+    {% endfor %}
+    <label>Betreff<input name="title" maxlength="180" minlength="3" required placeholder="Worum geht es?"></label>
+    <label>Deine Nachricht<textarea name="description" rows="7" maxlength="8000" minlength="10" required placeholder="Was ist passiert? Was hast du erwartet?"></textarea><small data-hc-counter>0 / 8000</small></label>
+    <label>Spielbezug (optional)<select name="match_id"><option value="0">Kein Spiel ausgewählt</option>{% for game in st_recent_matches %}<option value="{{ game.id }}">{{ game.label }}</option>{% endfor %}</select></label>
+    {% if st_origin %}
+     <input type="hidden" name="source" value="{{ st_origin.page }}"><input type="hidden" name="object" value="{{ st_origin.object }}">
+     <label class="hc-check"><input name="include_context" value="1" type="checkbox" checked><span>{{ st_origin.label }}{% if st_origin.object %} · Objekt {{ st_origin.object }}{% endif %} mit der Meldung senden</span></label>
+    {% endif %}
+    <label class="hc-upload">Datei hinzufügen (optional)<small>JPG, PNG, WebP oder PDF · {{ hc_attachment_limit }} MB</small><input type="file" name="support_screenshot" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+    <div class="hc-actions"><button class="hc-button">Anfrage absenden</button><a class="hc-button hc-secondary" href="{{ env.getInternalUrl('support-tickets') }}">Abbrechen</a></div>
+   </form>
+  </section>
+  <div>
+   <section class="hc-card"><h2>Wichtige Hinweise</h2><div class="hc-body"><p>Beschreibe, wann das Problem auftrat und wie du es bemerkt hast. Ein Screenshot kann bei der Einordnung helfen.</p><p>Entferne Passwörter und andere vertrauliche Informationen aus Anhängen.</p><a href="{{ env.getInternalUrl('help-center','view=knowledge') }}">Wissensdatenbank öffnen</a></div></section>
+   {% if st_club.name %}<section class="hc-card"><h2>Dein Verein</h2><div class="hc-body"><strong>{{ st_club.name }}</strong><br>{{ st_club.league }}</div></section>{% endif %}
+  </div>
+ </div>
+ <script>
+ (() => {
+   const area = document.getElementById('hc-area');
+   const field = document.getElementById('hc-subcategory-field');
+   const subcategory = document.getElementById('hc-subcategory');
+   const placeholder = subcategory.options[0];
+   let currentArea = {{ selectedArea|json_encode|raw }};
+   function updateSubcategories() {
+     if (area.value === currentArea) return;
+     currentArea = area.value;
+     const options = document.getElementById('hc-subcategories-' + currentArea);
+     subcategory.replaceChildren(placeholder);
+     if (options) subcategory.append(options.content.cloneNode(true));
+     subcategory.value = '';
+     subcategory.disabled = !options;
+     field.hidden = !options;
+   }
+   area.addEventListener('change', updateSubcategories);
+   window.addEventListener('pageshow', updateSubcategories);
+   updateSubcategories();
+   const body = document.querySelector('.hc textarea[name="description"]');
+   const counter = document.querySelector('[data-hc-counter]');
+   body.addEventListener('input', () => { counter.textContent = body.value.length + ' / ' + body.maxLength; });
+ })();
+ </script>
+{% endblock %}
+

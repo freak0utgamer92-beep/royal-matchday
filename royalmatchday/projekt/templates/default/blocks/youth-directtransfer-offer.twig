@@ -1,0 +1,147 @@
+{% import "macros/formelements.twig" as formelements %}
+
+<style>
+#offerModal.dto-modal {
+	width: 860px;
+	margin-left: -430px;
+	max-height: 92vh;
+}
+#offerModal.dto-modal .modal-header {
+	background: rgba(122, 15, 15, 0.92);
+	color: #fff0dc;
+	border-bottom: 1px solid rgba(255, 190, 120, 0.3);
+}
+#offerModal.dto-modal .modal-header h3 {
+	color: #fff0dc;
+}
+#offerModal.dto-modal .modal-body {
+	max-height: calc(92vh - 130px);
+	overflow-y: auto;
+	background: rgba(18, 7, 7, 0.9);
+}
+#offerModal.dto-modal .modal-footer {
+	position: sticky;
+	bottom: 0;
+	z-index: 3;
+	background: rgba(20, 8, 8, 0.96);
+	border-top: 1px solid rgba(255, 170, 90, 0.3);
+}
+@media (max-width: 980px) {
+	#offerModal.dto-modal {
+		width: calc(100vw - 36px);
+		margin-left: calc((36px - 100vw) / 2);
+	}
+}
+@media (max-width: 767px) {
+	#offerModal.dto-modal,
+	#releaseClauseModal {
+		left: 8px !important;
+		right: 8px !important;
+		width: auto !important;
+		margin-left: 0 !important;
+		top: 2vh !important;
+		max-height: 96vh;
+	}
+	#offerModal.dto-modal .modal-body,
+	#releaseClauseModal .modal-body {
+		max-height: calc(96vh - 126px) !important;
+		overflow-y: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+	#offerModal.dto-modal .modal-footer .btn,
+	#releaseClauseModal .modal-footer .btn {
+		padding: 6px 10px;
+		font-size: 12px;
+	}
+}
+</style>
+
+{% if seller_is_ai_club|default(false) %}
+<p class="text-muted small"><i class="icon-info-sign"></i> Computer-Verein: Das Angebot wird vom KI-Transfersystem bewertet (Cron <code>aitrans</code>).</p>
+{% endif %}
+<p>
+	<a href="#offerModal" role="button" data-toggle="modal" class="btn btn-small ajaxLink"
+		data-ajaxtarget="offerFormBlock" data-ajaxblock="youth-directtransfer-offer-form"
+		data-ajaxquerystr="id={{ env.getRequestParameter("id") }}&loadformdata=1&offer_mode=buy"
+		data-offer-modal-title="{{ i18n.getMessage('transferoffer_modal_title_buy')|e('html_attr') }}"><i class="icon-shopping-cart"></i> {{ i18n.getMessage("transferoffer_button") }}</a>
+	<a href="#offerModal" role="button" data-toggle="modal" class="btn btn-small ajaxLink"
+		data-ajaxtarget="offerFormBlock" data-ajaxblock="youth-directtransfer-offer-form"
+		data-ajaxquerystr="id={{ env.getRequestParameter("id") }}&loadformdata=1&offer_mode=loan"
+		data-offer-modal-title="{{ i18n.getMessage('transferoffer_modal_title_loan')|e('html_attr') }}"><i class="icon-share-alt"></i> {{ i18n.getMessage("transferoffer_button_loan") }}</a>
+	{% if player is defined and env.getUser().getClubId() != player.team_id and player.player_contract_release_clause|default(0) > 0 %}
+		<a href="#releaseClauseModal" role="button" data-toggle="modal" class="btn btn-small btn-warning">
+			<i class="icon-bolt"></i> {{ i18n.getMessage("transfer_release_clause_button") }} ({{ player.player_contract_release_clause|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }})
+		</a>
+	{% endif %}
+</p>
+
+<form method="post" class="form-horizontal">
+	<div id="offerModal" class="modal hide fade dto-modal" tabindex="-1" role="dialog"
+		aria-labelledby="offerModalLabel" aria-hidden="true">
+	  <div class="modal-header">
+	    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+	    <h3 id="offerModalLabel">{{ i18n.getMessage("transferoffer_modal_title_buy") }}</h3>
+	  </div>
+	  <div class="modal-body">
+	  	<div id="modalMessages"></div>
+	  	<div id="offerFormBlock">...</div>
+	  </div>
+	  <div class="modal-footer">
+	  	<button id="offerSubmit" type="submit" class="btn btn-primary ajaxSubmit"
+			data-ajaxtarget="offerFormBlock" data-ajaxblock="youth-directtransfer-offer-form"
+			data-messagetarget="modalMessages">{{ i18n.getMessage("button_submit") }}</button>
+	    <a href="#" class="btn" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage("button_close") }}</a>
+	  </div>
+	</div>
+
+	<input type="hidden" name="page" value="youthplayer">
+	<input type="hidden" name="id" value="{{ env.getRequestParameter("id") }}">
+	<input type="hidden" name="action" value="youth-directtransfer-offer">
+	<input type="hidden" name="loadformdata" value="1">
+</form>
+
+<script>
+(function($) {
+	$(document).on('click', 'a.ajaxLink[href=\"#offerModal\"][data-offer-modal-title]', function() {
+		var t = $(this).attr('data-offer-modal-title');
+		if (t) {
+			$('#offerModalLabel').text(t);
+		}
+		var $m = $('#offerModal');
+		if ($m.length && typeof $m.modal === 'function') {
+			$m.modal('show');
+		}
+	});
+})(jQuery);
+</script>
+
+{% if player is defined and env.getUser().getClubId() != player.team_id and player.player_contract_release_clause|default(0) > 0 %}
+<form method="post" class="form-horizontal">
+	<div id="releaseClauseModal" class="modal hide fade" tabindex="-1" role="dialog"
+		aria-labelledby="releaseClauseModalLabel" aria-hidden="true">
+	  <div class="modal-header">
+	    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+	    <h3 id="releaseClauseModalLabel">{{ i18n.getMessage("transfer_release_clause_modal_title") }}</h3>
+	  </div>
+	  <div class="modal-body">
+		<p><small>{{ i18n.getMessage('transferoffer_contract_min_demands') }}: {{ i18n.getMessage('entity_player_vertrag_gehalt') }} {{ contract_demands.salary|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}, {{ i18n.getMessage('entity_player_vertrag_torpraemie') }} {{ contract_demands.goal_bonus|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}, {{ i18n.getMessage('entity_player_vertrag_einsatzpraemie') }} {{ contract_demands.appearance_bonus|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}, {{ i18n.getMessage('entity_player_vertrag_vorlagenpraemie') }} {{ contract_demands.assist_bonus|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}, {{ i18n.getMessage('entity_player_vertrag_titelpraemie') }} {{ contract_demands.title_bonus|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}, {{ i18n.getMessage('entity_player_vertrag_zu_null_praemie') }} {{ contract_demands.clean_sheet_bonus|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}, {{ i18n.getMessage('entity_player_vertrag_ausstiegsklausel') }} {{ contract_demands.release_clause|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}, {{ i18n.getMessage('entity_player_vertrag_spiele') }} {{ contract_demands.matches }}</small></p>
+		{{ formelements.textfield('contract_salary', i18n.getMessage('entity_player_vertrag_gehalt'), contract_demands.salary, true, validationMsg, 'number') }}
+		{{ formelements.textfield('contract_goal_bonus', i18n.getMessage('entity_player_vertrag_torpraemie'), contract_demands.goal_bonus, false, validationMsg, 'number') }}
+		{{ formelements.textfield('contract_appearance_bonus', i18n.getMessage('entity_player_vertrag_einsatzpraemie'), contract_demands.appearance_bonus, false, validationMsg, 'number') }}
+		{{ formelements.textfield('contract_assist_bonus', i18n.getMessage('entity_player_vertrag_vorlagenpraemie'), contract_demands.assist_bonus, false, validationMsg, 'number') }}
+		{{ formelements.textfield('contract_title_bonus', i18n.getMessage('entity_player_vertrag_titelpraemie'), contract_demands.title_bonus, false, validationMsg, 'number') }}
+		{{ formelements.textfield('contract_clean_sheet_bonus', i18n.getMessage('entity_player_vertrag_zu_null_praemie'), contract_demands.clean_sheet_bonus, false, validationMsg, 'number') }}
+		{{ formelements.textfield('contract_release_clause', i18n.getMessage('entity_player_vertrag_ausstiegsklausel'), contract_demands.release_clause, false, validationMsg, 'number') }}
+		{{ formelements.textfield('contract_matches', i18n.getMessage('entity_player_vertrag_spiele'), contract_demands.matches, true, validationMsg, 'number') }}
+	  </div>
+	  <div class="modal-footer">
+	    <button type="submit" class="btn btn-warning">{{ i18n.getMessage("transfer_release_clause_button") }}</button>
+	    <a href="#" class="btn" data-dismiss="modal" aria-hidden="true">{{ i18n.getMessage("button_close") }}</a>
+	  </div>
+	</div>
+
+	<input type="hidden" name="page" value="youthplayer">
+	<input type="hidden" name="id" value="{{ env.getRequestParameter("id") }}">
+	<input type="hidden" name="action" value="youth-trigger-release-clause">
+</form>
+{% endif %}

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="users" version="1.0.0" />
+	</dependencies>
+
+	<settings>
+		<setting id="manager_activity_enabled" category="game" type="boolean" default="1" />
+		<setting id="manager_activity_api_key" category="game" type="text" default="" />
+
+		<setting id="manager_activity_bronze_points" category="game" type="number" default="5" />
+		<setting id="manager_activity_silver_points" category="game" type="number" default="15" />
+		<setting id="manager_activity_gold_points" category="game" type="number" default="25" />
+		<setting id="manager_activity_weekly_min_categories" category="game" type="number" default="3" />
+
+		<setting id="manager_activity_bronze_reward" category="game" type="number" default="100000" />
+		<setting id="manager_activity_silver_reward" category="game" type="number" default="250000" />
+		<setting id="manager_activity_gold_reward" category="game" type="number" default="500000" />
+
+		<setting id="manager_activity_points_login" category="game" type="number" default="0" />
+		<setting id="manager_activity_points_formation" category="game" type="number" default="3" />
+		<setting id="manager_activity_points_transfer_offer" category="game" type="number" default="2" />
+		<setting id="manager_activity_points_transfer_accept" category="game" type="number" default="4" />
+		<setting id="manager_activity_points_transfer_decline" category="game" type="number" default="2" />
+		<setting id="manager_activity_points_training" category="game" type="number" default="2" />
+		<setting id="manager_activity_points_live_change" category="game" type="number" default="5" />
+		<setting id="manager_activity_points_shoutbox_post" category="game" type="number" default="1" />
+		<setting id="manager_activity_points_message_send" category="game" type="number" default="2" />
+		<setting id="manager_activity_points_forum_thread" category="game" type="number" default="2" />
+		<setting id="manager_activity_points_forum_reply" category="game" type="number" default="3" />
+		<setting id="manager_activity_points_forum_reaction" category="game" type="number" default="1" />
+
+		<setting id="manager_legacy_cache_seconds" category="game" type="number" default="3600" />
+		<setting id="manager_legacy_highscore_factor" category="game" type="text" default="0.5" />
+		<setting id="manager_legacy_activity_factor" category="game" type="text" default="1.0" />
+		<setting id="manager_legacy_points_league_title" category="game" type="number" default="120" />
+		<setting id="manager_legacy_points_cup_title" category="game" type="number" default="200" />
+		<setting id="manager_legacy_points_cl_title" category="game" type="number" default="350" />
+		<setting id="manager_legacy_mult_weak_below" category="game" type="number" default="45" />
+		<setting id="manager_legacy_mult_mid_below" category="game" type="number" default="60" />
+		<setting id="manager_legacy_mult_strong_below" category="game" type="number" default="75" />
+		<setting id="manager_legacy_mult_weak" category="game" type="text" default="3.0" />
+		<setting id="manager_legacy_mult_mid" category="game" type="text" default="2.0" />
+		<setting id="manager_legacy_mult_strong" category="game" type="text" default="1.5" />
+		<setting id="manager_legacy_mult_top" category="game" type="text" default="1.0" />
+		<setting id="manager_legacy_rank_youth" category="game" type="number" default="500" />
+		<setting id="manager_legacy_rank_pro" category="game" type="number" default="2000" />
+		<setting id="manager_legacy_rank_elite" category="game" type="number" default="5000" />
+		<setting id="manager_legacy_rank_world" category="game" type="number" default="10000" />
+		<setting id="manager_legacy_rank_legend" category="game" type="number" default="15000" />
+		<setting id="manager_legacy_rank_hof" category="game" type="number" default="25000" />
+
+		<setting id="manager_season_award_enabled" category="game" type="boolean" default="1" />
+		<setting id="manager_season_award_min_matches_winrate" category="game" type="number" default="8" />
+		<setting id="manager_season_award_legacy_most_active" category="game" type="number" default="10" />
+		<setting id="manager_season_award_legacy_champion" category="game" type="number" default="25" />
+		<setting id="manager_season_award_legacy_best_win_rate" category="game" type="number" default="15" />
+		<setting id="manager_achievement_enabled" category="game" type="boolean" default="1" />
+		<setting id="manager_dynasty_enabled" category="game" type="boolean" default="1" />
+
+		<setting id="manager_referral_enabled" category="game" type="boolean" default="1" />
+		<setting id="manager_referral_qualify_min_activity" category="game" type="number" default="3" />
+		<setting id="manager_referral_qualify_requires_club" category="game" type="boolean" default="1" />
+		<setting id="manager_referral_reward_referrer_premium" category="game" type="number" default="5" />
+		<setting id="manager_referral_reward_referred_premium" category="game" type="number" default="3" />
+		<setting id="manager_referral_reward_referrer_activity" category="game" type="number" default="5" />
+
+		<setting id="manager_main_club_enabled" category="game" type="boolean" default="1" />
+		<setting id="manager_main_club_max_changes_per_season" category="game" type="number" default="1" />
+		<setting id="manager_daily_bonus_enabled" category="game" type="boolean" default="1" />
+		<setting id="manager_daily_bonus_amount" category="game" type="number" default="25000" />
+		<setting id="manager_daily_bonus_week_streak" category="game" type="number" default="7" />
+		<setting id="manager_daily_bonus_week_amount" category="game" type="number" default="100000" />
+		<setting id="manager_missions_enabled" category="game" type="boolean" default="1" />
+		<setting id="manager_mission_random_weekly_count" category="game" type="number" default="3" />
+		<setting id="manager_mission_bonus_weekly_count" category="game" type="number" default="1" />
+		<setting id="manager_mission_lp_mult_bronze" category="game" type="text" default="1" />
+		<setting id="manager_mission_lp_mult_silver" category="game" type="text" default="1.5" />
+		<setting id="manager_mission_lp_mult_gold" category="game" type="text" default="2.5" />
+		<setting id="manager_mission_money_mult_bronze" category="game" type="text" default="1" />
+		<setting id="manager_mission_money_mult_silver" category="game" type="text" default="1.2" />
+		<setting id="manager_mission_money_mult_gold" category="game" type="text" default="1.5" />
+		<setting id="manager_daily_bonus_month_enabled" category="game" type="boolean" default="1" />
+		<setting id="manager_daily_bonus_month_days" category="game" type="number" default="30" />
+		<setting id="manager_daily_bonus_month_amount" category="game" type="number" default="500000" />
+		<setting id="manager_daily_bonus_month_legacy" category="game" type="number" default="25" />
+		<setting id="manager_loyalty_enabled" category="game" type="boolean" default="1" />
+		<setting id="manager_loyalty_tier_pro_seasons" category="game" type="number" default="3" />
+		<setting id="manager_loyalty_tier_legend_seasons" category="game" type="number" default="5" />
+		<setting id="manager_loyalty_tier_immortal_seasons" category="game" type="number" default="10" />
+		<setting id="manager_loyalty_mult_pro" category="game" type="text" default="1.10" />
+		<setting id="manager_loyalty_mult_legend" category="game" type="text" default="1.15" />
+		<setting id="manager_loyalty_mult_immortal" category="game" type="text" default="1.25" />
+	</settings>
+
+	<admin>
+		<adminpage id="manager-activity-admin" permissionrole="r_admin" navcategory="website" filename="manager-activity-admin" />
+	</admin>
+
+	<pages>
+		<page
+			id="managerworld"
+			model="ManagerWorldModel"
+			template="managerworld"
+			navitem="true"
+			navweight="3.045"
+			role="user,guest"
+			navitemOnlyForConfigEnabled="manager_activity_enabled">
+			<css file="managerworld.css?v=11" />
+			<param id="userid" type="number" required="false" min="0" />
+			<param id="mw_tab" type="text" required="false" max="24" />
+			<param id="mw_mcat" type="text" required="false" max="16" />
+			<param id="award_season" type="number" required="false" min="0" />
+			<param id="user_a" type="number" required="false" min="0" />
+			<param id="user_b" type="number" required="false" min="0" />
+			<param id="compare_nick" type="text" required="false" max="64" />
+		</page>
+	</pages>
+
+	<actions>
+		<action id="set-main-club" controller="SetMainClubController" role="user">
+			<param id="club_id" type="number" required="true" min="1" />
+		</action>
+		<action id="manager-activity-ingest" controller="ManagerActivityIngestController" role="guest">
+			<param id="username" type="text" required="false" max="64" />
+			<param id="type" type="text" required="false" max="32" />
+			<param id="post_id" type="number" required="false" min="0" />
+			<param id="text_length" type="number" required="false" min="0" />
+			<param id="is_reply" type="number" required="false" min="0" max="1" />
+		</action>
+	</actions>
+
+</module>

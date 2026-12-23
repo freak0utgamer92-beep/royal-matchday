@@ -1,0 +1,372 @@
+/* Layout and contrast for the public website editor inside the AdminCenter. */
+.ac-body .ac-native-content.ac-public-website {
+    --pwa-surface:var(--ac-card);
+    --pwa-card:var(--ac-card);
+    --pwa-input:var(--ac-card);
+    --pwa-border:var(--ac-border);
+    --pwa-text:var(--ac-text);
+    color:var(--pwa-text);
+    color-scheme:light;
+}
+
+.ac-public-website .pwa-settings-form,
+.ac-public-website .pwa-editor-panel {
+    padding: clamp(12px, 2vw, 24px);
+}
+
+.ac-public-website .pwa-records {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.ac-body .ac-native-content.ac-public-website .pwa-record {
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    border:1px solid var(--pwa-border);
+    border-radius: 10px;
+    background:var(--pwa-card);
+}
+
+.ac-body .ac-native-content.ac-public-website .pwa-record > legend {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0 8px;
+    border:0;
+    color:var(--pwa-text);
+    font-size: 1.08rem;
+    font-weight: 700;
+}
+
+.ac-public-website .pwa-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px 16px;
+}
+
+.ac-public-website .pwa-post-fields,
+.ac-public-website .pwa-publication {
+    margin-block: 16px 20px;
+}
+
+.ac-public-website .pwa-post-fields > label:first-child,
+.ac-public-website .pwa-fields .pwa-wide {
+    grid-column: 1 / -1;
+}
+
+.ac-body .ac-native-content.ac-public-website .pwa-fields > label {
+    display: grid;
+    min-width: 0;
+    gap: 6px;
+    margin: 0;
+    color:var(--pwa-text);
+    font-weight: 650;
+}
+
+.ac-body .ac-native-content.ac-public-website .pwa-fields > label.checkbox {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    gap: 9px;
+    padding-left: 0;
+}
+
+.ac-public-website .pwa-fields .checkbox input {
+    float: none;
+    margin: 0;
+}
+
+.ac-body .ac-native-content.ac-public-website .pwa-fields :is(input:not([type="checkbox"]), textarea, select) {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    margin: 0;
+    background:var(--pwa-input);
+    border-color:var(--pwa-border);
+    color:var(--pwa-text);
+    line-height: 1.5;
+    font-weight: 400;
+}
+
+.ac-body .ac-native-content.ac-public-website .pwa-fields textarea {
+    height: auto;
+    resize: vertical;
+}
+
+.ac-public-website .pwa-toolbar,
+.ac-public-website .pwa-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ac-public-website .pwa-actions {
+    scroll-margin-top: 84px;
+    z-index: 25;
+    padding: 12px;
+    border:1px solid var(--pwa-border);
+    border-radius: 10px;
+    background:var(--pwa-surface);
+    align-items: center;
+}
+
+.ac-body .ac-native-content.ac-public-website .btn:not(.btn-primary):not(.btn-danger) {
+    background:var(--ac-red);
+    border-color:var(--ac-red);
+    color:#fff;
+    text-shadow: none;
+}
+
+.ac-body .ac-native-content.ac-public-website .btn:not(.btn-primary):not(.btn-danger):hover {
+    background:var(--ac-red);
+    color:#fff;
+}
+
+.ac-body .ac-native-content.ac-public-website .btn-primary {
+    background:var(--ac-red);
+    border-color:var(--ac-red);
+    color:#fff;
+    text-shadow: none;
+}
+
+.ac-body .ac-native-content.ac-public-website .btn-primary:hover {
+    background:var(--ac-red);
+}
+
+.ac-public-website .pwa-home-fields {
+    margin-bottom: 24px;
+}
+
+.ac-public-website #pw-admin-modules {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.ac-public-website .pwa-author {
+    align-self: start;
+    row-gap: 4px;
+}
+
+.ac-public-website .pwa-image-size {
+    position: fixed;
+    z-index: 50;
+    inset-inline-end: clamp(10px, 3vw, 36px);
+    inset-block-end: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100vw - 28px);
+    padding: 8px;
+    border:1px solid var(--pwa-border);
+    border-radius: 8px;
+    background:var(--pwa-card);
+    box-shadow:0 6px 28px #0007;
+}
+
+.ac-public-website .pwa-image-size[hidden] { display: none; }
+
+.ac-body .ac-native-content.ac-public-website .pwa-image-size .btn[aria-pressed="true"] {
+    border-color:var(--ac-border);
+    background:var(--ac-raised);
+}
+
+.ac-body .ac-native-content.ac-public-website #pw-editor {
+    --ftg-admin-muted:var(--ac-muted);
+    min-height: 240px;
+    margin-top: 12px;
+    padding: clamp(12px, 2vw, 24px);
+    overflow-wrap: anywhere;
+    border:1px solid var(--ac-border);
+    border-radius: 8px;
+    background:var(--ac-card);
+    color:var(--ac-text);
+    caret-color:var(--ac-text);
+    color-scheme:light;
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.ac-body .ac-native-content.ac-public-website #pw-editor :is(p, h2, h3, h4, blockquote, li, th, td, pre, code) {
+    color:inherit;
+}
+
+.ac-body .ac-native-content.ac-public-website #pw-editor a {
+    color:var(--ac-link);
+    text-decoration: underline;
+}
+
+.ac-public-website :is(#pw-editor,#pw-article-preview) .pw-copied-paragraph-block { line-height: 1.5; }
+.ac-public-website :is(#pw-editor,#pw-article-preview) .pw-copied-paragraph-block > :is(p,h1,h2,h3,h4,h5,h6) { margin-block: 0; }
+.ac-public-website :is(#pw-editor,#pw-article-preview) .pw-copied-paragraph-block > :is(h1,h2,h3,h4,h5,h6) { line-height: 1.4; }
+
+.ac-public-website #pw-editor img { max-width: 100%; height: auto; }
+.ac-public-website #pw-editor[contenteditable="true"] img { cursor: pointer; }
+.ac-public-website #pw-editor img[data-image-selected] { outline: 3px solid #3471cb; }
+.ac-public-website #pw-article-preview img { max-width: 100%; height: auto; }
+.ac-public-website .pwa-return-actions { display: inline-block; margin-bottom: 14px; }
+
+/* The shared sticky save reminder must not cover this module's controls. */
+.ac-body .ac-native-content.ac-public-website .ac-dirtybar {
+    position: static;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+@media (max-width: 660px) {
+    .ac-public-website .pwa-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+.ac-public-website .pwa-roadmap-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-block: 12px 16px;
+}
+
+.ac-public-website .pwa-roadmap-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    padding: 14px;
+    margin-top: 12px;
+}
+
+.ac-body .ac-native-content.ac-public-website .pwa-roadmap :is(.pwa-roadmap-card,.pwa-roadmap-copy,.pwa-roadmap-new) {
+    margin-block: 0 12px;
+}
+
+.ac-public-website .pwa-roadmap-card > summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 20px;
+    cursor: pointer;
+}
+
+.ac-public-website .pwa-roadmap-title,
+.ac-public-website .pwa-roadmap-state {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ac-public-website .pwa-roadmap-title strong { font-size: 1.1rem; }
+.ac-public-website .pwa-roadmap :is(small, .pwa-roadmap-status) { color:var(--ac-muted); }
+
+.ac-public-website .pwa-roadmap-status {
+    width: fit-content;
+    border:1px solid var(--ac-border);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: .85rem;
+    font-weight: 650;
+}
+
+.ac-public-website .pwa-roadmap-status:is([data-status="integrated"],[data-status="complete"]) {
+    color:var(--ac-muted);
+    border-color:var(--ac-border);
+}
+
+.ac-public-website .pwa-roadmap-status:is([data-status="revision"],[data-status="development"],[data-status="testing"]) {
+    color:var(--ac-muted);
+    border-color:var(--ac-border);
+}
+
+.ac-public-website .pwa-roadmap-form,
+.ac-public-website .pwa-roadmap-history,
+.ac-public-website .pwa-roadmap-copy > :not(summary) {
+    margin-top: 14px;
+}
+
+.ac-public-website .pwa-roadmap-copy textarea { width: 100%; }
+
+.ac-body .ac-native-content.ac-public-website .pwa-roadmap-form fieldset {
+    min-width: 0;
+    margin-inline: 0;
+}
+
+.ac-body .ac-native-content.ac-public-website .pwa-roadmap-internal {
+    border:1px solid var(--pwa-border);
+    border-radius: 8px;
+    margin-block: 16px;
+    padding: 12px;
+}
+
+.ac-public-website .pwa-roadmap-internal legend { grid-column: 1 / -1; width: auto; font-size: 1rem; }
+.ac-public-website .pwa-roadmap-history > summary,
+.ac-public-website .pwa-roadmap-copy > summary { cursor: pointer; font-weight: 650; }
+.ac-public-website .pwa-roadmap-revision { padding: 12px 0; overflow-wrap: anywhere; }
+.ac-public-website .pwa-roadmap-revision dd { white-space: pre-wrap; }
+
+@media (max-width: 780px) {
+    .ac-public-website .pwa-roadmap-filters,
+    .ac-public-website .pwa-roadmap-card > summary { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The editor dock sticks to the same viewport as the AdminCenter header. */
+body.ac-body:has(.pwa-editor-dock) { overflow-x: clip; overflow-y: visible; }
+
+.ac-public-website .pwa-editor-dock {
+    position: sticky;
+    top: 74px;
+    z-index: 25;
+    display: grid;
+    gap: 7px;
+    padding: 9px;
+    background:var(--ac-card);
+    border:1px solid var(--pwa-border);
+    border-radius: 9px;
+    box-shadow:0 5px 12px #08152655;
+}
+.ac-public-website .pwa-editor-dock .pwa-actions {
+    position: static;
+    padding: 0 0 7px;
+    border:0;
+    border-bottom:1px solid var(--pwa-border);
+    border-radius: 0;
+    background:transparent;
+}
+.ac-public-website .pwa-editor-dock :is(.pwa-actions,.pwa-toolbar) { gap: 5px; }
+.ac-body .ac-native-content.ac-public-website .pwa-editor-dock .btn {
+    min-height: 30px;
+    margin: 0;
+    padding: 4px 8px;
+    font-size: .85rem;
+}
+.ac-public-website .pwa-upload-toolbar { padding-top: 5px; border-top:1px solid var(--pwa-border); }
+.ac-public-website .pwa-editor-dock [data-editor-status]:empty { display:none; }
+.ac-public-website .pwa-editor-dock [data-editor-status] { color:var(--ac-muted); font-size:.85rem; }
+.ac-public-website .pwa-editor-dock input[hidden] { display:none!important; }
+.ac-public-website :is(#pw-editor,#pw-article-preview) .pw-article-video {
+    display: block;
+    width: min(100%, 820px);
+    max-height: 65vh;
+    aspect-ratio: 16/9;
+    background:var(--ac-card);
+    border:0;
+    border-radius: 8px;
+}
+.ac-public-website :is(#pw-editor,#pw-article-preview) .pw-article-gallery {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));
+    align-items:start;
+    gap:9px;
+    margin:12px 0;
+}
+.ac-public-website #pw-editor .pw-article-gallery img {
+    width: 100%;
+    border-radius: 6px;
+}
+@media (max-width: 1199px) {
+    .ac-public-website .pwa-editor-dock :is(.pwa-actions,.pwa-toolbar) {
+        overflow-x:auto;
+        flex-wrap:nowrap;
+    }
+    .ac-public-website .pwa-editor-dock .btn { flex:none; }
+}
+@media (max-width: 900px) {
+    .ac-public-website .pwa-editor-dock { top:65px; }
+}

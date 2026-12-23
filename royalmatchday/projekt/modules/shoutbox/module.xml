@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+    <admin>
+        <adminpage id="community-chat-admin" permissionrole="r_admin" navcategory="community" filename="community-chat-admin" />
+        <adminpage id="home-shoutbox-reports" permissionrole="r_admin" navcategory="website" filename="home-shoutbox-reports" />
+    </admin>
+
+    <blocks>
+
+        <block
+            id="shoutbox"
+            template="shoutbox"
+            model="ShoutboxModel"
+            includepages="match"
+            area="sidebar"
+            weight="1"
+            role="user,guest" />
+        
+        <block
+            id="shoutbox_in_league"
+            template="shoutbox"
+            model="ShoutboxLeagueModel"
+            includepages="league"
+            area="sidebar"
+            weight="1"
+            role="user" />
+        
+        <block
+            id="home-shoutbox"
+            template="home_shoutbox"
+            model="HomeShoutboxModel"
+            includepages="all"
+            area="custom"
+            role="user,guest" />
+        
+    </blocks>
+    
+    <actions>
+        <action id="send-shoutbox-msg" controller="SendShoutBoxMessageController" role="user">
+			<param id="id" type="number" required="true" />
+			<param id="msgtext" type="text" required="true" min="2" max="140" />                
+        </action>
+        
+        <action id="delete-shoutbox-message" controller="DeleteShoutBoxMessageController" role="admin">
+			<param id="mid" type="number" required="true" />
+        </action>
+        
+        <action id="home-shoutbox-post" controller="HomeShoutboxPostController" role="user">
+			<param id="hs_channel" type="text" required="true" max="20" />
+			<param id="msgtext" type="text" required="true" min="2" max="220" />
+        </action>
+        
+        <action id="home-shoutbox-delete" controller="HomeShoutboxDeleteController" role="user">
+			<param id="mid" type="number" required="true" min="1" />
+        </action>
+        
+        <action id="home-shoutbox-report" controller="HomeShoutboxReportController" role="user">
+			<param id="hs_channel" type="text" required="true" max="20" />
+			<param id="mid" type="number" required="true" min="1" />
+        </action>
+        
+        <action id="home-shoutbox-mute" controller="HomeShoutboxMuteController" role="admin">
+			<param id="uid" type="number" required="true" min="1" />
+			<param id="mins" type="number" required="true" min="1" max="1440" />
+        </action>
+        
+        <action id="home-shoutbox-unmute" controller="HomeShoutboxUnmuteController" role="admin">
+			<param id="uid" type="number" required="true" min="1" />
+        </action>
+    </actions>
+    
+</module>

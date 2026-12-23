@@ -1,0 +1,7 @@
+{% if match.goal_events %}
+<section class="rm-goal-timeline"><h3>Spielverlauf</h3>
+{% for goal in match.goal_events %}<div><time>{{ goal.minute_label|default(goal.minute) }}′</time><strong>{{ goal.score }}</strong><span>{{ goal.scorer }}</span></div>{% endfor %}
+</section>
+{% endif %}
+{% if match.stats %}<section class="rm-goal-timeline"><h3>Spielstatistik</h3>{% for label,values in match.stats %}<div class="rm-stat-row"><strong>{{ values[0] }}</strong><span>{{ label }}</span><strong>{{ values[1] }}</strong></div>{% endfor %}</section>{% endif %}
+{% if match.spiel_id %}<a class="rm-button" href="{{ env.getInternalUrl('match','id=' ~ match.spiel_id) }}">Zum Spiel →</a>{% endif %}

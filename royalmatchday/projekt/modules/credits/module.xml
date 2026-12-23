@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<admin>
+		<adminpage
+			id="creditbank"
+			entity="creditbank"
+			navcategory="league"
+			permissionrole="r_daten" >
+
+			<entity dbtable="credit_bank AS BankTab" >
+				<overview delete="true" edit="true" >
+					<column id="entity_creditbank_name" field="BankTab.name" type="text" sort="true" filter="true" />
+					<column id="entity_creditbank_max_amount" field="BankTab.max_amount" type="number" sort="true" />
+					<column id="entity_creditbank_interest_pct" field="BankTab.interest_pct" type="number" sort="true" />
+					<column id="entity_creditbank_min_duration_seasons" field="BankTab.min_duration_seasons" type="number" sort="true" />
+					<column id="entity_creditbank_max_duration_seasons" field="BankTab.max_duration_seasons" type="number" sort="true" />
+					<column id="entity_creditbank_active" field="BankTab.active" type="boolean" sort="true" />
+				</overview>
+				<editform>
+					<field id="name" type="text" required="true" />
+					<field id="logo" type="file" />
+					<field id="max_amount" type="number" required="true" default="0" />
+					<field id="interest_pct" type="number" required="true" default="0" />
+					<field id="min_duration_seasons" type="number" required="true" default="1" />
+					<field id="max_duration_seasons" type="number" required="true" default="5" />
+					<field id="active" type="boolean" required="false" default="1" />
+				</editform>
+			</entity>
+		</adminpage>
+	</admin>
+
+	<pages></pages>
+
+	<actions>
+		<action id="take-credit" controller="TakeCreditController" role="user" log="true">
+			<param id="bank_id" type="number" required="true" max="100000000" />
+			<param id="amount" type="number" required="true" min="1" max="1000000000" />
+			<param id="duration_seasons" type="number" required="true" min="1" max="5" />
+		</action>
+		<action id="repay-credit" controller="RepayCreditController" role="user" log="true" />
+	</actions>
+
+	<eventlistener event="MatchCompletedEvent" class="CreditPlugin" method="onMatchCompleted" />
+
+</module>
+

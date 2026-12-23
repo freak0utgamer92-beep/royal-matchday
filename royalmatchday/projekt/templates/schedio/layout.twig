@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html>
+	{% set currentPage = env.getRequestParameter("page")|default(env.getPageId())|default("") %}
+	{% set pagesWithoutGlobalSidebar = ["match", "player", "youthplayer", "fanshop", "nationalcup", "friendly-matches", "scouting-center", "scouting-watchlist", "scouting-search-orders", "scouting-scouts", "scouting-reports", "scouting-pool", "scouting-regions", "transferoffers", "transferforum", "notifications-center", "messages", "sponsor", "datacenter", "mitarbeiter", "absence", "youth-academy", "youth-leagues"] %}
+	{% set showGlobalSidebar = suppress_global_sidebar|default(false) ? false : currentPage not in pagesWithoutGlobalSidebar %}
+	{% set showDefaultPageHeading = currentPage not in ["sponsor", "stockmarket", "fan-ecosystem", "referees-directory", "squad-offer", "transferforum", "federation-activity-check", "newsmagazine", "international-competition", "league-news", "league-news-edit", "league-news-details", "club-news-edit", "club-news-details", "youth-matches", "youth-leagues", "nationalmatches", "nationalmatches-u19", "mitarbeiter", "cancellation", "absence", "advent-calendar"] %}
+	<head>
+		<title>{% block browser_title %}{{ block("page_title") }} - {{ env.getConfig("projectname") }}{% endblock %}</title>
+		
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		
+		{% if env.getRequestParameter("id") != null %}
+			{% set url = env.getInternalUrl(null, "id=" ~ env.getRequestParameter("id"), TRUE) %}
+		{% else %}
+			{% set url = env.getInternalUrl(null, null, TRUE) %}
+		{% endif %}
+		<link rel="canonical" href="{{ url }}"/>
+		
+		{% for cssSource in skin.getCssSources() %}
+		<link href="{{ cssSource }}" media="all" rel="stylesheet" type="text/css" />
+		{% endfor %}
+		{% if cssReferences is defined %}
+			{% for cssSource in cssReferences %}
+			<link href="{{ env.getConfig("context_root") }}/css/{{ cssSource }}" media="all" rel="stylesheet" type="text/css" />
+			{% endfor %}
+		{% endif %}
+
+		{# Wie Startseite (home-sidebar): „Mein Profil“ & andere .box in der Sidebar — bordeaux wie Profis/Reserve #}
+		<style>
+		.home-sidebar .box {
+			border: 1px solid #7a0f0f !important;
+			border-radius: 2px;
+		}
+		.home-sidebar .box > h4 {
+			background: #7a0f0f !important;
+			color: #fff !important;
+			margin: -10px -10px 10px -10px !important;
+			padding: 8px 12px !important;
+			border-bottom: none !important;
+			font-weight: bold !important;
+			text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+		}
+		.home-sidebar .box > h4 a {
+			color: #fff !important;
+		}
+		/* Global dark theme override (must win against skin css) */
+		.main-container .box,
+		#contentArea .well,
+		#contentArea .thumbnail,
+		#contentArea .accordion-group,
+		#contentArea .tab-content,
+		#contentArea table.table,
+		.home-sidebar .box {
+			background: rgba(18, 7, 7, 0.78) !important;
+			border: 1px solid rgba(255, 170, 90, 0.26) !important;
+			color: #f2dfcc !important;
+			box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 6px 18px rgba(0,0,0,.28) !important;
+		}
+		.main-container .page-header,
+		.main-container .box > h1,
+		.main-container .box > h2,
+		.main-container .box > h3,
+		.main-container .box > h4 {
+			border-bottom-color: rgba(255, 190, 120, .22) !important;
+			color: #f6e4cf !important;
+		}
+		#contentArea table.table thead th {
+			background: rgba(120, 20, 20, .50) !important;
+			border-color: rgba(255, 190, 120, .20) !important;
+			color: #fff0dc !important;
+		}
+		#contentArea table.table-striped tbody > tr:nth-child(odd) > td {
+			background: rgba(255,255,255,.03) !important;
+		}
+		#contentArea .infolabel {
+			background: rgba(255,255,255,.06) !important;
+			color: #f4e5d4 !important;
+		}
+		#contentArea .nav-tabs > li > a {
+			background: rgba(24, 10, 10, .65) !important;
+			border-color: rgba(255, 170, 90, .25) !important;
+			color: #ead8c3 !important;
+		}
+		#contentArea .nav-tabs > .active > a,
+		#contentArea .nav-tabs > .active > a:hover,
+		#contentArea .nav-tabs > .active > a:focus {
+			background: rgba(120, 20, 20, .55) !important;
+			color: #fff0dc !important;
+			border-color: rgba(255, 190, 120, .35) !important;
+		}
+		/* Home feed cards (liga/social/club news) */
+		#contentArea .ln-home-wrap {
+			background: rgba(18, 7, 7, 0.62) !important;
+			border: 1px solid rgba(255, 170, 90, 0.22) !important;
+		}
+		#contentArea .ln-home-wrap .ln-col,
+		#contentArea .ln-home-wrap .ln-col-body,
+		#contentArea .ln-home-wrap .sf-home-more {
+			background: rgba(20, 8, 8, 0.78) !important;
+			border-color: rgba(255, 170, 90, 0.20) !important;
+			color: #ead8c3 !important;
+		}
+		#contentArea .ln-home-wrap .ln-item,
+		#contentArea .ln-home-wrap .sf-home-item,
+		#contentArea .ln-home-wrap .cn-h-item {
+			border-bottom-color: rgba(255,255,255,.08) !important;
+		}
+		#contentArea .ln-home-wrap .ln-meta,
+		#contentArea .ln-home-wrap .sf-home-time,
+		#contentArea .ln-home-wrap .sf-home-foot,
+		#contentArea .ln-home-wrap .cn-h-meta,
+		#contentArea .ln-home-wrap .ln-placeholder {
+			color: #c9b49f !important;
+		}
+		#contentArea .ln-home-wrap .ln-title a,
+		#contentArea .ln-home-wrap .cn-h-title a,
+		#contentArea .ln-home-wrap .sf-home-text a.sf-home-teaser {
+			color: #f2dfcc !important;
+		}
+		/* Unified link colors for dark theme (remove default blue) */
+		.main-container a,
+		#contentArea a,
+		.home-sidebar a {
+			color: #f2dfcc !important;
+		}
+		.main-container a:hover,
+		.main-container a:focus,
+		#contentArea a:hover,
+		#contentArea a:focus,
+		.home-sidebar a:hover,
+		.home-sidebar a:focus {
+			color: #ffce9a !important;
+		}
+		.main-container a:visited,
+		#contentArea a:visited,
+		.home-sidebar a:visited {
+			color: #e6c9ad !important;
+		}
+		.home-sidebar .sidebar-highscore__link {
+			display: block;
+			text-decoration: none;
+		}
+		.home-sidebar .sidebar-highscore__link:hover .sidebar-highscore__value,
+		.home-sidebar .sidebar-highscore__link:focus .sidebar-highscore__value {
+			color: #ffce9a !important;
+			text-decoration: underline;
+		}
+		.home-sidebar .sidebar-highscore__value {
+			font-size: 15px;
+			color: #f0d080 !important;
+		}
+		/* Sidebar lists/tables */
+		.home-sidebar table.table,
+		.home-sidebar table.table td,
+		.home-sidebar table.table th,
+		.home-sidebar .table-striped tbody > tr:nth-child(odd) > td {
+			background: rgba(20, 8, 8, 0.78) !important;
+			color: #ead8c3 !important;
+			border-color: rgba(255, 170, 90, 0.20) !important;
+		}
+		/* Global form-actions + form controls dark consistency */
+		#contentArea .form-actions {
+			background: rgba(20, 8, 8, 0.82) !important;
+			border-top: 1px solid rgba(255, 170, 90, 0.22) !important;
+			border-left: 1px solid rgba(255, 170, 90, 0.12) !important;
+			border-right: 1px solid rgba(255, 170, 90, 0.12) !important;
+			border-bottom: 1px solid rgba(255, 170, 90, 0.12) !important;
+		}
+		#contentArea .control-label,
+		#contentArea .controls label,
+		#contentArea .help-inline,
+		#contentArea .help-block,
+		#contentArea legend {
+			color: #ead8c3 !important;
+		}
+		#contentArea input[type="text"],
+		#contentArea input[type="password"],
+		#contentArea input[type="email"],
+		#contentArea input[type="number"],
+		#contentArea input[type="url"],
+		#contentArea input[type="search"],
+		#contentArea select,
+		#contentArea textarea {
+			background: rgba(255,255,255,.06) !important;
+			color: #f2dfcc !important;
+			border: 1px solid rgba(255, 170, 90, 0.24) !important;
+		}
+		#contentArea input::placeholder,
+		#contentArea textarea::placeholder {
+			color: #bfa891 !important;
+			opacity: 1;
+		}
+		/* Global button readability */
+		#contentArea .btn,
+		.main-container .btn {
+			background: rgba(120, 20, 20, 0.92) !important;
+			border: 1px solid rgba(255, 170, 90, 0.34) !important;
+			color: #fff0dc !important;
+			text-shadow: none !important;
+			box-shadow: none !important;
+		}
+		#contentArea .btn:hover,
+		#contentArea .btn:focus,
+		.main-container .btn:hover,
+		.main-container .btn:focus {
+			background: rgba(149, 30, 30, 0.95) !important;
+			color: #ffffff !important;
+			border-color: rgba(255, 190, 120, 0.50) !important;
+		}
+		#contentArea .btn-primary,
+		.main-container .btn-primary {
+			background: #7a0f0f !important;
+			border-color: #a03828 !important;
+			color: #fff6ea !important;
+		}
+		/* Global modal dark style */
+		.modal {
+			background: rgba(18, 7, 7, 0.97) !important;
+			border: 1px solid rgba(255, 170, 90, 0.30) !important;
+			color: #f2dfcc !important;
+		}
+		.modal .modal-header {
+			background: rgba(122, 15, 15, 0.92) !important;
+			border-bottom: 1px solid rgba(255, 190, 120, 0.30) !important;
+			color: #fff0dc !important;
+		}
+		.modal .modal-header h3 { color: #fff0dc !important; }
+		.modal .modal-body {
+			background: rgba(20, 8, 8, 0.88) !important;
+			color: #f2dfcc !important;
+		}
+		.modal .modal-footer {
+			background: rgba(20, 8, 8, 0.96) !important;
+			border-top: 1px solid rgba(255, 170, 90, 0.30) !important;
+		}
+		.modal .close {
+			color: #ffe2c2 !important;
+			opacity: .85 !important;
+			text-shadow: none !important;
+		}
+		.modal .close:hover { opacity: 1 !important; }
+		/* Notifications popover dark style */
+		.popover {
+			background: rgba(18, 7, 7, 0.97) !important;
+			border: 1px solid rgba(255, 170, 90, 0.30) !important;
+			color: #f2dfcc !important;
+		}
+		.popover .popover-title {
+			background: rgba(122, 15, 15, 0.92) !important;
+			border-bottom: 1px solid rgba(255, 190, 120, 0.30) !important;
+			color: #fff0dc !important;
+		}
+		.popover .popover-content { color: #f2dfcc !important; }
+		.popover .muted { color: #c9b49f !important; }
+		.popover .arrow:after { border-bottom-color: rgba(18, 7, 7, 0.97) !important; }
+		.popover.bottom .arrow:after { border-bottom-color: rgba(18, 7, 7, 0.97) !important; }
+		.popover.top .arrow:after { border-top-color: rgba(18, 7, 7, 0.97) !important; }
+		.popover.left .arrow:after { border-left-color: rgba(18, 7, 7, 0.97) !important; }
+		.popover.right .arrow:after { border-right-color: rgba(18, 7, 7, 0.97) !important; }
+		/* Footer readability + theme consistency */
+		footer {
+			margin-top: 8px;
+			padding: 8px 10px;
+			background: rgba(18, 7, 7, 0.68);
+			border: 1px solid rgba(255, 170, 90, 0.20);
+			border-radius: 3px;
+		}
+		footer p {
+			margin: 0;
+			color: #c9b49f !important;
+			font-size: 12px;
+			line-height: 1.4;
+		}
+		footer a {
+			color: #f2dfcc !important;
+		}
+		footer a:hover,
+		footer a:focus {
+			color: #ffce9a !important;
+		}
+		footer i {
+			color: #d4af37 !important;
+		}
+		</style>
+
+		<script>
+		// Home shoutbox UX (Phase 3): pause refresh while typing, new-message hint, scroll behavior.
+		(function () {
+			function isAtBottom(el) {
+				if (!el) return true;
+				return (el.scrollTop + el.clientHeight) >= (el.scrollHeight - 6);
+			}
+			function scrollToBottom(el) {
+				if (!el) return;
+				el.scrollTop = el.scrollHeight;
+			}
+			function key(channel) { return "home_shoutbox_lastid_" + channel; }
+			function draftKey(channel) { return "home_shoutbox_draft_" + channel; }
+
+			function initHomeShoutbox(root) {
+				if (!root) return;
+				var state = root.querySelector("#homeShoutboxState");
+				if (!state) return;
+				var channel = state.getAttribute("data-channel") || "chat";
+				var lastId = parseInt(state.getAttribute("data-lastid") || "0", 10) || 0;
+
+				var list = root.querySelector(".home-shoutbox-list");
+				var hint = root.querySelector("#homeShoutboxNewHint");
+				var input = root.querySelector("input[name='msgtext']");
+				var modal = root.querySelector("#homeShoutboxAllModal");
+				var block = document.getElementById("homeShoutboxBlock");
+				if (!block) return;
+
+				var modalOpen = !!(modal && $(modal).hasClass("in"));
+				$("#homeShoutboxBlock").data("refreshpaused", modalOpen);
+
+				var prevBottom = isAtBottom(list);
+				var prevSeen = parseInt(window.localStorage ? (localStorage.getItem(key(channel)) || "0") : "0", 10) || 0;
+
+				if (prevBottom) {
+					scrollToBottom(list);
+					if (window.localStorage) localStorage.setItem(key(channel), String(lastId));
+					if (hint) hint.style.display = "none";
+				} else {
+					if (lastId > prevSeen && hint) {
+						hint.style.display = "block";
+					}
+				}
+
+				if (hint) {
+					hint.onclick = function () {
+						scrollToBottom(list);
+						if (window.localStorage) localStorage.setItem(key(channel), String(lastId));
+						hint.style.display = "none";
+					};
+				}
+
+				if (input) {
+					try {
+						if (window.localStorage) {
+							var draft = localStorage.getItem(draftKey(channel)) || "";
+							if (!input.value && draft) {
+								input.value = draft;
+							}
+						}
+					} catch (e) {}
+					input.addEventListener("input", function () {
+						try {
+							if (window.localStorage) localStorage.setItem(draftKey(channel), String(input.value || ""));
+						} catch (e) {}
+					});
+					var form = input.closest ? input.closest("form") : null;
+					if (form) {
+						form.addEventListener("submit", function () {
+							try { if (window.localStorage) localStorage.removeItem(draftKey(channel)); } catch (e) {}
+						});
+					}
+
+					input.addEventListener("focus", function () { $("#homeShoutboxBlock").data("refreshpaused", true); });
+					input.addEventListener("blur", function () {
+						var keepPaused = !!(modal && $(modal).hasClass("in"));
+						$("#homeShoutboxBlock").data("refreshpaused", keepPaused);
+					});
+				}
+
+				if (modal) {
+					$(modal).off("shown.homeShoutboxPause hidden.homeShoutboxPause");
+					$(modal).on("shown.homeShoutboxPause", function () {
+						$("#homeShoutboxBlock").data("refreshpaused", true);
+					});
+					$(modal).on("hidden.homeShoutboxPause", function () {
+						$("#homeShoutboxBlock").data("refreshpaused", false);
+						if (!document.querySelector(".modal.in")) {
+							$(".modal-backdrop").remove();
+							$("body").removeClass("modal-open").css("padding-right", "");
+						}
+					});
+				}
+			}
+
+			document.addEventListener("DOMContentLoaded", function () {
+				$(document).on("ws:blockRendered", "#homeShoutboxBlock", function () {
+					initHomeShoutbox(this);
+				});
+			});
+		})();
+		</script>
+		
+		<link rel="shortcut icon" type="image/x-icon" href="{{ env.getConfig("context_root") }}/favicon.ico" />
+		
+		{% block page_head_assets %}{% endblock %}
+		
+		{% if env.getConfig("facebook_appid", "") %}
+		<meta property="fb:app_id" content="{{ env.getConfig("facebook_appid", "") }}"/>
+		{% endif %}
+		{{ env.getConfig("head_code", "")|raw }}
+	</head>
+	<body>
+	
+		<div id="wrapper">
+			{% block navigation %}
+			{% include 'navigationbar.twig' %}
+			{% endblock %}
+			
+			<div class="container main-container">
+				<style>
+					.wst-home-news-header {
+						background:
+							repeating-linear-gradient(
+								180deg,
+								rgba(255,255,255,.03) 0px,
+								rgba(255,255,255,.03) 1px,
+								transparent 1px,
+								transparent 6px
+							),
+							linear-gradient(90deg, #3b0606 0%, #7a0f0f 35%, #7a0f0f 65%, #3b0606 100%);
+						border-top: 1px solid rgba(212,175,55,.55);
+						border-bottom: 1px solid rgba(212,175,55,.55);
+						padding: 10px 18px;
+						margin: 0 0 12px 0;
+						border-radius: 4px;
+					}
+					.wst-home-news-header .wst-home-news-header-title {
+						color: #d4af37;
+						font-weight: 800;
+						font-size: 22px;
+						line-height: 1.1;
+						letter-spacing: .5px;
+						text-shadow: 0 1px 0 rgba(0,0,0,.35);
+					}
+					.wst-home-news-header .wst-home-news-header-subtitle {
+						color: #ffffff;
+						font-weight: 700;
+						font-size: 14px;
+						line-height: 1.05;
+						margin-top: -1px;
+						opacity: .95;
+					}
+				</style>
+				<div class="row">
+					<div class="span8">
+						<div class="wst-home-news-header" aria-label="Champions Football-Manager header">
+							<div class="wst-home-news-header-title">Champions</div>
+							<div class="wst-home-news-header-subtitle">Football-Manager</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		
+			
+			{% block page_header %}
+			{% endblock %}
+			
+			{% block page_columns %}
+				<div class="container main-container{% if not showGlobalSidebar %} yl2-layout-container{% endif %}">
+					<div class="row">
+						<div class="span8{% if not showGlobalSidebar %} yl2-content-wide{% endif %}" id="contentArea">
+							<div class="box">
+							
+							{% if showDefaultPageHeading %}
+								{% include 'breadcrumb.twig' %}
+							
+								<div class="page-header">
+								<h1>{{ block("page_title") }}</h1>
+								</div>
+							{% endif %}
+								
+								<div id="messages">
+								{% block messages_block %}
+								{{ viewHandler.renderBlock("messagesblock")|raw }}
+								{% endblock %}
+								</div>
+								
+								<div id="pagecontent">
+								{% if blocks.content_top is defined %}
+									{% for uiBlock in blocks.content_top %}
+										<div id="{{ uiBlock.id }}_block">
+										{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+										</div>
+									{% endfor %}
+								{% endif %}
+						
+								
+								{{ block("page_content") }}
+								
+								{% if blocks.content_bottom is defined %}
+									{% for uiBlock in blocks.content_bottom %}
+										<div id="{{ uiBlock.id }}_block">
+										{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+										</div>
+									{% endfor %}
+								{% endif %}
+								</div>
+							
+							</div>
+						</div>
+						{% if showGlobalSidebar %}
+						<div class="span4 home-sidebar">
+						
+							{% if blocks.sidebar is defined %}
+								{% for uiBlock in blocks.sidebar %}
+									<div id="{{ uiBlock.id }}_block">
+									{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+									</div>
+								{% endfor %}
+							{% endif %}
+						</div>
+						{% endif %}
+					</div>
+				</div>
+				{% endblock %}
+		</div>
+		<footer>
+			{# 
+			DER SOFTWARE-HINWEIS UND DER LINK DARF NICHT ENTFERNT ODER UNKENNTLICH GEMACHT WERDEN OHNE GESONDERTE LIZENZ!
+			
+			THE SOFTWARE HINT MUST NOT BE REMOVED OR GARBLED WITHOUT HAVING OBTAINED A SEPARATE SPECIAL LICENCE!
+			#}
+        	<p><a href="{{ env.getInternalUrl("termsandconditions") }}">{{ i18n.getMessage("termsandconditions_navlabel") }}</a> 
+        	{% if env.getConfig("privacypolicy_url", "")|length > 0 %}| <a href="{{ env.getConfig("privacypolicy_url", "") }}">{{ i18n.getMessage("privacypolicy_navlabel") }}</a>{% endif %}
+        	| <a href="{{ env.getInternalUrl("imprint") }}">{{ i18n.getMessage("imprint_navlabel") }}</a> 
+        	| Powered by <a href="http://www.websoccer-sim.com" target="_blank">OpenWebSoccer-Sim</a>
+        	| Features by football-to-glory
+        	| <i class="icon-time"></i> {{ env.getFormattedDatetime(null) }}
+        	</p>
+		</footer>
+		
+		<div id="ajaxLoaderPage"></div>
+		
+		{% if blocks.custom is defined %}
+		{% for uiBlock in blocks.custom %}
+		{% if uiBlock.id == 'supportbot_widget' %}
+		{{ viewHandler.renderBlock(uiBlock.id, uiBlock)|raw }}
+		{% endif %}
+		{% endfor %}
+		{% endif %}
+		
+		{% for jsSource in skin.getJavaScriptSources() %}
+		<script src="{{ jsSource }}" ></script>
+		{% endfor %}
+		{% if scriptReferences is defined %}
+			{% for jsSource in scriptReferences %}
+			<script src="{{ env.getConfig("context_root") }}/js/{{ jsSource }}" ></script>
+			{% endfor %}
+		{% endif %}
+		
+		<!--[if lt IE 9]>
+		<script src="js/extcanvas/excanvas.compiled.js"></script>
+		<![endif]-->
+	</body>
+</html>

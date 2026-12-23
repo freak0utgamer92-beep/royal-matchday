@@ -1,0 +1,216 @@
+{% if message is not defined or not message %}
+	<div class="clubmail-detail__empty"><i class="icon-envelope" aria-hidden="true"></i><strong>{{ i18n.getMessage("messages_hub_message_unavailable") }}</strong></div>
+{% else %}
+{% set bucket = message.inbox_bucket|default('misc') %}
+{% set priority = message.inbox_priority|default('info') %}
+{% set data = message.inbox_structured|default({}) %}
+<div class="clubmail-letter-layout cat-{{ bucket }} msg-pr-{{ priority }}">
+	<main class="clubmail-letter">
+		<header class="clubmail-letter__meta">
+			<strong>{{ i18n.getMessage(message.inbox_label_key|default('messages_hub_cat_misc')) }}{% if message.inbox_action_required|default(false) %}<span class="clubmail-priority clubmail-priority--critical">Aktion erforderlich</span>{% elseif message.inbox_important|default(false) %}<span class="clubmail-priority">Wichtig</span>{% endif %}</strong>
+			<time>{{ env.getFormattedDatetime(message.date) }}</time>
+		</header>
+		<div class="clubmail-letter__heading">
+			{% include 'blocks/mail-message-avatar.twig' with {letter:message,className:'clubmail-letter__sender-mark'} %}
+			<div><h2>{{ message.subject|e }}</h2><p>{% if message.sender_id %}<a href="{{ env.getInternalUrl("user", "id=" ~ message.sender_id) }}">{{ message.sender_name|e }}</a>{% else %}{{ message.sender_name|e }}{% endif %}<span>An: {{ message.recipient_name|e }}</span></p></div>
+		</div>
+		<div class="clubmail-letter__body">
+			<span class="clubmail-letter__watermark" aria-hidden="true">{{ message.inbox_sender_initial|default('CFM')|e }}</span>
+			<div class="clubmail-letter__text">{% if message.personal_body_html is defined %}{{ message.personal_body_html|raw }}{% else %}{{ message.inbox_content_visible|default(message.content)|e|nl2br }}{% endif %}</div>
+		</div>
+
+		{% if conversation|default([])|length > 1 %}
+		<section class="clubmail-conversation">
+			<h3>Unterhaltung</h3>
+			{% for entry in conversation %}{% if entry.message_id != message.message_id %}
+			<article class="{{ entry.brief_typ == 'ausgang' ? 'clubmail-conversation-sent' : '' }}">
+				<header>{% if entry.inbox_sender_crest %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ entry.inbox_sender_crest|url_encode }}" alt="">{% endif %}
+					<b>{{ entry.brief_typ == 'ausgang' ? 'Du' : entry.sender_name|e }}</b><time>{{ env.getFormattedDatetime(entry.date) }}</time></header>
+				<div>{% if entry.personal_body_html is defined %}{{ entry.personal_body_html|raw }}{% else %}{{ entry.inbox_content_visible|e|nl2br }}{% endif %}</div>
+			</article>
+			{% endif %}{% endfor %}
+		</section>
+		{% endif %}
+
+		{% if data.sponsor_offers|default([])|length > 0 %}
+		{% set sponsorStatus = {'open':'Offen','negotiating':'In Verhandlung','accepted':'Angenommen','signed':'Unterzeichnet','declined':'Abgelehnt','expired':'Abgelaufen'} %}
+		{% set slotName = {'main':'Hauptsponsor','chest':'Trikotsponsor','outfitter':'Ausrüster','premium':'Premiumpartner','side':'Partner'} %}
+		{% for card in data.sponsor_offers %}
+		<section class="clubmail-sponsor-card">
+			<header>{% if card.logo %}<img src="{{ env.getConfig('context_root') }}/uploads/sponsor/{{ card.logo|url_encode }}" alt="" loading="lazy">{% endif %}<div><h3>{{ card.name|e }}</h3><small>{{ slotName[card.slot]|default('Sponsoring') }}</small></div>
+			<span class="clubmail-status">{{ sponsorStatus[card.current]|default('Nicht mehr verfügbar') }}</span></header>
+			<div class="clubmail-facts">
+				<div><span>Garantiert pro Saison</span><strong>{{ card.guaranteed|number_format(0, ',', '.') }} €</strong></div>
+				<div><span>Laufzeit</span><strong>{{ card.seasons }} Saison(en)</strong></div>
+				<div><span>Garantiertes Gesamtvolumen</span><strong>{{ (card.guaranteed * card.seasons)|number_format(0, ',', '.') }} €</strong></div>
+				<div><span>Angebotsfrist</span><strong>{{ card.deadline|date('d.m.Y H:i') }}</strong></div>
+				{% if card.comparison and card.comparison.base > 0 %}
+				<div><span>{{ card.comparison.name|e }} · bisher pro Saison</span><strong>{{ card.comparison.base|number_format(0, ',', '.') }} €</strong></div>
+				<div><span>Veränderung der garantierten Vergütung</span><strong>{{ ((card.guaranteed - card.comparison.base) / card.comparison.base * 100)|number_format(1, ',', '.') }} %</strong></div>
+				{% endif %}
+				{% for name, bonus in card.bonuses %}<div><span>{{ name|e }}</span><strong>{{ bonus|number_format(0, ',', '.') }} €</strong></div>{% endfor %}
+			</div>
+			{% if not mailbox_preview_only and card.current in ['open','negotiating'] %}<a class="clubmail-btn clubmail-btn--primary" href="{{ env.getInternalUrl('sponsor', 'tab=offers&category=' ~ card.slot|url_encode) }}#sponsor-offer-{{ card.id }}">Sponsorenangebot öffnen</a>{% endif %}
+		</section>
+		{% endfor %}
+		{% endif %}
+
+		{% if data.news|default({})|length > 0 %}
+		<section class="clubmail-news">
+			{% if message.inbox_news_available and data.news.cover %}
+			<img src="{{ env.getConfig('context_root') }}/{{ data.news.cover|e('html_attr') }}" alt="" loading="lazy">
+			{% endif %}
+			<div><small>{{ data.news.category|e }} · {{ data.news.published_at|date('d.m.Y') }}</small><h3>{{ data.news.title|e }}</h3>
+			{% if message.inbox_news_available %}<a class="clubmail-btn clubmail-btn--primary" href="{{ env.getInternalUrl('public-article','artikel=' ~ data.news.slug|url_encode) }}">Vollständigen Artikel lesen</a>
+			{% elseif not mailbox_preview_only %}<p>Der Beitrag wurde zurückgezogen.</p>{% endif %}</div>
+		</section>
+		{% endif %}
+
+		{% if data.transfer_offer|default({})|length > 0 and data.player_card|default({})|length > 0 %}
+		{% set offer = data.transfer_offer %}{% set player = data.player_card %}
+		<section class="clubmail-transfer-card">
+			{% if offer.from_club or player.club %}<div class="clubmail-parties"><span>{% if player.club_picture %}<img alt="" src="{{ env.getConfig('context_root') }}/uploads/club/{{ player.club_picture|url_encode }}">{% endif %}{{ player.club|e }}</span><span>{% if offer.from_club_crest %}<img alt="" src="{{ env.getConfig('context_root') }}/uploads/club/{{ offer.from_club_crest|url_encode }}">{% endif %}{{ offer.from_club|e }}</span></div>{% endif %}
+			<div class="clubmail-transfer-card__money">
+				<span>Angebotssumme</span><strong>{{ offer.amount|default(0)|number_format(0, ',', '.') }} €</strong>
+				{% if offer.bonus|default(0) > 0 %}<hr><span>Zusätzliche Bonuszahlungen</span><b>{{ offer.bonus|number_format(0, ',', '.') }} €</b><small>Erreichbare Ziele</small>{% endif %}
+				<hr><span>Angebot gesamt</span><strong>{{ offer.total|default(0)|number_format(0, ',', '.') }} €</strong>
+			</div>
+			<div class="clubmail-transfer-card__player">
+				<div class="clubmail-transfer-card__portrait">{% if player.picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ player.picture|url_encode }}" alt="{{ player.name|e('html_attr') }}">{% else %}<b>{{ player.name|default('?')|slice(0,1)|upper }}</b>{% endif %}</div>
+				<div><h3>{{ player.name|default('Spieler')|e }}</h3><p class="clubmail-transfer-card__club">{% if player.club_picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ player.club_picture|url_encode }}" alt="">{% endif %}{{ player.club|default('')|e }}</p>
+				<dl>{% if player.age|default(0) > 0 %}<dt>Alter</dt><dd>{{ player.age }} Jahre{% if player.birthday|default('') %} / {{ player.birthday|e }}{% endif %}</dd>{% endif %}{% if player.nationality|default('') %}<dt>Nationalität</dt><dd>{{ player.nationality|e }}</dd>{% endif %}<dt>Position</dt><dd>{{ player.position|default('–')|e }}</dd><dt>Stärke</dt><dd>{{ player.strength|default('–')|strength }}</dd><dt>Vertrag</dt><dd>{% if player.contract is defined %}{{ player.contract }} Spiele{% else %}–{% endif %}</dd><dt>Marktwert</dt><dd>{{ format_market_value(player.market_value|default(0), env.getConfig('game_currency', '€')) }}</dd></dl></div>
+			</div>
+			<div class="clubmail-transfer-card__terms">
+				<div><span>Status</span><strong>{{ message.inbox_offer_status|default('Historisches Angebot')|e }}</strong></div>
+				{% if offer.kind == 'Kauf' and player.market_value > 0 %}
+					{% set difference = (offer.amount - player.market_value) / player.market_value * 100 %}
+					<div><span>Ablöse gegenüber damaligem Marktwert</span><strong class="{{ difference < 0 ? 'mail-value-down' : (difference > 0 ? 'mail-value-up' : '') }}">{{ difference > 0 ? '+' : '' }}{{ difference|number_format(2, ',', '.') }} %</strong></div>
+				{% endif %}
+				<div><span>Zahlungsart</span><strong>{{ offer.payment|default('Sofortige Zahlung')|e }}</strong></div>
+				<div><span>Antwortfrist</span><strong>{{ offer.deadline|default('Keine Frist')|e }}</strong></div>
+				<div><span>Bemerkung von {{ offer.from_club|default('Verein')|e }}</span><p>{{ offer.comment|default('Keine zusätzliche Bemerkung.')|e }}</p></div>
+				{% if offer.resale|default(0) > 0 %}<div><span>Weiterverkaufsbeteiligung</span><strong>{{ offer.resale }} %</strong></div>{% endif %}
+				{% if offer.kind|default('') == 'Leihe' %}<div><span>Leihdetails</span><strong>{{ offer.loan_seasons|default(0) }} Saison(en) · {{ offer.salary_share|default(0) }} % Gehaltsanteil{% if offer.buy_option|default(0) > 0 %} · Kaufoption {{ offer.buy_option|number_format(0, ',', '.') }} €{% endif %}{% if offer.buy_obligation|default(0) > 0 %} · Kaufpflicht {{ offer.buy_obligation|number_format(0, ',', '.') }} €{% endif %}</strong></div>{% endif %}
+			</div>
+		</section>
+		{% endif %}
+
+		{% if mailbox_reference %}
+		<a class="clubmail-entity-card" href="{{ env.getInternalUrl(mailbox_reference.page,mailbox_reference.query) }}">
+			{% if mailbox_reference.player_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ mailbox_reference.player_picture|url_encode }}" alt="">
+			{% elseif mailbox_reference.crest %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ mailbox_reference.crest|url_encode }}" alt="">{% endif %}
+			<span><small>{{ mailbox_reference.label|e }}</small><br><strong>{{ mailbox_reference.name|e }}</strong></span>
+		</a>
+		{% endif %}
+
+		{% if data.match_result|default([])|length == 2 %}
+		<section class="clubmail-match-result" aria-label="Endstand">
+			{% for team in data.match_result %}
+			<div>{% if team.crest %}<img src="{{ env.getConfig('context_root') }}/uploads/club/{{ team.crest|url_encode }}" alt="">{% endif %}
+			<strong>{{ team.name|e }}</strong><b>{{ team.score }}</b></div>
+			{% endfor %}
+		</section>
+		{% endif %}
+		{% set medicalFacts = bucket in ['medical','sportcourt'] and data.entity_card and data.facts %}
+		{% if medicalFacts %}<div class="clubmail-medical-grid">{% endif %}
+		{% if data.entity_card|default({})|length > 0 %}
+		<section class="clubmail-entity-card clubmail-player-card">
+			{% if data.entity_card.player_picture %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ data.entity_card.player_picture|url_encode }}" alt="">{% endif %}
+			<div><h3>{{ data.entity_card.name|e }}</h3>
+			{% if data.entity_card.club %}<p>{% if data.entity_card.crest %}<img class="clubmail-player-crest" src="{{ env.getConfig('context_root') }}/uploads/club/{{ data.entity_card.crest|url_encode }}" alt="">{% endif %}{{ data.entity_card.club|e }}{% if data.entity_card.position %} · {{ data.entity_card.position|e }}{% endif %}</p>{% endif %}</div>
+		</section>
+		{% endif %}
+		{% if medicalFacts %}
+		<section class="clubmail-medical-status" aria-label="Verfügbarkeit zum Zeitpunkt des Berichts">
+			{% for fact in data.facts %}<div><span>{{ fact.label|e }}</span><strong>{{ fact.value|e }}</strong></div>{% endfor %}
+		</section>
+		</div>
+		{% endif %}
+
+		{% include 'blocks/mail-impact-cards.twig' %}
+
+		{% if not medicalFacts and data.facts|default([])|length > 0 %}
+		<section class="clubmail-facts">
+			{% for fact in data.facts %}<div><span>{{ fact.label|default('Information')|e }}</span><strong>{{ fact.value|default('–')|e }}</strong>{% if fact.note|default('') %}<small>{{ fact.note|e }}</small>{% endif %}</div>{% endfor %}
+		</section>
+		{% endif %}
+
+		{% if data.fixtures|default([])|length > 0 %}
+		<section class="clubmail-fixtures">
+			<h3>{{ data.fixtures_title|default('Spielplan')|e }}</h3>
+			<div class="clubmail-fixtures__scroll"><table><thead><tr><th>Spieltag</th><th>Datum</th><th>Uhrzeit</th><th>Heim / Auswärts</th><th>Gegner</th></tr></thead><tbody>
+			{% for fixture in data.fixtures %}<tr><td>{{ fixture.round|default(loop.index)|e }}</td><td>{{ fixture.date|default('–')|e }}</td><td>{{ fixture.time|default('–')|e }}</td><td><span class="clubmail-venue clubmail-venue--{{ fixture.venue|default('neutral')|e('html_attr') }}">{% if fixture.venue|default('') == 'home' %}⌂ Heimspiel{% elseif fixture.venue|default('') == 'away' %}✈ Auswärtsspiel{% else %}Neutral{% endif %}</span></td><td>{% if fixture.crest|default('') %}<img class="clubmail-fixture-crest" src="{{ env.getConfig('context_root') }}/uploads/club/{{ fixture.crest|url_encode }}" alt="">{% endif %}<strong>{{ fixture.opponent|default('–')|e }}</strong></td></tr>{% endfor %}
+			</tbody></table></div>
+		</section>
+		{% endif %}
+
+		{% if data.ranking|default([])|length > 0 %}
+		<section class="clubmail-ranking"><h3>{{ data.ranking_title|default('Auszeichnung')|e }}</h3>{% for rank in data.ranking %}<div><b>{{ rank.place|default(loop.index)|e }}.</b><span>{{ rank.name|default('–')|e }}</span><small>{{ rank.club|default('')|e }}</small></div>{% endfor %}</section>
+		{% endif %}
+
+		{% if data.timeline|default([])|length > 0 %}
+		<section class="clubmail-timeline"><h3>{{ data.timeline_title|default('Chronik')|e }}</h3><div>{% for event in data.timeline %}<article><span>{{ event.icon|default('•')|e }}</span><time>{{ event.date|default('')|e }}</time><p>{{ event.text|default('')|e }}</p></article>{% endfor %}</div></section>
+		{% endif %}
+
+		{% if playerTalk is defined and playerTalk.status|default('') == 'open' %}
+		<section class="clubmail-decision"><strong>Entscheidung erforderlich</strong><div><a class="clubmail-btn clubmail-btn--blue" href="{{ env.getInternalUrl("messages", "action=player-talk-decision&talk_id=" ~ playerTalk.id ~ "&decision=promise") }}">{{ i18n.getMessage("player_talk_btn_promise") }}</a><a class="clubmail-btn" href="{{ env.getInternalUrl("messages", "action=player-talk-decision&talk_id=" ~ playerTalk.id ~ "&decision=wait") }}">{{ i18n.getMessage("player_talk_btn_wait") }}</a><a class="clubmail-btn clubmail-btn--danger" href="{{ env.getInternalUrl("messages", "action=player-talk-decision&talk_id=" ~ playerTalk.id ~ "&decision=deny") }}">{{ i18n.getMessage("player_talk_btn_deny") }}</a></div></section>
+		{% endif %}
+
+		{% if message.attachments is defined and message.attachments|length > 0 %}<section class="clubmail-attachments"><h3>Anhänge ({{ message.attachments|length }})</h3><div>{% for attachment in message.attachments %}<a href="{{ attachment.url|e('html_attr') }}" class="clubmail-attachment"><i class="icon-file" aria-hidden="true"></i><span><strong>{{ attachment.name|e }}</strong><small>{{ attachment.type|default('Datei')|e }}</small></span><i class="icon-download-alt" aria-hidden="true"></i></a>{% endfor %}</div></section>{% endif %}
+
+		{% if data.actions|default([])|length > 0 %}<div class="clubmail-structured-actions">{% for action in data.actions %}{% if action.page|default('') %}<a class="clubmail-btn{% if action.variant|default('') == 'primary' %} clubmail-btn--success{% elseif action.variant|default('') == 'info' or action.primary|default(false) %} clubmail-btn--blue{% elseif action.variant|default('') == 'danger' %} clubmail-btn--danger{% endif %}" href="{{ env.getInternalUrl(action.page, action.query|default('')) }}">{{ action.label|default('Öffnen')|e }}</a>{% endif %}{% endfor %}</div>{% endif %}
+		{% if in_mailbox and mailbox_operations %}
+			{% if mailbox_receipt %}
+				<form method="post" action="{{ env.getInternalActionUrl('update-mailbox','','messages') }}" data-mail-moderation>
+					<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}"><input type="hidden" name="ids" value="{{ message.message_id }}">
+					{% if mailbox_receipt.confirmed_at %}<p>Lesebestätigung erteilt.</p>{% else %}<button class="clubmail-btn clubmail-btn--primary" type="submit" name="operation" value="confirm">Lesen bestätigen</button>{% endif %}
+				</form>
+			{% endif %}
+			{% if message.brief_typ == 'eingang' and message.sender_id %}
+				<details class="clubmail-moderation">
+					<summary>Absender blockieren oder Nachricht melden</summary>
+					<form method="post" action="{{ env.getInternalActionUrl('update-mailbox','','messages') }}" data-mail-moderation>
+						<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}"><input type="hidden" name="ids" value="{{ message.message_id }}">
+						<button class="clubmail-btn" type="submit" name="operation" value="block">Absender blockieren</button>
+					</form>
+					<form method="post" action="{{ env.getInternalActionUrl('update-mailbox','','messages') }}" data-mail-moderation>
+						<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}"><input type="hidden" name="ids" value="{{ message.message_id }}">
+						<label>Grund der Meldung <textarea name="reason" maxlength="500" minlength="3" required></textarea></label>
+						<button class="clubmail-btn" type="submit" name="operation" value="report">Diese Nachricht melden</button>
+					</form>
+				</details>
+			{% endif %}
+		{% endif %}
+		<div class="clubmail-letter__actions">
+			{% if reply_allowed|default(false) and reply_compose_query|default('')|length > 0 %}<a href="#composeMessage" class="clubmail-btn clubmail-btn--blue clubmail-compose-trigger" data-mail-compose-query="{{ reply_compose_query|e('html_attr') }}"><i class="icon-hand-right" aria-hidden="true"></i> Antworten</a>{% endif %}
+			{% if forward_compose_query|default('')|length > 0 %}<a href="#composeMessage" class="clubmail-btn clubmail-compose-trigger" data-mail-compose-query="{{ forward_compose_query|e('html_attr') }}"><i class="icon-share-alt" aria-hidden="true"></i> Weiterleiten</a>{% endif %}
+			{% if not in_mailbox %}
+			{% if message.brief_typ == 'eingang' %}
+			<form method="post" action="{{ env.getInternalActionUrl('mark-message-unread','id=' ~ message.message_id,'messages') }}">
+				<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}">
+				<button class="clubmail-btn" type="submit">Als ungelesen markieren</button>
+			</form>
+			{% endif %}
+			<form method="post" action="{{ env.getInternalActionUrl('delete-message','id=' ~ message.message_id,'messages') }}">
+				<input type="hidden" name="mailbox_csrf" value="{{ mailbox_token }}">
+				<button type="submit" class="clubmail-btn">Papierkorb</button>
+			</form>
+			{% endif %}
+		</div>
+	</main>
+
+	{% if not in_mailbox or data.quick_links|default([])|length > 0 %}<aside class="clubmail-detail-sidebar">
+		{% if not in_mailbox %}<section><h3>Nachrichtendetails</h3><dl><dt>Absender</dt><dd>{{ message.sender_name|default('System')|e }}</dd><dt>Kategorie</dt><dd>{{ i18n.getMessage(message.inbox_label_key|default('messages_hub_cat_misc')) }}</dd><dt>Priorität</dt><dd>{% if message.inbox_action_required|default(false) %}<span class="clubmail-status clubmail-status--critical">Aktion erforderlich</span>{% elseif priority == 'important' or priority == 'critical' %}<span class="clubmail-status">Wichtig</span>{% else %}Information{% endif %}</dd><dt>Datum</dt><dd>{{ env.getFormattedDatetime(message.date) }}</dd></dl></section>{% endif %}
+		{% if data.context|default({})|length > 0 %}<section><h3>{{ data.context.title|default('Zuordnung')|e }}</h3><div class="clubmail-context"><span>{{ data.context.icon|default(message.inbox_icon)|e }}</span><div><strong>{{ data.context.name|default('')|e }}</strong><small>{{ data.context.subtitle|default('')|e }}</small>{% if data.context.meta|default('') %}<p>{{ data.context.meta|e }}</p>{% endif %}</div></div></section>{% endif %}
+		<section><h3>Schnellzugriff</h3><nav class="clubmail-shortcuts">
+			{% if bucket in ['transfers','loans'] %}<a href="{{ env.getInternalUrl("transferoffers") }}">Transferzentrale <b>›</b></a>
+			{% elseif bucket == 'scouts' %}<a href="{{ env.getInternalUrl("scouting-center") }}">Scouting <b>›</b></a>
+			{% elseif bucket == 'finance' %}<a href="{{ env.getInternalUrl("finances") }}">Finanzen <b>›</b></a>
+			{% elseif bucket == 'fanshop' %}<a href="{{ env.getInternalUrl("fanshop") }}">Fanshop <b>›</b></a>
+			{% elseif bucket in ['federation','competitions','league','cup'] %}<a href="{{ env.getInternalUrl("leagues") }}">Wettbewerbe <b>›</b></a><a href="{{ env.getInternalUrl("matches") }}">Spielplan <b>›</b></a>
+			{% else %}<a href="{{ env.getInternalUrl("office") }}">Vereinsbüro <b>›</b></a>{% endif %}
+			{% for link in data.quick_links|default([]) %}{% if link.page|default('') %}<a href="{{ env.getInternalUrl(link.page, link.query|default('')) }}">{{ link.label|default('Öffnen')|e }} <b>›</b></a>{% endif %}{% endfor %}
+		</nav></section>
+	</aside>{% endif %}
+</div>
+{% endif %}

@@ -1,0 +1,276 @@
+{% macro icon(name) %}<i class="fa {{ name }}" aria-hidden="true"></i>{% endmacro %}
+{% macro avatar(person,root) %}<span class="sc-avatar">{% if person.avatar %}<img src="{{ root }}/{{ person.avatar }}" alt="" loading="lazy" />{% else %}<i class="fa fa-user" aria-hidden="true"></i>{% endif %}</span>{% endmacro %}
+{% macro action(s,env,operation,id) %}
+<input type="hidden" name="id" value="{{ id ?: 1 }}" /><input type="hidden" name="staff_id" value="{{ id }}" />
+<input type="hidden" name="staff_token" value="{{ s.token }}" /><input type="hidden" name="staff_tab" value="{{ s.tab }}" /><input type="hidden" name="operation" value="{{ operation }}" />
+{% endmacro %}
+{% macro offer(s,env,p,operation) %}
+<form method="post" class="sc-offer" data-sc-offer action="{{ env.getInternalActionUrl('hire-staff','id=' ~ p.id,'mitarbeiter') }}">
+    {{ _self.action(s,env,operation,p.id) }}
+    {% if operation == 'renew' %}<input type="hidden" name="expected_remaining" value="{{ p.contract_seasons_remaining }}" />
+    <input type="hidden" name="expected_salary" value="{{ p.salary }}" />{% endif %}
+    <div class="sc-form-grid">
+        <label>Gehalt pro Saison (€)<input required type="number" min="{{ p.role.min }}" max="{{ p.role.max }}" name="salary" value="{{ max(p.role.min,min(p.role.max,p.salary)) }}" /></label>
+        <label>{{ operation == 'renew' ? 'Zusätzliche Saisons' : 'Vertragslaufzeit' }}<select name="seasons">{% for n in 1..(operation == 'renew' ? 5-p.contract_seasons_remaining : 5) %}<option value="{{ n }}"{% if operation == 'offer' and n == p.contract_seasons_total %} selected{% endif %}>{{ n }} {{ n == 1 ? 'Saison' : 'Saisons' }}</option>{% endfor %}</select></label>
+        {% if operation == 'offer' %}<label>Einmaliges Handgeld (€)<input name="fee" type="number" min="0" value="0" required /></label>{% endif %}
+    </div>
+    <p class="sc-subtotal">{{ operation == 'renew' ? 'Vertragsvolumen inkl. Restlaufzeit' : 'Vertragsvolumen' }} <strong data-sc-total></strong></p>
+    <button class="sc-btn sc-primary" type="submit">{{ operation == 'renew' ? 'Verlängerung anbieten' : 'Vertragsangebot senden' }}</button>
+</form>
+{% endmacro %}
+{% macro profile(p,root) %}
+<div class="sc-person">{{ _self.avatar(p,root) }}<div><span>{{ p.role.label }} · {{ p.profile.personality }}</span><h3>{{ p.name }}</h3><p>{{ p.nationality }}{% if p.age %} · {{ p.age }} Jahre{% endif %}</p></div><strong class="sc-score">{{ p.score }}<small> / 100</small></strong></div>
+{% endmacro %}
+{% macro bars(p) %}
+{% for a in p.attributes %}
+<div class="sc-attribute"><span>{{ a.label }} <small>· {{ a.weight }} % Gewichtung</small></span><meter min="0" max="100" low="66" high="85" optimum="100" value="{{ a.value }}">{{ a.value }}</meter><b>{{ a.value }}</b></div>
+{% endfor %}
+{% endmacro %}
+{% macro employment(stations,root,role) %}
+{% if stations %}
+<details class="sc-employment"><summary>Karrierehistorie</summary>
+<ol>{% for station in stations %}
+<li>
+    {% if station.crest %}<img src="{{ root }}/uploads/club/{{ station.crest|url_encode }}" alt="" loading="lazy" />{% endif %}
+    <strong>{{ station.club_name }}</strong>{% if role %} · {{ role }}{% endif %}
+    <p>{{ station.start_name|default('Beginn unbekannt') }} – {{ station.ended_at ? station.end_name|default(station.ended_at|date('d.m.Y')) : 'Heute' }}</p>
+    <p>{{ station.ended_at ? (station.end_reason == 'expired' ? 'Vertragsende' : 'Vertrag beendet') : 'Aktuell beschäftigt' }} · {{ station.seasons_served }} abgeschlossene Saisons{% if station.days is not null %} · {{ station.days|number_format(0,',','.') }} Tage{% endif %}</p>
+    {% if station.started_at %}<p>Eintritt am {{ station.started_at|date('d.m.Y') }}{% if station.ended_at %} · Austritt am {{ station.ended_at|date('d.m.Y') }}{% endif %}</p>{% endif %}
+    <p>{{ station.salary|number_format(0, ',', '.') }} € / Saison{% if station.entry_quality is not null %} · Einstiegsqualität {{ station.entry_quality }} / 100{% endif %}{% if station.exit_quality is not null %} · Austrittsqualität {{ station.exit_quality }} / 100{% endif %}</p>
+    {% for renewal in station.renewals %}<p>Verlängert am {{ renewal.renewed_at|date('d.m.Y') }} · +{{ renewal.additional_seasons }} Saisons · {{ renewal.salary|number_format(0, ',', '.') }} € / Saison</p>{% endfor %}
+</li>{% endfor %}</ol></details>
+{% endif %}
+{% endmacro %}
+{% macro attributes(p) %}
+<details class="sc-details"><summary>Qualität und Attribute · {{ p.tier }}</summary>
+{{ _self.bars(p) }}
+<dl class="sc-profile-meta">
+<div><dt>Spezialgebiet</dt><dd>{{ p.profile.focus }}</dd></div>
+<div><dt>Erfahrung und Potenzial</dt><dd>{{ p.experience }} / 100 · {{ p.profile.potential }} / 100</dd></div>
+{% if p.profile.languages %}<div><dt>Sprachen</dt><dd>{{ p.profile.languages|join(', ') }}</dd></div>{% endif %}
+{% if p.profile.region %}<div><dt>Regionale Kenntnisse</dt><dd>{{ p.profile.region }}</dd></div>{% endif %}
+</dl>
+<p>{{ p.role.description }}</p>
+</details>
+{% endmacro %}
+{% import _self as ui %}
+{% set root = env.getConfig('context_root') %}
+{% set icons = {'overview':'fa-home','roster':'fa-users','market':'fa-search','tasks':'fa-list-ul','contracts':'fa-file-text-o','effects':'fa-line-chart','board':'fa-bank'} %}
+<section class="staff-center">
+<header class="sc-hero" style="--sc-hero: url('{{ root }}/img/stadium-bg.webp')">
+    <div class="sc-title"><span class="sc-title-icon">{{ ui.icon('fa-users') }}</span><div><h1>Mitarbeiterzentrale</h1><p>{{ s.club.name }} · Das Team hinter dem Team</p></div>
+    <div class="sc-season"><span>{{ s.board.seasonLabel|default('Aktuelle Saison') }}</span>{% if s.club.bild %}<img src="{{ root }}/uploads/club/{{ s.club.bild|url_encode }}" alt="" />{% endif %}</div></div>
+    <div class="sc-kpis">
+        <div class="sc-kpi">{{ ui.icon('fa-users') }}<div><span>Besetzte Stellen</span><strong>{{ s.roster|length }} / {{ s.limit }}</strong><small>{{ s.groups|length }} Abteilungen</small></div></div>
+        <div class="sc-kpi">{{ ui.icon('fa-database') }}<div><span>Personalkosten / Saison</span><strong>{{ s.salary|number_format(0,',','.') }} €</strong><small>Vertraglich gebunden</small></div></div>
+        <div class="sc-kpi">{{ ui.icon('fa-bar-chart') }}<div><span>Ø Mitarbeiterqualität</span><strong>{{ s.quality is null ? '–' : s.quality ~ ' / 100' }}</strong><small>Positionsbezogen gewichtet</small></div></div>
+        <div class="sc-kpi">{{ ui.icon('fa-tasks') }}<div><span>Delegierte Aufgaben</span><strong>{{ s.delegated }} / {{ s.taskCount }}</strong><small>{{ s.taskCount-s.delegated }} in eigener Verantwortung</small></div></div>
+        <div class="sc-kpi sc-kpi-dark">{{ ui.icon('fa-line-chart') }}<div><span>Mitarbeitereffizienz</span><strong>{{ s.efficiency is null ? '–' : s.efficiency ~ ' / 100' }}</strong><small>Ø Organisationswert des Stabs</small></div></div>
+    </div>
+</header>
+<nav class="sc-tabs" aria-label="Mitarbeiterzentrale">
+    {% for key,label in s.tabs %}<a href="{{ env.getInternalUrl('mitarbeiter','staff_tab=' ~ key) }}" {% if key == s.tab %}aria-current="page"{% endif %}>{{ ui.icon(icons[key]) }} {{ label }}</a>{% endfor %}
+</nav>
+{% if s.tab == 'overview' %}
+    <div class="sc-overview">
+        <section class="sc-panel sc-departments">
+        <h2>Mein Mitarbeiterstab</h2>
+        <div class="sc-dept-grid">{% for key,g in s.groups %}
+        <a class="sc-dept" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=roster&department=' ~ key) }}">
+            <span class="sc-glyph">{{ ui.icon(g.icon) }}</span><div><strong>{{ g.name }}</strong><p>{{ g.description }}</p><meter min="0" max="{{ max(1,g.available|length) }}" value="{{ g.filled }}">{{ g.filled }}</meter><small>{{ g.available|length-g.filled }} freie Positionen</small></div><b>{{ g.filled }}/{{ g.available|length }}</b>
+        </a>{% endfor %}</div>
+        </section>
+        <section class="sc-panel sc-activities" id="staff-activities"><h2>Aktivitäten meines Mitarbeiterstabs</h2>
+        {% for n in s.news %}<div class="sc-row"><time>{{ n.event_at|date('d.m. H:i') }}</time><div><strong>{{ n.name|default(n.event) }}</strong><p>{{ n.detail }}</p>{% if n.target %}<a href="{{ env.getInternalUrl(n.target) }}">Zum Bereich →</a>{% endif %}</div><span class="sc-pill">{{ n.event }}</span></div>
+        {% else %}<p class="sc-empty">Hier erscheinen Vertragsänderungen und ausgeführte Mitarbeiteraufgaben.</p>{% endfor %}
+        </section>
+        <section class="sc-panel"><h2>Handlungsbedarf</h2>
+        {% if not s.members.goalkeeper_trainer and s.roles.goalkeeper_trainer.enabled %}<a class="sc-row" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=market&position=goalkeeper_trainer') }}">{{ ui.icon('fa-exclamation-triangle') }}<div><strong>Torwarttrainer unbesetzt</strong><p>Passende Kandidaten im Mitarbeitermarkt</p></div>{{ ui.icon('fa-angle-right') }}</a>{% endif %}
+        {% if s.expiring %}<a class="sc-row" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=contracts') }}">{{ ui.icon('fa-calendar') }}<div><strong>{{ s.expiring }} {{ s.expiring == 1 ? 'auslaufender Vertrag' : 'auslaufende Verträge' }}</strong><p>Vertragsende nach dieser Saison</p></div>{{ ui.icon('fa-angle-right') }}</a>{% endif %}
+        <a class="sc-row" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=tasks') }}">{{ ui.icon('fa-tasks') }}<div><strong>Aufgabenverteilung prüfen</strong><p>{{ s.taskCount-s.delegated }} Aufgaben in eigener Verantwortung</p></div>{{ ui.icon('fa-angle-right') }}</a>
+        </section>
+        <section class="sc-panel"><div class="sc-heading"><h2>Top-Mitarbeiter</h2><a href="{{ env.getInternalUrl('mitarbeiter','staff_tab=roster') }}">Zum gesamten Stab →</a></div>
+        <div class="sc-top">{% for p in s.roster|slice(0,3) %}<a href="{{ env.getInternalUrl('mitarbeiter','staff_tab=roster&department=' ~ p.role.department) }}#staff-{{ p.id }}">{{ ui.avatar(p,root) }}<div><small>{{ p.role.label }}</small><strong>{{ p.name }}</strong><span>{{ p.score }} / 100</span></div></a>{% else %}<p class="sc-empty">Dein Verein hat noch keine Mitarbeiter verpflichtet.</p>{% endfor %}</div>
+        </section>
+        <section class="sc-panel"><h2>Wirtschaftlicher Effekt</h2>
+        <div class="sc-row">{{ ui.icon('fa-shopping-cart') }}<strong>Fanshopumsatz</strong><b class="sc-positive">{{ s.fanshop ? '+' : '' }}{{ s.fanshop|number_format(1,',','.') }} %</b></div>
+        <div class="sc-row">{{ ui.icon('fa-ticket') }}<strong>Fanshop-Produktionskosten</strong><b class="sc-positive">{{ s.production ? '−' : '' }}{{ s.production|number_format(1,',','.') }} %</b></div>
+        <a class="sc-row" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=effects') }}">Wirtschaftlichkeit berechnen →</a>
+        </section>
+    </div>
+{% elseif s.tab == 'roster' or s.tab == 'market' or s.tab == 'contracts' %}
+    <section class="sc-panel">
+    <div class="sc-heading"><h2>{{ s.tab == 'roster' ? 'Mein Mitarbeiterstab' : (s.tab == 'market' ? 'Mitarbeitermarkt' : 'Mitarbeiterverträge') }}</h2>
+    {% if s.tab == 'roster' %}<a class="sc-btn sc-primary" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=market') }}">Mitarbeiter suchen</a>{% elseif s.tab == 'market' %}<span class="sc-pill">{{ s.watch|length }} auf der Merkliste</span>{% else %}<span class="sc-pill">{{ s.expiring }} auslaufend</span>{% endif %}</div>
+    {% if s.tab != 'contracts' %}
+        <details class="sc-filter-drawer" open><summary>Suche und Filter</summary>
+        <div class="sc-filters">
+        <label class="sc-search">Suche nach Name oder Position<input type="search" data-sc-search placeholder="Name oder Position" /></label>
+        {% if s.tab == 'market' %}
+        <label>Abteilung<select data-sc-dept><option value="">Alle Abteilungen</option>{% for key,g in s.groups %}<option value="{{ key }}"{% if key == s.dept %} selected{% endif %}>{{ g.name }}</option>{% endfor %}</select></label>
+        <label>Position<select data-sc-role><option value="">Alle Positionen</option>{% for key,r in s.roles if r.enabled %}<option value="{{ key }}"{% if key == s.position %} selected{% endif %}>{{ r.label }}</option>{% endfor %}</select></label>
+        <label>Qualität ab<input data-sc-quality type="number" min="1" max="100" placeholder="1–100" /></label>
+        <label>Gehalt bis (€)<input data-sc-salary type="number" min="0" /></label>
+        <label>Nationalität<input data-sc-country type="search" /></label>
+        <label>Sortierung<select data-sc-sort><option value="quality">Beste Qualität</option><option value="salary">Niedrigstes Gehalt</option><option value="age">Jüngste zuerst</option></select></label>
+        <label class="sc-check"><input type="checkbox" data-sc-watch /> Merkliste</label>
+        {% endif %}
+        </div></details>
+    {% endif %}
+    {% if s.tab == 'roster' %}
+        <nav class="sc-chips" aria-label="Abteilungen"><a href="{{ env.getInternalUrl('mitarbeiter','staff_tab=roster') }}" {% if not s.dept %}aria-current="page"{% endif %}>Alle</a>
+        {% for key,g in s.groups %}<a href="{{ env.getInternalUrl('mitarbeiter','staff_tab=roster&department=' ~ key) }}" {% if key == s.dept %}aria-current="page"{% endif %}>{{ g.name }}</a>{% endfor %}</nav>
+        {% for dep,g in s.groups if not s.dept or dep == s.dept %}
+            <h3 class="sc-category">{{ g.name }}</h3><div class="sc-card-grid">
+            {% for code,r in g.available %}
+                {% if s.members[code] is defined %}{% set p = s.members[code] %}
+                    <article class="sc-card" id="staff-{{ p.id }}" data-sc-entry data-label="{{ p.name }} {{ r.label }}">
+                    {{ ui.profile(p,root) }}<div class="sc-row"><span>Gehalt / Saison</span><b>{{ p.salary|number_format(0,',','.') }} €</b></div>
+                    <div class="sc-row"><span>Vertragslaufzeit</span><b>{{ p.contract_seasons_remaining }} {{ p.contract_seasons_remaining == 1 ? 'Saison' : 'Saisons' }}</b></div>
+                    {{ ui.attributes(p) }}
+            {{ ui.employment(s.stations[p.id]|default([]),root,p.role.label) }}
+                    {% if s.career[p.id] or s.history[p.id] %}<details class="sc-details"><summary>Karriereverlauf</summary>
+                    {% if s.career[p.id] %}<ol class="sc-career" aria-label="Bewertung pro Saison">
+                    {% for point in s.career[p.id] %}<li><b>{{ point.score }}</b><span style="--score:{{ point.score }}"></span><small>{{ point.name|default('Saison ' ~ point.season_id) }}</small></li>{% endfor %}
+                    </ol>{% endif %}
+                    {% if s.history[p.id] %}<ul>{% for event in s.history[p.id] %}<li>{{ event.event_at|date('d.m.Y') }} · {{ event.detail }}</li>{% endfor %}</ul>{% endif %}
+                    </details>{% endif %}
+                    {% if s.courseAvailable[p.id] %}<details class="sc-details"><summary>Fortbildung buchen</summary>
+                    <p>Einmal pro Saison. Die Fortbildung erhöht die Entwicklungschance zum Saisonwechsel.</p>
+                    <form method="post" action="{{ env.getInternalActionUrl('hire-staff','id=' ~ p.id,'mitarbeiter') }}">
+                    {{ ui.action(s,env,'course',p.id) }}<button type="submit" class="sc-btn">Für {{ s.courseFee|number_format(0,',','.') }} € buchen</button></form></details>{% endif %}
+                    <a class="sc-btn" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=contracts') }}#contract-{{ p.id }}">Vertrag ansehen</a></article>
+                {% else %}
+                    <article class="sc-card sc-vacant" data-sc-entry data-label="{{ r.label }}">
+                    {{ ui.icon('fa-user-plus') }}<h3>{{ r.label }}</h3>
+                    <p>{{ s.roster|length >= s.limit ? 'Stellenlimit erreicht' : 'Stelle unbesetzt' }}</p>
+                    <a class="sc-btn" href="{{ env.getInternalUrl('mitarbeiter','staff_tab=market&position=' ~ code) }}">Mitarbeiter suchen</a></article>
+                {% endif %}
+            {% endfor %}</div>
+        {% endfor %}
+    {% elseif s.tab == 'market' %}
+        <p class="sc-market-count" aria-live="polite" data-sc-count>{{ s.market|length }} verfügbare Mitarbeiter</p>
+        <div class="sc-compare sc-panel" data-sc-comparison hidden><h3>Kandidatenvergleich</h3><div class="sc-card-grid" data-sc-comparison-content></div></div>
+        <div class="sc-card-grid" data-sc-market>
+        {% for p in s.market %}
+        <article class="sc-card" data-sc-entry data-label="{{ p.name }} {{ p.role.label }}" data-name="{{ p.name }}" data-role="{{ p.position }}" data-role-label="{{ p.role.label }}" data-dept="{{ p.role.department }}" data-quality="{{ p.score }}" data-salary="{{ p.salary }}" data-country="{{ p.nationality }}" data-age="{{ p.age }}" data-watch="{{ p.watched ? '1' : '0' }}">
+            {{ ui.profile(p,root) }}
+            <template data-sc-compare-profile>
+                <article class="sc-card">{{ ui.profile(p,root) }}
+                {{ ui.bars(p) }}
+                <div class="sc-row"><span>Gehalt / Saison</span><b>{{ p.salary|number_format(0,',','.') }} €</b></div></article>
+            </template>
+            <meter min="0" max="100" value="{{ p.score }}">{{ p.score }}</meter>
+            <div class="sc-row"><span>Gehaltsvorstellung / Saison</span><b>{{ p.salary|number_format(0,',','.') }} €</b></div>
+            {{ ui.attributes(p) }}
+            {{ ui.employment(s.stations[p.id]|default([]),root,p.role.label) }}
+            <div class="sc-card-actions"><form method="post" action="{{ env.getInternalActionUrl('hire-staff','id=' ~ p.id,'mitarbeiter') }}">
+                {{ ui.action(s,env,'watch',p.id) }}{% if p.watched %}<input type="hidden" name="remove" value="1" />{% endif %}
+                <button type="submit" class="sc-btn" aria-pressed="{{ p.watched ? 'true' : 'false' }}">{{ ui.icon(p.watched ? 'fa-bookmark' : 'fa-bookmark-o') }} {{ p.watched ? 'Gemerkt' : 'Merken' }}</button>
+            </form><label class="sc-check"><input data-sc-compare type="checkbox" /> Vergleichen</label></div>
+            {% if p.eligible %}<details class="sc-details"><summary>Vertrag verhandeln</summary><p>Gewünschte Vertragslaufzeit · {{ p.contract_seasons_total }} Saison(en)</p><p>Interesse am Verein · <strong>{{ p.interest }}</strong></p>{{ ui.offer(s,env,p,'offer') }}</details>{% endif %}
+        </article>
+        {% else %}<p class="sc-empty">Der Mitarbeitermarkt wird mit dem nächsten Mitarbeiterjob gefüllt.</p>{% endfor %}
+        </div>
+    {% else %}
+        <div class="sc-card-grid">
+        {% for p in s.roster %}
+            <article id="contract-{{ p.id }}" class="sc-card">{{ ui.profile(p,root) }}
+            <div class="sc-row"><span>Gehalt / Saison</span><b>{{ p.salary|number_format(0,',','.') }} €</b></div>
+            <div class="sc-row"><span>Verbleibende Laufzeit</span><b>{{ p.contract_seasons_remaining }} Saison(en)</b></div>
+            {% if p.contract_seasons_remaining <= 1 %}<p class="sc-pill sc-attention">Läuft diese Saison aus</p>{% endif %}
+            {% if p.role.enabled and p.contract_seasons_remaining < 5 %}<details class="sc-details"><summary>Vertrag verlängern</summary>{{ ui.offer(s,env,p,'renew') }}</details>{% endif %}
+            <details class="sc-details"><summary>Vertrag vorzeitig auflösen</summary>
+            <form method="post" action="{{ env.getInternalActionUrl('hire-staff','id=' ~ p.id,'mitarbeiter') }}">{{ ui.action(s,env,'dismiss',p.id) }}
+            <p>Abfindung · {{ p.compensation|number_format(0,',','.') }} €</p><label class="sc-check"><input type="checkbox" name="confirm" value="1" required /> Ich stimme der sofortigen Auflösung zu.</label><button class="sc-btn sc-primary" type="submit">Vertrag auflösen</button></form></details>
+            </article>
+        {% else %}<p class="sc-empty">Es bestehen derzeit keine Mitarbeiterverträge.</p>{% endfor %}</div>
+    {% endif %}
+    </section>
+{% elseif s.tab == 'tasks' %}
+    <section class="sc-panel"><div class="sc-heading"><div><h2>Aufgaben & Verantwortung</h2><p>{{ s.delegated }} delegiert · {{ s.taskCount-s.delegated }} selbst verwaltet</p></div></div>
+    <div class="sc-card-grid">
+    {% for department,group in s.tasks %}
+    <section class="sc-card"><h3>{{ ui.icon(s.groups[department].icon) }} {{ s.groups[department].name }}</h3>
+    {% for key,t in group %}
+        <details class="sc-details"><summary>{{ t.name }} <span class="sc-pill">{{ s.modes[t.mode] }}</span></summary>
+        <p>{{ t.person ? t.person.name : 'Manager · ' ~ s.roles[t.role].label ~ ' unbesetzt' }}</p>
+        {% if key == 'fanshop' %}
+        <p><a class="sc-btn" href="{{ env.getInternalUrl('fanshop','tab=settings') }}">Fanshop-Aufgaben und Saisonlimit verwalten</a></p>
+        {% elseif key == 'youth' and t.available %}
+        <p>Der Jugendtrainer ergänzt im Modus „Automatisch“ fehlende Startaufstellungen. Vollständig gespeicherte Aufstellungen haben Vorrang.</p>
+        {% if t.mode == 'recommend' %}
+            {% if t.nextMatch %}<p><a class="sc-btn" href="{{ env.getInternalUrl(t.page,'staff_youth_preview=1&matchid=' ~ t.nextMatch) }}">Aufstellungsvorschlag öffnen</a></p>
+            {% else %}<p>Der Aufstellungsvorschlag ist verfügbar, sobald ein Jugendspiel angesetzt ist.</p>{% endif %}
+        {% endif %}
+        {% elseif key == 'youth' and t.supported %}
+        <p>Für die Delegation brauchst du einen aktiven Jugendtrainer und die Freigabe der Mitarbeiterautomatik.</p>
+        {% elseif not t.supported %}<p>Zurzeit in eigener Verantwortung.</p>{% endif %}
+        <form method="post" class="sc-task" action="{{ env.getInternalActionUrl('hire-staff','id=1','mitarbeiter') }}">
+            {{ ui.action(s,env,'task',t.person.id|default(0)) }}<input name="task" type="hidden" value="{{ key }}" />
+            <label>Verantwortung<select name="mode">{% for mode,label in s.modes %}<option value="{{ mode }}"{% if mode == t.mode %} selected{% endif %}{% if mode != 'self' and (not t.available or (mode == 'auto' and not t.auto)) %} disabled{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            {% if key in ['loans','renew','wages','travel'] %}<p>Automatisch erstellt der zuständige Mitarbeiter wöchentlich einen Bericht. Rückholungen, Vertragsänderungen und Zahlungen bestätigst du im jeweiligen Bereich.</p>{% endif %}
+            {% if key == 'tickets' %}<p>Preisstrategie und Preisgrenzen verwaltest du in der <a href="{{ env.getInternalUrl('tickets') }}">Ticketzentrale</a>. Individuelle Spielpreise haben Vorrang.</p>{% endif %}
+            {% if key == 'sponsor_sign' %}
+                <div class="sc-form-grid">
+                    <label>Garantierter Mindestbetrag / Saison (€)<input type="number" name="sponsor_min_base" min="0" max="1000000000" value="{{ t.rules.sponsor_min_base|default(0) }}"></label>
+                    <label>Maximale Laufzeit (Saisons)<input type="number" name="sponsor_max_seasons" min="0" max="10" value="{{ t.rules.sponsor_max_seasons|default(0) }}"></label>
+                    <label>Maximale Kündigungsstrafe (€)<input type="number" name="max_fee" min="0" value="{{ t.rules.fee|default(0) }}"></label>
+                </div>
+                {% if not s.managementExtensions %}<label><input type="checkbox" name="sponsor_sign_confirmed" value="1"{% if t.rules.approval is defined and not t.rules.approval %} checked{% endif %}> Abschluss eines gewöhnlichen Vereinsangebots innerhalb dieser Grenzen erlauben</label>{% endif %}
+                <p>Namensrechte, Exklusivität und vorbereitete Verlängerungen bestätigst du persönlich.</p>
+            {% endif %}
+            {% if key == 'search' or key == 'renew' %}
+                <div class="sc-form-grid">
+                {% for name,label in {'fee':'Maximale Ablöse (€)','salary':'Maximales Gehalt (€)','budget':'Saisonbudget (€)','reserve':'Mindestreserve (€)','min_age':'Mindestalter','max_age':'Höchstalter'} %}
+                {% if key == 'search' or name == 'salary' or (key == 'fan_actions' and name == 'budget') %}<label>{{ label }}<input type="number" name="{{ name == 'fee' ? 'max_fee' : (name == 'salary' ? 'max_salary' : (name == 'budget' ? 'season_budget' : name)) }}" min="0" value="{{ t.rules[name]|default(name == 'min_age' ? 15 : (name == 'max_age' ? 55 : 0)) }}" /></label>{% endif %}{% endfor %}
+                </div><p>Der endgültige Abschluss erfordert deine Freigabe.</p>
+            {% endif %}
+            <button class="sc-btn" type="submit">Speichern</button>
+        </form>
+        </details>
+    {% endfor %}</section>{% endfor %}
+    </div></section>
+{% elseif s.tab == 'effects' %}
+    <section class="sc-panel"><h2>Wirkungen meines Mitarbeiterstabs</h2>
+    <div class="sc-card-grid">
+        {% for effect in s.effects %}<div class="sc-card"><h3>{{ effect[0] }}</h3><strong class="sc-positive">{{ effect[1] ? effect[3] : '' }}{{ effect[1]|number_format(1,',','.') }} %</strong><p>{{ effect[2] }}</p></div>{% endfor %}
+    </div>
+    <section class="sc-card sc-economics" data-sc-economics><h3>Wirtschaftlichkeitsanalyse · Fanshop</h3>
+    <div class="sc-form-grid">
+        <label>Saisonumsatz (€)<input type="number" min="0" value="0" data-field="revenue" /></label>
+        <label>Umsatzsteigerung (%)<input type="number" min="0" max="12" step="0.1" value="{{ s.fanshop }}" data-field="bonus" /></label>
+        <label>Deckungsbeitragsquote (%)<input type="number" min="0" max="100" value="60" data-field="margin" /></label>
+        <label>Mitarbeitergehalt (€)<input type="number" min="0" value="{{ s.members.fanshop_manager.salary|default(0) }}" data-field="salary" /></label>
+    </div>
+    <div class="sc-row"><span>Zusätzlicher Umsatz</span><b data-output="extra">–</b></div><div class="sc-row"><span>Zusätzlicher Deckungsbeitrag</span><b data-output="margin">–</b></div><div class="sc-row"><strong>Voraussichtlicher Effekt pro Saison</strong><b data-output="net">–</b></div>
+    </section>
+    <h3 class="sc-category">Mitarbeiter- & Gebäudesynergien</h3>
+    <div class="sc-card-grid">{% for row in s.synergies %}<article class="sc-card"><h3>{{ row[0] }}</h3><p>{{ row[1] ? 'Gebäudestufe ' ~ row[1] : 'Gebäude ausstehend' }}</p>
+    {% if row[0]=='Fanshop' and s.shopSynergy > 0 %}<p class="sc-positive">+{{ s.shopSynergy|number_format(2,',','.') }} Prozentpunkte im Fanshopumsatz</p>{% endif %}
+    {% for person in row[2] %}<div class="sc-row"><span>{{ person[0] }}</span><b>{{ person[1] ? 'Besetzt' : 'Unbesetzt' }}</b></div>{% endfor %}</article>{% endfor %}</div>
+    </section>
+{% elseif s.tab == 'board' %}
+    <section class="sc-panel">
+    <header class="sc-board" style="--sc-board: url('{{ root }}/img/staff-center/boardroom.webp')"><h2>Vorstandsetage</h2><p>{{ s.club.name }} · {{ s.board.seasonLabel|default('Aktuelle Saison') }}</p></header>
+    <div class="sc-board-members sc-card-grid">{% for p in s.board.people %}<div class="sc-card">{{ ui.avatar({'avatar':p.portrait},root) }}<h3>{{ p.name }}</h3><p>{{ p.label }}</p></div>{% endfor %}</div>
+    <div class="sc-card sc-board-status">
+        {% if not s.board.enabled %}<h3>Vorstandssystem deaktiviert</h3><p>Die Vereinsziele dienen zur Orientierung. Managerstatus · Keine Auswirkungen.</p>
+        {% elseif not s.board.matchesPlayed %}<h3>Die Bewertung beginnt nach dem ersten Saisonspiel</h3>{% endif %}
+        <div class="sc-row"><strong>Vorstandsvertrauen</strong><b>{{ s.board.displayTrust is null ? 'Nicht bewertet' : s.board.displayTrust ~ ' %' }}</b></div>
+        {% if s.board.displayTrust is not null %}<meter min="0" max="100" value="{{ s.board.displayTrust }}">{{ s.board.displayTrust }}</meter>{% endif %}
+    </div>
+    {% if s.board.seasonPolicy.label %}
+    <div class="sc-card"><h3>Vorstandsphilosophie · {{ s.board.seasonPolicy.label }}</h3>
+    {% for factor,weight in s.board.seasonPolicy.weights %}<div class="sc-row"><span>{{ factor }}</span><b>{{ weight }} %</b></div><meter min="0" max="100" value="{{ weight }}" aria-label="{{ factor }}">{{ weight }}</meter>{% endfor %}
+    </div>
+    <div class="sc-card"><h3>Saisonziele · {{ s.board.seasonLabel }}</h3>
+    {% for goal in s.board.seasonPolicy.scores %}<div class="sc-row"><strong>{{ goal[0] }}</strong><b>{{ goal[1] is null ? 'Offen' : goal[1] ~ ' %' }}</b></div>{% if goal[1] is not null %}<meter min="0" max="100" value="{{ goal[1] }}" aria-label="{{ goal[0] }}">{{ goal[1] }}</meter>{% endif %}{% endfor %}
+    </div>
+    {% elseif s.board.philosophyLabel %}<div class="sc-card"><h3>Vereinsphilosophie · {{ s.board.philosophyLabel }}</h3><p>{{ s.board.philosophyExplanation }}</p></div>{% endif %}
+    <h3 class="sc-category">Saisonziele des Vorstands</h3>
+    {% for o in s.board.objectives %}<div class="sc-row"><div><strong>{{ o.label }}</strong><p>{{ o.target }}</p></div><b>{{ s.board.enabled and s.board.matchesPlayed ? o.current|default(o.value) : 'Offen' }}</b></div>{% endfor %}
+    </section>
+{% endif %}
+</section>
+

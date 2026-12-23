@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+	<message id="club-world-ranking_navlabel">Weltrangliste (Vereine)</message>
+	<message id="club_world_ranking_navlabel">Weltrangliste (Vereine)</message>
+	<message id="club-country-ranking_navlabel">Länderrangliste</message>
+	<message id="club_country_ranking_navlabel">Länderrangliste</message>
+	<message id="club_world_ranking_title">Weltrangliste der Profi-Vereine</message>
+	<message id="club_world_ranking_intro">Punkte über alle Saisons: 3 für Sieg, 1 für Unentschieden, 0 für Niederlage. Gewertet werden Ligaspiele und Pokalspiele (inkl. internationaler Wettbewerbe). Keine Freundschaftsspiele. Nationalmannschaften sind nicht enthalten.</message>
+	<message id="club_world_ranking_filter_country">Land</message>
+	<message id="club_world_ranking_filter_all">Alle Länder</message>
+	<message id="club_world_ranking_col_points">Pkt.</message>
+	<message id="club_world_ranking_col_sp">Sp</message>
+	<message id="club_world_ranking_col_s">S</message>
+	<message id="club_world_ranking_col_u">U</message>
+	<message id="club_world_ranking_col_n">N</message>
+	<message id="club_world_ranking_col_tore">Tore</message>
+	<message id="club_world_ranking_col_td">TD</message>
+	<message id="club_world_ranking_col_trend">Trend</message>
+	<message id="club_world_ranking_trend_up">Platz verbessert</message>
+	<message id="club_world_ranking_trend_down">Platz verschlechtert</message>
+	<message id="club_world_ranking_empty">Keine Einträge.</message>
+	<message id="club_country_ranking_title">Länderrangliste (Jahreswertung)</message>
+	<message id="club_country_ranking_intro">Summe der internationalen Pokal-Punkte der Vereine pro Land in der gewählten Saison (UEFA-Koeffizient-ähnlich): 3 für Sieg, 1 für Remis, 0 für Niederlage. Nur Spiele aus als „international“ geführten Wettbewerben (z. B. Champions League, Europa League); keine Ligaspiele, keine nationalen Pokale, keine Freundschaftsspiele. Nur Länder mit Profiliga im System.</message>
+	<message id="club_country_ranking_col_points_sum">Σ Punkte</message>
+	<message id="club_country_ranking_col_pct">Anteil</message>
+	<message id="club_country_ranking_col_avg">Ø Pkt./Verein</message>
+	<message id="club_country_ranking_col_clubs">Vereine</message>
+	<message id="club_country_ranking_empty">Keine Daten für diese Saison.</message>
+	<message id="club_country_ranking_season_finished">beendet</message>
+	<message id="settings_label_club_world_ranking_enabled">Weltrangliste &amp; Länderrangliste aktivieren</message>
+</messages>

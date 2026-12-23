@@ -1,0 +1,4 @@
+<a class="th2-player" href="{{ env.getInternalUrl('player','id=' ~ player.id) }}">
+	{% if player.picture|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/player/{{ player.picture }}" alt="">{% else %}<i>{{ player.firstname|slice(0,1) }}{{ player.lastname|slice(0,1) }}</i>{% endif %}
+	<span><b>{% if player.pseudonym|default('') %}{{ player.pseudonym }}{% else %}{{ player.firstname }} {{ player.lastname }}{% endif %}</b><small>{{ player.position_main|default('') }} · {{ hierarchy_role }}</small><em>Ansehen: {{ player.h_influence }}</em></span><strong>{{ player.strength|strength }}</strong>
+</a>

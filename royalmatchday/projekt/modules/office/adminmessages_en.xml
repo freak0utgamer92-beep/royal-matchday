@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+	
+	<message id="settings_label_contract_max_number_of_remaining_matches">From how many remaining seasons a contract extension negotiation is possible.</message> 
+	<message id="settings_label_tickets_price_min">Ticket prices: minimum</message>
+	<message id="settings_label_tickets_price_max">Ticket prices: maximum</message>
+	<message id="settings_label_tickets_demand_mult_league">Demand multiplier league</message>
+	<message id="settings_label_tickets_demand_mult_cup">Demand multiplier cup</message>
+	<message id="settings_label_tickets_demand_mult_international">Demand multiplier international</message>
+	<message id="settings_label_tickets_demand_mult_friendly">Demand multiplier friendly</message>
+	<message id="settings_label_tickets_audience_variance_pct">Audience spread (±%)</message>
+	<message id="settings_label_tickets_audience_variance_pct_help">After the deterministic ticket model: per-match attendance jitter (otherwise identical inputs often yield the same crowd). 0 disables. Try 6–12.</message>
+	<message id="settings_label_tickets_home_bonus_full">Home bonus at 100%% occupancy</message>
+	<message id="settings_label_tickets_home_bonus_high">Home bonus at 80–99%% occupancy</message>
+	<message id="settings_label_tickets_home_bonus_mid">Home bonus at 60–79%% occupancy</message>
+	<message id="settings_label_tickets_home_bonus_low">Home bonus at 40–59%% occupancy</message>
+	<message id="settings_label_tickets_home_bonus_very_low">Home bonus at &lt;40%% occupancy</message>
+	
+	<!-- Stock market (game settings) -->
+	<message id="settings_label_finances_fixedcosts_avg_days">Fixed costs: average (days)</message>
+	<message id="settings_label_finance_salaries_at_season_end">Salaries &amp; player bonuses: settle at season end</message>
+	<message id="settings_label_finance_salaries_at_season_end_help">When enabled: professional, reserve and youth squad wages plus performance bonuses (goals, assists, appearances from season stats) are debited once when the admin completes the league season; nothing is charged per match. Staff: weekly base × configured weeks per season, also at season end. Off = legacy (per match / weekly staff job).</message>
+	<message id="settings_label_finance_staff_weekly_salary_weeks_per_season">Staff: weeks per season (annual conversion)</message>
+	<message id="settings_label_finance_staff_weekly_salary_weeks_per_season_help">Only used with season-end payroll: annual staff cost ≈ weekly base salary × this value (e.g. 34 league match weeks).</message>
+	<message id="settings_label_stockmarket_max_league_tier">Stock market: max league tier</message>
+	<message id="settings_label_stockmarket_min_club_value">Stock market: min club value</message>
+	<message id="settings_label_stockmarket_max_sell_percent">Stock market: max total sale (%)</message>
+	<message id="settings_label_stockmarket_shares_total">Stock market: total shares</message>
+	<message id="settings_label_stockmarket_ipo_initial_max_percent">Stock market: IPO start max (%)</message>
+	<message id="settings_label_stockmarket_ipo_min_league_seasons">Stock market: min league seasons before first sale</message>
+	<message id="settings_label_stockmarket_secondary_sell_max_percent">Stock market: secondary sale per season max (%)</message>
+	<message id="settings_label_stockmarket_allow_buyback">Stock market: allow buyback</message>
+	<message id="settings_label_stockmarket_buyback_seasons_delay">Stock market: buyback delay (seasons)</message>
+	<message id="settings_label_stockmarket_bank_fee_pct">Stock market: bank fee (%)</message>
+	<message id="settings_label_stockmarket_dividend_rate_pct">Stock market: dividend (%)</message>
+	<message id="settings_label_stockmarket_volatility_pct">Stock market: volatility (%)</message>
+	<message id="settings_label_stockmarket_auto_enabled">Stock market: auto price updates</message>
+	<message id="settings_label_stockmarket_social_feed_enabled">Stock market: Social Feed enabled</message>
+	<message id="settings_label_stockmarket_social_feed_actor_name">Stock market: bot name</message>
+	<message id="settings_label_stockmarket_social_feed_min_change_pct">Stock market: news threshold (%)</message>
+	<message id="settings_label_stockmarket_newsmagazine_enabled">Stock market: Newsmagazine enabled</message>
+
+	<!-- Stock market admin pages -->
+	<message id="stockmarket_monitor_navlabel">Stock monitor</message>
+	<message id="stockmarket_investors_navlabel">Investor images</message>
+	<message id="reserve-squad-applications_navlabel">Reserve squad applications</message>
+	<message id="stockmarket_monitor_no_rows">No stock market data available.</message>
+	<message id="stockmarket_monitor_recompute_all_button">Recompute all prices</message>
+	<message id="stockmarket_monitor_recompute_team_button">Recompute price</message>
+	<message id="stockmarket_monitor_recompute_all_done">%d listed clubs were recomputed.</message>
+	<message id="stockmarket_monitor_recompute_team_done">Club #%d recomputed. New price: %s %s.</message>
+	<message id="stockmarket_monitor_reset_button">Reset to IPO price</message>
+	<message id="stockmarket_monitor_reset_done">Price for club #%d reset to IPO: %s %s.</message>
+	<message id="stockmarket_monitor_event_button">Apply event</message>
+	<message id="stockmarket_monitor_event_done">Event applied for club #%d (%s%%). New price: %s %s.</message>
+	<message id="stockmarket_monitor_inject_button">Inject capital</message>
+	<message id="stockmarket_monitor_injection_done">Capital injection booked for club #%d: %s %s.</message>
+	<message id="stockmarket_monitor_sim_button">Simulate buyback</message>
+	<message id="stockmarket_monitor_sim_done">Simulation: %s shares at %s %s = %s %s.</message>
+	<message id="stockmarket_monitor_sim_failed">Simulation not possible (club not listed or invalid input).</message>
+	<message id="stockmarket_monitor_filter_listed">Status</message>
+	<message id="stockmarket_monitor_filter_listed_opt_listed">listed</message>
+	<message id="stockmarket_monitor_filter_listed_opt_unlisted">unlisted</message>
+	<message id="stockmarket_monitor_filter_league">League</message>
+	<message id="stockmarket_monitor_filter_country">Country</message>
+	<message id="stockmarket_monitor_filter_all">All</message>
+	<message id="stockmarket_monitor_apply">Apply filters</message>
+	
+	
+<message id="office-ticket-designs_navlabel">Office – Stadium tickets</message>
+<message id="settings_label_office_contract_critical_days">Office: critical contract threshold (days; stored end dates only)</message>
+<message id="settings_label_office_contract_urgent_days">Office: urgent contract threshold (days)</message>
+<message id="settings_label_office_contract_observe_days">Office: contract observation threshold (days)</message>
+<message id="settings_label_office_contract_warning_seasons">Office: contract warning threshold (remaining seasons)</message>
+</messages>

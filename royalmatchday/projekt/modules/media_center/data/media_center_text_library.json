@@ -1,0 +1,2273 @@
+{
+  "schema_version": 2,
+  "language": "de-DE",
+  "items": [
+    {
+      "category": "analysis",
+      "scenario": "award winner",
+      "source": "core",
+      "variant": 110,
+      "template": "{AWARD}: {PLAYER} ausgezeichnet\n\n{PLAYER} gewinnt die Auszeichnung {AWARD}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "award winner",
+      "source": "core",
+      "variant": 121,
+      "template": "{AWARD}: {PLAYER} ausgezeichnet\n\nDie Entscheidung ist gefallen: {PLAYER} erhält {AWARD}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "club matchday",
+      "source": "core",
+      "variant": 110,
+      "template": "Spieltag\n\nHeute geht es gegen {OLD_CLUB}! Anpfiff: {time}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "club matchday",
+      "source": "core",
+      "variant": 121,
+      "template": "Spieltag\n\nUnser nächster Gegner: {OLD_CLUB}. Los geht es um {time}!"
+    },
+    {
+      "category": "analysis",
+      "scenario": "club result",
+      "source": "core",
+      "variant": 110,
+      "template": "Abpfiff\n\nEndstand gegen {OLD_CLUB}: {SCORE}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "club result",
+      "source": "core",
+      "variant": 121,
+      "template": "Abpfiff\n\nAbpfiff! Unser Spiel gegen {OLD_CLUB} endet {SCORE}."
+    },
+    {
+      "category": "transfer",
+      "scenario": "club transfer",
+      "source": "transfer_v2",
+      "variant": 110,
+      "template": "Neuzugang\n\nWillkommen bei {CLUB}, {PLAYER}!"
+    },
+    {
+      "category": "transfer",
+      "scenario": "club transfer",
+      "source": "transfer_v2",
+      "variant": 121,
+      "template": "Neuzugang\n\nNeu im Team: {PLAYER}. Willkommen!"
+    },
+    {
+      "category": "column",
+      "scenario": "column defense",
+      "source": "core",
+      "variant": 110,
+      "template": "Kommentar: Wo muss {CLUB} ansetzen?\n\n{goals_against} Gegentore in {games} Spielen werfen Fragen auf. Aus meiner Sicht sollte {CLUB} zuerst die Ursachen untersuchen, bevor personelle Konsequenzen gezogen werden.\n\nEine kurzfristige Reaktion ist nicht automatisch eine langfristige Lösung."
+    },
+    {
+      "category": "column",
+      "scenario": "column defense",
+      "source": "core",
+      "variant": 121,
+      "template": "Kommentar: Wo muss {CLUB} ansetzen?\n\nDie Gegentorbilanz von {CLUB} verdient Aufmerksamkeit. Ob taktische oder individuelle Ursachen überwiegen, lässt sich aus den Ergebnissen allein nicht ableiten.\n\nFür eine belastbare Bewertung müssen auch Gegnerstärke und Spielverläufe berücksichtigt werden."
+    },
+    {
+      "category": "analysis",
+      "scenario": "contract extended",
+      "source": "core",
+      "variant": 110,
+      "template": "{PLAYER} bleibt bei {CLUB}\n\n{PLAYER} verlängert den Vertrag bei {CLUB} bis {DATE}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "contract extended",
+      "source": "core",
+      "variant": 121,
+      "template": "{PLAYER} bleibt bei {CLUB}\n\n{CLUB} bindet {PLAYER} bis {DATE}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "draw announcement",
+      "source": "core",
+      "variant": 110,
+      "template": "Auslosungstermin für {COMPETITION}\n\nDie Auslosung für {COMPETITION} findet am {DATE} statt."
+    },
+    {
+      "category": "analysis",
+      "scenario": "draw announcement",
+      "source": "core",
+      "variant": 121,
+      "template": "Auslosungstermin für {COMPETITION}\n\nAm {DATE} werden die nächsten Paarungen in {COMPETITION} ausgelost."
+    },
+    {
+      "category": "analysis",
+      "scenario": "fixture announcement",
+      "source": "core",
+      "variant": 110,
+      "template": "Nächster Spieltag: {COMPETITION}\n\nDer nächste Spieltag in {COMPETITION} beginnt am {DATE}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "fixture announcement",
+      "source": "core",
+      "variant": 121,
+      "template": "Nächster Spieltag: {COMPETITION}\n\nFür {COMPETITION} steht der nächste Spieltag am {DATE} an."
+    },
+    {
+      "category": "analysis",
+      "scenario": "form analysis",
+      "source": "core",
+      "variant": 110,
+      "template": "{CLUB} im Formcheck\n\n{CLUB} holte aus {games} Spielen {POINTS} Punkte. Die Bilanz bietet Anlass, die jüngsten Leistungen genauer zu betrachten.\n\nDie Ergebnisse allein erklären noch nicht, wie die einzelnen Partien verliefen."
+    },
+    {
+      "category": "analysis",
+      "scenario": "form analysis",
+      "source": "core",
+      "variant": 121,
+      "template": "{CLUB} im Formcheck\n\n{goals_for} eigene Tore und {goals_against} Gegentreffer in {games} Spielen: So lautet die jüngste Bilanz von {CLUB}.\n\nEin Vergleich mit den vorherigen Spieltagen kann zeigen, ob sich ein längerfristiger Trend abzeichnet."
+    },
+    {
+      "category": "analysis",
+      "scenario": "form analysis",
+      "source": "core",
+      "variant": 212,
+      "template": "Die jüngste Bilanz von {CLUB}\n\n{CLUB} holte aus {games} Spielen {POINTS} Punkte. Die Bilanz bietet Anlass, die jüngsten Leistungen genauer zu betrachten.\n\nDie Ergebnisse allein erklären noch nicht, wie die einzelnen Partien verliefen."
+    },
+    {
+      "category": "analysis",
+      "scenario": "form analysis",
+      "source": "core",
+      "variant": 223,
+      "template": "Die jüngste Bilanz von {CLUB}\n\n{goals_for} eigene Tore und {goals_against} Gegentreffer in {games} Spielen: So lautet die jüngste Bilanz von {CLUB}.\n\nEin Vergleich mit den vorherigen Spieltagen kann zeigen, ob sich ein längerfristiger Trend abzeichnet."
+    },
+    {
+      "category": "analysis",
+      "scenario": "injury",
+      "source": "core",
+      "variant": 110,
+      "template": "{CLUB} ohne {PLAYER}\n\n{PLAYER} fällt laut veröffentlichter Vereinsmeldung bis {DATE} aus."
+    },
+    {
+      "category": "analysis",
+      "scenario": "injury",
+      "source": "core",
+      "variant": 121,
+      "template": "{CLUB} ohne {PLAYER}\n\n{CLUB} muss bis {DATE} auf {PLAYER} verzichten."
+    },
+    {
+      "category": "analysis",
+      "scenario": "journalist analysis",
+      "source": "core",
+      "variant": 110,
+      "template": "Diskussion\n\n{CLUB}: {POINTS} Punkte aus {games} Spielen. Wie bewertet ihr diese Bilanz?"
+    },
+    {
+      "category": "analysis",
+      "scenario": "journalist analysis",
+      "source": "core",
+      "variant": 121,
+      "template": "Diskussion\n\n{goals_for} Tore in {games} Spielen für {CLUB}. Was sagt euch diese Zahl?"
+    },
+    {
+      "category": "rumor",
+      "scenario": "journalist rumor",
+      "source": "core",
+      "variant": 110,
+      "template": "Transfergedanke\n\n{PLAYER} wäre sportlich eine interessante Option für {CLUB}. Bislang ist kein konkretes Interesse belegt."
+    },
+    {
+      "category": "rumor",
+      "scenario": "journalist rumor",
+      "source": "core",
+      "variant": 121,
+      "template": "Transfergedanke\n\nGedankenspiel: Könnte {PLAYER} die Position {POS} bei {CLUB} verstärken?"
+    },
+    {
+      "category": "transfer",
+      "scenario": "loan confirmed",
+      "source": "transfer_v2",
+      "variant": 110,
+      "template": "Leihe perfekt: {PLAYER} zu {CLUB}\n\n{CLUB} leiht {PLAYER} von {OLD_CLUB} bis {DATE} aus."
+    },
+    {
+      "category": "transfer",
+      "scenario": "loan confirmed",
+      "source": "transfer_v2",
+      "variant": 121,
+      "template": "Leihe perfekt: {PLAYER} zu {CLUB}\n\n{PLAYER} spielt auf Leihbasis bis {DATE} für {CLUB}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match clean sheet",
+      "source": "core",
+      "variant": 110,
+      "template": "{CLUB} hält die Null\n\n{CLUB} bleibt gegen {OLD_CLUB} ohne Gegentor."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match clean sheet",
+      "source": "core",
+      "variant": 121,
+      "template": "{CLUB} hält die Null\n\nDie Defensive von {CLUB} lässt keinen Gegentreffer zu."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match draw",
+      "source": "core",
+      "variant": 110,
+      "template": "Punkteteilung zwischen {home} und {away}\n\n{home} und {away} spielen {SCORE} unentschieden.\n\nBeide Mannschaften erhalten jeweils einen Punkt."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match draw",
+      "source": "core",
+      "variant": 121,
+      "template": "Punkteteilung zwischen {home} und {away}\n\nDie Begegnung zwischen {home} und {away} endet {SCORE}.\n\nBeide Mannschaften erhalten jeweils einen Punkt."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match draw",
+      "source": "core",
+      "variant": 212,
+      "template": "{SCORE}: Kein Sieger\n\n{home} und {away} spielen {SCORE} unentschieden.\n\nBeide Mannschaften erhalten jeweils einen Punkt."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match draw",
+      "source": "core",
+      "variant": 223,
+      "template": "{SCORE}: Kein Sieger\n\nDie Begegnung zwischen {home} und {away} endet {SCORE}.\n\nBeide Mannschaften erhalten jeweils einen Punkt."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match scorer",
+      "source": "core",
+      "variant": 110,
+      "template": "{PLAYER} trifft\n\n{PLAYER} erzielt in der {minute}. Minute einen Treffer."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match scorer",
+      "source": "core",
+      "variant": 121,
+      "template": "{PLAYER} trifft\n\nIn Minute {minute} trifft {PLAYER}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match win",
+      "source": "core",
+      "variant": 110,
+      "template": "{CLUB} bezwingt {OLD_CLUB}\n\n{CLUB} gewinnt gegen {OLD_CLUB} mit {SCORE}.\n\nDer Erfolg bringt {CLUB} drei Punkte."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match win",
+      "source": "core",
+      "variant": 121,
+      "template": "{CLUB} bezwingt {OLD_CLUB}\n\n{CLUB} setzt sich mit {SCORE} gegen {OLD_CLUB} durch.\n\nMit dem Sieg verbessert sich {CLUB} auf Rang {RANK}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match win",
+      "source": "core",
+      "variant": 132,
+      "template": "{CLUB} bezwingt {OLD_CLUB}\n\nErfolg für {CLUB}: Gegen {OLD_CLUB} steht am Ende ein {SCORE}.\n\nDer Erfolg bringt {CLUB} drei Punkte."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match win",
+      "source": "core",
+      "variant": 213,
+      "template": "{SCORE}: Erfolg für {CLUB}\n\n{CLUB} gewinnt gegen {OLD_CLUB} mit {SCORE}.\n\nMit dem Sieg verbessert sich {CLUB} auf Rang {RANK}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match win",
+      "source": "core",
+      "variant": 224,
+      "template": "{SCORE}: Erfolg für {CLUB}\n\n{CLUB} setzt sich mit {SCORE} gegen {OLD_CLUB} durch.\n\nDer Erfolg bringt {CLUB} drei Punkte."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match win",
+      "source": "core",
+      "variant": 235,
+      "template": "{SCORE}: Erfolg für {CLUB}\n\nErfolg für {CLUB}: Gegen {OLD_CLUB} steht am Ende ein {SCORE}.\n\nMit dem Sieg verbessert sich {CLUB} auf Rang {RANK}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match win",
+      "source": "core",
+      "variant": 316,
+      "template": "{OLD_CLUB} unterliegt {CLUB}\n\n{CLUB} gewinnt gegen {OLD_CLUB} mit {SCORE}.\n\nDer Erfolg bringt {CLUB} drei Punkte."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match win",
+      "source": "core",
+      "variant": 327,
+      "template": "{OLD_CLUB} unterliegt {CLUB}\n\n{CLUB} setzt sich mit {SCORE} gegen {OLD_CLUB} durch.\n\nMit dem Sieg verbessert sich {CLUB} auf Rang {RANK}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "match win",
+      "source": "core",
+      "variant": 338,
+      "template": "{OLD_CLUB} unterliegt {CLUB}\n\nErfolg für {CLUB}: Gegen {OLD_CLUB} steht am Ende ein {SCORE}.\n\nDer Erfolg bringt {CLUB} drei Punkte."
+    },
+    {
+      "category": "analysis",
+      "scenario": "promotion",
+      "source": "core",
+      "variant": 110,
+      "template": "{CLUB} steigt auf\n\n{CLUB} hat den Aufstieg in {COMPETITION} gesichert."
+    },
+    {
+      "category": "analysis",
+      "scenario": "promotion",
+      "source": "core",
+      "variant": 121,
+      "template": "{CLUB} steigt auf\n\nDer Aufstieg steht fest: {CLUB} spielt künftig in {COMPETITION}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "record",
+      "source": "core",
+      "variant": 110,
+      "template": "Rekord für {PLAYER}\n\n{PLAYER} erreicht mit {count} Treffern einen neuen bestätigten Rekord in {COMPETITION}."
+    },
+    {
+      "category": "rumor",
+      "scenario": "rumor speculation",
+      "source": "core",
+      "variant": 110,
+      "template": "{PLAYER} zu {CLUB}? Ein Gedankenspiel\n\nWäre {PLAYER} eine Option für {CLUB}? Auf der Position {POS} besteht sportlicher Bedarf.\n\nEin sportlicher Bedarf allein ist noch kein Hinweis auf Gespräche."
+    },
+    {
+      "category": "rumor",
+      "scenario": "rumor speculation",
+      "source": "core",
+      "variant": 121,
+      "template": "{PLAYER} zu {CLUB}? Ein Gedankenspiel\n\nEin Wechsel von {PLAYER} zu {CLUB} wäre eine denkbare Lösung für die Position {POS}. Konkretes Interesse ist damit nicht belegt.\n\nOb ein Wechsel finanzierbar wäre, bleibt offen."
+    },
+    {
+      "category": "rumor",
+      "scenario": "rumor speculation",
+      "source": "core",
+      "variant": 212,
+      "template": "Passt {PLAYER} zu {CLUB}?\n\nWäre {PLAYER} eine Option für {CLUB}? Auf der Position {POS} besteht sportlicher Bedarf.\n\nDie Personalie ist eine redaktionelle Überlegung, keine bestätigte Transfermeldung."
+    },
+    {
+      "category": "rumor",
+      "scenario": "rumor speculation",
+      "source": "core",
+      "variant": 223,
+      "template": "Passt {PLAYER} zu {CLUB}?\n\nEin Wechsel von {PLAYER} zu {CLUB} wäre eine denkbare Lösung für die Position {POS}. Konkretes Interesse ist damit nicht belegt.\n\nEin sportlicher Bedarf allein ist noch kein Hinweis auf Gespräche."
+    },
+    {
+      "category": "analysis",
+      "scenario": "sanction confirmed",
+      "source": "core",
+      "variant": 110,
+      "template": "Sportgericht entscheidet im Fall {PLAYER}\n\nDas Sportgericht verhängt gegen {PLAYER} eine Sperre von {games} Spielen."
+    },
+    {
+      "category": "analysis",
+      "scenario": "sanction confirmed",
+      "source": "core",
+      "variant": 121,
+      "template": "Sportgericht entscheidet im Fall {PLAYER}\n\n{PLAYER} ist nach der Entscheidung des Sportgerichts für {games} Spiele gesperrt."
+    },
+    {
+      "category": "analysis",
+      "scenario": "season review",
+      "source": "core",
+      "variant": 110,
+      "template": "Saisonbilanz: {CLUB}\n\n{CLUB} beendet die Saison auf Rang {RANK}. Insgesamt stehen {POINTS} Punkte zu Buche."
+    },
+    {
+      "category": "analysis",
+      "scenario": "season review",
+      "source": "core",
+      "variant": 121,
+      "template": "Saisonbilanz: {CLUB}\n\nRang {RANK} und {POINTS} Punkte: Die Abschlusstabelle liefert den Ausgangspunkt für die Saisonbilanz von {CLUB}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "title",
+      "source": "core",
+      "variant": 110,
+      "template": "{CLUB} feiert den Titel\n\n{CLUB} sichert sich den Titel in {COMPETITION}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "title",
+      "source": "core",
+      "variant": 121,
+      "template": "{CLUB} feiert den Titel\n\nDie Meisterschaft ist entschieden: {CLUB} gewinnt {COMPETITION}."
+    },
+    {
+      "category": "transfer",
+      "scenario": "transfer confirmed",
+      "source": "transfer_v2",
+      "variant": 110,
+      "template": "{CLUB} verpflichtet {PLAYER}\n\nDer Wechsel ist offiziell: {PLAYER} wechselt von {OLD_CLUB} zu {CLUB}."
+    },
+    {
+      "category": "transfer",
+      "scenario": "transfer confirmed",
+      "source": "transfer_v2",
+      "variant": 121,
+      "template": "{CLUB} verpflichtet {PLAYER}\n\n{CLUB} verpflichtet {PLAYER} von {OLD_CLUB}."
+    },
+    {
+      "category": "transfer",
+      "scenario": "transfer confirmed",
+      "source": "transfer_v2",
+      "variant": 212,
+      "template": "Wechsel perfekt: {PLAYER} zu {CLUB}\n\nDer Wechsel ist offiziell: {PLAYER} wechselt von {OLD_CLUB} zu {CLUB}."
+    },
+    {
+      "category": "transfer",
+      "scenario": "transfer confirmed",
+      "source": "transfer_v2",
+      "variant": 223,
+      "template": "Wechsel perfekt: {PLAYER} zu {CLUB}\n\n{CLUB} verpflichtet {PLAYER} von {OLD_CLUB}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "youth debut",
+      "source": "core",
+      "variant": 110,
+      "template": "Profidebüt für {PLAYER}\n\n{PLAYER} absolviert das erste Pflichtspiel für die Profis von {CLUB}."
+    },
+    {
+      "category": "analysis",
+      "scenario": "youth debut",
+      "source": "core",
+      "variant": 121,
+      "template": "Profidebüt für {PLAYER}\n\nEin neuer Abschnitt beginnt für {PLAYER}: Das Pflichtspieldebüt bei {CLUB} ist erfolgt."
+    },
+    {
+      "id": "de.match_win.headline.1",
+      "event": "match_win",
+      "category": "match",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{winner} bezwingt {loser}",
+      "required_variables": [
+        "loser",
+        "winner"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_win",
+      "template": "{winner} bezwingt {loser}",
+      "enabled": true
+    },
+    {
+      "id": "de.match_win.headline.2",
+      "event": "match_win",
+      "category": "match",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{score}: Erfolg für {winner}",
+      "required_variables": [
+        "score",
+        "winner"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_win",
+      "template": "{score}: Erfolg für {winner}",
+      "enabled": true
+    },
+    {
+      "id": "de.match_win.headline.3",
+      "event": "match_win",
+      "category": "match",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{loser} unterliegt {winner}",
+      "required_variables": [
+        "loser",
+        "winner"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_win",
+      "template": "{loser} unterliegt {winner}",
+      "enabled": true
+    },
+    {
+      "id": "de.match_win.body.1",
+      "event": "match_win",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{winner} gewinnt gegen {loser} mit {score}.",
+      "required_variables": [
+        "loser",
+        "score",
+        "winner"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_win",
+      "template": "{winner} gewinnt gegen {loser} mit {score}.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_win.body.2",
+      "event": "match_win",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{winner} setzt sich mit {score} gegen {loser} durch.",
+      "required_variables": [
+        "loser",
+        "score",
+        "winner"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_win",
+      "template": "{winner} setzt sich mit {score} gegen {loser} durch.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_win.body.3",
+      "event": "match_win",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Erfolg für {winner}: Gegen {loser} steht am Ende ein {score}.",
+      "required_variables": [
+        "loser",
+        "score",
+        "winner"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_win",
+      "template": "Erfolg für {winner}: Gegen {loser} steht am Ende ein {score}.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_draw.headline.1",
+      "event": "match_draw",
+      "category": "match",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Punkteteilung zwischen {home} und {away}",
+      "required_variables": [
+        "away",
+        "home"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_draw",
+      "template": "Punkteteilung zwischen {home} und {away}",
+      "enabled": true
+    },
+    {
+      "id": "de.match_draw.headline.2",
+      "event": "match_draw",
+      "category": "match",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{score}: Kein Sieger",
+      "required_variables": [
+        "score"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_draw",
+      "template": "{score}: Kein Sieger",
+      "enabled": true
+    },
+    {
+      "id": "de.match_draw.body.1",
+      "event": "match_draw",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{home} und {away} spielen {score} unentschieden.",
+      "required_variables": [
+        "away",
+        "home",
+        "score"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_draw",
+      "template": "{home} und {away} spielen {score} unentschieden.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_draw.body.2",
+      "event": "match_draw",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Die Begegnung zwischen {home} und {away} endet {score}.",
+      "required_variables": [
+        "away",
+        "home",
+        "score"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_draw",
+      "template": "Die Begegnung zwischen {home} und {away} endet {score}.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_scorer.headline.1",
+      "event": "match_scorer",
+      "category": "match",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{player} trifft",
+      "required_variables": [
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_scorer",
+      "template": "{player} trifft",
+      "enabled": true
+    },
+    {
+      "id": "de.match_scorer.body.1",
+      "event": "match_scorer",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{player} erzielt in der {minute}. Minute einen Treffer.",
+      "required_variables": [
+        "minute",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_scorer",
+      "template": "{player} erzielt in der {minute}. Minute einen Treffer.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_scorer.body.2",
+      "event": "match_scorer",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "In Minute {minute} trifft {player}.",
+      "required_variables": [
+        "minute",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_scorer",
+      "template": "In Minute {minute} trifft {player}.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_clean_sheet.headline.1",
+      "event": "match_clean_sheet",
+      "category": "match",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{winner} hält die Null",
+      "required_variables": [
+        "winner"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_clean_sheet",
+      "template": "{winner} hält die Null",
+      "enabled": true
+    },
+    {
+      "id": "de.match_clean_sheet.body.1",
+      "event": "match_clean_sheet",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{winner} bleibt gegen {loser} ohne Gegentor.",
+      "required_variables": [
+        "loser",
+        "winner"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_clean_sheet",
+      "template": "{winner} bleibt gegen {loser} ohne Gegentor.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_clean_sheet.body.2",
+      "event": "match_clean_sheet",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Die Defensive von {winner} lässt keinen Gegentreffer zu.",
+      "required_variables": [
+        "winner"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_clean_sheet",
+      "template": "Die Defensive von {winner} lässt keinen Gegentreffer zu.",
+      "enabled": true
+    },
+    {
+      "id": "de.promotion.headline.1",
+      "event": "promotion",
+      "category": "match",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{club} steigt auf",
+      "required_variables": [
+        "club"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "promotion",
+      "template": "{club} steigt auf",
+      "enabled": true
+    },
+    {
+      "id": "de.promotion.body.1",
+      "event": "promotion",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{club} hat den Aufstieg in {competition} gesichert.",
+      "required_variables": [
+        "club",
+        "competition"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "promotion",
+      "template": "{club} hat den Aufstieg in {competition} gesichert.",
+      "enabled": true
+    },
+    {
+      "id": "de.promotion.body.2",
+      "event": "promotion",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Der Aufstieg steht fest: {club} spielt künftig in {competition}.",
+      "required_variables": [
+        "club",
+        "competition"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "promotion",
+      "template": "Der Aufstieg steht fest: {club} spielt künftig in {competition}.",
+      "enabled": true
+    },
+    {
+      "id": "de.title.headline.1",
+      "event": "title",
+      "category": "match",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{club} feiert den Titel",
+      "required_variables": [
+        "club"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "title",
+      "template": "{club} feiert den Titel",
+      "enabled": true
+    },
+    {
+      "id": "de.title.body.1",
+      "event": "title",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{club} sichert sich den Titel in {competition}.",
+      "required_variables": [
+        "club",
+        "competition"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "title",
+      "template": "{club} sichert sich den Titel in {competition}.",
+      "enabled": true
+    },
+    {
+      "id": "de.title.body.2",
+      "event": "title",
+      "category": "match",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Die Meisterschaft ist entschieden: {club} gewinnt {competition}.",
+      "required_variables": [
+        "club",
+        "competition"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "title",
+      "template": "Die Meisterschaft ist entschieden: {club} gewinnt {competition}.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_win.context.1",
+      "event": "match_win",
+      "category": "match",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Der Erfolg bringt {winner} drei Punkte.",
+      "required_variables": [
+        "winner"
+      ],
+      "conditions": [
+        "league_points_awarded"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_win",
+      "template": "Der Erfolg bringt {winner} drei Punkte.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_win.context.2",
+      "event": "match_win",
+      "category": "match",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Mit dem Sieg verbessert sich {winner} auf Rang {rank}.",
+      "required_variables": [
+        "rank",
+        "winner"
+      ],
+      "conditions": [
+        "league_points_awarded",
+        "rank_improved"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_win",
+      "template": "Mit dem Sieg verbessert sich {winner} auf Rang {rank}.",
+      "enabled": true
+    },
+    {
+      "id": "de.match_draw.context.1",
+      "event": "match_draw",
+      "category": "match",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Beide Mannschaften erhalten jeweils einen Punkt.",
+      "required_variables": [],
+      "conditions": [
+        "league_points_awarded"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "match_draw",
+      "template": "Beide Mannschaften erhalten jeweils einen Punkt.",
+      "enabled": true
+    },
+    {
+      "id": "de.rumor_speculation.headline.1",
+      "event": "rumor_speculation",
+      "category": "transfer",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{player} zu {club}? Ein Gedankenspiel",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "rumor_speculation",
+      "template": "{player} zu {club}? Ein Gedankenspiel",
+      "enabled": true
+    },
+    {
+      "id": "de.rumor_speculation.headline.2",
+      "event": "rumor_speculation",
+      "category": "transfer",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Passt {player} zu {club}?",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "rumor_speculation",
+      "template": "Passt {player} zu {club}?",
+      "enabled": true
+    },
+    {
+      "id": "de.rumor_speculation.body.1",
+      "event": "rumor_speculation",
+      "category": "transfer",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Wäre {player} eine Option für {club}? Auf der Position {position} besteht sportlicher Bedarf.",
+      "required_variables": [
+        "club",
+        "player",
+        "position"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "rumor_speculation",
+      "template": "Wäre {player} eine Option für {club}? Auf der Position {position} besteht sportlicher Bedarf.",
+      "enabled": true
+    },
+    {
+      "id": "de.rumor_speculation.body.2",
+      "event": "rumor_speculation",
+      "category": "transfer",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Ein Wechsel von {player} zu {club} wäre eine denkbare Lösung für die Position {position}. Konkretes Interesse ist damit nicht belegt.",
+      "required_variables": [
+        "club",
+        "player",
+        "position"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "rumor_speculation",
+      "template": "Ein Wechsel von {player} zu {club} wäre eine denkbare Lösung für die Position {position}. Konkretes Interesse ist damit nicht belegt.",
+      "enabled": true
+    },
+    {
+      "id": "de.transfer_confirmed.headline.1",
+      "event": "transfer_confirmed",
+      "category": "transfer",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{club} verpflichtet {player}",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "transfer_confirmed",
+      "template": "{club} verpflichtet {player}",
+      "enabled": true
+    },
+    {
+      "id": "de.transfer_confirmed.headline.2",
+      "event": "transfer_confirmed",
+      "category": "transfer",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Wechsel perfekt: {player} zu {club}",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "transfer_confirmed",
+      "template": "Wechsel perfekt: {player} zu {club}",
+      "enabled": true
+    },
+    {
+      "id": "de.transfer_confirmed.body.1",
+      "event": "transfer_confirmed",
+      "category": "transfer",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Der Wechsel ist offiziell: {player} wechselt von {from_club} zu {club}.",
+      "required_variables": [
+        "club",
+        "from_club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "transfer_confirmed",
+      "template": "Der Wechsel ist offiziell: {player} wechselt von {from_club} zu {club}.",
+      "enabled": true
+    },
+    {
+      "id": "de.transfer_confirmed.body.2",
+      "event": "transfer_confirmed",
+      "category": "transfer",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{club} verpflichtet {player} von {from_club}.",
+      "required_variables": [
+        "club",
+        "from_club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "transfer_confirmed",
+      "template": "{club} verpflichtet {player} von {from_club}.",
+      "enabled": true
+    },
+    {
+      "id": "de.loan_confirmed.headline.1",
+      "event": "loan_confirmed",
+      "category": "transfer",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Leihe perfekt: {player} zu {club}",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "loan_confirmed",
+      "template": "Leihe perfekt: {player} zu {club}",
+      "enabled": true
+    },
+    {
+      "id": "de.loan_confirmed.body.1",
+      "event": "loan_confirmed",
+      "category": "transfer",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{club} leiht {player} von {from_club} bis {date} aus.",
+      "required_variables": [
+        "club",
+        "date",
+        "from_club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "loan_confirmed",
+      "template": "{club} leiht {player} von {from_club} bis {date} aus.",
+      "enabled": true
+    },
+    {
+      "id": "de.loan_confirmed.body.2",
+      "event": "loan_confirmed",
+      "category": "transfer",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{player} spielt auf Leihbasis bis {date} für {club}.",
+      "required_variables": [
+        "club",
+        "date",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "loan_confirmed",
+      "template": "{player} spielt auf Leihbasis bis {date} für {club}.",
+      "enabled": true
+    },
+    {
+      "id": "de.contract_extended.headline.1",
+      "event": "contract_extended",
+      "category": "transfer",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{player} bleibt bei {club}",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "contract_extended",
+      "template": "{player} bleibt bei {club}",
+      "enabled": true
+    },
+    {
+      "id": "de.contract_extended.body.1",
+      "event": "contract_extended",
+      "category": "transfer",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{player} verlängert den Vertrag bei {club} bis {date}.",
+      "required_variables": [
+        "club",
+        "date",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "contract_extended",
+      "template": "{player} verlängert den Vertrag bei {club} bis {date}.",
+      "enabled": true
+    },
+    {
+      "id": "de.contract_extended.body.2",
+      "event": "contract_extended",
+      "category": "transfer",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{club} bindet {player} bis {date}.",
+      "required_variables": [
+        "club",
+        "date",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "contract_extended",
+      "template": "{club} bindet {player} bis {date}.",
+      "enabled": true
+    },
+    {
+      "id": "de.rumor_speculation.context.1",
+      "event": "rumor_speculation",
+      "category": "transfer",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Ein sportlicher Bedarf allein ist noch kein Hinweis auf Gespräche.",
+      "required_variables": [],
+      "conditions": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "rumor_speculation",
+      "template": "Ein sportlicher Bedarf allein ist noch kein Hinweis auf Gespräche.",
+      "enabled": true
+    },
+    {
+      "id": "de.rumor_speculation.context.2",
+      "event": "rumor_speculation",
+      "category": "transfer",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Ob ein Wechsel finanzierbar wäre, bleibt offen.",
+      "required_variables": [],
+      "conditions": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "rumor_speculation",
+      "template": "Ob ein Wechsel finanzierbar wäre, bleibt offen.",
+      "enabled": true
+    },
+    {
+      "id": "de.rumor_speculation.context.3",
+      "event": "rumor_speculation",
+      "category": "transfer",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Die Personalie ist eine redaktionelle Überlegung, keine bestätigte Transfermeldung.",
+      "required_variables": [],
+      "conditions": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "rumor_speculation",
+      "template": "Die Personalie ist eine redaktionelle Überlegung, keine bestätigte Transfermeldung.",
+      "enabled": true
+    },
+    {
+      "id": "de.form_analysis.headline.1",
+      "event": "form_analysis",
+      "category": "magazine",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{club} im Formcheck",
+      "required_variables": [
+        "club"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "form_analysis",
+      "template": "{club} im Formcheck",
+      "enabled": true
+    },
+    {
+      "id": "de.form_analysis.headline.2",
+      "event": "form_analysis",
+      "category": "magazine",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Die jüngste Bilanz von {club}",
+      "required_variables": [
+        "club"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "form_analysis",
+      "template": "Die jüngste Bilanz von {club}",
+      "enabled": true
+    },
+    {
+      "id": "de.form_analysis.body.1",
+      "event": "form_analysis",
+      "category": "magazine",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{club} holte aus {games} Spielen {points} Punkte. Die Bilanz bietet Anlass, die jüngsten Leistungen genauer zu betrachten.",
+      "required_variables": [
+        "club",
+        "games",
+        "points"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "form_analysis",
+      "template": "{club} holte aus {games} Spielen {points} Punkte. Die Bilanz bietet Anlass, die jüngsten Leistungen genauer zu betrachten.",
+      "enabled": true
+    },
+    {
+      "id": "de.form_analysis.body.2",
+      "event": "form_analysis",
+      "category": "magazine",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{goals_for} eigene Tore und {goals_against} Gegentreffer in {games} Spielen: So lautet die jüngste Bilanz von {club}.",
+      "required_variables": [
+        "club",
+        "games",
+        "goals_against",
+        "goals_for"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "form_analysis",
+      "template": "{goals_for} eigene Tore und {goals_against} Gegentreffer in {games} Spielen: So lautet die jüngste Bilanz von {club}.",
+      "enabled": true
+    },
+    {
+      "id": "de.column_defense.headline.1",
+      "event": "column_defense",
+      "category": "magazine",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Kommentar: Wo muss {club} ansetzen?",
+      "required_variables": [
+        "club"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "column_defense",
+      "template": "Kommentar: Wo muss {club} ansetzen?",
+      "enabled": true
+    },
+    {
+      "id": "de.column_defense.body.1",
+      "event": "column_defense",
+      "category": "magazine",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{goals_against} Gegentore in {games} Spielen werfen Fragen auf. Aus meiner Sicht sollte {club} zuerst die Ursachen untersuchen, bevor personelle Konsequenzen gezogen werden.",
+      "required_variables": [
+        "club",
+        "games",
+        "goals_against"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "column_defense",
+      "template": "{goals_against} Gegentore in {games} Spielen werfen Fragen auf. Aus meiner Sicht sollte {club} zuerst die Ursachen untersuchen, bevor personelle Konsequenzen gezogen werden.",
+      "enabled": true
+    },
+    {
+      "id": "de.column_defense.body.2",
+      "event": "column_defense",
+      "category": "magazine",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Die Gegentorbilanz von {club} verdient Aufmerksamkeit. Ob taktische oder individuelle Ursachen überwiegen, lässt sich aus den Ergebnissen allein nicht ableiten.",
+      "required_variables": [
+        "club"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "column_defense",
+      "template": "Die Gegentorbilanz von {club} verdient Aufmerksamkeit. Ob taktische oder individuelle Ursachen überwiegen, lässt sich aus den Ergebnissen allein nicht ableiten.",
+      "enabled": true
+    },
+    {
+      "id": "de.season_review.headline.1",
+      "event": "season_review",
+      "category": "magazine",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Saisonbilanz: {club}",
+      "required_variables": [
+        "club"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "season_review",
+      "template": "Saisonbilanz: {club}",
+      "enabled": true
+    },
+    {
+      "id": "de.season_review.body.1",
+      "event": "season_review",
+      "category": "magazine",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{club} beendet die Saison auf Rang {rank}. Insgesamt stehen {points} Punkte zu Buche.",
+      "required_variables": [
+        "club",
+        "points",
+        "rank"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "season_review",
+      "template": "{club} beendet die Saison auf Rang {rank}. Insgesamt stehen {points} Punkte zu Buche.",
+      "enabled": true
+    },
+    {
+      "id": "de.season_review.body.2",
+      "event": "season_review",
+      "category": "magazine",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Rang {rank} und {points} Punkte: Die Abschlusstabelle liefert den Ausgangspunkt für die Saisonbilanz von {club}.",
+      "required_variables": [
+        "club",
+        "points",
+        "rank"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "season_review",
+      "template": "Rang {rank} und {points} Punkte: Die Abschlusstabelle liefert den Ausgangspunkt für die Saisonbilanz von {club}.",
+      "enabled": true
+    },
+    {
+      "id": "de.form_analysis.context.1",
+      "event": "form_analysis",
+      "category": "magazine",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Die Ergebnisse allein erklären noch nicht, wie die einzelnen Partien verliefen.",
+      "required_variables": [],
+      "conditions": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "form_analysis",
+      "template": "Die Ergebnisse allein erklären noch nicht, wie die einzelnen Partien verliefen.",
+      "enabled": true
+    },
+    {
+      "id": "de.form_analysis.context.2",
+      "event": "form_analysis",
+      "category": "magazine",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Ein Vergleich mit den vorherigen Spieltagen kann zeigen, ob sich ein längerfristiger Trend abzeichnet.",
+      "required_variables": [],
+      "conditions": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "form_analysis",
+      "template": "Ein Vergleich mit den vorherigen Spieltagen kann zeigen, ob sich ein längerfristiger Trend abzeichnet.",
+      "enabled": true
+    },
+    {
+      "id": "de.column_defense.context.1",
+      "event": "column_defense",
+      "category": "magazine",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Eine kurzfristige Reaktion ist nicht automatisch eine langfristige Lösung.",
+      "required_variables": [],
+      "conditions": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "column_defense",
+      "template": "Eine kurzfristige Reaktion ist nicht automatisch eine langfristige Lösung.",
+      "enabled": true
+    },
+    {
+      "id": "de.column_defense.context.2",
+      "event": "column_defense",
+      "category": "magazine",
+      "kind": "context",
+      "language": "de-DE",
+      "text": "Für eine belastbare Bewertung müssen auch Gegnerstärke und Spielverläufe berücksichtigt werden.",
+      "required_variables": [],
+      "conditions": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "column_defense",
+      "template": "Für eine belastbare Bewertung müssen auch Gegnerstärke und Spielverläufe berücksichtigt werden.",
+      "enabled": true
+    },
+    {
+      "id": "de.youth_debut.headline.1",
+      "event": "youth_debut",
+      "category": "player",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Profidebüt für {player}",
+      "required_variables": [
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "youth_debut",
+      "template": "Profidebüt für {player}",
+      "enabled": true
+    },
+    {
+      "id": "de.youth_debut.body.1",
+      "event": "youth_debut",
+      "category": "player",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{player} absolviert das erste Pflichtspiel für die Profis von {club}.",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "youth_debut",
+      "template": "{player} absolviert das erste Pflichtspiel für die Profis von {club}.",
+      "enabled": true
+    },
+    {
+      "id": "de.youth_debut.body.2",
+      "event": "youth_debut",
+      "category": "player",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Ein neuer Abschnitt beginnt für {player}: Das Pflichtspieldebüt bei {club} ist erfolgt.",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "youth_debut",
+      "template": "Ein neuer Abschnitt beginnt für {player}: Das Pflichtspieldebüt bei {club} ist erfolgt.",
+      "enabled": true
+    },
+    {
+      "id": "de.injury.headline.1",
+      "event": "injury",
+      "category": "player",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{club} ohne {player}",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "injury",
+      "template": "{club} ohne {player}",
+      "enabled": true
+    },
+    {
+      "id": "de.injury.body.1",
+      "event": "injury",
+      "category": "player",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{player} fällt laut veröffentlichter Vereinsmeldung bis {date} aus.",
+      "required_variables": [
+        "date",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "injury",
+      "template": "{player} fällt laut veröffentlichter Vereinsmeldung bis {date} aus.",
+      "enabled": true
+    },
+    {
+      "id": "de.injury.body.2",
+      "event": "injury",
+      "category": "player",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{club} muss bis {date} auf {player} verzichten.",
+      "required_variables": [
+        "club",
+        "date",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "injury",
+      "template": "{club} muss bis {date} auf {player} verzichten.",
+      "enabled": true
+    },
+    {
+      "id": "de.record.headline.1",
+      "event": "record",
+      "category": "player",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Rekord für {player}",
+      "required_variables": [
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "record",
+      "template": "Rekord für {player}",
+      "enabled": true
+    },
+    {
+      "id": "de.record.body.1",
+      "event": "record",
+      "category": "player",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{player} erreicht mit {count} Treffern einen neuen bestätigten Rekord in {competition}.",
+      "required_variables": [
+        "competition",
+        "count",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "record",
+      "template": "{player} erreicht mit {count} Treffern einen neuen bestätigten Rekord in {competition}.",
+      "enabled": true
+    },
+    {
+      "id": "de.award_winner.headline.1",
+      "event": "award_winner",
+      "category": "official",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "{award}: {player} ausgezeichnet",
+      "required_variables": [
+        "award",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "award_winner",
+      "template": "{award}: {player} ausgezeichnet",
+      "enabled": true
+    },
+    {
+      "id": "de.award_winner.body.1",
+      "event": "award_winner",
+      "category": "official",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{player} gewinnt die Auszeichnung {award}.",
+      "required_variables": [
+        "award",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "award_winner",
+      "template": "{player} gewinnt die Auszeichnung {award}.",
+      "enabled": true
+    },
+    {
+      "id": "de.award_winner.body.2",
+      "event": "award_winner",
+      "category": "official",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Die Entscheidung ist gefallen: {player} erhält {award}.",
+      "required_variables": [
+        "award",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "award_winner",
+      "template": "Die Entscheidung ist gefallen: {player} erhält {award}.",
+      "enabled": true
+    },
+    {
+      "id": "de.draw_announcement.headline.1",
+      "event": "draw_announcement",
+      "category": "official",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Auslosungstermin für {competition}",
+      "required_variables": [
+        "competition"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "draw_announcement",
+      "template": "Auslosungstermin für {competition}",
+      "enabled": true
+    },
+    {
+      "id": "de.draw_announcement.body.1",
+      "event": "draw_announcement",
+      "category": "official",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Die Auslosung für {competition} findet am {date} statt.",
+      "required_variables": [
+        "competition",
+        "date"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "draw_announcement",
+      "template": "Die Auslosung für {competition} findet am {date} statt.",
+      "enabled": true
+    },
+    {
+      "id": "de.draw_announcement.body.2",
+      "event": "draw_announcement",
+      "category": "official",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Am {date} werden die nächsten Paarungen in {competition} ausgelost.",
+      "required_variables": [
+        "competition",
+        "date"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "draw_announcement",
+      "template": "Am {date} werden die nächsten Paarungen in {competition} ausgelost.",
+      "enabled": true
+    },
+    {
+      "id": "de.fixture_announcement.headline.1",
+      "event": "fixture_announcement",
+      "category": "official",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Nächster Spieltag: {competition}",
+      "required_variables": [
+        "competition"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "fixture_announcement",
+      "template": "Nächster Spieltag: {competition}",
+      "enabled": true
+    },
+    {
+      "id": "de.fixture_announcement.body.1",
+      "event": "fixture_announcement",
+      "category": "official",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Der nächste Spieltag in {competition} beginnt am {date}.",
+      "required_variables": [
+        "competition",
+        "date"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "fixture_announcement",
+      "template": "Der nächste Spieltag in {competition} beginnt am {date}.",
+      "enabled": true
+    },
+    {
+      "id": "de.fixture_announcement.body.2",
+      "event": "fixture_announcement",
+      "category": "official",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Für {competition} steht der nächste Spieltag am {date} an.",
+      "required_variables": [
+        "competition",
+        "date"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "fixture_announcement",
+      "template": "Für {competition} steht der nächste Spieltag am {date} an.",
+      "enabled": true
+    },
+    {
+      "id": "de.sanction_confirmed.headline.1",
+      "event": "sanction_confirmed",
+      "category": "official",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Sportgericht entscheidet im Fall {player}",
+      "required_variables": [
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "sanction_confirmed",
+      "template": "Sportgericht entscheidet im Fall {player}",
+      "enabled": true
+    },
+    {
+      "id": "de.sanction_confirmed.body.1",
+      "event": "sanction_confirmed",
+      "category": "official",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Das Sportgericht verhängt gegen {player} eine Sperre von {games} Spielen.",
+      "required_variables": [
+        "games",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "sanction_confirmed",
+      "template": "Das Sportgericht verhängt gegen {player} eine Sperre von {games} Spielen.",
+      "enabled": true
+    },
+    {
+      "id": "de.sanction_confirmed.body.2",
+      "event": "sanction_confirmed",
+      "category": "official",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{player} ist nach der Entscheidung des Sportgerichts für {games} Spiele gesperrt.",
+      "required_variables": [
+        "games",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "sanction_confirmed",
+      "template": "{player} ist nach der Entscheidung des Sportgerichts für {games} Spiele gesperrt.",
+      "enabled": true
+    },
+    {
+      "id": "de.club_matchday.headline.1",
+      "event": "club_matchday",
+      "category": "social",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Spieltag",
+      "required_variables": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "club_matchday",
+      "template": "Spieltag",
+      "enabled": true
+    },
+    {
+      "id": "de.club_matchday.body.1",
+      "event": "club_matchday",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Heute geht es gegen {opponent}! Anpfiff: {time}.",
+      "required_variables": [
+        "opponent",
+        "time"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "club_matchday",
+      "template": "Heute geht es gegen {opponent}! Anpfiff: {time}.",
+      "enabled": true
+    },
+    {
+      "id": "de.club_matchday.body.2",
+      "event": "club_matchday",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Unser nächster Gegner: {opponent}. Los geht es um {time}!",
+      "required_variables": [
+        "opponent",
+        "time"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "club_matchday",
+      "template": "Unser nächster Gegner: {opponent}. Los geht es um {time}!",
+      "enabled": true
+    },
+    {
+      "id": "de.club_result.headline.1",
+      "event": "club_result",
+      "category": "social",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Abpfiff",
+      "required_variables": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "club_result",
+      "template": "Abpfiff",
+      "enabled": true
+    },
+    {
+      "id": "de.club_result.body.1",
+      "event": "club_result",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Endstand gegen {opponent}: {score}.",
+      "required_variables": [
+        "opponent",
+        "score"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "club_result",
+      "template": "Endstand gegen {opponent}: {score}.",
+      "enabled": true
+    },
+    {
+      "id": "de.club_result.body.2",
+      "event": "club_result",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Abpfiff! Unser Spiel gegen {opponent} endet {score}.",
+      "required_variables": [
+        "opponent",
+        "score"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "club_result",
+      "template": "Abpfiff! Unser Spiel gegen {opponent} endet {score}.",
+      "enabled": true
+    },
+    {
+      "id": "de.club_transfer.headline.1",
+      "event": "club_transfer",
+      "category": "social",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Neuzugang",
+      "required_variables": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "club_transfer",
+      "template": "Neuzugang",
+      "enabled": true
+    },
+    {
+      "id": "de.club_transfer.body.1",
+      "event": "club_transfer",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Willkommen bei {club}, {player}!",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "club_transfer",
+      "template": "Willkommen bei {club}, {player}!",
+      "enabled": true
+    },
+    {
+      "id": "de.club_transfer.body.2",
+      "event": "club_transfer",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Neu im Team: {player}. Willkommen!",
+      "required_variables": [
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "club_transfer",
+      "template": "Neu im Team: {player}. Willkommen!",
+      "enabled": true
+    },
+    {
+      "id": "de.journalist_rumor.headline.1",
+      "event": "journalist_rumor",
+      "category": "social",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Transfergedanke",
+      "required_variables": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "journalist_rumor",
+      "template": "Transfergedanke",
+      "enabled": true
+    },
+    {
+      "id": "de.journalist_rumor.body.1",
+      "event": "journalist_rumor",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{player} wäre sportlich eine interessante Option für {club}. Bislang ist kein konkretes Interesse belegt.",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "journalist_rumor",
+      "template": "{player} wäre sportlich eine interessante Option für {club}. Bislang ist kein konkretes Interesse belegt.",
+      "enabled": true
+    },
+    {
+      "id": "de.journalist_rumor.body.2",
+      "event": "journalist_rumor",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "Gedankenspiel: Könnte {player} die Position {position} bei {club} verstärken?",
+      "required_variables": [
+        "club",
+        "player",
+        "position"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "journalist_rumor",
+      "template": "Gedankenspiel: Könnte {player} die Position {position} bei {club} verstärken?",
+      "enabled": true
+    },
+    {
+      "id": "de.journalist_analysis.headline.1",
+      "event": "journalist_analysis",
+      "category": "social",
+      "kind": "headline",
+      "language": "de-DE",
+      "text": "Diskussion",
+      "required_variables": [],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "journalist_analysis",
+      "template": "Diskussion",
+      "enabled": true
+    },
+    {
+      "id": "de.journalist_analysis.body.1",
+      "event": "journalist_analysis",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{club}: {points} Punkte aus {games} Spielen. Wie bewertet ihr diese Bilanz?",
+      "required_variables": [
+        "club",
+        "games",
+        "points"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "journalist_analysis",
+      "template": "{club}: {points} Punkte aus {games} Spielen. Wie bewertet ihr diese Bilanz?",
+      "enabled": true
+    },
+    {
+      "id": "de.journalist_analysis.body.2",
+      "event": "journalist_analysis",
+      "category": "social",
+      "kind": "body",
+      "language": "de-DE",
+      "text": "{goals_for} Tore in {games} Spielen für {club}. Was sagt euch diese Zahl?",
+      "required_variables": [
+        "club",
+        "games",
+        "goals_for"
+      ],
+      "requires_verified_event": true,
+      "weight": 1,
+      "version": 1,
+      "scenario": "journalist_analysis",
+      "template": "{goals_for} Tore in {games} Spielen für {club}. Was sagt euch diese Zahl?",
+      "enabled": true
+    },
+    {
+      "weight": 1,
+      "category": "match",
+      "enabled": true,
+      "kind": "headline",
+      "text": "{winner} feiert einen Erfolg gegen {loser}",
+      "version": 1,
+      "id": "de.editorial.20261218.1",
+      "required_variables": [
+        "winner",
+        "loser"
+      ],
+      "event": "match_win",
+      "language": "de-DE",
+      "scenario": "match_win",
+      "template": "{winner} feiert einen Erfolg gegen {loser}"
+    },
+    {
+      "weight": 1,
+      "category": "match",
+      "enabled": true,
+      "kind": "headline",
+      "text": "Drei Punkte für {winner} gegen {loser}",
+      "version": 1,
+      "id": "de.editorial.20261218.2",
+      "required_variables": [
+        "winner",
+        "loser"
+      ],
+      "event": "match_win",
+      "language": "de-DE",
+      "scenario": "match_win",
+      "template": "Drei Punkte für {winner} gegen {loser}"
+    },
+    {
+      "weight": 1,
+      "category": "match",
+      "enabled": true,
+      "kind": "headline",
+      "text": "{home} und {away} teilen sich die Punkte",
+      "version": 1,
+      "id": "de.editorial.20261218.3",
+      "required_variables": [
+        "home",
+        "away"
+      ],
+      "event": "match_draw",
+      "language": "de-DE",
+      "scenario": "match_draw",
+      "template": "{home} und {away} teilen sich die Punkte"
+    },
+    {
+      "weight": 1,
+      "category": "match",
+      "enabled": true,
+      "kind": "headline",
+      "text": "Zu null: {winner} hält {loser} vom Torerfolg ab",
+      "version": 1,
+      "id": "de.editorial.20261218.4",
+      "required_variables": [
+        "winner",
+        "loser"
+      ],
+      "event": "match_clean_sheet",
+      "language": "de-DE",
+      "scenario": "match_clean_sheet",
+      "template": "Zu null: {winner} hält {loser} vom Torerfolg ab"
+    },
+    {
+      "weight": 1,
+      "category": "transfer",
+      "enabled": true,
+      "kind": "headline",
+      "text": "Wie würde {player} das Angebot bei {club} erweitern?",
+      "version": 1,
+      "id": "de.editorial.20261218.5",
+      "required_variables": [
+        "player",
+        "club"
+      ],
+      "event": "rumor_speculation",
+      "language": "de-DE",
+      "scenario": "rumor_speculation",
+      "template": "Wie würde {player} das Angebot bei {club} erweitern?"
+    },
+    {
+      "weight": 1,
+      "category": "transfer",
+      "enabled": true,
+      "kind": "headline",
+      "text": "Kaderplanung bei {club}: Lohnt der Blick auf {player}?",
+      "version": 1,
+      "id": "de.editorial.20261218.6",
+      "required_variables": [
+        "club",
+        "player"
+      ],
+      "event": "rumor_speculation",
+      "language": "de-DE",
+      "scenario": "rumor_speculation",
+      "template": "Kaderplanung bei {club}: Lohnt der Blick auf {player}?"
+    },
+    {
+      "weight": 1,
+      "category": "transfer",
+      "enabled": true,
+      "kind": "context",
+      "text": "Auch wenn die sportliche Idee schlüssig erscheint, hängt eine Verpflichtung von den verfügbaren finanziellen Möglichkeiten ab.",
+      "version": 1,
+      "id": "de.editorial.20261218.7",
+      "required_variables": [],
+      "event": "rumor_speculation",
+      "language": "de-DE",
+      "scenario": "rumor_speculation",
+      "template": "Auch wenn die sportliche Idee schlüssig erscheint, hängt eine Verpflichtung von den verfügbaren finanziellen Möglichkeiten ab."
+    },
+    {
+      "weight": 1,
+      "category": "transfer",
+      "enabled": true,
+      "kind": "headline",
+      "text": "Neues Kapitel für {player}: Wechsel zu {club}",
+      "version": 1,
+      "id": "de.editorial.20261218.8",
+      "required_variables": [
+        "player",
+        "club"
+      ],
+      "event": "transfer_confirmed",
+      "language": "de-DE",
+      "scenario": "transfer_confirmed",
+      "template": "Neues Kapitel für {player}: Wechsel zu {club}"
+    },
+    {
+      "weight": 1,
+      "category": "transfer",
+      "enabled": true,
+      "kind": "headline",
+      "text": "{player} verstärkt {club} auf Leihbasis",
+      "version": 1,
+      "id": "de.editorial.20261218.9",
+      "required_variables": [
+        "player",
+        "club"
+      ],
+      "event": "loan_confirmed",
+      "language": "de-DE",
+      "scenario": "loan_confirmed",
+      "template": "{player} verstärkt {club} auf Leihbasis"
+    },
+    {
+      "weight": 1,
+      "category": "magazine",
+      "enabled": true,
+      "kind": "headline",
+      "text": "{club} muss die Ursachen der Gegentorbilanz untersuchen",
+      "version": 1,
+      "id": "de.editorial.20261218.10",
+      "required_variables": [
+        "club"
+      ],
+      "event": "column_defense",
+      "language": "de-DE",
+      "scenario": "column_defense",
+      "template": "{club} muss die Ursachen der Gegentorbilanz untersuchen"
+    },
+    {
+      "weight": 1,
+      "category": "magazine",
+      "enabled": true,
+      "kind": "headline",
+      "text": "{club} unter der Lupe: Was verrät die bisherige Bilanz?",
+      "version": 1,
+      "id": "de.editorial.20261218.11",
+      "required_variables": [
+        "club"
+      ],
+      "event": "form_analysis",
+      "language": "de-DE",
+      "scenario": "form_analysis",
+      "template": "{club} unter der Lupe: Was verrät die bisherige Bilanz?"
+    },
+    {
+      "weight": 1,
+      "category": "magazine",
+      "enabled": true,
+      "kind": "context",
+      "text": "Ob die Tordifferenz auch durch unterschiedliche Gegner oder Spielverläufe geprägt wurde, lässt sich erst mit Blick auf die einzelnen Partien beurteilen.",
+      "version": 1,
+      "id": "de.editorial.20261218.12",
+      "required_variables": [],
+      "event": "form_analysis",
+      "language": "de-DE",
+      "scenario": "form_analysis",
+      "template": "Ob die Tordifferenz auch durch unterschiedliche Gegner oder Spielverläufe geprägt wurde, lässt sich erst mit Blick auf die einzelnen Partien beurteilen."
+    }
+  ]
+}

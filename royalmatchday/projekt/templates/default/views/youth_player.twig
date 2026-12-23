@@ -1,0 +1,13 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ player.player_firstname }} {{ player.player_lastname }}
+{% endblock %}
+
+{% block page_content %}
+
+<link rel="stylesheet" href="{{ env.getConfig("context_root") }}/css/player-profile.css?v=20260518y" media="all" type="text/css" />
+
+{% include "blocks/youth_player_profile_content.twig" %}
+
+{% endblock %}

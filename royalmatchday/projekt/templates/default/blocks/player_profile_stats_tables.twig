@@ -1,0 +1,189 @@
+{#
+  Saison- & Karrierestatistik als CFM-Cards (kompakte Tabellen).
+  Erwartet: iconBase, uploadsLeagueBase, isGk, seasonStats, careerStats
+#}
+{% macro stat_grade(g) %}
+	{% if g is defined and g > 0 %}{{ g|number_format(2, ',', '.') }}{% else %}–{% endif %}
+{% endmacro %}
+{% import _self as pps %}
+{% import "macros/player_profile_stats.twig" as ppstats %}
+
+{% set ppIconVer = '20260415g' %}
+{% set _gkExtra = isGk ? 2 : 0 %}
+{% set _ctxRoot = env.getConfig("context_root") %}
+
+<div class="pp-card pp-stats-card">
+	<div class="pp-card__head"><h3 class="pp-card__title">{{ i18n.getMessage("player_profile_stats_season_heading") }}</h3></div>
+	<div class="pp-card__body pp-stats-card__body">
+		<div class="pp-stats-scroll">
+			<table class="pp-stats-table">
+				<thead>
+					<tr class="pp-stats-table__icons">
+						<th class="pp-stats-table__th-comp" title="{{ i18n.getMessage('player_profile_stats_col_competition') }}">{{ i18n.getMessage("player_profile_stats_col_competition") }}</th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}matches.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_details_statistic_matches') }}" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}goals.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_details_statistic_goals') }}" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}assists.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_details_statistic_assists') }}" /></th>
+						<th><img src="{{ iconBase }}yellow.svg" alt="" title="{{ i18n.getMessage('player_details_statistic_yellow') }}" /></th>
+						<th><img src="{{ iconBase }}yellow_red.svg" alt="" title="{{ i18n.getMessage('player_details_statistic_yellow_red') }}" /></th>
+						<th><img src="{{ iconBase }}red.svg" alt="" title="{{ i18n.getMessage('player_details_statistic_red') }}" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}sub_in.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_profile_stats_col_sub_in') }}" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}sub_out.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_profile_stats_col_sub_out') }}" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}minutes.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_profile_stats_col_minutes') }}" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}rating.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_details_statistic_grade') }}" /></th>
+						{% if isGk %}
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}cleansheet.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_profile_stats_col_clean_sheets') }}" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}goals_against.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_profile_stats_col_goals_against') }}" /></th>
+						{% endif %}
+					</tr>
+				</thead>
+				<tbody>
+					{% if seasonStats.rows|default([])|length < 1 %}
+					<tr><td colspan="{{ 11 + _gkExtra }}" class="pp-stats-empty">{{ i18n.getMessage("player_details_statistic_nomatchesplayed") }}</td></tr>
+					{% else %}
+						{% for r in seasonStats.rows %}
+						<tr>
+							<td class="pp-stats-comp">
+								{{ ppstats.comp_logo_img(r, uploadsLeagueBase, _ctxRoot) }}
+								<span class="pp-stats-comp__name">{{ r.comp_label }}</span>
+								{% if r.team_logos|default([])|length > 0 %}
+									<span class="pp-stats-comp__clubs">
+										{% for tl in r.team_logos %}
+											<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ tl|e('html_attr') }}" alt="" class="pp-stats-comp__club" />
+										{% endfor %}
+									</span>
+								{% endif %}
+								{% if not profile_is_youth|default(false) %}<a class="pp-stats-detail-open" title="Detailstatistik öffnen" href="{{ env.getInternalUrl('player','id=' ~ player.player_id ~ '&tab=statistics&stats_detail=1&stats_season=' ~ statsDetailDefaultSeasonId|default(0) ~ '&stats_comp=' ~ r.comp_key|url_encode) }}">⌕</a>{% endif %}
+							</td>
+							<td>{{ r.matches }}</td>
+							<td>{{ r.goals }}</td>
+							<td>{{ r.assists }}</td>
+							<td>{{ r.yellow }}</td>
+							<td>{{ r.yellow_red }}</td>
+							<td>{{ r.red }}</td>
+							<td>{{ r.sub_in }}</td>
+							<td>{{ r.sub_out }}</td>
+							<td>{{ r.minutes }}</td>
+							<td class="pp-stats-grade">{{ pps.stat_grade(r.grade_avg) }}</td>
+							{% if isGk %}
+							<td>{{ r.clean_sheets }}</td>
+							<td>{{ r.goals_against }}</td>
+							{% endif %}
+						</tr>
+						{% endfor %}
+						<tr class="pp-stats-table__total">
+							<td>{{ i18n.getMessage("player_profile_stats_totals_row") }}</td>
+							<td>{{ seasonStats.totals.matches }}</td>
+							<td>{{ seasonStats.totals.goals }}</td>
+							<td>{{ seasonStats.totals.assists }}</td>
+							<td>{{ seasonStats.totals.yellow }}</td>
+							<td>{{ seasonStats.totals.yellow_red }}</td>
+							<td>{{ seasonStats.totals.red }}</td>
+							<td>{{ seasonStats.totals.sub_in }}</td>
+							<td>{{ seasonStats.totals.sub_out }}</td>
+							<td>{{ seasonStats.totals.minutes }}</td>
+							<td class="pp-stats-grade">{{ pps.stat_grade(seasonStats.totals.grade_avg) }}</td>
+							{% if isGk %}
+							<td>{{ seasonStats.totals.clean_sheets }}</td>
+							<td>{{ seasonStats.totals.goals_against }}</td>
+							{% endif %}
+						</tr>
+					{% endif %}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<div class="pp-card pp-stats-card">
+	<div class="pp-card__head"><h3 class="pp-card__title">{{ i18n.getMessage("player_profile_stats_career_heading") }}</h3></div>
+	<div class="pp-card__body pp-stats-card__body">
+		<div class="pp-stats-scroll">
+			<table class="pp-stats-table">
+				<thead>
+					<tr class="pp-stats-table__icons">
+						<th class="pp-stats-table__th-comp" title="{{ i18n.getMessage('player_profile_stats_col_competition') }}">{{ i18n.getMessage("player_profile_stats_col_competition") }}</th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}matches.png?v={{ ppIconVer }}" alt="" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}goals.png?v={{ ppIconVer }}" alt="" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}assists.png?v={{ ppIconVer }}" alt="" /></th>
+						<th><img src="{{ iconBase }}yellow.svg" alt="" /></th>
+						<th><img src="{{ iconBase }}yellow_red.svg" alt="" /></th>
+						<th><img src="{{ iconBase }}red.svg" alt="" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}sub_in.png?v={{ ppIconVer }}" alt="" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}sub_out.png?v={{ ppIconVer }}" alt="" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}minutes.png?v={{ ppIconVer }}" alt="" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}rating.png?v={{ ppIconVer }}" alt="" /></th>
+						{% if isGk %}
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}cleansheet.png?v={{ ppIconVer }}" alt="" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}goals_against.png?v={{ ppIconVer }}" alt="" /></th>
+						{% endif %}
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}totw.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_profile_stats_col_elf') }}" /></th>
+						<th><img class="pp-stats-icon pp-stats-icon--boost" src="{{ iconBase }}motm.png?v={{ ppIconVer }}" alt="" title="{{ i18n.getMessage('player_profile_stats_col_motm') }}" /></th>
+					</tr>
+				</thead>
+				<tbody>
+					{% if careerStats.rows|default([])|length < 1 %}
+					<tr><td colspan="{{ 13 + _gkExtra }}" class="pp-stats-empty">{{ i18n.getMessage("player_details_statistic_nomatchesplayed") }}</td></tr>
+					{% else %}
+						{% for r in careerStats.rows %}
+						<tr>
+							<td class="pp-stats-comp">
+								{{ ppstats.comp_logo_img(r, uploadsLeagueBase, _ctxRoot) }}
+								<span class="pp-stats-comp__name">{{ r.comp_label }}</span>
+								{% if r.team_logos|default([])|length > 0 %}
+									<span class="pp-stats-comp__clubs">
+										{% for tl in r.team_logos %}
+											<img src="{{ env.getConfig("context_root") }}/uploads/club/{{ tl|e('html_attr') }}" alt="" class="pp-stats-comp__club" />
+										{% endfor %}
+									</span>
+								{% endif %}
+								{% if not profile_is_youth|default(false) %}<a class="pp-stats-detail-open" title="Detailstatistik öffnen" href="{{ env.getInternalUrl('player','id=' ~ player.player_id ~ '&tab=statistics&stats_detail=1&stats_season=0&stats_comp=' ~ r.comp_key|url_encode) }}">⌕</a>{% endif %}
+							</td>
+							<td>{{ r.matches }}</td>
+							<td>{{ r.goals }}</td>
+							<td>{{ r.assists }}</td>
+							<td>{{ r.yellow }}</td>
+							<td>{{ r.yellow_red }}</td>
+							<td>{{ r.red }}</td>
+							<td>{{ r.sub_in }}</td>
+							<td>{{ r.sub_out }}</td>
+							<td>{{ r.minutes }}</td>
+							<td class="pp-stats-grade">{{ pps.stat_grade(r.grade_avg) }}</td>
+							{% if isGk %}
+							<td>{{ r.clean_sheets }}</td>
+							<td>{{ r.goals_against }}</td>
+							{% endif %}
+							<td>
+								{% if r.elf_des_tages is null %}–{% else %}{{ r.elf_des_tages }}{% endif %}
+								{% if r.elf_des_jahres|default(0) > 0 %}<span class="pp-stats-inline-award" title="Elf des Jahres"> | {{ r.elf_des_jahres }}</span>{% endif %}
+							</td>
+							<td>{% if r.spieler_des_spiels is null %}–{% else %}{{ r.spieler_des_spiels }}{% endif %}</td>
+						</tr>
+						{% endfor %}
+						<tr class="pp-stats-table__total">
+							<td>{{ i18n.getMessage("player_profile_stats_totals_row") }}</td>
+							<td>{{ careerStats.totals.matches }}</td>
+							<td>{{ careerStats.totals.goals }}</td>
+							<td>{{ careerStats.totals.assists }}</td>
+							<td>{{ careerStats.totals.yellow }}</td>
+							<td>{{ careerStats.totals.yellow_red }}</td>
+							<td>{{ careerStats.totals.red }}</td>
+							<td>{{ careerStats.totals.sub_in }}</td>
+							<td>{{ careerStats.totals.sub_out }}</td>
+							<td>{{ careerStats.totals.minutes }}</td>
+							<td class="pp-stats-grade">{{ pps.stat_grade(careerStats.totals.grade_avg) }}</td>
+							{% if isGk %}
+							<td>{{ careerStats.totals.clean_sheets }}</td>
+							<td>{{ careerStats.totals.goals_against }}</td>
+							{% endif %}
+							<td>
+								{% if careerStats.totals.elf_des_tages is null %}–{% else %}{{ careerStats.totals.elf_des_tages }}{% endif %}
+								{% if careerStats.totals.elf_des_jahres|default(0) > 0 %}<span class="pp-stats-inline-award" title="Elf des Jahres"> | {{ careerStats.totals.elf_des_jahres }}</span>{% endif %}
+							</td>
+							<td>{% if careerStats.totals.spieler_des_spiels is null %}–{% else %}{{ careerStats.totals.spieler_des_spiels }}{% endif %}</td>
+						</tr>
+					{% endif %}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>

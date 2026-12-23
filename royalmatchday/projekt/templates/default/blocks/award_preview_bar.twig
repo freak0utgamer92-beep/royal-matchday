@@ -1,0 +1,25 @@
+{% set previewPage = awardPreviewPage %}
+{% set safeQuery = '' %}
+{% for key,value in previewContext|default({}) %}{% set safeQuery = safeQuery ~ (safeQuery ? '&' : '') ~ key ~ '=' ~ value|url_encode %}{% endfor %}
+<aside class="award-preview-strip" aria-label="Admin-Vorschau">
+    <strong><i class="icon-eye-open" aria-hidden="true"></i> Admin-Vorschau</strong>
+    {% if previewManager|default(null) %}
+    <form method="get" action="{{ env.getConfig('context_root') }}/">
+        <input type="hidden" name="page" value="{{ previewPage }}"><input type="hidden" name="award_preview" value="1">
+        {% for key,value in previewContext|default({}) %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+        <label><span class="award-sr">Simulierter Manager</span><select name="preview_persona">
+            {% for key,manager in previewManagers %}<option value="{{ key }}"{% if key == previewPersona %} selected{% endif %}>{{ manager.name }} · {{ manager.club }}{% if key == 'blocked' %} · gesperrt{% endif %}{% if key == 'saved' %} · Stimme abgegeben{% endif %}</option>{% endfor %}
+        </select></label>
+        <label><span class="award-sr">Vorschauzustand</span><select name="scenario">
+            {% for key,label in previewScenarios %}<option value="{{ key }}"{% if key == previewScenario %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></label>
+        <button type="submit">Anwenden</button>
+    </form>
+    <small>{{ previewManager.league }}{% if award.season|default('') %} · {{ award.season }}{% elseif (goldenEvent|default(awardCeremony.selected|default({}))).season|default('') %} · {{ (goldenEvent|default(awardCeremony.selected)).season }}{% endif %}
+        {% if (goldenEvent|default(awardCeremony.selected|default({}))).status|default('') %} · {{ (goldenEvent|default(awardCeremony.selected)).status }}{% endif %}</small>
+    {% endif %}
+    {% if previewPage != 'player' %}
+    <a href="{{ env.getInternalUrl('player','award_preview=1&tab=awards') }}">Spielerprofil prüfen</a>
+    {% endif %}
+    <a href="{{ env.getInternalUrl(previewPage == 'player' and not previewSelectedPlayer|default(null) ? 'awards-center' : previewPage,previewPage == 'player' ? (previewSelectedPlayer|default(null) ? 'id=' ~ previewSelectedPlayer.id ~ '&tab=awards' : '') : safeQuery) }}">Vorschau beenden</a>
+</aside>

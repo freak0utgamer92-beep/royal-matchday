@@ -1,0 +1,15 @@
+{% if home_spotlight|length %}
+<section class="rmd-spotlights" aria-label="RMD Spotlight" data-rmd-spotlights data-server-now="{{ home_now }}">
+  {% for item in home_spotlight %}
+  <article class="rmd-spotlight is-{{ item.theme|default('dark') }}" data-rmd-spotlight data-expiry="{{ item.ends_at|default(0) }}" data-urgent="{{ item.priority == 2 ? '1' : '0' }}"{% if not loop.first %} hidden{% endif %}>
+    {% if item.image|default('') %}<img src="{{ env.getConfig('context_root') }}/uploads/spotlight/{{ item.image|url_encode }}" alt="">
+    {% elseif item.visual_url|default('') %}<img src="{{ item.visual_url }}" alt="">
+    {% else %}<i class="{{ item.icon|default('') ? 'icon-' ~ item.icon : (item.kind == 'live' ? 'icon-circle' : (item.kind == 'draw' ? 'icon-trophy' : (item.kind == 'maintenance' ? 'icon-wrench' : 'icon-bullhorn'))) }}" aria-hidden="true"></i>{% endif %}
+    <div><small>{{ item.label }}</small><h2>{{ item.title }}</h2>{% if item.description %}<p>{{ item.description }}</p>{% endif %}{% if item.countdown_at|default(0) > 0 %}<time data-rmd-countdown="{{ item.countdown_at }}" datetime="{{ item.countdown_at|date('c') }}">{{ item.countdown_at|date('d.m.Y H:i') }}</time>{% endif %}</div>
+    {% if item.url %}<a class="stadium-primary" href="{{ item.url }}"{% if item.external_link|default(false) %} target="_blank" rel="noopener noreferrer"{% endif %}{% if item.fmtv_id|default(0) %} data-fmtv-show="{{ item.fmtv_id }}"{% endif %}>{{ item.button_label|default('Öffnen') }} →</a>{% endif %}
+    {% if env.user.id and item.id and item.dismissible|default(false) and item.priority != 2 %}<button type="button" data-rmd-dismiss="{{ item.id }}" aria-label="Meldung ausblenden">×</button>{% endif %}
+  </article>
+  {% endfor %}
+  {% if home_spotlight|length > 1 %}<nav class="rmd-spotlight-controls" aria-label="Spotlight-Meldungen">{% for item in home_spotlight %}<button type="button" data-rmd-spotlight-index="{{ loop.index0 }}" aria-label="Meldung {{ loop.index }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}"></button>{% endfor %}</nav>{% endif %}
+</section>
+{% endif %}

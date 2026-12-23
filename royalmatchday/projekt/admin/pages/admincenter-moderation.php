@@ -1,0 +1,12 @@
+<?php
+if(empty($admin['r_admin'])&&empty($admin['r_demo'])){http_response_code(403);echo 'Keine Berechtigung.';return;}
+$entries=array();$sources=array(
+ array('Forum','community-forum-admin','forum_report',"SELECT R.id,R.reason title,R.created_at FROM forum_report R WHERE R.status='open' ORDER BY R.created_at DESC LIMIT 50",'&tab=moderation'),
+ array('Chat','community-chat-admin','home_shoutbox_report',"SELECT id,CONCAT('Gemeldete Nachricht #',message_id) title,created_at FROM home_shoutbox_report ORDER BY created_at DESC LIMIT 50",'&tab=reports'),
+ array('Social Feed','social-feed-reports','social_feed_comment_report',"SELECT id,CONCAT('Gemeldeter Kommentar #',comment_id) title,created_at FROM social_feed_comment_report WHERE status=0 ORDER BY created_at DESC LIMIT 50",''),
+ array('Support','support-tickets-admin','support_ticket',"SELECT id,title,created_at FROM support_ticket WHERE user_id>0 AND status IN ('offen','in_bearbeitung','rueckfrage','beantwortet') ORDER BY created_at DESC LIMIT 50",'')
+);$missing=array();foreach($sources as $source){if(!AdminCenterWorkspace::canRoute($acCatalog,$admin,$source[1]))continue;$count=AdminCenterWorkspace::count($db,$source[2]);if($count===null){$missing[]=$source[0];continue;}foreach(AdminCenterWorkspace::query($db,$source[3]) as $r)$entries[]=array_merge($r,array('source'=>$source[0],'url'=>'index.php?site='.$source[1].$source[4]));}usort($entries,function($a,$b){return (int)$b['created_at']<=>(int)$a['created_at'];});$entries=array_slice($entries,0,100);
+?>
+<h1>Moderationszentrale</h1><p>Offene Meldungen und Supportfälle aus den vorhandenen Community-Systemen. Die Bearbeitung erfolgt im zuständigen Fachbereich.</p>
+<?php if($missing):?><p class="alert alert-warning">Nicht verfügbar: <?=acEsc(implode(', ',$missing))?>. Zugehörige Tabellen und Migrationen prüfen.</p><?php endif;?><input class="ac-catalog-search" type="search" data-catalog-filter placeholder="Meldungen nach Bereich oder Titel filtern …" aria-label="Meldungen filtern">
+<div class="ac-catalog-list"><?php foreach($entries as $r):?><article class="ac-catalog-item"><small><?=acEsc($r['source'])?> · #<?=(int)$r['id']?> · <?=date('d.m.Y, H:i',(int)$r['created_at'])?></small><h3><?=acEsc($r['title']?:'Gemeldeter Inhalt')?></h3><a href="<?=acEsc($r['url'])?>">Prüfen & bearbeiten →</a></article><?php endforeach;?></div><?php if(!$entries):?><p class="ac-empty">Keine offenen Vorgänge in den verfügbaren Quellen.</p><?php endif;?>

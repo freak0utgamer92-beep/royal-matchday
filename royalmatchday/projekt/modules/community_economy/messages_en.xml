@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE messages SYSTEM "../messages.dtd">
+<messages>
+  <message id="nav_community_navlabel">Community</message>
+  <message id="community_title">Community</message>
+  <message id="community_navlabel">Overview</message>
+  <message id="community-predictions_title">Predictions</message>
+  <message id="community-predictions_navlabel">Predictions</message>
+  <message id="community-exchange_title">Manager exchange</message>
+  <message id="community-exchange_navlabel">Manager exchange</message>
+  <message id="community-wealth_title">Private wealth</message>
+  <message id="community-wealth_navlabel">Private wealth</message>
+  <message id="community-rankings_title">Rankings</message>
+  <message id="community-rankings_navlabel">Rankings</message>
+  <message id="advent-calendar_navlabel">Advent calendar</message>
+  <message id="advent-calendar_title">Advent calendar</message>
+  <message id="adminpage_advent-calendar-admin">Advent calendar</message>
+  <message id="adminpage_manager-stock-listings">Manager exchange listings</message>
+  <message id="entity_manager_stock_team">Club ID</message>
+  <message id="entity_manager_stock_symbol">Symbol</message>
+  <message id="entity_manager_stock_listed">Listed</message>
+  <message id="entity_manager_stock_price">Price</message>
+  <message id="team_id">Club</message>
+  <message id="symbol">Symbol</message>
+  <message id="is_listed">Listed</message>
+  <message id="initial_price">Initial price</message>
+  <message id="current_price">Current price</message>
+  <message id="season_open_price">Season opening price</message>
+</messages>

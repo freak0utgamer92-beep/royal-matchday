@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../module.dtd">
+<module version="1.0.0">
+
+	<dependencies>
+		<dependency module="leagues" version="1.0.0" />
+	</dependencies>
+
+	<settings>
+		<setting id="sportcourt_judgments_public" category="game" type="boolean" default="1" />
+		<setting id="sportcourt_appeal_days" category="game" type="number" default="7" />
+		<setting id="woltlab_forum_board_id_sportcourt" category="game" type="number" default="0" />
+	</settings>
+
+	<admin>
+		<adminpage id="federations" permissionrole="r_admin" navcategory="federations" filename="federations" />
+		<adminpage id="sportcourt" permissionrole="r_admin" navcategory="federations" filename="sportcourt" />
+		<adminpage id="federation-activity-check-admin" permissionrole="r_admin" navcategory="federations" filename="federation-activity-check" />
+		<adminpage id="sportcourtjudgmenttemplate" entity="sportcourtjudgmenttemplate" navcategory="federations" permissionrole="r_admin">
+			<entity dbtable="sport_court_judgment_template AS J">
+				<overview delete="true" edit="true" add="true">
+					<column id="entity_sportcourtjudgmenttemplate_title" field="J.title" type="text" sort="true" filter="true" />
+					<column id="entity_sportcourtjudgmenttemplate_locale" field="J.locale" type="select" sort="true" filter="true" selection="de,en" />
+					<column id="entity_sportcourtjudgmenttemplate_active" field="J.active" type="boolean" sort="true" filter="true" />
+				</overview>
+				<editform>
+					<field id="title" type="text" required="true" />
+					<field id="body" type="textarea" required="true" />
+					<field id="locale" type="select" selection="de,en" required="true" />
+					<field id="active" type="boolean" required="false" />
+				</editform>
+			</entity>
+		</adminpage>
+
+		<adminpage id="federation" entity="federation" navcategory="federations" permissionrole="r_admin">
+			<entity dbtable="federation AS F">
+				<overview delete="false" edit="true">
+					<column id="entity_federation_name" field="F.name" type="text" sort="true" filter="true" />
+					<column id="entity_federation_code" field="F.code" type="text" sort="true" filter="true" />
+					<column id="entity_federation_federation_type" field="F.federation_type" type="text" sort="true" filter="true" />
+					<column id="entity_federation_country_name" field="F.country_name" type="text" sort="true" filter="true" />
+				</overview>
+				<editform>
+					<field id="name" type="text" required="true" />
+					<field id="code" type="text" required="true" />
+					<field id="federation_type" type="select" selection="global,continental,national" required="true" />
+					<field id="country_name" type="text" required="false" />
+					<field id="logo" type="file" required="false" />
+				</editform>
+			</entity>
+		</adminpage>
+
+		<!-- Verbandsmeldungen: Vorlagen -->
+		<adminpage id="federationmessagetemplate" entity="federationmessagetemplate" navcategory="federations" permissionrole="r_admin" >
+			<entity dbtable="federation_message_template AS T">
+				<overview delete="true" edit="true" add="true">
+					<column id="entity_federationmessagetemplate_template_key" field="T.template_key" type="select" sort="true" filter="true" selection="sportgericht_points,sportgericht_fine,infrastructure_license_denied,infrastructure_stadium_uefa,tax_annual,insolvency_administration,insolvency_transfer_ban_imposed,insolvency_transfer_ban_lifted,insolvency_ultimatum_started,insolvency_ultimatum_expired,insolvency_players_auctioned,insolvency_rescued,competition_excluded,investigation,fund_income,fund_redistribution,fund_admin_sink,fund_youth_support,fund_prize_boost,intcomp_prize_payout,intcomp_draw,intcomp_pool_income,fifa_share_received,fifa_global_income,tv_rights_contract,tv_rights_payout" />
+					<column id="entity_federationmessagetemplate_category" field="T.category" type="select" sort="true" filter="true" selection="general,sportgericht,infrastructure,tax,insolvency,competition,social" />
+					<column id="entity_federationmessagetemplate_locale" field="T.locale" type="select" sort="true" filter="true" selection="de,en" />
+					<column id="entity_federationmessagetemplate_title" field="T.title" type="text" sort="true" filter="true" />
+					<column id="entity_federationmessagetemplate_body" field="T.body" type="text" filter="true" />
+				</overview>
+				<editform>
+					<field id="template_key" type="select" selection="sportgericht_points,sportgericht_fine,infrastructure_license_denied,infrastructure_stadium_uefa,tax_annual,insolvency_administration,insolvency_transfer_ban_imposed,insolvency_transfer_ban_lifted,insolvency_ultimatum_started,insolvency_ultimatum_expired,insolvency_players_auctioned,insolvency_rescued,competition_excluded,investigation,fund_income,fund_redistribution,fund_admin_sink,fund_youth_support,fund_prize_boost,intcomp_prize_payout,intcomp_draw,intcomp_pool_income,fifa_share_received,fifa_global_income,tv_rights_contract,tv_rights_payout" required="true" />
+					<field id="category" type="select" selection="general,sportgericht,infrastructure,tax,insolvency,competition,social" required="true" />
+					<field id="locale" type="select" selection="de,en" required="true" />
+					<field id="title" type="text" required="false" />
+					<field id="body" type="textarea" required="true" />
+				</editform>
+			</entity>
+		</adminpage>
+
+		<!-- Verbandsmeldungen: Protokoll/Log (read-only) -->
+		<adminpage id="federationeventlog" entity="federationeventlog" navcategory="federations" permissionrole="r_admin" >
+			<entity dbtable="federation_event_log AS L">
+				<overview delete="false" edit="false" add="false">
+					<column id="entity_federationeventlog_created_at" field="L.created_at" type="timestamp" sort="true" />
+					<column id="entity_federationeventlog_federation_name" field="L.federation_name" type="text" sort="true" filter="true" />
+					<column id="entity_federationeventlog_category" field="L.category" type="select" sort="true" filter="true" selection="general,sportgericht,infrastructure,tax,insolvency,competition,social" />
+					<column id="entity_federationeventlog_country_code" field="L.country_code" type="select" filter="true" selection="DE,EN,ES,IT,FR,NL,TR,PT,BR,AR,US,SA" />
+					<column id="entity_federationeventlog_message_text" field="L.message_text" type="text" filter="false" />
+				</overview>
+			</entity>
+		</adminpage>
+		<adminpage id="tv-rights" permissionrole="r_admin" navcategory="federations" filename="tv-rights" />
+	</admin>
+
+	<pages>
+		<page
+			id="federations"
+			template="federations-overview"
+			model="FederationsOverviewModel"
+			navitem="true"
+			navweight="2.99"
+			role="user,guest" />
+		<page
+			id="federation-announcements"
+			template="federation-announcements"
+			model="FederationAnnouncementsModel"
+			navitem="true"
+			navweight="3.01"
+			parentItem="federations"
+			role="user,guest" />
+		<page
+			id="federation-funds"
+			template="federation-funds"
+			model="FederationFundsModel"
+			navitem="true"
+			navweight="3.02"
+			parentItem="federations"
+			role="user,guest" />
+		<page
+			id="sport-court"
+			template="sport-court"
+			model="SportCourtModel"
+			navitem="true"
+			navweight="3.03"
+			parentItem="federations"
+			role="user" />
+		<page
+			id="sport-court-judgments"
+			template="sport-court-judgments"
+			model="SportCourtJudgmentsModel"
+			navitem="true"
+			navweight="3.04"
+			parentItem="federations"
+			role="user,guest" />
+		<page
+			id="federation-activity-check"
+			template="federation-activity-check"
+			model="FederationActivityCheckModel"
+			navitem="true"
+			navweight="3.05"
+			parentItem="federations"
+			role="user" />
+	</pages>
+
+	<actions>
+		<action id="sport-court-file-appeal" controller="SportCourtAppealController" role="user">
+			<param id="case_id" type="number" required="true" min="1" max="2147483647" />
+			<param id="decision_id" type="number" required="true" min="1" max="2147483647" />
+		</action>
+		<action id="submit-sport-court-complaint" controller="SubmitSportCourtComplaintController" role="user">
+			<param id="subject" type="text" required="true" />
+			<param id="accused_team_id" type="number" required="true" min="1" max="2000000000" />
+			<param id="description" type="text" required="true" />
+			<param id="incident_date" type="text" required="true" />
+			<param id="evidence" type="text" required="false" />
+		</action>
+		<action id="submit-sport-court-statement" controller="SubmitSportCourtStatementController" role="user">
+			<param id="case_id" type="number" required="true" min="1" max="2000000000" />
+			<param id="statement" type="text" required="true" />
+		</action>
+	</actions>
+
+</module>

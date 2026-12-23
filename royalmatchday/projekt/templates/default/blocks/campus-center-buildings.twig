@@ -1,0 +1,104 @@
+{% import 'views/stadiumenvironment.twig' as ui %}
+{% if c.tab in ['buildings','stadium'] %}
+<section class="cc-panel">
+<h2>{{ c.tab == 'stadium' ? 'Weitere Stadionanlagen' : 'Einrichtungen' }}{% if c.tab == 'stadium' %} <a href="{{ env.getInternalUrl('stadium','stadium_tab=maintenance') }}">Zur Stadionzentrale →</a>{% endif %}</h2>
+{% if c.tab != 'stadium' %}<nav class="cc-pills" aria-label="Gebäudekategorien">{% for key,label in c.categories %}
+<a href="{{ env.getInternalUrl(page,q ~ 'buildings&category=' ~ key|url_encode) }}" {{ key == c.category ? 'aria-current="page"' : '' }}>{{ label }}</a>{% endfor %}</nav>{% endif %}
+<div class="cc-buildings">
+{% for card in c.cards if card.category==c.category %}
+{% set next=card.choices|first %}
+<article class="cc-building" id="facility-{{ card.code }}">
+<img src="{{ root }}{{ card.photo ? '/campus-image.php?id=' ~ card.photo.id ~ '&thumb=1' : '/' ~ card.picture }}" alt="" loading="lazy">
+<div class="cc-building-body"><small>{{ c.categories[card.category] }}{% if card.loc %} · {{ card.loc.name }}{% endif %}</small>
+<h3>{{ card.label }}</h3>{% if not card.managed %}<p>{{ card.description }}</p>{% endif %}
+<p class="cc-row"><strong>{{ card.current ? 'Stufe ' ~ card.current ~ ' / ' ~ card.maximum : 'Noch nicht errichtet' }}</strong>{% if card.current and card.managed %}<span class="cc-chip">{{ card.operating ? 'In Betrieb' : 'Stillgelegt' }}</span>{% endif %}{% if card.locked %}<span class="cc-chip">Ab Geländestufe {{ card.unlock }}</span>{% endif %}</p>
+<progress max="{{ card.maximum }}" value="{{ card.current }}" aria-label="Ausbaustufe {{ card.label }}"></progress>
+{% if card.current_project %}<p><span class="cc-chip">Im Bau</span> Stufe {{ card.current_project.level }} · {{ card.current_project.progress }} %</p>{% endif %}
+<dl>{% if card.condition is not null %}{{ ui.row('Aktueller Zustand',card.condition ~ ' %') }}{% endif %}{{ ui.row('Infrastruktur',card.points ~ ' Punkte') }}{{ ui.row('Fixkosten pro Saison',ui.money(card.upkeep,currency)) }}{% if card.stage.capacity %}{{ ui.row('Verfügbare Kapazität',card.capacity|number_format(0,',','.')) }}{% endif %}{% if card.usage %}{{ ui.row(card.usage.live ? 'Aktuelle Belegung' : 'Nutzung beim letzten Heimspiel',card.usage.used|number_format(0,',','.') ~ ' / ' ~ card.usage.capacity|number_format(0,',','.')) }}{% endif %}{% if next %}{{ ui.row('Nächste Stufe',next.level ~ ' · ' ~ next.days ~ ' Tage') }}{{ ui.row('Investition',ui.money(next.cost,currency)) }}{% endif %}</dl>
+{% if card.photo %}<a href="{{ root }}/campus-image.php?id={{ card.photo.id }}" target="_blank" rel="noopener">Individuelles Gebäudefoto</a>{% endif %}
+{% if card.code == 'museum' %}<a href="{{ env.getInternalUrl('club-museum','id=' ~ c.team.id) }}">Vereinsmuseum öffnen</a>{% elseif card.code == 'hall' %}<a href="{{ env.getInternalUrl('halloffame') }}">Hall of Fame öffnen</a>{% endif %}
+<div class="cc-building-actions">
+{% if card.maintenance %}<form method="post" action="{{ env.getInternalUrl(page,q ~ c.tab ~ '&category=' ~ c.category) }}">{{ ui.form(c.token,'maintain') }}<input type="hidden" name="building" value="{{ card.completed.id }}"><button class="cc-btn" type="submit" data-confirm="Gebäudewartung beauftragen?">Warten · {{ ui.money(card.maintenance,currency) }}</button></form>{% endif %}
+{% if card.requirement %}<p>{{ card.requirement }}</p>{% endif %}
+{% if card.choices %}<a class="cc-btn cc-primary-btn" href="{{ env.getInternalUrl(page,q ~ 'build&building=' ~ card.code|url_encode) }}#cc-plan">{{ card.current ? 'Ausbauen' : 'Errichten' }}</a>{% endif %}
+{% if card.managed %}
+<details><summary>Ausbaustufen und Auswirkungen</summary>
+{% for level,stage in card.stage_rules %}
+<div class="cc-stage">
+<strong>Stufe {{ level }} · {{ stage.title }}</strong>
+<dl>{{ ui.row('Baukosten',ui.money(stage.cost,currency)) }}{{ ui.row('Bauzeit',stage.days ~ ' Tage') }}{{ ui.row('Fixkosten pro Saison',ui.money(stage.upkeep,currency)) }}
+{{ ui.row('Infrastruktur',stage.points ~ ' Punkte') }}
+{% if stage.capacity %}{{ ui.row('Kapazität',stage.capacity|number_format(0,',','.')) }}{% endif %}
+{% if stage.demand %}{{ ui.row('Nachfragequote',(stage.demand/100)|number_format(1,',','.') ~ ' %') }}{% endif %}
+{% if stage.variable %}{{ ui.row('Variable Kostenquote',(stage.variable/100)|number_format(1,',','.') ~ ' %') }}{% endif %}
+{% for key,value in stage.effects if key not in ['power','water'] %}{{ ui.row(c.effects[key]|default(key),(value/100)|number_format(2,',','.') ~ ' %') }}{% endfor %}
+</dl></div>
+{% endfor %}
+{% if card.synergies %}<h4>Gebäudekombinationen</h4><ul>{% for link in card.synergies %}
+<li>{{ c.cards[link.source].label|default(link.source) }} + {{ c.cards[link.target].label|default(link.target) }}
+· bis zu {{ (link.value/100)|number_format(1,',','.') }} % {{ c.effects[link.effect]|default('Nachfrage') }}</li>
+{% endfor %}</ul>{% endif %}
+</details>
+{% endif %}
+{% if card.current %}
+<details><summary>{{ card.managed ? 'Betrieb verwalten' : 'Gebäudedetails' }}</summary>
+{% if card.managed %}
+<form class="cc-form" method="post" action="{{ env.getInternalUrl(page,q ~ c.tab ~ '&category=' ~ c.category) }}">
+{{ ui.form(c.token,'facility-settings') }}<input type="hidden" name="building_type" value="{{ card.code }}">
+<label><input type="checkbox" name="closed" {{ card.preferences.closed|default(false) ? 'checked' : '' }}> Betrieb stilllegen</label>
+{% if card.price_field %}<label>{{ card.price_field[2] }} ({{ currency }}) <input name="price" type="number" min="{{ card.price_field[0] }}" max="{{ card.price_field[1] }}" value="{{ card.preferences.price is defined ? card.preferences.price : card.stage.price }}" required></label>{% endif %}
+{% if card.code in ['fanshop','catering'] %}<label>Preisstrategie<select name="strategy">{% for key,label in c.strategies %}<option value="{{ key }}" {{ card.preferences.strategy|default('balanced') == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+{% if card.code == 'fanshop' %}<label>Sortiment<select name="sortiment">{% for key,label in c.sortiments %}<option value="{{ key }}" {{ card.preferences.sortiment|default('general') == key ? 'selected' : '' }}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+{% if card.code in ['boarding','tours'] %}<label>Angebotene Plätze <input name="capacity" type="number" min="0" max="{{ card.stage.capacity }}" value="{{ card.preferences.capacity is defined ? min(card.preferences.capacity,card.stage.capacity) : card.stage.capacity }}" required></label>{% endif %}
+{% if card.code == 'boarding' and card.residents %}
+<label>Untergebrachte Nachwuchsspieler
+<select name="residents[]" multiple size="6">
+{% for player in card.residents %}<option value="{{ player.id }}" {{ player.id in card.preferences.residents|default([]) ? 'selected' : '' }}>{{ player.name }}</option>{% endfor %}
+</select></label>
+{% endif %}
+<button class="cc-btn">Betrieb speichern</button></form>
+{% endif %}
+{% if c.sites %}<form method="post" action="{{ env.getInternalUrl(page,q ~ c.tab ~ '&category=' ~ c.category) }}">
+{{ ui.form(c.token,'assign') }}<input type="hidden" name="building_type" value="{{ card.code }}">
+<label>Standort<select name="site_id"><option value="0">Hauptstandort</option>{% for location in c.sites %}<option value="{{ location.id }}"{% if card.loc.id == location.id %} selected{% endif %}>{{ location.name }}</option>{% endfor %}</select></label>
+<button class="cc-btn">Zuordnung speichern</button></form>{% endif %}
+{% if not card.current_project %}<form method="post" action="{{ env.getInternalUrl(page,q ~ c.tab ~ '&category=' ~ c.category) }}">{{ ui.form(c.token,'demolish') }}
+<input type="hidden" name="building" value="{{ card.completed.id }}"><button class="cc-link" type="submit" data-confirm="Die zuletzt fertiggestellte Stufe abbauen?">Letzte Stufe zurückbauen</button></form>{% endif %}
+</details>{% endif %}
+</div></div></article>
+{% else %}<p>Für diese Kategorie sind keine Einrichtungen hinterlegt.</p>{% endfor %}
+</div></section>
+{% else %}
+<div class="cc-two">
+<section class="cc-panel"><h2><i class="fa fa-wrench"></i> Laufende Bauprojekte</h2>
+<dl>{{ ui.row('Belegte Bauplätze',c.activeCount ~ ' / ' ~ c.slots) }}{{ ui.row('Auftragsvolumen',ui.money(c.invested,currency)) }}</dl>
+{% for p in c.projects %}
+{{ ui.project(p,root,true,currency) }}
+<form method="post" action="{{ env.getInternalUrl(page,q ~ 'build') }}">{{ ui.form(c.token,'cancel') }}<input type="hidden" name="building" value="{{ p.id }}"><button class="cc-link" type="submit" data-confirm="Dieses Projekt und seine noch offenen Folgestufen abbrechen?">Projekt abbrechen</button></form>
+{% else %}<p>Aktuell sind keine Bauaufträge aktiv.</p>{% endfor %}
+</section>
+<section class="cc-panel" id="cc-plan"><h2>Gebäudeausbau planen</h2>
+<form method="get" class="cc-select-building"><input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="ground_tab" value="build">
+<label>Einrichtung<select name="building"><option value="">Bitte wählen</option>{% for card in c.cards if card.choices %}<option value="{{ card.code }}"{{ card.code == c.selected ? ' selected' : '' }}>{{ card.label }}</option>{% endfor %}</select></label>
+<button class="cc-btn">Auswählen</button></form>
+{% if c.focus and c.focus.choices %}
+{% set card=c.focus %}
+{% set next=card.choices|first %}
+<form class="cc-form" action="{{ env.getInternalUrl(page,q ~ 'build&building=' ~ card.code|url_encode) }}" method="post"
+      data-build-quotes="{{ card.choices|json_encode|e('html_attr') }}" data-budget="{{ c.team.finanz_budget }}" data-currency="{{ currency }}" data-root="{{ root }}">
+{{ ui.form(c.token,'build') }}
+<div class="cc-fields cc-compare">
+<figure><img class="cc-plan-photo" src="{{ root }}/{{ card.picture }}" alt=""><figcaption>{{ card.current ? 'Aktuell · Stufe ' ~ card.current : 'Unbebaut' }}</figcaption></figure>
+<figure><img class="cc-plan-photo" data-planned-image src="{{ root }}/{{ next.asset }}" alt=""><figcaption data-planned-label>Ziel · Stufe {{ next.level }}</figcaption></figure></div>
+<h3>{{ card.label }} · Stufe {{ card.current }}</h3>
+<label>Gewünschte Ausbaustufe<select name="building" data-target>
+{% for item in card.choices %}<option value="{{ item.id }}">Stufe {{ item.level }}</option>{% endfor %}
+</select></label>
+<dl class="cc-quote">{{ ui.row('Gesamte Baukosten',ui.money(next.cost,currency)) }}{{ ui.row('Gesamte Bauzeit',next.days ~ ' Tage') }}{{ ui.row('Infrastruktur', '+' ~ next.points ~ ' Punkte') }}{{ ui.row('Zusätzlicher Saisonunterhalt',ui.money(next.upkeep,currency)) }}{{ ui.row('Budget nach Investition',ui.money(c.team.finanz_budget-next.cost,currency)) }}{{ ui.row('Premiumkosten',next.premium) }}</dl>
+<button class="cc-btn cc-primary-btn" type="submit" data-confirm="Ausbau bis zur gewählten Zielstufe beauftragen?" {{ c.activeCount >= c.slots ? 'disabled' : '' }}>Ausbau beauftragen</button>
+</form>
+{% elseif c.focus %}<p>Für dieses Gebäude ist derzeit keine Ausbaustufe verfügbar.</p>{% endif %}
+</section>
+</div>
+{% endif %}
+

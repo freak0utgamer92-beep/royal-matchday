@@ -1,0 +1,363 @@
+<div class="well" style="margin-bottom: 15px;">
+	<h4>Laufende Saison</h4>
+	{% if currentSeasonTotals is defined and currentSeasonTotals.income is defined %}
+		<table class="table table-striped" style="margin-bottom: 0;">
+			<tbody>
+				<tr>
+					<td><strong>Gesamteinnahmen</strong></td>
+					<td style="text-align:right;">{{ currentSeasonTotals.income|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td><strong>Gesamtausgaben</strong></td>
+					<td style="text-align:right;">{{ currentSeasonTotals.expense|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td><strong>Saldo</strong></td>
+					<td style="text-align:right;">
+						{% if currentSeasonTotals.net < 0 %}<span style="color: red">{% endif %}
+						{{ currentSeasonTotals.net|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+						{% if currentSeasonTotals.net < 0 %}</span>{% endif %}
+					</td>
+				</tr>
+			</tbody>
+		</table>
+		<p style="margin-top: 10px; margin-bottom: 0;">
+			Transfers/Klauseln sind in den Saison-Summen enthalten (über das Konto).
+		</p>
+	{% endif %}
+
+	{% if fixedIncomeByCategory is defined and fixedIncomeByCategory|length > 0 %}
+		<h4 style="margin-top: 18px;">Fixe Einnahmen (Sponsor etc.)</h4>
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Kategorie</th>
+					<th style="text-align:right;">Einnahmen</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for row in fixedIncomeByCategory %}
+					<tr>
+						<td>{{ row.category }}</td>
+						<td style="text-align:right;">{{ row.income|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+					</tr>
+				{% endfor %}
+				<tr>
+					<td><strong>Summe</strong></td>
+					<td style="text-align:right;"><strong>{{ fixedIncomeTotal|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</strong></td>
+				</tr>
+			</tbody>
+		</table>
+	{% endif %}
+
+	{% if contractWageTotals is defined %}
+		{% set ann = env.getConfig("finance_salaries_at_season_end", 0) == "1" %}
+		<h4 style="margin-top: 18px;">{% if ann %}Vertragsübersicht (Zielwerte){% else %}Aktuelle Vertragskosten{% endif %}</h4>
+		{% if ann %}
+		<p style="margin-top: 6px; margin-bottom: 12px;">Kosten gelten <strong>pro Saison</strong> und werden <strong>am Saisonende</strong> abgebucht.</p>
+		{% else %}
+		<p style="margin-top: 6px; margin-bottom: 12px;">
+			Abbildung der Vertragsdatenbank: <strong>Gehälter</strong> = Summe der Vertragsbeträge <strong>für einen Gehaltslauf</strong> (Abrechnung bei der Spielsimulation; im Manager-Jargon oft „pro Woche“) – <strong>nicht</strong> die kumulierte Saison-Summe aus dem Konto. <strong>Prämienwerte</strong> = vertragliche Ansätze pro Tor, Einsatz, Titel usw., nicht bereits gezahlte Saison-Prämien.
+		</p>
+		{% endif %}
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Position</th>
+					<th style="text-align:right;">Summe</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Gehälter: Profis</td>
+					<td style="text-align:right;">{{ contractWageTotals.wagePro|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				{% if contractWageTotals.wageReserve|default(0) > 0 %}
+					<tr>
+						<td>Gehälter: Reserve</td>
+						<td style="text-align:right;">{{ contractWageTotals.wageReserve|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+					</tr>
+				{% endif %}
+				<tr>
+					<td>Gehälter: Jugend</td>
+					<td style="text-align:right;">{{ contractWageTotals.wageYouth|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				{% if ann %}
+				<tr>
+					<td>Gehälter: Mitarbeiter</td>
+					<td style="text-align:right;">{{ contractWageTotals.staff|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				{% endif %}
+				<tr>
+					<td><strong>Gehälter gesamt</strong></td>
+					<td style="text-align:right;"><strong>{{ contractWageTotals.total|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</strong></td>
+				</tr>
+				<tr>
+					<td colspan="2" style="border-top: 1px solid #ddd;"></td>
+				</tr>
+				<tr>
+					<td>Prämienwerte: Tore</td>
+					<td style="text-align:right;">{{ contractBonusTotals.goalBonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Prämienwerte: Einsätze</td>
+					<td style="text-align:right;">{{ contractBonusTotals.appearanceBonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Prämienwerte: Vorlagen</td>
+					<td style="text-align:right;">{{ contractBonusTotals.assistBonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Prämienwerte: Titel</td>
+					<td style="text-align:right;">{{ contractBonusTotals.titleBonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Prämienwerte: Zu-Null</td>
+					<td style="text-align:right;">{{ contractBonusTotals.cleanSheetBonus|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td><strong>Prämienwerte gesamt</strong></td>
+					<td style="text-align:right;"><strong>{{ contractBonusTotals.total|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</strong></td>
+				</tr>
+				<tr>
+					<td><strong>Vertragskosten gesamt</strong></td>
+					<td style="text-align:right;"><strong>{{ contractExpensesTotal|default(0)|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</strong></td>
+				</tr>
+			</tbody>
+		</table>
+	{% endif %}
+
+	{% if seasonTotals is defined and seasonTotals|length > 0 %}
+		<h4 style="margin-top: 18px;">Saisonübersicht</h4>
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Saison</th>
+					<th style="text-align:right;">Einnahmen</th>
+					<th style="text-align:right;">Ausgaben</th>
+					<th style="text-align:right;">Saldo</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for row in seasonTotals %}
+					<tr>
+						<td>{{ row.season_name }}</td>
+						<td style="text-align:right;">{{ row.income|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+						<td style="text-align:right;">{{ row.expense|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+						<td style="text-align:right;">
+							{% if row.net < 0 %}<span style="color: red">{% endif %}
+							{{ row.net|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+							{% if row.net < 0 %}</span>{% endif %}
+						</td>
+					</tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	{% endif %}
+
+	<h4>Kategorien-Analyse</h4>
+	{% if categoryBalances is defined and categoryBalances|length > 0 %}
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>Kategorie</th>
+				<th style="text-align:right;">Einnahmen</th>
+				<th style="text-align:right;">Ausgaben</th>
+				<th style="text-align:right;">Saldo</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for row in categoryBalances %}
+			<tr>
+				<td>{{ row.category }}</td>
+				<td style="text-align:right;">{{ row.income|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				<td style="text-align:right;">{{ row.expense|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				<td style="text-align:right;">
+					{% if row.netBalance < 0 %}<span style="color: red">{% endif %}
+					{{ row.netBalance|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+					{% if row.netBalance < 0 %}</span>{% endif %}
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% else %}
+		<p>Keine Kategorien-Daten vorhanden.</p>
+	{% endif %}
+
+	<h4 style="margin-top: 18px;">Cashflow (letzte 12 Monate)</h4>
+	{% if cashflowMonthly is defined and cashflowMonthly|length > 0 %}
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th>Monat</th>
+				<th style="text-align:right;">Einnahmen</th>
+				<th style="text-align:right;">Ausgaben</th>
+				<th style="text-align:right;">Netto</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for row in cashflowMonthly %}
+			<tr>
+				<td>{{ row.year }}-{% if row.month < 10 %}0{{ row.month }}{% else %}{{ row.month }}{% endif %}</td>
+				<td style="text-align:right;">{{ row.income|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				<td style="text-align:right;">{{ row.expense|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				<td style="text-align:right;">
+					{% if row.net < 0 %}<span style="color: red">{% endif %}
+					{{ row.net|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+					{% if row.net < 0 %}</span>{% endif %}
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% endif %}
+
+	{% if teamBudget is defined and teamBudget > 0 %}
+		<h4 style="margin-top: 18px;">Budgetverbrauch (letzte 12 Monate)</h4>
+		{% set pct = (expenseLastYear|default(0) * 100.0 / teamBudget) %}
+		<p>
+			{{ expenseLastYear|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+			({{ pct|number_format(1, ',', ' ') }}% von {{ teamBudget|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }})
+		</p>
+	{% endif %}
+
+	{% if weeklyFixedCosts is defined %}
+		<h4 style="margin-top: 18px;">Fixkosten pro Woche (letzte 7 Tage)</h4>
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Position</th>
+					<th style="text-align:right;">Summe</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Profis: Gehälter</td>
+					<td style="text-align:right;">{{ weeklyFixedCosts.wagePro|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				{% if weeklyFixedCosts.wageReserve|default(0) > 0 %}
+				<tr>
+					<td>Reserve: Gehälter</td>
+					<td style="text-align:right;">{{ weeklyFixedCosts.wageReserve|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				{% endif %}
+				<tr>
+					<td>Jugend: Gehälter</td>
+					<td style="text-align:right;">{{ weeklyFixedCosts.wageYouth|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Prämien (Spiele)</td>
+					<td style="text-align:right;">{{ weeklyFixedCosts.bonuses|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Mitarbeiter (Staff)</td>
+					<td style="text-align:right;">{{ weeklyFixedCosts.staff|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Sprachkurs</td>
+					<td style="text-align:right;">{{ weeklyFixedCosts.languageCourses|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Jugendcamp</td>
+					<td style="text-align:right;">{{ weeklyFixedCosts.youthCamp|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Restliche Ausgaben</td>
+					<td style="text-align:right;">{{ weeklyFixedCosts.rest|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td><strong>Summe Ausgaben</strong></td>
+					<td style="text-align:right;"><strong>{{ weeklyFixedCosts.total|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</strong></td>
+				</tr>
+			</tbody>
+		</table>
+	{% endif %}
+
+	{% if weeklyFixedCostsAvg is defined %}
+		<h4 style="margin-top: 18px;">Fixkosten pro Woche (Ø letzte {{ env.getConfig('finances_fixedcosts_avg_days')|default(28) }} Tage)</h4>
+		<table class="table table-striped">
+			<thead>
+				<tr>
+					<th>Position</th>
+					<th style="text-align:right;">Summe</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Profis: Gehälter</td>
+					<td style="text-align:right;">{{ weeklyFixedCostsAvg.wagePro|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				{% if weeklyFixedCostsAvg.wageReserve|default(0) > 0 %}
+				<tr>
+					<td>Reserve: Gehälter</td>
+					<td style="text-align:right;">{{ weeklyFixedCostsAvg.wageReserve|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				{% endif %}
+				<tr>
+					<td>Jugend: Gehälter</td>
+					<td style="text-align:right;">{{ weeklyFixedCostsAvg.wageYouth|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Prämien (Spiele)</td>
+					<td style="text-align:right;">{{ weeklyFixedCostsAvg.bonuses|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Mitarbeiter (Staff)</td>
+					<td style="text-align:right;">{{ weeklyFixedCostsAvg.staff|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Sprachkurs</td>
+					<td style="text-align:right;">{{ weeklyFixedCostsAvg.languageCourses|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Jugendcamp</td>
+					<td style="text-align:right;">{{ weeklyFixedCostsAvg.youthCamp|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td>Restliche Ausgaben</td>
+					<td style="text-align:right;">{{ weeklyFixedCostsAvg.rest|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</td>
+				</tr>
+				<tr>
+					<td><strong>Summe Ausgaben</strong></td>
+					<td style="text-align:right;"><strong>{{ weeklyFixedCostsAvg.total|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}</strong></td>
+				</tr>
+			</tbody>
+		</table>
+	{% endif %}
+
+	{% if yearlyPL is defined %}
+		<p style="margin-top: 10px;">
+			Saldo {{ (yearlyPL.current ?? 0)|number_format(0, ',', ' ') }} ({{ currentYear|default('') }})
+			{% if yearlyPL.previous is defined %}
+				| Vorsaison {{ (yearlyPL.previous ?? 0)|number_format(0, ',', ' ') }} ({{ (currentYear|default(0)) - 1 }})
+			{% endif %}
+		</p>
+	{% endif %}
+</div>
+
+{% if majorPositions|length > 0 %}
+<table class="table table-striped">
+	<tbody>
+		{% for majorPosition in majorPositions %}
+			<tr>
+				<td><strong>
+					{% if i18n.hasMessage(majorPosition.subject) %}
+						{{ i18n.getMessage(majorPosition.subject) }}
+					{% else %}
+						{{ majorPosition.subject }}
+					{% endif %}		
+				</strong></td>
+				<td>
+					{% if majorPosition.balance < 0 %}<span style="color: red">{% endif %}
+					{{ majorPosition.balance|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+					{% if majorPosition.balance < 0 %}</span>{% endif %}<br/>
+					(&empty; {% if majorPosition.avgAmount < 0 %}<span style="color: red">{% endif %}
+					{{ majorPosition.avgAmount|number_format(0, ',', ' ') }} {{ env.getConfig("game_currency", "€") }}
+					{% if majorPosition.avgAmount < 0 %}</span>{% endif %})		
+				</td>
+			</tr>
+		{% endfor %}
+	</tbody>
+</table>
+{% endif %}

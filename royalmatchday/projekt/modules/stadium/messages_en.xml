@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+    
+    <message id="stadium_navlabel">Stadium</message>
+    <message id="stadium_nostadium">You do not have any stadium.</message>
+    
+    <message id="stadium_capacity">Capacity</message>
+    <message id="stadium_capacity_limit_total">Maximum total capacity</message>
+    <message id="stadium_capacity_limit_guest">Maximum guest capacity</message>
+    <message id="stadium_sector_title">Modular stadium sectors</message>
+    <message id="stadium_sector_col_name">Sector</message>
+    <message id="stadium_sector_col_type">Type</message>
+    <message id="stadium_sector_col_capacity">Capacity</message>
+    <message id="stadium_sector_col_pricefactor">Price factor</message>
+    <message id="stadium_sector_total_capacity">Total capacity (sectors)</message>
+    <message id="stadium_sector_guest_capacity">Guest capacity</message>
+    <message id="stadium_sector_main_grand">Main grandstand</message>
+    <message id="stadium_sector_name_main_grand">Main grandstand</message>
+    <message id="stadium_sector_name_guest">Guest sector</message>
+    <message id="stadium_guest_zone_opposite">Toward opposite stand</message>
+    <message id="stadium_guest_zone_north">Toward north terrace</message>
+    <message id="stadium_guest_zone_south">Toward south terrace</message>
+    <message id="stadium_guest_placement_title">Guest sector</message>
+    <message id="stadium_guest_placement_intro">Choose which side of the ground mainly hosts the away fans (not the main grandstand). Home sector capacities are split accordingly.</message>
+    <message id="stadium_guest_placement_label">Location</message>
+    <message id="stadium_guest_placement_save">Save</message>
+    <message id="stadium_guest_placement_saved">Guest sector placement has been saved.</message>
+    <message id="stadium_guest_placement_invalid">Invalid guest sector selection.</message>
+    <message id="stadium_extend_classic_intro">Pick a stand and how many seats to add. On the next step you choose a stadium builder (logo, price, construction time).</message>
+    <message id="stadium_extend_classic_tribune_label">Stand to extend</message>
+    <message id="stadium_extend_classic_amount_label">Number of new seats</message>
+    <message id="stadium_graphic_legend">Diagram (main top, north left, south right, opposite bottom)</message>
+    <message id="stadium_sector_extend_explain">About expansion: The table lists sellable blocks (including the away sector row). When extending, you choose the physical area: main stand, opposite tribune (seats), north/south terraces (standing) or VIP. The away sector is not a separate extension target — its capacity is derived from home side capacities and updates automatically; the cap matches the “Maximum guest capacity” field above.</message>
+    <message id="stadium_sector_rule_main_grand">Rule: Guest sectors are not allowed on the main grandstand.</message>
+    <message id="stadium_sector_type_home">Home</message>
+    <message id="stadium_sector_type_guest">Guest</message>
+    <message id="stadium_sector_type_vip">VIP</message>
+    
+    <message id="stadium_extend_title">Extend Stadium</message>
+    <message id="stadium_extend_button">Request offers</message>
+    <message id="stadium_extend_cost_help">Costs per seat:</message>
+    
+    <message id="stadium_extend_err_too_expensive">You cannot afford the construction costs at the moment.</message>
+    <message id="stadium_extend_err_exceed_max_side">The sides must not exceed %d places in total.</message>
+    <message id="stadium_extend_err_exceed_max_grand">The grandstand must not exceed %d places in total.</message>
+    <message id="stadium_extend_err_exceed_max_vip">The stadium must not have more than %d VIP lounges.</message>
+    <message id="stadium_extend_err_exceed_max_total">The stadium must not have more than %d seats in total.</message>
+    <message id="stadium_extend_err_constructionongoing">There is already a construction on-going. Please wait until the work has been completed.</message>
+    
+    <message id="stadium_extend_transaction_subject">Stadium Extension</message>
+    <message id="stadium_extend_success">The construction order has been successfully placed.</message>
+    
+    <message id="stadium-extend-confirm_navlabel">Confirm stadium extension</message>
+    <message id="stadium_extend_confirmation_title">Confirm construction order</message>
+    <message id="stadium_extend_totalcost_label">Total Costs</message>
+    
+    <message id="stadium_extend_limitation_intro">You can extend your stadium by the following listed maximum number of new seats</message>
+    <message id="stadium_extend_limitation_side">Sides</message>
+    <message id="stadium_extend_limitation_grand">Grandstand</message>
+    <message id="stadium_extend_limitation_vip">VIP lunges</message>
+    <message id="stadium_extend_limitation_instruction">In order to extend your stadium, enter the desired number of new seats below and select a builder company on the next page.</message>
+    <message id="stadium_extend_impossible">You cannot extend your stadium anymore because it has exceeded the maximum capacity.</message>
+    
+    <message id="stadium_extend_nobuilders">There are currently no builder company which show interest in this order.</message>
+    <message id="stadium_extend_builders_intro">Find offers of builder companies below. <strong>Note</strong> The provided completion time is only an estimation. The actual time might differ later, depending on the company's skills.</message>
+    <message id="stadium_extend_builders_totalcosts">Total costs</message>
+    <message id="stadium_extend_builders_details">Offer details</message>
+    <message id="stadium_extend_builders_constructiontime">%d days</message>
+
+	<!-- Stadium sponsoring -->
+	<message id="stadium_tab_sponsoring">Sponsoring</message>
+	<message id="stadium_sponsor_title">Stadium Sponsoring</message>
+	<message id="stadium_sponsor_intro">Sell naming rights and sign pitchside advertising deals. Ads pay per season; remaining duration decreases per season.</message>
+	<message id="stadium_sponsor_naming_title">Naming Rights</message>
+	<message id="stadium_sponsor_ads_title">Pitchside Ads</message>
+	<message id="stadium_sponsor_offer">Offer</message>
+	<message id="stadium_sponsor_partner">Partner</message>
+	<message id="stadium_sponsor_amount_once">One-time payment</message>
+	<message id="stadium_sponsor_amount_per_home_match">Per season</message>
+	<message id="stadium_sponsor_duration_home_matches">Duration (seasons)</message>
+	<message id="stadium_sponsor_remaining_home_matches">Remaining seasons</message>
+	<message id="stadium_sponsor_offer_expires">Valid until</message>
+	<message id="stadium_sponsor_accept">Accept</message>
+	<message id="stadium_sponsor_decline">Decline</message>
+	<message id="stadium_sponsor_declined">Offer declined. A new sponsor may appear in %d hour(s).</message>
+	<message id="stadium_sponsor_ads_restored">%d pitchside ad contract(s) were restored (had ended incorrectly).</message>
+	<message id="stadium_sponsor_no_offers">No offers available right now.</message>
+	<message id="stadium_sponsor_cooldown_hint">After declining an offer, new sponsors may appear from {1} onwards.</message>
+	<message id="stadium_sponsor_current_partner">Current partner</message>
+	<message id="stadium_sponsor_ads_slots_total">Ad slots</message>
+	<message id="stadium_sponsor_ads_slot">Slot</message>
+	<message id="stadium_sponsor_running">running</message>
+	<message id="stadium_sponsor_naming_fan_penalty_hint">Note: selling naming rights reduces the manager's popularity (small penalty).</message>
+	<message id="stadium_sponsor_naming_accepted">Naming rights accepted.</message>
+	<message id="stadium_sponsor_naming_offer_push">A sponsor wants to buy your stadium naming rights: {1}.</message>
+	<message id="stadium_notification_naming_offer">Stadium naming rights offer: {partner}</message>
+	<message id="stadium_notification_ads_offer">Pitchside ad slot {slot}: {partner}</message>
+	<message id="stadium_notification_sponsor_offers">New stadium sponsor offers available: {count}</message>
+	<message id="stadium_sponsor_ads_offer_push">New pitchside ad offer: {1}</message>
+	<message id="stadium_sponsor_ads_accepted">Pitchside ad accepted.</message>
+	<message id="stadium_sponsor_err_offer_expired">This offer has expired.</message>
+	<message id="stadium_sponsor_err_no_sponsor">Sponsor not available.</message>
+	<message id="stadium_sponsor_err_naming_active">There is already an active naming rights contract.</message>
+	<message id="stadium_sponsor_err_slot_taken">This ad slot is already taken.</message>
+
+	<!-- Money transaction subjects -->
+	<message id="stadium_naming_rights_subject">Naming rights</message>
+	<message id="stadium_pitchside_ads_subject">Pitchside ads</message>
+    
+    <message id="stadium_construction_ongoing">There is a construction on-going at the moment. Details:</message>
+    <message id="stadium_construction_checkstatuslater">Come here again once the construction has been completed and verify the completion!</message>
+    <message id="stadium_construction_verifystatus">Accept the construction work</message>
+    
+    <message id="stadium_acceptconstruction_err_nonedue">There is currently no construction work which is due.</message>
+    
+    <message id="stadium_acceptconstruction_notcompleted_title">Unfortunately, the work has not been completed, yet.</message>
+	<message id="stadium_acceptconstruction_notcompleted_details">The builder is sorry and estimated a new completion date.</message>
+	
+	<message id="stadium_acceptconstruction_completed_title">Congratulations!</message>
+	<message id="stadium_acceptconstruction_completed_details">The work has been successfully completed. The new seats are now available for your audience.</message>
+	
+	<message id="stadium_construction_notification_delay">Unfortunately, there is a delay in your stadium construction work. The builder provided a new estimation for the completion date.</message>
+	<message id="stadium_construction_notification_completed">Your stadium has been successfully extended.</message>
+	<message id="stadium_construction_notification_extra_cost">Additional stadium construction costs of %amount% were incurred.</message>
+	<message id="stadium_construction_extra_cost_title">Additional construction costs</message>
+	<message id="stadium_construction_extra_cost_details">The contractor charges an additional %s due to unforeseen construction costs.</message>
+	<message id="stadium_construction_cost_overrun_transaction_subject">Stadium construction surcharge</message>
+	
+	<message id="stadium_maintenance_title">Maintenance and Upgrading</message>
+	<message id="stadium_maintenance_upgradecost_label">Upgrade costs</message>
+	<message id="stadium_upgrade_button">Upgrade</message>
+	
+	<message id="stadium_maintenance_pitch_tooltip">A bad quality can influence your team's performance.</message>
+	<message id="stadium_maintenance_videowall_tooltip">Influences ticket sales.</message>
+	<message id="stadium_maintenance_seatsquality_tooltip">Influences the sales for seat tickets.</message>
+	<message id="stadium_maintenance_vipquality_tooltip">Influences the sales for VIP tickets.</message>
+	
+	<message id="stadium_upgrade_err_not_upgradable">The quality level cannot be upgraded anymore.</message>
+	<message id="stadium_upgrade_err_no_capacity">This upgrade requires the corresponding stadium capacity.</message>
+	
+	<message id="stadium_upgrade_transaction_subject">Stadium maintenance</message>
+	<message id="stadium_upgrade_success">The maintenance work has been successfully completed!</message>
+	<message id="stadium_upgrade_success_details">Note that the quality might decrease over time. Hence, check the status from time to time.</message>
+
+	<message id="stadium_modular_err_block_classic">A modular stadium project with loan financing is already running. Finish it before using the classic instant extension.</message>
+	<message id="stadium_modular_err_noteam">No club assigned.</message>
+	<message id="stadium_modular_err_active_project">You already have an active modular expansion project.</message>
+	<message id="stadium_modular_err_invalid_size">Invalid project size.</message>
+	<message id="stadium_modular_err_invalid_tribune">Invalid stand.</message>
+	<message id="stadium_modular_err_tribune_cap">Each stand may gain at most %d seats in total over all modular projects.</message>
+	<message id="stadium_modular_err_builder">Invalid builder.</message>
+	<message id="stadium_modular_err_no_loan">There is no open loan or no matching active project.</message>
+	<message id="stadium_modular_err_finanzordnung_no_credit">Credit is blocked: compulsory administration is active (Finanzordnung).</message>
+	<message id="stadium_modular_start_success">The modular expansion has started. Loan and construction progress are settled each league season.</message>
+	<message id="stadium_modular_early_success">The loan has been repaid in full.</message>
+	<message id="stadium_modular_loan_disbursement_subject">Stadium loan — disbursement</message>
+	<message id="stadium_modular_loan_payment_subject">Stadium loan — interest and installment (season end)</message>
+	<message id="stadium_modular_loan_early_subject">Stadium loan — early repayment</message>
+	<message id="stadium_modular_loan_sender">Stadium financing</message>
+	<message id="stadium_modular_title_active">Modular expansion (active)</message>
+	<message id="stadium_modular_intro_active">The selected stand is blocked while under construction (no ticket revenue for that pool). Interest and principal are charged at league season end.</message>
+	<message id="stadium_modular_title_new">Modular expansion (loan &amp; seasons)</message>
+	<message id="stadium_modular_intro_new">Choose stand, project size and builder. You receive a loan disbursement for the project; repayment is 5%% interest per season on the remaining balance plus principal installments at season end.</message>
+	<message id="stadium_modular_form_legend">New project</message>
+	<message id="stadium_modular_field_tribune">Stand</message>
+	<message id="stadium_modular_field_project_size">Project size</message>
+	<message id="stadium_modular_field_builder">Builder</message>
+	<message id="stadium_modular_field_capacity_add">Additional seats (after completion)</message>
+	<message id="stadium_modular_field_build_remaining">Construction seasons left</message>
+	<message id="stadium_modular_field_loan_remaining">Loan principal remaining</message>
+	<message id="stadium_modular_field_loan_seasons_remaining">Repayment seasons left</message>
+	<message id="stadium_modular_field_size">Project size</message>
+	<message id="stadium_modular_early_repay_button">Repay loan in full now</message>
+	<message id="stadium_modular_submit">Start project</message>
+	<message id="stadium_modular_builder_premium">%d premium credits</message>
+	<message id="stadium_modular_build_seasons">Build: %d season(s)</message>
+	<message id="stadium_modular_credit_seasons">Financing: %d season(s)</message>
+	<message id="stadium_modular_tribune_expanded">already %1$d / max %2$d</message>
+	<message id="stadium_modular_tribune_main_grand">Main grandstand</message>
+	<message id="stadium_modular_tribune_opposite">Opposite tribune</message>
+	<message id="stadium_modular_tribune_north">North terrace</message>
+	<message id="stadium_modular_tribune_south">South terrace</message>
+	<message id="stadium_modular_tribune_vip">VIP</message>
+	<message id="stadium_modular_size_small">Small</message>
+	<message id="stadium_modular_size_medium">Medium</message>
+	<message id="stadium_modular_size_large">Large</message>
+	<message id="stadium_modular_size_very_large">Very large</message>
+	<message id="stadium_modular_credit_seasons_range">Loan term (seasons)</message>
+	<message id="stadium_phase2_title">Stadium expansion: seasons, loan &amp; stands</message>
+	<message id="stadium_phase2_lead">Season-based construction (1–4 seasons), automatic loan financing (5%% interest per season on the outstanding balance, repayment at season end) and full project history.</message>
+	<message id="stadium_phase2_max_tribune">Up to %d additional seats per stand in total (cumulative across completed projects).</message>
+	<message id="stadium_phase2_table_size">Size</message>
+	<message id="stadium_phase2_table_capacity">Capacity</message>
+	<message id="stadium_phase2_table_cost">Cost</message>
+	<message id="stadium_phase2_table_build">Build time</message>
+	<message id="stadium_phase2_table_credit">Loan term</message>
+	<message id="stadium_phase2_seasons_word">seasons</message>
+	<message id="stadium_phase2_finance_h">Financing</message>
+	<message id="stadium_phase2_finance_1">Automatic loan on project start; project funds are available for the expansion.</message>
+	<message id="stadium_phase2_finance_2">Interest: 5%% per season on the outstanding amount.</message>
+	<message id="stadium_phase2_finance_3">Repayment: automatic installments at the end of each season.</message>
+	<message id="stadium_phase2_finance_4">Term: depends on project size (see table).</message>
+	<message id="stadium_phase2_finance_5">Early repayment: full settlement possible at any time.</message>
+	<message id="stadium_phase2_build_h">Construction &amp; capacity</message>
+	<message id="stadium_phase2_build_1">Progress updates at the end of each season.</message>
+	<message id="stadium_phase2_build_2">The affected stand is closed during construction and earns no ticket revenue for that pool.</message>
+	<message id="stadium_phase2_build_3">New capacity is activated automatically when construction finishes.</message>
+	<message id="stadium_phase2_build_4">Remaining build seasons are shown for the active project.</message>
+	<message id="stadium_phase2_tribunes_h">Available stands</message>
+	<message id="stadium_phase2_tribune_main">Main stand – primary spectator stand</message>
+	<message id="stadium_phase2_tribune_opp">Opposite stand – across the pitch</message>
+	<message id="stadium_phase2_tribune_north">North terrace – north side</message>
+	<message id="stadium_phase2_tribune_south">South terrace – south side</message>
+	<message id="stadium_phase2_tribune_vip">VIP area – premium seating</message>
+	<message id="stadium_phase2_no_builders">No stadium builder is available right now. When an offer exists, you can start a project here.</message>
+	<message id="stadium_history_title">Expansion history</message>
+	<message id="stadium_history_col_date">Date</message>
+	<message id="stadium_history_col_tribune">Stand</message>
+	<message id="stadium_history_col_size">Size</message>
+	<message id="stadium_history_col_cap">+ seats</message>
+	<message id="stadium_history_col_cost">Cost</message>
+	<message id="stadium_history_col_builder">Builder</message>
+	<message id="stadium_final_title">International final stadium bidding</message>
+	<message id="stadium_final_intro">Apply to host next season's international final. Only one application per season is allowed; the fee is non-refundable.</message>
+	<message id="stadium_final_disabled_hint">Final stadium bidding is currently disabled by administration.</message>
+	<message id="stadium_final_rule_title">Rules</message>
+	<message id="stadium_final_rule_one_per_season">Only one application per season is allowed.</message>
+	<message id="stadium_final_rule_no_refund">The fee is non-refundable.</message>
+	<message id="stadium_final_stadium_info_title">Your stadium data</message>
+	<message id="stadium_final_infra_level">Infrastructure level</message>
+	<message id="stadium_final_current_bid_hint">Current season application: %s</message>
+	<message id="stadium_final_requirements_progress">Requirements met: %d/%d</message>
+	<message id="stadium_final_confirm_text">Do you want to apply for %s? Cost: %s %s</message>
+	<message id="stadium_final_result_won">Your stadium has been selected for the final!</message>
+	<message id="stadium_final_result_lost">Your application was not successful.</message>
+	<message id="stadium_final_top_applicants_title">Top applicants this season</message>
+	<message id="stadium_final_col_competition">Competition</message>
+	<message id="stadium_final_col_requirements">Requirements</message>
+	<message id="stadium_final_col_fee">Fee</message>
+	<message id="stadium_final_col_prize">Premium</message>
+	<message id="stadium_final_col_status">Status</message>
+	<message id="stadium_final_req_capacity">Minimum capacity: %s</message>
+	<message id="stadium_final_req_infra">Minimum infrastructure: level %d</message>
+	<message id="stadium_final_status_applied">Applied</message>
+	<message id="stadium_final_status_eligible">Eligible</message>
+	<message id="stadium_final_status_blocked">Blocked</message>
+	<message id="stadium_final_apply_button">Apply</message>
+	<message id="stadium_final_bid_success_title">Application submitted</message>
+	<message id="stadium_final_bid_success_body">Your application for %s has been registered.</message>
+	<message id="stadium_final_bid_fee_subject">Final hosting application fee</message>
+	<message id="stadium_final_host_reward_subject">Final hosting premium</message>
+	<message id="stadium_final_err_invalid_competition">Invalid competition.</message>
+	<message id="stadium_final_err_no_open_season">No open season found.</message>
+	<message id="stadium_final_err_no_data">Stadium data could not be determined.</message>
+	<message id="stadium_final_err_capacity">Stadium capacity does not meet the minimum requirement.</message>
+	<message id="stadium_final_err_infra">Stadium infrastructure does not meet the minimum requirement.</message>
+	<message id="stadium_final_err_construction">Applications are blocked while stadium construction is active.</message>
+	<message id="stadium_final_err_insolvency">Applications are blocked during insolvency administration.</message>
+	<message id="stadium_final_err_one_competition">You can only bid for one competition per season.</message>
+	<message id="stadium_tab_overview">Overview</message>
+	<message id="stadium_tab_extend">Expansion</message>
+	<message id="stadium_tab_prices">Prices</message>
+	<message id="stadium_tab_final">Final bidding</message>
+
+	<!-- Stadium picture upload (user panel) -->
+	<message id="stadium_picture_title">Stadium picture</message>
+	<message id="stadium_picture_none">No stadium picture set.</message>
+	<message id="stadium_picture_upload_button">Upload picture</message>
+	<message id="stadium_picture_hint">Allowed types: JPG, PNG, GIF. Max size: %d KB.</message>
+	<message id="stadium_picture_success">Stadium picture saved.</message>
+	<message id="stadium_picture_err_notprovided">Please choose a picture.</message>
+	<message id="stadium_picture_err_illegalfiletype">Invalid file type. Please upload an image (JPG/PNG/GIF).</message>
+	<message id="stadium_picture_err_illegalfilesize">File is too large.</message>
+	<message id="stadium_picture_err_failed">Upload failed. Please try again.</message>
+	<message id="stadium_sponsor_negotiate">Negotiate</message>
+	<message id="stadium_sponsor_negotiation_accepted">The sponsor accepted your counteroffer in round %d.</message>
+	<message id="stadium_sponsor_negotiation_countered">The sponsor made a counteroffer in round %d.</message>
+	<message id="stadium_sponsor_negotiation_final">All three negotiation rounds are complete. This is the final offer.</message>
+	<message id="stadium_sponsor_negotiation_withdrawn">The sponsor ended the negotiation because of the requested terms.</message>
+</messages>

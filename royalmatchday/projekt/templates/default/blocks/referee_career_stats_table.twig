@@ -1,0 +1,20 @@
+{# refStats: array from RefereePreviewStatsService::getCareerStats #}
+<table class="table table-condensed table-bordered" style="margin-bottom:0;font-size:12px">
+	<tbody>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_matches") }}</td><td>{{ refStats.matches }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_home_wins") }}</td><td>{{ refStats.home_wins }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_draws") }}</td><td>{{ refStats.draws }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_away_wins") }}</td><td>{{ refStats.away_wins }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_goals_home") }}</td><td>{{ refStats.goals_home }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_goals_guest") }}</td><td>{{ refStats.goals_guest }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_goals_total") }}</td><td>{{ refStats.goals_total }}{% if refStats.avg_goals_per_match %} <span class="text-muted">(Ø {{ refStats.avg_goals_per_match }})</span>{% endif %}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_yellows") }}</td><td>{{ refStats.yellows }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_yellow_reds") }}</td><td>{{ refStats.yellow_reds }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_reds") }}</td><td>{{ refStats.reds }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_penalties") }}</td><td>{{ refStats.penalties }}</td></tr>
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_var") }}</td><td>{{ refStats.var_checks }}</td></tr>
+		{% if refStats.rated_matches > 0 %}
+		<tr><td>{{ i18n.getMessage("matchpreview_referee_stat_avg_grade") }}</td><td>{{ refStats.avg_referee_rating }} <span class="text-muted">({{ refStats.rated_matches }}×)</span></td></tr>
+		{% endif %}
+	</tbody>
+</table>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE module SYSTEM "../messages.dtd">
+<messages>
+
+	<message id="entity_player_auction">Spieler-Auktion</message>
+	<message id="entity_player_auction_id">ID</message>
+	<message id="entity_player_auction_player_id">Spieler</message>
+	<message id="entity_player_auction_auction_type">Auktionsart</message>
+	<message id="entity_player_auction_is_highlight">Highlight-Auktion</message>
+	<message id="entity_player_auction_show_in_studio">Im Auktionshaus präsentieren</message>
+	<message id="entity_player_auction_hold_hours">Haltezeit in Stunden</message>
+	<message id="entity_player_auction_reveal_nation_hours">Undercover: Nationalität sichtbar ab Reststunden</message>
+	<message id="entity_player_auction_reveal_club_hours">Undercover: Verein sichtbar ab Reststunden</message>
+	<message id="entity_player_auction_reveal_strength_hours">Undercover: Stärke sichtbar ab Reststunden</message>
+	<message id="entity_player_auction_reveal_player_hours">Undercover: Spieler sichtbar ab Reststunden</message>
+	<message id="option_standard">Standard-Auktion</message>
+	<message id="option_deadline">Deadline-Auktion</message>
+	<message id="option_hold24">24H-Gebot halten</message>
+	<message id="option_undercover">Undercover-Auktion</message>
+	<message id="entity_player_auction_status">Status</message>
+	<message id="entity_player_auction_start_ts">Start (Zeit)</message>
+	<message id="entity_player_auction_end_ts">Ende (Zeit)</message>
+	<message id="entity_player_auction_min_bid">Mindest-Gebotsschritt (0 = Standard 100.000 €)</message>
+	<message id="entity_player_auction_max_bid">Maximal-Gebotsschritt (0 = Standard 500.000 €)</message>
+	<message id="entity_player_auction_contract_matches">Vertrag: Saisons</message>
+	<message id="entity_player_auction_contract_salary">Vertrag: Gehalt</message>
+	<message id="entity_player_auction_contract_goalbonus">Vertrag: Torprämie</message>
+	<message id="entity_player_auction_contract_appearance_bonus">Vertrag: Einsatzprämie</message>
+	<message id="entity_player_auction_contract_assist_bonus">Vertrag: Vorlagenprämie</message>
+	<message id="entity_player_auction_contract_title_bonus">Vertrag: Titelprämie</message>
+	<message id="entity_player_auction_contract_clean_sheet_bonus">Vertrag: Zu-Null-Bonus</message>
+	<message id="entity_player_auction_contract_release_clause">Vertrag: Ausstiegsklausel</message>
+	<message id="entity_player_auction_admin_note">Admin-Hinweis</message>
+	<message id="entity_player_auction_winner_amount">Zuschlag (Betrag)</message>
+	<message id="entity_player_auction_template">Auktionsvorlagen</message>
+	<message id="entity_player_auction_template_id">ID</message>
+	<message id="entity_player_auction_template_name">Vorlagenname</message>
+	<message id="entity_player_auction_template_auction_type">Auktionsart</message>
+	<message id="entity_player_auction_template_duration_hours">Laufzeit in Stunden</message>
+	<message id="entity_player_auction_template_min_bid">Mindest-Gebotsschritt</message>
+	<message id="entity_player_auction_template_max_bid">Maximal-Gebotsschritt</message>
+	<message id="entity_player_auction_template_hold_hours">Haltezeit in Stunden</message>
+	<message id="entity_player_auction_template_reveal_nation_hours">Nationalität sichtbar ab Reststunden</message>
+	<message id="entity_player_auction_template_reveal_club_hours">Verein sichtbar ab Reststunden</message>
+	<message id="entity_player_auction_template_reveal_strength_hours">Stärke sichtbar ab Reststunden</message>
+	<message id="entity_player_auction_template_reveal_player_hours">Spieler sichtbar ab Reststunden</message>
+	<message id="entity_player_auction_template_is_highlight">Als Highlight verwenden</message>
+	<message id="entity_player_auction_template_show_in_studio">Im Studio zeigen</message>
+	<message id="entity_player_auction_template_active">Aktiv</message>
+
+	<message id="entity_player_auction_bid">Auktionsgebot</message>
+	<message id="entity_player_auction_bid_id">ID</message>
+	<message id="entity_player_auction_bid_auction_id">Auktion</message>
+	<message id="entity_player_auction_bid_team_id">Verein</message>
+	<message id="entity_player_auction_bid_user_id">Benutzer</message>
+	<message id="entity_player_auction_bid_amount">Betrag</message>
+	<message id="entity_player_auction_bid_created_ts">Zeitpunkt</message>
+
+</messages>

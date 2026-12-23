@@ -1,0 +1,29 @@
+{% extends "base.twig" %}
+
+{% block page_title %}
+{{ i18n.getMessage("youthplayer-buy_navlabel") }}
+{% endblock %}
+
+{% block page_content %}
+{% if use_contract_offer is defined and use_contract_offer %}
+	<p>{{ i18n.getMessage("youthteam_buy_err_use_offer") }}</p>
+	<p><a href="{{ env.getInternalUrl("youthplayer", "id=" ~ env.getRequestParameter('id')) }}" class="btn btn-primary">{{ i18n.getMessage("youth_directtransfer_offer_navlabel") }}</a>
+	<a href="{{ env.getInternalUrl("youth-marketplace") }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a></p>
+{% else %}
+<form class="form-horizontal" method="post">
+
+	<fieldset>
+		<legend>{{ i18n.getMessage("youthplayer-buy_formlabel") }}</legend>
+		
+		<p><strong>{{ i18n.getMessage("youthplayer-buy_confirmationmsg") }}</strong></p>
+	</fieldset>
+	<div class="form-actions">
+		<button type="submit" class="btn btn-primary">{{ i18n.getMessage('button_confirm') }}</button>
+		<a href="{{ env.getInternalUrl("youth-marketplace") }}" class="btn">{{ i18n.getMessage('button_cancel') }}</a>
+	</div>
+	<input type="hidden" name="page" value="youthplayer-buy"/>
+	<input type="hidden" name="id" value="{{ env.getRequestParameter('id') }}"/>
+	<input type="hidden" name="action" value="buy-youthplayer"/>
+</form>
+{% endif %}
+{% endblock %}

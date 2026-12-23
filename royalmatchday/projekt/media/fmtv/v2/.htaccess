@@ -1,0 +1,9 @@
+<IfModule mod_mime.c>
+    AddType video/webm .webm
+    AddType image/gif .gif
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(webm|gif)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+</IfModule>

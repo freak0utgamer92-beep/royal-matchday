@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+	<message id="club_world_ranking_admin_navlabel">Weltrangliste (Pflege)</message>
+	<message id="club_world_ranking_admin_intro">Statistik wird nach jedem gewerteten Spiel automatisch aktualisiert. Bei Bedarf können Sie die Ranglisten hier vollständig aus allen bereits berechneten Spielen neu aufbauen (z. B. nach Regeländerung oder Import).</message>
+	<message id="club_world_ranking_admin_rebuild">Alle Spiele neu einlesen und Ranglisten berechnen</message>
+	<message id="club_world_ranking_admin_done">Neuaufbau abgeschlossen.</message>
+	<message id="settings_label_club_world_ranking_enabled">Weltrangliste und Länderrangliste aktivieren</message>
+</messages>

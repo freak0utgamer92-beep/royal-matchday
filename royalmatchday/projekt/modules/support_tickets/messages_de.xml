@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<messages>
+	<message id="support-tickets_navlabel">Support / Tickets</message>
+	<message id="support-ticket-create_navlabel">Ticket erstellen</message>
+	<message id="support-ticket-detail_navlabel">Ticket</message>
+
+	<message id="support_tickets_heading">Meine Support-Tickets</message>
+	<message id="support_tickets_intro">Wähle eine Kategorie zum Filtern. Ein neues Anliegen erstellst du mit „Neues Ticket“.</message>
+	<message id="support_tickets_empty">Noch keine Tickets vorhanden.</message>
+	<message id="support_ticket_filter_all">Alle</message>
+
+	<message id="support_ticket_cat_allgemein">Allgemeines</message>
+	<message id="support_ticket_cat_frage">Frage</message>
+	<message id="support_ticket_cat_fehler">Fehler</message>
+	<message id="support_ticket_cat_verbesserung">Verbesserung</message>
+
+	<message id="support_ticket_status_offen">Offen</message>
+	<message id="support_ticket_status_in_bearbeitung">In Bearbeitung</message>
+	<message id="support_ticket_status_rueckfrage">Rückfrage an User</message>
+	<message id="support_ticket_status_beantwortet">Beantwortet</message>
+	<message id="support_ticket_status_geschlossen">Geschlossen</message>
+	<message id="support_ticket_status_abgelehnt">Abgelehnt</message>
+
+	<message id="support_ticket_priority_niedrig">Niedrig</message>
+	<message id="support_ticket_priority_normal">Normal</message>
+	<message id="support_ticket_priority_hoch">Hoch</message>
+
+	<message id="support_ticket_col_status">Status</message>
+	<message id="support_ticket_col_title">Titel</message>
+	<message id="support_ticket_col_category">Kategorie</message>
+	<message id="support_ticket_col_last_reply">Letzte Aktivität</message>
+
+	<message id="support_ticket_btn_new">Neues Ticket</message>
+	<message id="support_ticket_btn_submit">Ticket absenden</message>
+	<message id="support_ticket_btn_reply">Antwort senden</message>
+	<message id="support_ticket_back_list">Zurück zur Übersicht</message>
+
+	<message id="support_ticket_create_heading">Neues Ticket erstellen</message>
+	<message id="support_ticket_field_category">Kategorie</message>
+	<message id="support_ticket_field_title">Titel</message>
+	<message id="support_ticket_field_description">Beschreibung</message>
+	<message id="support_ticket_field_priority">Priorität</message>
+	<message id="support_ticket_field_screenshot">Screenshot (optional)</message>
+	<message id="support_ticket_field_screenshot_hint">Empfohlen bei Fehlermeldungen (JPG, PNG, WebP, GIF).</message>
+	<message id="support_ticket_field_attachment">Anhang (optional)</message>
+	<message id="support_ticket_bug_section_title">Zusätzliche Angaben zum Fehler</message>
+	<message id="support_ticket_field_bug_area">Seite / Bereich</message>
+	<message id="support_ticket_field_bug_area_ph">z. B. Transfers, Spieltag</message>
+	<message id="support_ticket_field_bug_what">Was ist passiert?</message>
+	<message id="support_ticket_field_bug_expected">Erwartetes Verhalten</message>
+
+	<message id="support_ticket_reply_heading">Deine Antwort</message>
+	<message id="support_ticket_closed_hint">Dieses Ticket ist abgeschlossen. Bei Rückfragen bitte ein neues Ticket erstellen.</message>
+
+	<message id="support_ticket_author_staff">Support</message>
+	<message id="support_ticket_author_you">Du</message>
+	<message id="support_ticket_priority_label">Priorität</message>
+	<message id="support_ticket_screenshot">Screenshot</message>
+	<message id="support_ticket_download_attachment">Anhang öffnen</message>
+
+	<message id="support_ticket_created_ok">Ticket #%s wurde erstellt.</message>
+	<message id="support_ticket_reply_sent">Antwort wurde gesendet.</message>
+
+	<message id="support_ticket_err_title">Bitte einen aussagekräftigen Titel angeben.</message>
+	<message id="support_ticket_err_description">Bitte die Beschreibung ausführlicher angeben (mindestens 10 Zeichen).</message>
+	<message id="support_ticket_err_limit_open">Du hast bereits zu viele offene Tickets. Bitte warte auf Antworten oder schließe erledigte Tickets.</message>
+	<message id="support_ticket_err_upload_type">Ungültiger Dateityp. Erlaubt: JPG, PNG, WebP, GIF.</message>
+	<message id="support_ticket_err_upload_failed">Upload fehlgeschlagen (Ordner nicht beschreibbar?).</message>
+	<message id="support_ticket_err_reply_empty">Bitte Text eingeben.</message>
+	<message id="support_ticket_err_closed">Auf dieses Ticket kann nicht mehr geantwortet werden.</message>
+
+	<message id="support_ticket_msg_area">Bereich:</message>
+	<message id="support_ticket_msg_what">Was passiert ist:</message>
+	<message id="support_ticket_msg_expected">Erwartet:</message>
+
+	<message id="support_ticket_auto_reply_frage_body">Danke für deine Frage. Unser Team meldet sich zeitnah bei dir.</message>
+
+	<message id="support_ticket_notification_new">Neues Support-Ticket #{ticket}: {title}</message>
+	<message id="support_ticket_notification_reply">Neue Antwort zu Ticket #{ticket}: {title}</message>
+	<message id="support_ticket_notification_closed">Ticket #{ticket} wurde geschlossen: {title}</message>
+	<message id="help-center_navlabel">RMD Help Center</message>
+	<message id="support_help_incident_update">Neue Meldung zum Systemstatus: {title}</message>
+</messages>
