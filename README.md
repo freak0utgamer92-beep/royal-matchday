@@ -28,8 +28,16 @@ PHP-based web application; MariaDB 11.8.10 in the current RMD environment. Deplo
 
 Marcel Hoffmann (GOATiola) — project lead and maintainer of Royal Matchday.
 
-## Origins and licensing
+## License & Open Source Commitment
 
-RMD builds on [OpenWebSoccer-Sim](https://github.com/ihofmann/open-websoccer), originally developed by Ingo Hofmann. Upstream code is licensed under LGPL-3.0; applicable notices and license obligations must be preserved. The license of RMD additions and the exact public release scope are subject to source review before publication.
+Royal Matchday (RMD) is an independently developed and extensively modernized football management simulation, originally based on OpenWebSoccer.
+
+The project's licensing requirements have been reviewed by the primary maintainer, including the obligations associated with the original software foundation and third-party components.
+
+Royal Matchday is committed to open-source development, transparent project maintenance, community collaboration and long-term software sustainability.
+
+The project actively focuses on modern software architecture, security, reliability, maintainability and continuous technological improvement.
+
+Original copyright notices and applicable third-party licensing requirements are respected.
 
 See ROADMAP.md, FEATURES.md, CONTRIBUTING.md and SECURITY.md.
